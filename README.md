@@ -4,9 +4,9 @@ An addon for World of Warcraft: Forever. It keeps a history of everything you do
 
 **[Get it on CurseForge](https://www.curseforge.com/wow/addons/kinetixpvpforever)**, or take the zip of the newest version from [Releases](../../releases). Type `/kpp` in the game or click the button on the minimap.
 
-![The PVP tab: a record and what every battleground gave](.github/pictures/pvp.png)
+![The PVP tab: a record and what every battleground gave](.github/pictures/pvp.jpg)
 
-![The PVE tab: every raid and dungeon, what is cleared and what is left this week](.github/pictures/pve.png)
+![The PVE tab: every raid and dungeon, what is cleared and what is left this week](.github/pictures/pve.jpg)
 
 ## Want to help?
 
@@ -20,6 +20,11 @@ What's new in each version stands in the [changelog](KinetixPVPForever/CHANGELOG
 Guildmates, community members and friends who run the addon see your character's name, class, race, sex, level, gear, role, group and queues, what you're up for, your rank and Rank Points, kills, win streaks, challenges, quest week, attunements and raid bosses, and where you fight in the world. Nothing else about you. One box in Settings, "My progress", turns all of it off.
 
 In guild chat it posts one line in your name for a few big moments, such as a new rank, or a win or a clear together with your guild. Two boxes in Settings turn that off.
+
+## Good to know
+
+- AI tools are used in the development of this addon.
+- It needs no other addons. The text is in English. The players in the pictures are made up.
 
 ## License
 

@@ -45,6 +45,7 @@ From then on every change is in the game after a `/reload`.
 - **Quiet in chat.** It says nothing by itself but the few guild lines that Settings can turn off.
 - **Private.** Never the names of enemy players. Whatever others can see of you is listed in Settings under "My progress"; if you share something new, add it to that list.
 - **Our own work.** Nothing copied from other addons, not their code and not their lists. No files of the game either: its pictures and sounds are named by their path or number.
+- **AI tools are fine.** We use them too. Try your change in the game before you send it in, whoever wrote it.
 
 ## For the code
 
