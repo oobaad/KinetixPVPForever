@@ -859,7 +859,7 @@ if PVP then
         local has = not ({ MAGE = true, WARLOCK = true, PRIEST = true })[class]
         same(Parts(w).box.shown, has, class .. ": whether there is a box for it")
         local top = Parts(w).pane.scroll.points[1]
-        same(-top[5], 102, class .. ": the list under the line over it")
+        same(-top[5], 107, class .. ": the list under the line over it")
         local many = 0
         for _, its in ipairs(select(2, All(w))) do
             check(has or not its.text:find("/startattack", 1, true), class .. ": no wand and no staff unasked, " .. its.name)

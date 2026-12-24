@@ -3,7 +3,7 @@ local ADDON, ns = ...
 -- KinetixPVPForever: where the character's honor and Rank Points came from. This file holds what the other files lean on.
 
 ns.NAME = "KinetixPVPForever"
-ns.VERSION = "2.1.0"
+ns.VERSION = "2.2.0"
 
 -- A list that stays empty: what a missing list reads as.
 ns.EMPTY = setmetatable({}, { __newindex = function() error("ns.EMPTY stays empty", 2) end })

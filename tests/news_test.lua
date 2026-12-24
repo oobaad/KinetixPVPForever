@@ -148,6 +148,7 @@ do
     Pass(net, 2)
     same(Words(odoba), "GUILD E1;r;10 / WHISPER E1;r;10", "and one word to the addons: the guild's, and his friend's")
     same(Read.Alert(grim), "Odoba | reached | Champion (Rank 10) | [Grats]", "a guild member's card")
+    same(Read.Face(grim), "Icon-10", "with the emblem of the rank he has now")
     same(Read.Alert(zul), "Odoba | reached | Champion (Rank 10) | [Grats]", "each one's")
     same(Read.Alert(mortis), "Odoba | reached | Champion (Rank 10) | [Grats]", "his friend's too, who is in no guild")
     same(Read.Alert(odoba) .. ", " .. Rise(odoba), "none, Rank 10 Champion", "none of his own: that rank has a screen")

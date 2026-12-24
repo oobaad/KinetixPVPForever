@@ -11,19 +11,21 @@ local W, Look, Art, Totals = ns.W, ns.Look, ns.Art, ns.Totals
 
 local HEAD, SUM, TOP = 113, 131, 146                -- the middles of the heads and of the sums, and where the rows begin
 local WIDE, HIGH = Look.RIGHT - Look.LEFT, Look.FOOT - TOP      -- how large the part is that scrolls
-local DAY, APART, ROW, BODY = 32, 6, 29, 27         -- a day's line, the room over each but the first; from row to row, a row
+local DAY, APART, ROW, BODY = 28, 6, 29, 27         -- a day's line, the room over each but the first; from row to row, a row
 local EDGE, STRIP, FADES = 3, 62, 0.55              -- the line at a game's left; its painting, and from where that fades
 local ICON, WHEEL = 18, 3 * ROW                     -- another row's icon; how far a turn of the wheel goes
 local LAST = WIDE - 10                              -- the right end of the last column
 local ORDER = { "kills", "deaths", "damage", "honor", "points", "rep" }
-local ROOM = { kills = 44, deaths = 48, damage = 64, honor = 58, points = 58, rep = 54 }    -- how wide each of these is
+local ROOM = { kills = 40, deaths = 48, damage = 64, honor = 54, points = 78, rep = 44 }    -- how wide each of these is
+local CLOCK, FREE = 8, 26                           -- a row's time reaches so far over the first of them; and the first of
+                                                    -- the sums so far out of its own room, as no time is in that line
 -- What there is in a list of each kind, and what stands where: its columns (has), of which one that has nothing is left out,
 -- but the reputation, which is told of a game from version 1.2.0 on (stays); where a name begins (name), a score (score), a
 -- day's name (day), a duel's place (place); and whether each row has its painting (art). "all": of everything; "bg": of one
 -- battleground's games; "world": of World PVP; "duel", "quest": of the duels, and of the quests; "bare": of everything, in
 -- the minimal view, which has no paintings.
 local STYLES = {
-    all = { has = { kills = true, honor = true, points = true, rep = true }, stays = { rep = true }, name = 64, score = 142,
+    all = { has = { kills = true, honor = true, points = true, rep = true }, stays = { rep = true }, name = 64, score = 145,
         day = 64, art = true },
     bare = { has = { kills = true, honor = true, points = true, rep = true }, stays = { rep = true }, name = 14, score = 104,
         day = 64, art = true },
@@ -227,13 +229,14 @@ local function Columns(style, has)
     return ends, right
 end
 
--- The figures of a line, each at its column's end, and smaller where it would reach into the one before; the left end of the
--- first of them.
-local function Figures(texts, found, ends)
+-- The figures of a line, each at its column's end, and smaller where it would reach into the one before, the first of them
+-- into the row's time (timed); the left end of the first of them.
+local function Figures(texts, found, ends, timed)
     local first, before = LAST, nil
     for _, key in ipairs(ORDER) do
         local right = ends[key]
-        local room = before and right and right - before - 5
+        local room = right and (before and right - before or timed and ROOM[key] - CLOCK)
+        room = room and room - 5
         local long = Look.Count(texts[key], right and found[key], "RIGHT", right, texts.middle, room, 10)
         if long > 0 then first = math.min(first, right - long) end
         before = right or before
@@ -249,14 +252,16 @@ local function Sums(its)
 end
 
 -- A day's line: how many games it had won and lost, its name, and at their columns' ends the sums of what its rows have;
--- where it gave no honor, the most being there, that it was so.
+-- where it gave no honor, the most being there, that it was so. Of a day with one row alone it is the name: the row says
+-- the rest right under it.
 local function PutDay(line, day, style, ends)
-    local middle, capped = DAY / 2, AtCap(day)
+    local one = #day.rows == 1
+    local middle, capped = DAY / 2, not one and AtCap(day)
     line.day, line.sums.middle = day, middle
-    local first = Figures(line.sums, Sums(day), ends)
+    local first = Figures(line.sums, one and ns.EMPTY or Sums(day), ends)
     line.cap:SetShown(capped and ends.honor ~= nil)
     if capped and ends.honor then Look.Say(line.cap, W.AT_CAP, "RIGHT", ends.honor, middle) end
-    line.record.Put(day.won, day.lost, "LEFT", 0, middle)
+    line.record.Put(one and 0 or day.won, one and 0 or day.lost, "LEFT", 0, middle)
     Look.Say(line.name, day.name, "LEFT", style.day, middle, first - 10 - style.day, 11)
 end
 
@@ -302,15 +307,16 @@ local function PutRow(line, row, style, ends, from, lit, capped, dated)
         damage = its.damage, honor = not full and (whole and row.honor or Some(row.honor)) or nil, points = Some(row.points),
         rep = Some(row.rep) }
     line.figures.middle = middle
-    local first = math.min(from, Figures(line.figures, found, ends))
+    local timed = row.entry ~= nil and not row.on
+    local first = math.min(from, Figures(line.figures, found, ends, timed))
     line.cap:SetShown(full and not capped)
     if full and not capped then Look.Say(line.cap, W.AT_CAP, "RIGHT", ends.honor, middle) end
 
-    line.clock:SetShown(row.entry ~= nil and not row.on)
-    if line.clock:IsShown() then
+    line.clock:SetShown(timed)
+    if timed then
         local at = dated and Totals.DateShort(its.day) or Totals.Clock(row.at)
         if its.late and not dated then at = W.BEFORE_TIME:format(at) end
-        first = from - Look.Say(line.clock, at, "RIGHT", from, middle)
+        first = from + CLOCK - Look.Say(line.clock, at, "RIGHT", from + CLOCK, middle)
     end
     line.place:SetShown(duel)
     if duel then
@@ -425,14 +431,21 @@ function ns.List(page, Pick)
     -- What all of its days have together, under the heads: their games won and lost, since when, and the sums.
     local function PutSum(days)
         local sum = Totals.Sum(days)
-        -- All in one size: as large as the longest of them can be in its column.
-        local size = Look.PLAIN
+        -- All in one size: as large as the longest of them can be in its column; the first may reach out of its own to the
+        -- left, where the rows have their time.
+        local size, begin = Look.PLAIN, from
         for turn = 1, 2 do
+            local first = true
             for _, key in ipairs(ORDER) do
                 local text, figure = list.sums[key], ends[key] and (sum[key] or 0) > 0 and sum[key] or nil
                 text.size = turn == 1 and Look.PLAIN or size
-                local _, _, small = Look.Count(text, figure, "RIGHT", Look.LEFT + (ends[key] or 0), SUM, ROOM[key] - 6, 10)
+                local long, _, small = Look.Count(text, figure, "RIGHT", Look.LEFT + (ends[key] or 0), SUM,
+                    ROOM[key] - 6 + (first and FREE or 0), 10)
                 size = math.min(size, small or size)
+                if ends[key] then
+                    if first then begin = math.min(from, ends[key] - long) end
+                    first = false
+                end
             end
         end
         -- What stands beside the record begins where the days' names do, unless that is too long.
@@ -442,7 +455,7 @@ function ns.List(page, Pick)
         list.since:SetShown(sum.many > 0)
         if sum.many > 0 then
             Look.Say(list.since, W.SINCE:format(Totals.DateShort(ns.Game.DayOf(ns.char.since or ns.Game.Time()))), "LEFT",
-                list.begins, SUM, from - at - 10, 11)
+                list.begins, SUM, begin - at - 10, 11)
         end
     end
 
@@ -470,11 +483,12 @@ function ns.List(page, Pick)
             end
         else
             for i, day in ipairs(days) do
+                local capped = #day.rows > 1 and AtCap(day)
                 height = height + (i > 1 and APART or 0)
                 items[#items + 1] = { at = height, high = DAY, day = day }
                 height = height + DAY
                 for _, row in ipairs(day.rows) do
-                    items[#items + 1] = { at = height, high = ROW, row = row, capped = AtCap(day) }
+                    items[#items + 1] = { at = height, high = ROW, row = row, capped = capped }
                     height = height + ROW
                 end
             end
@@ -484,7 +498,7 @@ function ns.List(page, Pick)
             head:SetShown(right ~= nil)
             head.over:SetShown(right ~= nil)
             if right then
-                local long = Look.Say(head, W.HEADS[key], "RIGHT", Look.LEFT + right, HEAD)
+                local long = Look.Say(head, W.HEADS[key], "RIGHT", Look.LEFT + right, HEAD, ROOM[key] - 6, 9)
                 head.over.Put(Look.LEFT + right - long - 5, HEAD - 10, long + 10, 30)
                 head.over.Light(head.over:IsMouseOver())
             end

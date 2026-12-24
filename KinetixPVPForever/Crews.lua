@@ -9,19 +9,23 @@ local _, ns = ...
 -- The same rows for dungeons and raids (group.pve, Seek.lua): there one begins with what he plays, or with the ring of his
 -- class, in place of his rank, and has his item level under his name; and what a group still needs stands under what it is
 -- for.
+-- Who is up for nothing has a row of one line, with a lower button: so has whoever is at the same quest as he (Quests.lua).
 
 local Crews = {}
 ns.Crews = Crews
 local W, Game, Look, Art, Share, Queue, Totals = ns.W, ns.Game, ns.Look, ns.Art, ns.Share, ns.Queue, ns.Totals
 local Mates, Fights, Roles, Dungeons = ns.Mates, ns.Fights, ns.Roles, ns.Dungeons
 
-Crews.HIGH = 42                                     -- how high a row is
+Crews.HIGH, Crews.LOW = 42, 28                      -- how high a row is, and one of one line
 Crews.BUTTON = 98                                   -- how wide a row's button is, whatever it says; the alert's too
 local WIDE = Look.RIGHT - Look.LEFT                 -- how wide a row is
 -- The emblem's middle and half its size, where the number of the rank ends, the name begins, and what it is for; the room at
 -- the row's end.
 local EMBLEM, SIZE, NUMBER, NAME, WHAT, PAD = 20, 14, 52, 60, 226, 6
 local ONE, TWO = 14, 30                             -- the middles of its two lines
+-- Of a row of one line: half the emblem's size, and the most half a role's; where the words begin who he is, and where he
+-- is: "In Western Plaguelands" is to stand there whole, and before it no more than his class or his item level.
+local SMALLER, SIGN, WHO, WHERE = 11, 9, 214, 295
 -- Of so many roles in place of the emblem and the number: the middle of each, and half its size.
 local SIGNS = { { 12, 30 }, { 11, 18, 42 }, { 8, 13, 30, 47 } }
 local RING = 14                                     -- half the size of the ring of his class there
@@ -88,26 +92,49 @@ local function Here(name, key)
     return here and here.won + here.lost > 0 and here or nil
 end
 
+-- How many they are, "Group of 3", "Raid of 12"; nil for one alone.
+local function Size(many) return many > 1 and (many > 5 and W.RAID_OF or W.GROUP_OF):format(many) or nil end
 -- So many of those there is room for, or how many they are; nil for one alone where that is not known.
 local function Many(group)
-    local holds, many = Queue.Holds(group.fields), group.many
-    return holds and W.OF:format(many, holds) or many > 1 and (many > 5 and W.RAID_OF or W.GROUP_OF):format(many) or nil
+    local holds = Queue.Holds(group.fields)
+    return holds and W.OF:format(group.many, holds) or Size(group.many)
 end
 
--- What a group that is up for nothing in this half of the window is up for in the other, and how it stands with that.
-local function Else(group)
+-- How a group stands with something: "Queued 4 min", "Looking for more".
+local function Stands(state, at, many)
+    return state == "queue" and W.QUEUED_SO:format(Minutes(at)) or W.LOOKING[many > 1 and 2 or 1]
+end
+
+-- What a group that is up for nothing in this half of the window is up for in the other, and how it stands with that; short:
+-- one is named in short too.
+local function Else(group, short)
     local up, state = ns.Aims.Other(group)
     if not up then return nil end
-    local _, names = Queue.Brief(up)
-    local how, holds = state == "queue" and W.QUEUED_SO:format(Minutes(up[1].at)) or W.LOOKING[group.many > 1 and 2 or 1],
-        Queue.Holds(up)
+    local _, names = Queue.Brief(up, short)
+    local how, holds = Stands(state, up[1].at, group.many), Queue.Holds(up)
     return names, group.many > 1 and holds and W.AT_CLOCK:format(how, W.OF:format(group.many, holds)) or how
+end
+
+-- One, or who leads some: "Grimtusk Ironjaw", "Velka Stormhoof +2".
+function Crews.Led(group)
+    return group.many > 1 and group.leader .. " " .. W.PLUS:format(group.many - 1) or group.leader
+end
+-- Of some groups those up for one thing, as a tooltip lists them: who, and how he stands with it. As many as there are is
+-- the number on its painting on the Summary, in both halves of the window.
+function Crews.Up(groups, key)
+    local lines = {}
+    for _, group in ipairs(groups) do
+        for _, its in ipairs(group.fields) do
+            if its.key == key then lines[#lines + 1] = { Crews.Led(group), Stands(group.state, its.at, group.many) } end
+        end
+    end
+    return lines
 end
 
 -- The same as What of a group for dungeons and raids: whom it still needs; what one alone plays stands before his name.
 local function WhatRun(group, key)
     local many = group.many
-    local count = many > 5 and W.RAID_OF:format(many) or many > 1 and W.GROUP_OF:format(many) or W.ONLINE
+    local count = Size(many) or W.ONLINE
     if group.state == "online" then
         local with = Here(group.leader, key)
         if with and with.won > 0 then
@@ -137,7 +164,7 @@ local function What(group, key)
     if group.state == "asks" then return W.ASKS_IN, nil, Look.BRIGHT end
     if group.pve then return WhatRun(group, key) end
     if call then return W.HELP_IN:format(Game.MapName(call.map) or W.WORLD), W.HELP_AT:format(Percent(call)), Look.BRIGHT end
-    local count = many > 5 and W.RAID_OF:format(many) or many > 1 and W.GROUP_OF:format(many) or W.ONLINE
+    local count = Size(many) or W.ONLINE
     local world, with = key == Game.WORLD, group.state == "online" and Here(group.leader, key)
     if with then
         return W.HERE_WITH_YOU:format(Look.Scored(with.won, with.lost)), count, Look.CREAM, many == 1 and Look.GREEN or nil
@@ -155,7 +182,7 @@ local function What(group, key)
     for _, its in ipairs(group.fields) do
         if its.key == key then first = its end
     end
-    local state = group.state == "queue" and W.QUEUED_SO:format(Minutes(first.at)) or W.LOOKING[many > 1 and 2 or 1]
+    local state = Stands(group.state, first.at, many)
     local room = Many(group)
     if key then return state, room, Look.CREAM end
     local _, names = Queue.Brief(group.fields)
@@ -283,19 +310,20 @@ function Crews.Row(content, Click)
     return row
 end
 
--- One's rank at the row's beginning: its emblem and its number.
-local function PutRank(row, rank)
+-- One's rank at the row's beginning, in its middle y: its emblem, half its size, and its number.
+local function PutRank(row, rank, y, size)
     rank = rank or 0
     for i = 2, #row.signs do row.signs[i]:Hide() end
     row.emblem:Show()
     Look.Cut(row.emblem, Art.Emblem(rank))
-    Look.Around(row.emblem, EMBLEM, Crews.HIGH / 2, SIZE)
+    Look.Around(row.emblem, EMBLEM, y, size)
     row.number:SetShown(rank > 0)
-    if rank > 0 then Look.Say(row.number, tostring(rank), "RIGHT", NUMBER, Crews.HIGH / 2) end
+    if rank > 0 then Look.Say(row.number, tostring(rank), "RIGHT", NUMBER, y) end
 end
 
--- What one plays there instead: a sign for each; the ring of his class where that is not known.
-function Crews.Signs(row, roles, class, y)
+-- What one plays there instead: a sign for each; the ring of his class where that is not known. most: no sign is larger, by
+-- half its size, and the ring then as an emblem in such a row.
+function Crews.Signs(row, roles, class, y, most)
     local many = #roles
     row.number:Hide()
     row.emblem:SetShown(many > 0 or class ~= nil)
@@ -303,7 +331,7 @@ function Crews.Signs(row, roles, class, y)
         if i <= many then
             row.signs[i] = row.signs[i] or Look.Picture(row, nil, "ARTWORK", 0)
             Look.Cut(row.signs[i], Roles.ART[roles:sub(i, i)])
-            Look.Around(row.signs[i], SIGNS[many][i + 1], y, SIGNS[many][1])
+            Look.Around(row.signs[i], SIGNS[many][i + 1], y, math.min(SIGNS[many][1], most or math.huge))
             row.signs[i]:Show()
         elseif i > 1 then
             row.signs[i]:Hide()
@@ -311,7 +339,7 @@ function Crews.Signs(row, roles, class, y)
     end
     if many == 0 and class then
         Look.Cut(row.emblem, Art.Class(class))
-        Look.Around(row.emblem, SIGNS[1][2], y, RING)
+        Look.Around(row.emblem, SIGNS[1][2], y, most and SMALLER or RING)
     end
 end
 
@@ -337,14 +365,19 @@ local function Two(one, two, words, under, x, wide)
     if under then Look.Say(two, under, "LEFT", x, TWO, wide, 10) end
 end
 
--- Those inside one battleground: the highest of them by his emblem, all by their first names; one alone by his whole name.
-local function PutInside(row, its, key)
-    local best, words = its.names[1], Crews.Firsts(its.names)
+-- Of those inside one battleground: the highest rank there is among them, and their first names, of one alone the whole
+-- name, each in the color of the class.
+local function Inside(its)
+    local best, words = 0, Crews.Firsts(its.names)
     for i, name in ipairs(its.names) do
-        if (Its(name).rank or 0) > (Its(best).rank or 0) then best = name end
+        best = math.max(best, Its(name).rank or 0)
         words[i] = Crews.Colored(#its.names == 1 and name or words[i], Its(name))
     end
-    PutRank(row, Its(best).rank)
+    return best, words
+end
+local function PutInside(row, its, key)
+    local best, words = Inside(its)
+    PutRank(row, best, Crews.HIGH / 2, SIZE)
     Look.Tone(row.name, Look.CREAM)
     Crews.Some(row.name, words, NAME, Crews.HIGH / 2, WHAT - NAME - APART, Look.SMALL)
     row.with:Hide()
@@ -362,7 +395,7 @@ local function PutGroup(row, group, mine, key)
     if group.pve then
         Crews.Signs(row, group.many == 1 and (group.roles or Pve(group.leader).plays) or "", its.class, Crews.HIGH / 2)
     else
-        PutRank(row, its.rank)
+        PutRank(row, its.rank, Crews.HIGH / 2, SIZE)
     end
     local others = {}
     for i = 2, #group.names do others[#others + 1] = group.names[i] end
@@ -398,6 +431,7 @@ function Crews.Put(row, its, mine, lit, faint, key)
     row.its, row.mine = its, mine
     row:SetSize(WIDE, Crews.HIGH)
     row.Ground(WIDE, Crews.HIGH, lit, faint, 0.16)
+    row.what:Show()
     if its.leader then PutGroup(row, its, mine, key) else PutInside(row, its, key) end
     row:Show()
 end
@@ -438,6 +472,92 @@ function Crews.For(key, mine)
     return list
 end
 
+------------------------------------------------------------------ a row of one line
+
+-- One by himself, or who leads some, by his name: his rank, or in dungeons and raids what he plays or the ring of his class;
+-- and in a word or two who he is.
+local function PutOne(row, name, pve, plays, who)
+    local its, y = Its(name), Crews.LOW / 2
+    if pve then Crews.Signs(row, plays, its.class, y, SIGN) else PutRank(row, its.rank, y, SMALLER) end
+    Look.Say(row.name, name, "LEFT", NAME, y, WHO - NAME - APART, 10)
+    Look.Tone(row.name, Share.Tone(its))
+    row.with:SetShown(who ~= nil)
+    if who then Look.Say(row.with, who, "LEFT", WHO, y, WHERE - WHO - 6, 10) end
+end
+
+-- Of one in the guild his class; of one who may run no addon there may be nothing.
+local function Class(its) return its.class and Share.Who({ class = its.class }) or nil end
+
+-- Its button, for a group he can be got together with. Where the room left of that ends.
+local function PutLow(row, group, mine)
+    local way, pressed = Queue.Way(group, mine), Queue.Pressed(group.leader)
+    row.chip:SetShown((way or pressed) ~= nil)
+    if not row.chip:IsShown() then return WIDE - PAD end
+    row.chip.Low(pressed and W.PRESSED[pressed] or W.WAYS_IN[way], WIDE - PAD, Crews.LOW / 2)
+    Look.Dim(row.chip, pressed ~= nil)
+    return WIDE - PAD - Look.NARROW - 8
+end
+
+local function Lay(row, its, mine, lit, faint)
+    row.its, row.mine, row.call = its, mine, nil
+    row:SetSize(WIDE, Crews.LOW)
+    row.Ground(WIDE, Crews.LOW, lit, faint, 0.16)
+    row.what:Hide()
+end
+
+-- What a row of one line shows: one or a group that is up for nothing in this half of the window, with where they are, or
+-- what they are up for in the other half; or those inside a battleground, and for how long. The rest as Put.
+function Crews.Low(row, its, mine, lit, faint)
+    local y = Crews.LOW / 2
+    local up, where
+    Lay(row, its, mine, lit, faint)
+    if its.leader then
+        local one, pve = Its(its.leader), its.pve and Pve(its.leader)
+        local who
+        if its.many > 1 then
+            who = Size(its.many)
+        elseif pve then
+            -- The color of his name tells his class: beside his item level there is no room for that.
+            local level = one.level or its.level
+            who = (pve.level or 0) > 0 and W.ITEM_LEVEL_LOW:format(pve.level)
+                or level and level < 60 and W.LEVEL_LOW:format(level) or Class(one)
+        else
+            who = Class(one)
+        end
+        PutOne(row, its.leader, pve, pve and its.many == 1 and (its.roles or pve.plays) or "", who)
+        up = Else(its, true)
+        where = up and W.UP_FOR:format(up[1]) .. (up[2] and " " .. W.PLUS:format(#up - 1) or "") or ns.Aims.Of(its, there)
+    else
+        local best, words = Inside(its)
+        PutRank(row, best, y, SMALLER)
+        Look.Tone(row.name, Look.CREAM)
+        Crews.Some(row.name, words, NAME, y, WHERE - NAME - APART, Look.SMALL)
+        row.with:Hide()
+        where = W.IN_FIELD:format(Totals.Short(Game.FieldName(its.key) or "", its.key))
+        if its.at then where = W.AT_CLOCK:format(where, Minutes(its.at)) end
+    end
+    local right = its.leader and PutLow(row, its, mine) or WIDE - PAD
+    if not its.leader then row.chip:Hide() end
+    row.how:SetShown(where ~= nil)
+    if where then Look.Say(row.how, where, "LEFT", WHERE, y, right - WHERE, 10) end
+    Look.Tone(row.how, Look.PALE)
+    row:Show()
+end
+
+-- The same of one who is at the same quest as the player: one: { its: { name, have, need }, group: what he can be got
+-- together by, nil where he can not }: how far he is with it stands in the place where the others are.
+function Crews.At(row, one, mine, faint)
+    local name = one.its.name
+    local its = Its(name)
+    Lay(row, one.group or { leader = name, names = { name }, many = 1, fields = {}, state = "online" }, mine, false, faint)
+    PutOne(row, name, nil, nil, Class(its))
+    if one.group then PutLow(row, one.group, mine) else row.chip:Hide() end
+    row.how:Show()
+    Look.Say(row.how, W.OF:format(ns.Thousands(one.its.have), ns.Thousands(one.its.need)), "LEFT", WHERE, Crews.LOW / 2)
+    Look.Tone(row.how, Look.CREAM)
+    row:Show()
+end
+
 ------------------------------------------------------------------ a list of them
 
 -- A button that says he is up for something, lit while he does. Put(key, right, y, mine): for what, and its right end;
@@ -462,7 +582,7 @@ end
 -- Such rows on a page under a heading, with a button at that one's right end; none: what stands there while there are
 -- none; Press, Tip: the button's; Click(its): what a click on a row does. Put(list, mine, y, foot, its): y: the middle of
 -- the heading; foot: how far down they may reach, more of them scroll; its: key, the battleground whose page it is,
--- words: the button's, nil for none, lit, dim: how it looks. How far down it reaches.
+-- words: the button's, nil for none. How far down it reaches.
 local BEGINS, EMPTY = 18, 46
 function Crews.List(parent, title, none, Press, Tip, Click)
     local crews, list, mine, key = { rows = {} }, ns.EMPTY, nil, nil
@@ -486,10 +606,7 @@ function Crews.List(parent, title, none, Press, Tip, Click)
         list, mine, key = some, him, its.key
         Look.Say(crews.head, title, "LEFT", Look.LEFT, y)
         crews.chip:SetShown(its.words ~= nil)
-        if its.words then
-            crews.chip.Put(its.words, "RIGHT", Look.RIGHT, y, { lit = its.lit, least = Crews.BUTTON, pad = 10 })
-            Look.Dim(crews.chip, its.dim == true)
-        end
+        if its.words then crews.chip.Put(its.words, "RIGHT", Look.RIGHT, y, { least = Crews.BUTTON, pad = 10 }) end
         crews.none:SetShown(list[1] == nil)
         if not list[1] then Look.Say(crews.none, none, "LEFT", Look.LEFT, y + BEGINS + 14) end
         crews.high = math.min(#list * Crews.HIGH, foot - y - BEGINS)

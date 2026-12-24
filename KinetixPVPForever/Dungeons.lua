@@ -276,6 +276,11 @@ function Dungeons.Named(name)
     end
     return name ~= "" and places[name] or nil
 end
+-- What such a place is called in a row: short, where it is one alone; every other place by its name.
+function Dungeons.Brief(name)
+    local list = Dungeons.Named(name)
+    return list and not list[2] and Dungeons.Name(list[1].key, true) or name
+end
 
 ------------------------------------------------------------------ their bosses
 

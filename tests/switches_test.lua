@@ -630,6 +630,19 @@ do
     same(Beside() .. " " .. Number(), "1 none", "not on the button")
     Turn("count", true)
     same(Beside() .. " " .. Number(), "1 1", "both again")
+    -- And how many are up for each battleground, on its picture in the Summary.
+    local function Up()
+        local words = {}
+        for _, row in ipairs(ns.Summary.Parts().rows) do
+            if row.shown and row.many.shown then words[#words + 1] = row.its.short .. " " .. row.many.many.text end
+        end
+        return table.concat(words, ", ")
+    end
+    same(Up(), "Warsong 1", "on Warsong's picture")
+    Turn("numbers", false)
+    same(Up() .. " " .. Beside(), " 1", "not there, in the menu all the same")
+    Turn("numbers", true)
+    same(Up(), "Warsong 1", "there again")
     Turn("button", false)
     same(odoba.env.KinetixPVPForeverMinimapButton.shown, false, "no button")
     Turn("button", true)

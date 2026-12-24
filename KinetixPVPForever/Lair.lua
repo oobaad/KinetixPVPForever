@@ -2,13 +2,13 @@ local _, ns = ...
 
 -- A dungeon's or raid's own page (Field.lua): what there is to kill, what that has for him, and with whom. On the stage he
 -- stands in it; under him are its name, how often he has cleared it, how those it matters to think of him, or how many of a
--- raid's bosses are dead this week and until when; his times, his gold, his deaths, and whom it is for; and what lets him in
--- or further in (Keys.lua), with how far he is with it, which a click opens on the page Attunements. At the right is
--- a line for each boss: how often he has killed it, how many fights with it were lost, and what it has for his class and
--- role, lit where that is better than what he wears; a mark before its name is lit where it is dead, this week or in the
--- run he is in. Whoever else has something there for him stands under them. A click on a piece puts it on him, and off
--- again. At the foot is who of his guild, communities and friends is up for it now, and whom of those online he has been in
--- there with.
+-- raid's bosses are dead this week and until when; and his times, his gold and his deaths, or, as long as he was never in
+-- there, whom it is for. Beside those is what lets him in or further in (Keys.lua), with how far he is with it, which a
+-- click opens on the page Attunements. At the right is a line for each boss: how often he has killed it, how many fights
+-- with it were lost, and what it has for his class and role, lit where that is better than what he wears; a mark before its
+-- name is lit where it is dead, this week or in the run he is in. Whoever else has something there for him stands under
+-- them. A click on a piece puts it on him, and off again. At the foot is who of his guild, communities and friends is up for
+-- it now, and whom of those online he has been in there with.
 
 local Lair = {}
 ns.Lair = Lair
@@ -16,22 +16,24 @@ ns.Field.VIEWS.run = Lair
 local W, Game, Look, Art, Totals = ns.W, ns.Game, ns.Look, ns.Art, ns.Totals
 local Dungeons, Count, Locks, Runs, Keys = ns.Dungeons, ns.Count, ns.Locks, ns.Runs, ns.Keys
 local Paths, Goods, Kit, Crews, Queue = ns.Paths, ns.Goods, ns.Kit, ns.Crews, ns.Queue
+local Field = ns.Field
 
 -- On the stage: the middles of the name and of the line under it; what stands at that one's right: its left and its right
--- end, the middle of its words; and the middle of the first line of figures, from line to line, so many to one, and more
--- where there would be a third line.
-local NAME, LINE = 382, 418
-local STANDS, FAR, BAR = 262, 462, 417
-local CELLS, DOWN, EACH, LINES = 474, 46, 4, 2
-local THING = 22                                    -- the picture's size of the thing that lets him in, under the figures
-local WIDE = Look.END - Look.SIDE + 4
+-- end, the middle of its words; and the middle of the first line of figures, from line to line, so many to one.
+local NAME, LINE = Field.NAME, Field.LINE
+local STANDS, FAR, BAR = 262, Look.END, LINE - 2
+local CELLS, DOWN, EACH = Field.CELLS, Field.DOWN, Field.EACH
+-- What lets him in has the room of two figures: its picture's size, how far over their middle that begins, and from there to
+-- the line under its name. In the minimal view it has a line under them: its picture's size there.
+local PASS, OVER, UNDER, THING = 30, 8, 17, 22
+local WIDE = Look.END - Look.SIDE
 -- At the right: the middle of the heading, the first line's top, how high one is; where a line's mark stands, and where its
 -- name begins with one and without; the right ends of the two figures, and where the pieces begin: their size, from one to
--- the next at the most. How far a turn of the wheel goes; from the foot of the lines to the next heading.
-local TITLE, TOP, HIGH = 124, 142, 28
+-- the next at the most. How far a turn of the wheel goes; how high the words are that nobody is up for it.
+local TITLE, TOP, HIGH = Field.TITLE, Field.TOP, 25
 local MARK, NAMED, BARE, PIP = 12, 26, 8, 9
 local KILLS, LOST, PIECES, SIZE, STEP = 284, 336, 358, 20, 25
-local WHEEL, NEXT, ONES, NONE = 84, 28, 18, 28
+local WHEEL, NONE = 3 * HIGH, 28
 local ROOM = Look.RIGHT - Look.LEFT
 local DONE, OPEN = { 1, 0.6, 0.24 }, { 1, 1, 1 }
 local HEADS = { kills = KILLS, lost = LOST, pieces = PIECES }
@@ -80,7 +82,8 @@ local function DrawStands()
     standing.Put(STANDS - 4, BAR - 12, FAR - STANDS + 8, 34)
 end
 
--- His times and all else there is to count, and whom it is for.
+-- His times and all else there is to count, in two lines at the most, or whom it is for. Where the thing goes that lets him
+-- in: the middle of that line, and its left where it is beside figures.
 local function DrawFacts()
     local sum, list = Count.Of(its_.key), {}
     local function Add(figure, words, Tell, Click)
@@ -117,9 +120,10 @@ local function DrawFacts()
             end)
         end
     end
+    local key = pass.sum ~= nil
     if sum then
-        -- Where he has cleared it each time that is what stands over it already.
-        if sum.runs > sum.cleared then
+        -- Where he has cleared it each time that is what stands over it already; and there is room for two beside the thing.
+        if sum.runs > sum.cleared and not (key and sum.tries > 0 and sum.deaths > 0) then
             Add(sum.runs, W.RUNS, function() return { W.RUNS, W.SINCE:format(Totals.Date(ns.char.runs[1].day)) } end)
         end
         if sum.tries > 0 then Add(sum.tries, W.WIPES, function() return W.BOSS_HEAD_TIPS.lost end) end
@@ -127,17 +131,24 @@ local function DrawFacts()
             Add(sum.deaths, W.CAREER.deaths, function() return { W.CAREER.deaths,
                 W.IN_FIELD:format(Dungeons.Name(its_.key)) } end)
         end
-        Add(Totals.DateShort(Game.DayOf(sum.last)), W.LAST_IN, function() return { W.LAST_IN, Totals.On(sum.last) } end)
+        if not key then
+            Add(Totals.DateShort(Game.DayOf(sum.last)), W.LAST_IN, function()
+                return { W.LAST_IN, Totals.On(sum.last) }
+            end)
+        end
+    else
+        local levels, figure = Dungeons.Levels(its_)
+        Add(figure, levels)
+        if its_.many ~= Dungeons.PARTY then Add(its_.many, W.PLAYERS) end
     end
-    local levels, figure = Dungeons.Levels(its_)
-    Add(figure, levels)
-    if its_.many ~= Dungeons.PARTY then Add(its_.many, W.PLAYERS) end
-    local each = math.max(EACH, math.ceil(#list / LINES))
-    local foot = facts.Put(list, Look.SIDE, CELLS, { each = each, wide = WIDE / each, high = DOWN, rows = true })
-    return ns.Minimal() and foot + THING or CELLS + math.ceil(#list / each) * DOWN
+    local foot = facts.Put(list, Look.SIDE, CELLS, { each = EACH, wide = WIDE / EACH, high = DOWN, rows = true })
+    if ns.Minimal() then return foot + THING end
+    local at = #list
+    if at % EACH > EACH - 2 then at = at + EACH - at % EACH end
+    return CELLS + math.floor(at / EACH) * DOWN, Look.SIDE + at % EACH * WIDE / EACH
 end
 
--- What lets him in, or further in: its picture, its name, and how far he is with it.
+-- What lets him in, or further in: its picture, its name, and how far he is with it: as two figures, or in one line.
 local function MakeKey()
     pass = Look.Over(view, function()
         local sum = pass.sum
@@ -150,22 +161,30 @@ local function MakeKey()
     pass.icon = Look.Picture(view, nil, "ARTWORK")
     pass.name, pass.far = Look.Write(view, Look.PLAIN, Look.CREAM), Look.Write(view, Look.PLAIN, Look.CREAM)
 end
-local function DrawKey(y)
-    local sum = Keys.For(its_.key)
-    pass.sum = sum
-    local item = sum and sum.its.item
-    for _, piece in ipairs({ pass, pass.icon, pass.name, pass.far }) do piece:SetShown(item ~= nil) end
-    if not item then return end
-    local words, good = Keys.Far(sum)
+local function DrawKey(y, x)
+    local sum = pass.sum
+    for _, piece in ipairs({ pass, pass.icon, pass.name, pass.far }) do piece:SetShown(sum ~= nil) end
+    if not sum then return end
+    local item, words, good = sum.its.item, Keys.Far(sum)
+    local called = Kit.ItemName(item) or ""
+    words = words or W.ONE_STEP
     Look.Icon(pass.icon, Kit.ItemIcon(item) or Look.UNKNOWN)
-    Look.Place(pass.icon, Look.SIDE, y - THING / 2, THING, THING)
     pass.icon:SetDesaturation(sum.had and 0 or 1)
-    local x = Look.SIDE + THING + 8
-    local long = Look.Say(pass.name, Kit.ItemName(item) or "", "LEFT", x, y, 200, 11)
     Look.Tone(pass.name, ns.Tone(item))
-    long = long + 10 + Look.Say(pass.far, words or W.ONE_STEP, "LEFT", x + long + 10, y)
-    Look.Tone(pass.far, good and Look.GREEN or Look.PALE)
-    pass.Put(Look.SIDE - 4, y - 14, x - Look.SIDE + long + 8, 28)
+    Look.Tone(pass.far, good and Look.GREEN or Look.COLD)
+    pass.far.size = x and Look.SMALL or Look.PLAIN
+    if x then
+        local from = x + PASS + 7
+        Look.Place(pass.icon, x, y - OVER, PASS, PASS)
+        local long = Look.Say(pass.name, called, "LEFT", from, y, Look.END - from, 11)
+        long = math.max(long, (Look.Say(pass.far, words, "LEFT", from, y + UNDER)))
+        return pass.Put(x - 4, y - OVER - 4, from - x + long + 8, PASS + 8)
+    end
+    local from = Look.SIDE + THING + 8
+    Look.Place(pass.icon, Look.SIDE, y - THING / 2, THING, THING)
+    local long = Look.Say(pass.name, called, "LEFT", from, y, 200, 11) + 10
+    long = long + Look.Say(pass.far, words, "LEFT", from + long, y)
+    pass.Put(Look.SIDE - 4, y - 14, from - Look.SIDE + long + 8, 28)
 end
 
 local function DrawStage()
@@ -178,6 +197,8 @@ local function DrawStage()
     over.whole = whole
     over.Put(Look.SIDE, NAME - 20, math.max(long, at), LINE - NAME + 34)
     DrawStands()
+    local key = Keys.For(its_.key)
+    pass.sum = key and key.its.item and key or nil
     DrawKey(DrawFacts())
 end
 
@@ -414,18 +435,18 @@ function Lair.Draw(its, right)
     DrawHeads()
     -- As many lines as there is room for over those who are up for it: two of these at the least, or that there is none.
     local up = Crews.For(its.key, mine)
-    local least = up[1] and ONES + math.min(2, #up) * Crews.HIGH or ONES + NONE
-    pane.high = math.min(#lines * HIGH, math.floor((Look.FOOT - least - NEXT - TOP) / HIGH) * HIGH)
+    local least = Field.BEGINS + (up[1] and math.min(2, #up) * Crews.HIGH or NONE)
+    pane.high = math.min(#lines * HIGH, math.floor((Look.FOOT - least - Field.NEXT - TOP) / HIGH) * HIGH)
     pane.Put(TOP, pane.high)
     pane.Set(#lines * HIGH)
-    crews.Put(up, mine, TOP + pane.high + NEXT, Look.FOOT, { key = its.key,
+    crews.Put(up, mine, TOP + pane.high + Field.NEXT, Look.FOOT, { key = its.key,
         words = Queue.CanSay(true) and W.TELL or nil })
 end
 
 function Lair.Stage()
     local wear, empty = fitting.Wear()
-    return { place = its_ and its_.key or ns.Field.Picked(), x = 234, y = 338, high = 241, wear = wear, empty = empty,
-        top = NAME }
+    return { place = its_ and its_.key or Field.Picked(), x = 234, y = Field.STAND, high = Field.TALL, wear = wear,
+        empty = empty, top = NAME }
 end
 function Lair.Off()
     fitting.Clear()
@@ -433,8 +454,7 @@ function Lair.Off()
 end
 
 function Lair.Parts()
-    return { view = view, name = name, many = many, clears = clears, word = word, far = far, back = back, pass = pass,
-        fill = fill,
-        over = over, standing = standing, facts = facts, title = title, heads = heads, pane = pane, rows = rows,
-        pieces = pieces, looks = looks.chip, crews = crews, fitting = fitting }
+    return { view = view, name = name, many = many, clears = clears, word = word, far = far, back = back, fill = fill,
+        pass = pass, over = over, standing = standing, facts = facts, title = title, heads = heads, pane = pane,
+        rows = rows, pieces = pieces, looks = looks.chip, crews = crews, fitting = fitting }
 end

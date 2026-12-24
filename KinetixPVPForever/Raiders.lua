@@ -12,7 +12,7 @@ local W, Look, Art, Share = ns.W, ns.Look, ns.Art, ns.Share
 local Dungeons, Delve, Keys, Roles, Totals, Band = ns.Dungeons, ns.Delve, ns.Keys, ns.Roles, ns.Totals, ns.Band
 
 -- On the stage: the raids' figures; as wide as for so many of them at the least, and no more than so many.
-local LEFT, CELLS, LINE, FEW, MOST = 152, 543, 23, 3, 4
+local LEFT, CELLS, LINE, FEW, MOST = 152, 551, 23, 3, 4
 local TOP = 60                                      -- the highest level: it is worth no word
 
 -- What People.lua asks for of both halves: the columns, where each ends, their words, and the one the list goes by first.
@@ -66,9 +66,8 @@ end
 
 -- The dungeon he is in, by the zone the game's lists have of him; the whole map's name where several share it; nil: none.
 function Raiders.Inside(one, there)
-    local place = Dungeons.Named((there[one.name] or ns.EMPTY).area or "")
-    if not place then return nil end
-    return place[2] and Dungeons.MapName(place[1].map) or Dungeons.Name(place[1].key, true)
+    local area = (there[one.name] or ns.EMPTY).area or ""
+    return Dungeons.Named(area) and Dungeons.Brief(area) or nil
 end
 
 ------------------------------------------------------------------ his row

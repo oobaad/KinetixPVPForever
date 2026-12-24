@@ -18,7 +18,9 @@ Art.CHECK = "Interface\\Buttons\\UI-CheckBox-Check"
 Art.QUEST = "questnormal"                              -- the mark over one who has a quest
 Art.SORTED = "Interface\\Buttons\\UI-SortArrow"        -- the arrow the game's own lists have at the column they go by
 Art.BOX = "checkbox-minimal-c60"                       -- the box it stands in, as Forever's own options have it
-Art.GOLD = "Interface\\MoneyFrame\\UI-GoldIcon"
+-- The game's own coins, the largest first.
+local COIN = "Interface\\MoneyFrame\\UI-%sIcon"
+Art.COINS = { COIN:format("Gold"), COIN:format("Silver"), COIN:format("Copper") }
 Art.KILLS = Icon("INV_Misc_Bone_HumanSkull_02")
 Art.ARMOR = Icon("INV_Chest_Plate16")
 Art.HEALER = "UI-LFG-RoleIcon-Healer-Micro"            -- the sign the game's own lists have for who heals

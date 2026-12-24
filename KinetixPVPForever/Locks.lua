@@ -42,7 +42,6 @@ function Locks.Of(key)
         if its and lock.map == its.map and lock.reset > Game.Time() then return lock end
     end
 end
-function Locks.All() return list end
 
 -- Which of its bosses are dead for him this week, { [the boss's place in Dungeons.lua] = true }: by their names, and by
 -- their order where none of those is known, as in another tongue. nil where he is not saved to it.

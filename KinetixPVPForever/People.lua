@@ -32,8 +32,7 @@ local MARKED = { legend = true, legends = true }    -- these have the orange pla
 local X, Y, TALL = 239, 400, 287                    -- where one stands on the stage, and how high
 local CREST, WIDER, LIGHT = 262, 112, 190           -- the middle of a class's emblem there, half its size, and its light's
 local MAIN, OFF = 16, 17                            -- the places of what one holds
-local BESIDE = 76                                   -- where the buttons begin that get him hold of one, beside the squares
-local UNDER = 424                                   -- the middle of those in the minimal view, under the squares
+local UNDER = 427                                   -- the middle of the buttons that get him hold of one, under his feet
 
 local page, here, stage, pane, nobody, block, doll, crest, light, contact    -- here, stage: the rooms of the list, and of
                                                     -- what is on its stage
@@ -263,8 +262,17 @@ end
 local function DrawBlock(one)
     local sum = With(one)
     raids.Put(its_ == Raiders and one or nil, sum)
+    -- In how many challenges he has come to a Legendary step; under the pointer which.
+    local many = #ns.Feats.Legends(one.its, one.me)
+    local right = many > 0 and { words = W.LEGENDARY_MANY:format(many), tone = Look.LEGENDARY, Tell = function()
+        local lines = { W.LEGENDARY }
+        Raiders.Legends(one, lines)
+        return lines
+    end } or nil
     if its_ == Raiders then
-        return block.Put(Raiders.Block(one, reach.there, sum, function() return Tell(one) end))
+        local its = Raiders.Block(one, reach.there, sum, function() return Tell(one) end)
+        its.right = right
+        return block.Put(its)
     end
     local its = one.its
     local into, need = Share.Progress(its)
@@ -281,7 +289,7 @@ local function DrawBlock(one)
             Tell = function() return W.PEOPLE_TIPS[key] end }
     end
     block.Put({ rank = its.rank or 0, title = Title(its), name = one.name:match("^%S+") or one.name, tone = Share.Tone(its),
-        size = Look.BIG, share = rest and (into and into / need or 1) or nil, rest = rest,
+        size = Look.BIG, share = rest and (into and into / need or 1) or nil, rest = rest, right = right,
         figures = into and W.PART:format(ns.Thousands(into), ns.Thousands(need)) or nil, facts = facts, with = sum and {
             won = sum.won, lost = sum.lost, word = one.me and W.WITH_GUILD or W.WITH_HIM, Tell = function()
                 return { one.me and W.GUILD_GAMES or W.WITH_YOU, one.me and W.GUILD_GAMES_TIP or W.WITH_YOU_TIP,
@@ -303,8 +311,9 @@ local function DrawStage(one)
     DrawBlock(one)
     local known = one.me
     if one.me then contact.Hide() else
-        local bare = ns.Minimal()
-        contact.Put(one.name, reach, bare and Look.SIDE or BESIDE, bare and UNDER or Look.FIRST)
+        -- Under his feet, in the middle: how wide they are is known once they are written.
+        local long = contact.Put(one.name, reach, Look.SIDE, UNDER) - Look.SIDE
+        if not ns.Minimal() then contact.Put(one.name, reach, X - long / 2, UNDER) end
         shown.race, shown.sex, shown.class, shown.extra, known = ns.Figure.Of(one.name, its, reach.there)
     end
     shown.bare = not known

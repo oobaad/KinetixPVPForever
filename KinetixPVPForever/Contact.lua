@@ -2,13 +2,12 @@ local _, ns = ...
 
 -- What gets him hold of another player, as buttons side by side: to get together (Queue.Way), to write to him, and, of one
 -- who is in none of the game's lists, to have him among the friends, by which the game tells from then on when he is
--- online. On the pages Groups and Guild they are in the rows of single players, and on the stage over whoever stands there
--- alone. Of one who is not in the game, and of the player himself, there are none.
+-- online. On the stage they are with whoever stands there alone; in a list a player's row has one of them at its end. Of
+-- one who is not in the game, and of the player himself, there are none.
 
 local W, Look, Queue = ns.W, ns.Look, ns.Queue
 
-local ROWS = { 74, 80 }                             -- in rows under each other the second and the third begin so far on
-local PAD, APART = 10, 6                            -- the room at either side of a button's word; between two of them
+local PAD, APART = 10, 6                            -- the room at either side of a button's word; between two
 local FRIEND = "friends"                            -- what the game refuses then (ns.Attempt)
 local added = {}                                    -- those he has asked the game to add, in this session
 
@@ -29,8 +28,10 @@ end
 -- Whether there are any for him, as it stands with him now (Queue.Reach).
 function ns.CanReach(name, reach) return name ~= ns.Share.Me() and reach.Stands(name) ~= "away" end
 
--- Put(name, reach, x, y, rows, bare): from there on, their middle at that height; rows: as in rows under each other; bare:
--- without the first of them. How far to the right they reach; x where there are none.
+-- Put(name, reach, x, y, bare): from there on, their middle at that height; bare: without the first of them. How far to the
+-- right they reach; x where there are none.
+-- One(name, reach, right, y, beside): in a row of one line the one that gets them together, its right end there; beside:
+-- with the one for a whisper beside it: in a list in which nobody is picked to stand on the stage.
 function ns.Contact(parent)
     local contact = {}
     local name, reach
@@ -69,13 +70,13 @@ function ns.Contact(parent)
     function contact.Hide()
         for _, chip in ipairs({ join, write, friend }) do chip:Hide() end
     end
-    function contact.Put(who, with, x, y, rows, bare)
+    function contact.Put(who, with, x, y, bare)
         name, reach = who, with
         contact.Hide()
         if not ns.CanReach(name, reach) then return x end
         local at, right = x, x
-        local function Put(chip, words, dim, lit, least)
-            chip.Put(words, "LEFT", at, y, { pad = PAD, least = least, lit = lit })
+        local function Put(chip, words, dim, lit)
+            chip.Put(words, "LEFT", at, y, { pad = PAD, lit = lit })
             Look.Dim(chip, dim)
             right = at + chip.wide
             at = right + APART
@@ -83,15 +84,24 @@ function ns.Contact(parent)
         local group, way, how = Group()
         local pressed = group and Queue.Pressed(name)
         if not bare and (way or pressed) then
-            Put(join, pressed and W.PRESSED[pressed] or W.WAYS_IN[way], pressed ~= nil, how == "there" and not pressed,
-                rows and ROWS[1] - APART)
+            Put(join, pressed and W.PRESSED[pressed] or W.WAYS_IN[way], pressed ~= nil, how == "there" and not pressed)
         end
-        if rows then at = math.max(at, x + ROWS[1]) end
-        Put(write, W.WHISPER, false, false, rows and ROWS[2] - APART)
+        Put(write, W.WHISPER, false, false)
         if reach.Stands(name) == "stranger" then
             Put(friend, added[name] and W.FRIEND_ADDED or W.FRIEND, added[name] == true, false)
         end
         return right
+    end
+    function contact.One(who, with, right, y, beside)
+        name, reach = who, with
+        contact.Hide()
+        if not ns.CanReach(name, reach) then return end
+        local group, way, how = Group()
+        local pressed = group and Queue.Pressed(name)
+        if beside then write.Low(W.WHISPER, right - Look.NARROW - APART, y) end
+        if not (way or pressed) then return end
+        join.Low(pressed and W.PRESSED[pressed] or W.WAYS_IN[way], right, y, how == "there" and not pressed)
+        Look.Dim(join, pressed ~= nil)
     end
     contact.Hide()
     return contact

@@ -62,8 +62,7 @@ end
 -- feet there, of the top of his head, and how far right he is.
 local STAGE = { summary = { 234, 428, 316 }, mount = { 234, 428, 316 }, won = { 234, 370, 251 }, lost = { 234, 370, 267 },
     ranks = { 234, 400, 296 }, career = { 234, 400, 296 }, gear = { 239, 400, 287 }, macros = { 234, 380, 277 },
-    settings = { 234, 410, 300 }, groups = { 234, 370, 267 }, people = { 239, 400, 287 }, field = { 234, 338, 241 },
-    world = { 234, 370, 273 }, quest = { 234, 334, 237 } }
+    settings = { 234, 410, 300 }, groups = { 234, 370, 267 }, people = { 239, 400, 287 }, field = { 234, 368, 270 } }
 local function Floor(page)
     local x, y, high = table.unpack(STAGE[page])
     local foot = 597 - y - 0.057 * high
@@ -550,10 +549,10 @@ do
     end
     same(Char(w).moves.won == nil and Char(w).moves.lost == nil, true, "none of these takes the turn of one the window opens with")
     -- On the page of a battleground, of World PVP and of the Quests he stands before it, and makes none of these moves.
-    for key, page in pairs({ ["bg:489"] = "field", ["bg:30"] = "field", world = "world", quest = "quest" }) do
+    for _, key in ipairs({ "bg:489", "bg:30", "world", "quest" }) do
         w.ns.Field.Open(key)
         w.watch(1)
-        same(Seen(0) .. " / " .. Seen(2.2) .. " " .. Did(he), At(page) .. " ", "on the page of " .. key)
+        same(Seen(0) .. " / " .. Seen(2.2) .. " " .. Did(he), At("field") .. " ", "on the page of " .. key)
     end
 end
 

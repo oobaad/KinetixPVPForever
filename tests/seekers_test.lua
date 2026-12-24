@@ -81,14 +81,14 @@ do
     same(Top(odoba), "I'm up for: Barrow Deeps, Hyjal, Onyxia, UBRS, Scholomance, Strat Main, Strat Service, DM West, "
         .. "DM North, LBRS, DM East, BRD, Sunken Temple | I play T D",
         "the tiles, the raids first; a warrior tanks or does damage, and has not said which")
-    same(Rows(odoba), "(Shaman) Zulgar, Shaman, item level 63 | In Orgrimmar, Online | Invite\n(D) Grimtusk, Rogue, "
-        .. "item level 57 | In Orgrimmar, Online | Invite\n(D) Mortis, Mage, item level 55 | In Orgrimmar, Online | Invite",
+    same(Rows(odoba), "(Shaman) Zulgar, item level 63 | In Orgrimmar, Online | Invite\n(D) Grimtusk, item level 57 | In "
+        .. "Orgrimmar, Online | Invite\n(D) Mortis, item level 55 | In Orgrimmar, Online | Invite",
         "those online with the addon, the best geared first")
     same(Top(zul), "I'm up for: Barrow Deeps, Hyjal, Onyxia, UBRS, Scholomance, Strat Main, Strat Service, DM West, DM "
         .. "North, LBRS, DM East, BRD, Sunken Temple | I play T H D", "a shaman may do all of it")
     same(Top(grim), "I'm up for: Barrow Deeps, Hyjal, Onyxia, UBRS, Scholomance, Strat Main, Strat Service, DM West, DM "
         .. "North, LBRS, DM East, BRD, Sunken Temple", "a rogue does damage alone: nothing to pick")
-    same(Stage(odoba), "Odoba | Item level 61 | ClassTrial-Warrior-Ring | with the number 60", "himself, with his class and item level")
+    same(Stage(odoba), "Item level 61", "himself: how well he is geared; no run in a group yet")
     same(Tip(odoba, Tile(odoba, "Scholomance")), "Scholomance | Levels: 58–60 | Click: show your guild, communities and "
         .. "friends you're up for it", "a tile")
     same(Tip(odoba, Sign(odoba, "T")), "Tank | Click: one of my roles | Your guild, communities and friends see it next "
@@ -101,7 +101,7 @@ do
     same(Tip(odoba, Sign(odoba, "T")), "Tank | Click: not my role any more | Your guild, communities and friends see it "
         .. "next to your name.", "the sign, lit")
     Pass(net, 330)
-    same(Rows(grim):match("[^\n]*Odoba[^\n]*"), "(T) Odoba, Warrior, item level 61 | In Orgrimmar, Online | Invite",
+    same(Rows(grim):match("[^\n]*Odoba[^\n]*"), "(T) Odoba, item level 61 | In Orgrimmar, Online | Invite",
         "the others see it once it is told")
     Fine(net, "nobody up")
 end
@@ -119,7 +119,7 @@ do
     same(Stage(odoba), "Looking for group | Scholomance, Strat Main, 1 minute | As tank", "on his stage")
     same(Tail(odoba):gsub("%d%d%d%d%d%d%d%d%d%d", "AT"), ";;;;T;AT,797,816", "what he tells: as tank, since when, the numbers")
     same(Rows(grim), "(T) Odoba, Warrior, item level 61 | Scholomance, Strat Main, Looking for group | [Invite]\n"
-        .. "(Shaman) Zulgar, Shaman, item level 63 | In Orgrimmar, Online | Invite\n(D) Mortis, Mage, item level 55 | In "
+        .. "(Shaman) Zulgar, item level 63 | In Orgrimmar, Online | Invite\n(D) Mortis, item level 55 | In "
         .. "Orgrimmar, Online | Invite", "as a rogue sees it")
     same(grim.ns.Groups.Parts().view, "now", "his page")
     same(Tip(grim, Row(grim, "Odoba")), "Odoba | Orc Warrior | Level: 60 | Item level: 61 | Plays: tank | Looking for "
@@ -144,6 +144,22 @@ do
     same(tostring(badge.shown) .. " " .. badge.many.text .. " " .. tostring(parts.sides[1].many.shown) .. " " .. parts.sides[1].many.many.text,
         "true 1 true 1", "one here, one for a battleground")
     same(Tip(grim, parts.sides[1]), "PVP | Battlegrounds, World PVP, duels and ranks. | Groups: 1", "and the plate says so")
+    -- On the Summary how many are up stands on the picture of each dungeon, and who that is under the pointer.
+    grim.ns.Page("summary")
+    Come(grim)
+    local numbers, his = {}, nil
+    for _, one in ipairs(grim.ns.Overview.Parts().rows) do
+        if one:IsVisible() and one.many.shown then
+            numbers[#numbers + 1] = one.its.key .. " " .. one.many.many.text
+            his = his or one
+        end
+    end
+    table.sort(numbers)
+    same(table.concat(numbers, ", "), SCHOLO .. " 1, " .. MAIN .. " 1", "on the two he is up for")
+    same(Tip(grim, his):match("^[^|]+| [^|]+"), grim.ns.Dungeons.Name(his.its.key) .. " | Odoba: Looking for group ", "who")
+    Stands(grim, "the numbers on the Summary")
+    grim.ns.Page("groups")
+    Come(grim)
     grim.ns.Badge()
     same(Tip(grim, grim.env.KinetixPVPForeverMinimapButton), "KinetixPVPForever | Drag to move | Mortis: Warsong Gulch "
         .. "| Odoba: Scholomance, Strat Main", "both at the minimap's button")
@@ -152,8 +168,8 @@ do
     odoba.click(Tile(odoba, "Strat Main"))
     Pass(net, SETTLE)
     same(Tail(odoba), ";;", "nothing of it is told")
-    same(Rows(grim), "(Shaman) Zulgar, Shaman, item level 63 | In Orgrimmar, Online | Invite\n(T) Odoba, Warrior, item "
-        .. "level 61 | In Orgrimmar, Online | Invite\n(D) Mortis, Mage, item level 55 | Warsong Gulch, Looking for group | Invite",
+    same(Rows(grim), "(Shaman) Zulgar, item level 63 | In Orgrimmar, Online | Invite\n(T) Odoba, item level 61 | In "
+        .. "Orgrimmar, Online | Invite\n(D) Mortis, item level 55 | Up for Warsong, Online | Invite",
         "online again; who is up for a battleground says so here too")
     same(tostring(odoba.ns.char.seeks), "nil", "nothing kept")
     Fine(net, "up for two")
@@ -169,7 +185,7 @@ do
     Up(zul, SCHOLO, DEPTHS)
     Pass(net, SETTLE)
     same(Rows(odoba), "(H) Zulgar, Shaman, item level 63 | BRD, Scholomance, Looking for group | [Invite]\n(D) "
-        .. "Grimtusk, Rogue, item level 57 | In Orgrimmar, Online | Invite\n(D) Mortis, Mage, item level 55 | In "
+        .. "Grimtusk, item level 57 | In Orgrimmar, Online | Invite\n(D) Mortis, item level 55 | In "
         .. "Orgrimmar, Online | Invite", "a healer for the same")
     odoba.click(Row(odoba, "Zulgar").chip)
     same(table.concat(odoba.invited, ", "), "Zulgar Madeup", "invited, no question first")
@@ -182,7 +198,7 @@ do
     same(Tail(odoba):gsub("%d%d%d%d%d%d%d%d%d%d", "AT"), ";;;;D;AT,797", "what the leader tells")
     same(tostring(zul.ns.char.seeks), "nil", "who came into his group is up for nothing by himself")
     same(Rows(grim), "(Warrior) Odoba, with Zulgar | Scholomance, Needs damage, 2 of 5 | [Ask to join]\n(D) Mortis, "
-        .. "Mage, item level 55 | In Orgrimmar, Online | Invite", "as the rogue sees them")
+        .. "item level 55 | In Orgrimmar, Online | Invite", "as the rogue sees them")
     same(Tip(grim, Row(grim, "Odoba")), "Odoba | Orc Warrior | Level: 60 | Item level: 61 | Plays: tank | With: Zulgar "
         .. "| Looking for more | Scholomance: <1 min | Needs: damage | Right-click: whisper or invite", "the group under the pointer")
     grim.click(Row(grim, "Odoba"))
@@ -320,7 +336,7 @@ if OLD then
         .. "[Invite]", "1.2.0 hears of the battleground, and of nothing else")
     kazgar.ns.Queue.Look("bg:489")
     Pass(net, SETTLE)
-    same(Rows(odoba):match("[^\n]*Kazgar[^\n]*"), "(Hunter) Kazgar, Hunter | Warsong Gulch, Looking for group | Invite",
+    same(Rows(odoba):match("[^\n]*Kazgar[^\n]*"), "(Hunter) Kazgar, Hunter | Up for Warsong, Online | Invite",
         "he is up for no dungeon, but for that")
     Fine(net, "an older version")
 end
@@ -353,16 +369,15 @@ do
     Up(grim, SCHOLO, MAIN)
     mortis.queue("Warsong Gulch")
     Pass(net, SETTLE)
-    same(Rows(odoba):match("[^\n]*Mortis[^\n]*"), "(D) Mortis, Mage, item level 55 | Warsong Gulch, Queued <1 min | "
-        .. "Invite", "in a queue")
+    same(Rows(odoba):match("[^\n]*Mortis[^\n]*"), "(D) Mortis, item level 55 | Up for Warsong, Online | Invite", "in a queue")
     same(Tip(odoba, Row(odoba, "Mortis")), "Mortis | Undead Mage | Level: 60 | Item level: 55 | Plays: damage | Queued "
         .. "| Warsong Gulch: <1 min | Right-click: whisper or invite", "under the pointer")
     odoba.click(Row(odoba, "Mortis"))
     same(Stage(odoba), "(D) Mortis, Mage, item level 55 | In queue | Warsong Gulch, 1 minute | Whisper", "and on the stage")
     Stands(odoba, "in a queue")
     odoba.click(odoba.ns.Tabs.Parts().sides[1])
-    same(Rows(odoba):match("[^\n]*Grimtusk[^\n]*"), "Grimtusk, with Zulgar | Scholomance, Strat Main, Looking for more, "
-        .. "2 of 5 | Ask to join", "up for two dungeons")
+    same(Rows(odoba):match("[^\n]*Grimtusk[^\n]*"), "Grimtusk, Group of 2 | Up for Scholomance +1, Online | Ask to join",
+        "up for two dungeons")
     same(Tip(odoba, Row(odoba, "Grimtusk")), "Grimtusk | Orc Rogue | Level: 60 | Rank: 9 Centurion | With: Zulgar | "
         .. "Looking for more | Scholomance: <1 min | Stratholme Main Gate: <1 min | Right-click: whisper or invite", "under the pointer")
     odoba.click(Row(odoba, "Grimtusk"))
@@ -371,8 +386,33 @@ do
     -- Where nothing else is known, as before.
     Up(grim, SCHOLO, MAIN)
     Pass(net, SETTLE)
-    same(Rows(odoba):match("[^\n]*Grimtusk[^\n]*"), "Grimtusk, with Zulgar | In Orgrimmar, Group of 2 | Ask to join", "up for nothing any more")
+    same(Rows(odoba):match("[^\n]*Grimtusk[^\n]*"), "Grimtusk, Group of 2 | In Orgrimmar, Online | Ask to join", "up for nothing any more")
     Fine(net, "what a group is up for in the other half")
+end
+-- The longest name with that, in both halves: the row holds all of it.
+do
+    local LONG = "Abcdefghijkl Mnopqrstuvwx"
+    local net, odoba = Team(function(net)
+        net.add("Abcdefghijkl", { total = 16000, class = "WARRIOR", raceID = 8, surname = "Mnopqrstuvwx" })
+    end)
+    local long = net.worlds[5]
+    for _, its in ipairs({ { { SCHOLO, MAIN }, "Up for Scholomance +1" }, { { "run:837", "run:812" }, "Up for LBRS +1" } }) do
+        Up(long, table.unpack(its[1]))
+        Pass(net, SETTLE)
+        odoba.click(odoba.ns.Tabs.Parts().sides[1])
+        same(Rows(odoba):match("%f[%a]Abcdefghijkl[^\n]*"), LONG .. ", Warrior | " .. its[2] .. ", Online | Invite", "the row")
+        Stands(odoba, "the longest name, " .. its[2])
+        odoba.click(odoba.ns.Tabs.Parts().sides[2])
+        Stands(odoba, "the longest name among the dungeons, " .. its[2])
+        Up(long, table.unpack(its[1]))
+        Pass(net, SETTLE)
+    end
+    long.queue("Warsong Gulch")
+    long.queue("Darkspear Islands")
+    Pass(net, SETTLE)
+    same(Rows(odoba):match("%f[%a]Abcdefghijkl[^\n]*"), LONG .. ", Warrior | Up for Warsong +1, Online | Invite", "in two queues")
+    Stands(odoba, "the longest name in two queues")
+    Fine(net, "the longest names")
 end
 
 ------------------------------------------------------------------ the alerts
@@ -476,17 +516,17 @@ do
     local views = odoba.ns.Groups.Parts().views.choices
     odoba.click(views[2])
     Come(odoba)
-    same(Plain(Read.Fellows(odoba)), "Cleared, [Last run]\nGrimtusk | 1 clear | 13 hours ago | [Invite] ›*\nGrimtusk, "
-        .. "Drozz, Zulgar | 2 clears | Yesterday | [Invite 2] ›\nAlone | 1 clear | 10 hours ago", "past groups: how many they cleared together")
+    same(Plain(Read.Fellows(odoba)), "Cleared, [Last run]\nGrimtusk | 1 | 13 hours ago | [Invite] ›*\nGrimtusk, "
+        .. "Drozz, Zulgar | 2 | Yesterday | [Invite 2] ›\nAlone | 1 | 10 hours ago", "past groups: how many they cleared together")
     same(Stage(odoba), "Odoba, (D) Grimtusk 3 clears | Cleared 1", "the one with his last run, on the stage")
     same(Tip(odoba, odoba.ns.Fellows.Parts().heads.record), "Cleared | Dungeons and raids you cleared together. Sorted "
         .. "by it, the most come first. | Click: sort by it", "the head of the clears")
     Stands(odoba, "past groups")
     odoba.click(Row(odoba, "Grimtusk, Drozz"))
     Come(odoba)
-    same(Plain(Read.Fellows(odoba)), "Back | Group of 4, Last run yesterday | [Invite 2] | Your runs\n(D) Grimtusk, Orc "
-        .. "Rogue, online | 3 clears | 13 hours ago | [Invite] / Whisper\n(Priest) Drozz, Priest | 2 clears | Yesterday | "
-        .. "Invite / Whisper / + Friend\n(Shaman) Zulgar, Troll Shaman, online | 2 clears | Yesterday | [Invite] / Whisper", "a group, open")
+    same(Plain(Read.Fellows(odoba)), "Back | Group of 4, Last run yesterday | [Invite 2] | Your runs\n(D) Grimtusk, "
+        .. "Online | 3 | 13 hours ago | [Invite]\n(Priest) Drozz | 2 | Yesterday | Invite\n(Shaman) Zulgar, Online | 2 | "
+        .. "Yesterday | [Invite]", "a group, open")
     same(Stage(odoba), "Odoba, (D) Grimtusk 3 clears, Drozz (an emblem) 2 clears, Zulgar 2 clears | Cleared 2 | Runs 3 "
         .. "| BRD 1 | Scholomance 1", "the group on the stage")
     Stands(odoba, "a group open")
@@ -509,10 +549,9 @@ do
     odoba.click(odoba.ns.Fellows.Parts().plate)
     odoba.click(odoba.ns.Groups.Parts().views.choices[3])
     Come(odoba)
-    same(Plain(Read.Fellows(odoba)), "Cleared, [Last run]\n(D) Grimtusk, Orc Rogue, online | 3 clears | 13 hours ago | "
-        .. "[Invite] / Whisper*\n(Shaman) Zulgar, Troll Shaman, online | 2 clears | Yesterday | [Invite] / Whisper\n"
-        .. "(Priest) Drozz, Priest | 2 clears | Yesterday | Invite / Whisper / + Friend", "the players")
-    same(Stage(odoba), "(D) Grimtusk, Rogue, item level 57 | Cleared 3 | Runs 4 | Scholomance 2 | BRD 1", "the one of the last run")
+    same(Plain(Read.Fellows(odoba)), "Cleared, [Last run]\n(D) Grimtusk, Online | 3 | 13 hours ago | [Invite]*\n"
+        .. "(Shaman) Zulgar, Online | 2 | Yesterday | [Invite]\n(Priest) Drozz | 2 | Yesterday | Invite", "the players")
+    same(Stage(odoba), "(D) Grimtusk, Rogue, item level 57 | Cleared 3 | Runs 4 | Scholomance 2 | BRD 1 | Whisper", "the one of the last run")
     Stands(odoba, "players")
     -- In the other half these lists are those of the battlegrounds.
     odoba.ns.Tabs.Turned("pvp")
@@ -525,8 +564,8 @@ do
     odoba.ns.Redraw()
     odoba.click(odoba.ns.Groups.Parts().views.choices[1])
     Pass(net, SETTLE)
-    same(Rows(odoba), "(Shaman) Zulgar, Shaman, item level 63 | In Orgrimmar, Online | Invite\n(D) Grimtusk, Rogue, "
-        .. "item level 57 | In Orgrimmar, Online | Invite\n(D) Mortis, Mage, item level 55 | In Orgrimmar, Online | Invite",
+    same(Rows(odoba), "(Shaman) Zulgar, item level 63 | In Orgrimmar, Online | Invite\n(D) Grimtusk, item level 57 | In "
+        .. "Orgrimmar, Online | Invite\n(D) Mortis, item level 55 | In Orgrimmar, Online | Invite",
         "online, with what they cleared with him under the pointer")
     same(Tip(odoba, Row(odoba, "Grimtusk")), "Grimtusk | Orc Rogue | Level: 60 | Item level: 57 | Plays: damage | "
         .. "Together: 3 clears | Where: Orgrimmar | Right-click: whisper or invite", "so")

@@ -297,17 +297,31 @@ return function(addonDir, opt)
         local sum, font, before = 0, LETTERS[letters], ""
         local high = PIXELS and math.floor(size * PIXELS + 0.5) / 1000
         -- Letter by letter: one that is no plain one has more than one byte.
-        -- The signs for a color take no room.
+        -- The signs for a color take no room. A picture as high as the letters are ("|Tfile:0:0:2:0|t") is as wide as that, and
+        -- what it is moved to the right comes on top; one of another size is not made up yet.
         text = tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+        local aside = 0
+        text = text:gsub("|T([^|]*)|t", function(sign)
+            local right = sign:match("^[^:]+:0:0:(%d+):0$")
+            if not right then error("a picture in a line with another size: " .. sign) end
+            aside = aside + tonumber(right)
+            return "\1"
+        end)
         for letter in text:gmatch("[\0-\x7F\xC2-\xF4][\x80-\xBF]*") do
-            local wide = #letter == 1 and font[letter:byte() - 31] or letter == "\u{2013}" and font.dash or 560
+            local wide = letter == "\1" and 1000 or #letter == 1 and font[letter:byte() - 31]
+                or letter == "\u{2013}" and font.dash or 560
             local near = font.pairs and font.pairs[before .. letter] or 0
             sum = sum + (high and math.ceil(wide * high) + math.floor(near * high + 0.5) or wide + near)
             before = letter
         end
-        return high and sum / PIXELS or sum * size / 1000
+        return (high and sum / PIXELS or sum * size / 1000) + aside
     end
     w.long = Long
+    -- A picture in a line is asked for like any other.
+    function more.SetText(self, text)
+        for file in tostring(text):gmatch("|T([^:|]+)") do w.pictures[file] = true end
+        return plain(self, "SetText")(self, text)
+    end
     -- As wide as the letters of its font are; six a letter where it is in none of the three.
     function more.GetUnboundedStringWidth(self)
         if not self.letters then return plain(self, "GetUnboundedStringWidth")(self) end

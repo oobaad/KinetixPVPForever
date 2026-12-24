@@ -115,6 +115,28 @@ do
     Fine(w, "the plates again")
 end
 
+-- A click on what stands at his feet opens the page that has all of it, of this half: the item level the gear, bosses and
+-- what he cleared the Career. His class and his level open nothing.
+do
+    local w = Scenes.runs(C.addonDir)
+    Go(w, "summary")
+    local block = w.ns.Overview.Parts().block
+    for i, page in ipairs({ "gear", "career", "career" }) do
+        local fact = block.facts[i]
+        local words = fact.words.text
+        check(fact.words:IsVisible() and w.click(fact.over), "a click on " .. words)
+        w.pass(1)
+        same(w.ns.Tabs.Side() .. " " .. w.ns.Tabs.Picked(), "pve " .. page, "a click on " .. words)
+        Go(w, "summary")
+        same(block.facts[i].words.text, words, "and back from it")
+    end
+    for i = 1, 3 do
+        if block.overs[i]:IsVisible() then w.click(block.overs[i]) end
+        same(w.ns.Tabs.Picked(), "summary", "nothing opens there, " .. i)
+    end
+    Fine(w, "the clicks at his feet")
+end
+
 ------------------------------------------------------------------ every word on every page
 
 local pages, names = {}, {}
@@ -245,6 +267,44 @@ do
         end
         same(before[n + 1], nil, one .. ": no more")
     end
+end
+
+------------------------------------------------------------------ gold
+
+-- So much copper as the game writes it: each number with its coin, the two largest of them, none for what there is none of;
+-- and with letters where the game's colorblind mode is on, as the game does it then.
+do
+    local w = Scenes.runs(C.addonDir)
+    local Gold, SIGN = w.ns.Look.Gold, "%s|TInterface\\MoneyFrame\\UI-%sIcon:0:0:2:0|t"
+    same(Gold(163600), SIGN:format(16, "Gold") .. " " .. SIGN:format(36, "Silver"), "the game's own coins, gold and silver")
+    same(Gold(3456), SIGN:format(34, "Silver") .. " " .. SIGN:format(56, "Copper"), "and silver and copper")
+    local AMOUNTS = { { 0, "0c" }, { 0.4, "0c" }, { 1, "1c" }, { 99, "99c" }, { 100, "1s" }, { 109, "1s 9c" }, { 9999, "99s 99c" },
+        { 9999.6, "1g" }, { 10000, "1g" }, { 10049, "1g" }, { 10050, "1g 1s" }, { 163600, "16g 36s" }, { 999949, "99g 99s" },
+        { 999950, "100g" }, { 1234999, "123g" }, { 1235000, "124g" }, { 12345678, "1,235g" } }
+    for _, its in ipairs(AMOUNTS) do same(Read.Plain(Gold(its[1])), its[2], its[1] .. " copper") end
+    local function Words()
+        local list = {}
+        for _, page in ipairs({ "summary", "history", "career", "run:1603" }) do
+            Go(w, page)
+            Stands(w, "in colorblind mode or not, " .. page)
+            for _, line in ipairs(C.Places(w).pieces) do
+                if line.seen and line.r.text and line.r.text:find("%d") then list[#list + 1] = line.r.text end
+            end
+        end
+        local plain = {}
+        for i, words in ipairs(list) do plain[i] = Read.Plain(words) end
+        table.sort(plain)
+        return table.concat(list, "\n"), table.concat(plain, "\n")
+    end
+    local coins, amounts = Words()
+    w.game.settings.colorblindMode = { "1", "0" }
+    local letters, same_ = Words()
+    check(coins:find("|TInterface", 1, true) ~= nil and not letters:find("|T", 1, true), "letters in colorblind mode, coins else")
+    same(same_, amounts, "and the same amounts")
+    w.game.settings.colorblindMode = { "0", "0" }
+    same((Words()), coins, "coins again")
+    Fine(w, "gold")
+    Pictures(w)
 end
 
 ------------------------------------------------------------------ a click on everything
@@ -758,12 +818,15 @@ local function Clock(seconds)
     return ("%d:%02d"):format(seconds // 60, seconds % 60)
 end
 local function Thousands(n) return n < 1000 and tostring(n) or ("%d,%03d"):format(n // 1000, n % 1000) end
--- "12g 34s", from a hundred gold on without the silver.
+-- "12g 34s", each with the game's coin (Read.Plain): under a gold "34s 56c", from a hundred gold on without the silver.
 local function Gold(copper)
-    local silver = math.floor(copper / 100 + 0.5)
-    if silver >= 10000 then return Thousands((silver + 50) // 100) .. "g" end
-    local gold = silver >= 100 and silver // 100 .. "g" or nil
-    return gold and silver % 100 == 0 and gold or (gold and gold .. " " or "") .. silver % 100 .. "s"
+    if copper >= 1000000 then return Thousands(math.floor(copper / 10000 + 0.5)) .. "g" end
+    local unit, large, small = 1, "s", "c"
+    if copper >= 10000 then unit, large, small = 100, "g", "s" end
+    local all = math.floor(copper / unit + 0.5)
+    if all == 10000 then return unit == 1 and "1g" or "100g" end
+    if all < 100 then return all .. small end
+    return all // 100 .. large .. (all % 100 > 0 and " " .. all % 100 .. small or "")
 end
 local function Join(cells)
     local list = {}
@@ -856,7 +919,8 @@ for n = 1, LOGS do
     local lines, lists = Scrolled(w, ns.Journal.Parts().pane), {}
     for d = #want.days, 1, -1 do
         local day = want.days[d]
-        lists[#lists + 1] = { Join({ ns.Totals.DayLine(day.day), Join(Cells(day)) }) }
+        -- Of a day with one run the name alone: the run under it says the rest.
+        lists[#lists + 1] = { Join({ ns.Totals.DayLine(day.day), day.runs[2] and Join(Cells(day)) or false }) }
         for r = #day.runs, 1, -1 do lists[#lists + 1] = { Row(day.runs[r]) } end
     end
     same(#lines, #lists, what .. ": as many lines in the History")

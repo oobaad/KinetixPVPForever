@@ -1,37 +1,40 @@
 local _, ns = ...
 
--- The first page of the half for dungeons and raids. Over it how many he has cleared, how many bosses he has killed and how
--- often he died there. Under that all there are, in a list that scrolls: the raids, each over its painting with a mark for
--- every boss, lit where that one is dead this week, and until when; then the dungeons he has cleared, whatever their level,
--- the one he did most often first; then what is left of those for his level, of those he has outgrown, and those he is too
--- low for yet; as long as the raids are above his level too, they come last. Of each how often he has cleared it, his best
--- time, the gold a run gives, and how many of its pieces are better than what he wears. A click on one opens its own page
+-- The first page of the half for dungeons and raids: all there are, in a list that scrolls: the raids, each over its
+-- painting with a mark for every boss, lit where that one is dead this week, and until when; then the dungeons he has
+-- cleared, whatever their level, the one he did most often first; then what is left of those for his level, of those he has
+-- outgrown, and those he is too low for yet; as long as the raids are above his level too, they come last. Of each how often
+-- he has cleared it, his best time, the gold a run gives, and how many of its pieces are better than what he wears; and on
+-- its painting how many of his guild, communities and friends are up for it now. A click on one opens its own page
 -- (Lair.lua). On the stage he stands before the one he was in last; at his feet are his class and level, his experience as
--- long as there is a level to come, and his gear's worth.
+-- long as there is a level to come, his gear's worth, how many bosses he has killed and how much he has cleared.
 
 local Overview = {}
 ns.Overview = Overview
-local W, Game, Look, Art, Totals = ns.W, ns.Game, ns.Look, ns.Art, ns.Totals
+local W, Look, Art, Totals, Crews = ns.W, ns.Look, ns.Art, ns.Totals, ns.Crews
 local Dungeons, Count, Locks, Runs, Kit, Keys = ns.Dungeons, ns.Count, ns.Locks, ns.Runs, ns.Kit, ns.Keys
 local Paths = ns.Paths
 
 local WIDE = Look.RIGHT - Look.LEFT
-local ABOVE, HEADS, TOP = 84, 142, 156              -- the middles of the figures over it and of the heads; the list's top
-local ALONE, FIRST = Look.FIRST, Look.TOP           -- the heads' and the list's where there is nothing over them
+local HEADS, FIRST = Look.FIRST, 102                -- the middle of the heads, and the list's top
 -- How high a row of each kind is, and the room between two.
-local HIGH, GAP = { raid = 58, done = 38, now = 38, past = 32, ahead = 32 }, 5
-local HEAD = 26                                     -- the room for the name of a kind
-local FACE, NAME, NEAR = 140, 132, 12               -- how far a painting reaches, where the names begin, and where in the
+local HIGH, GAP = { raid = 56, done = 36, now = 36, past = 32, ahead = 32 }, 4
+local HEAD, SO = 40, 22                             -- the room for the name of a kind, and its middle there
+local FACE, NAME, NEAR = 108, 98, 12                -- how far a painting reaches, where the names begin, and where in the
                                                     -- minimal view
-local WITHOUT = { cleared = 338, best = 422, gear = 494 }  -- the right ends of the columns; and where there is gold as well
-local GOLDEN = { cleared = 288, best = 354, gold = 434, gear = 494 }
+local MANY, AFTER = 13, 16                          -- the number of those up for it: its middle, from the painting's corner,
+                                                    -- and in the minimal view from the name
+local FIGURE = 26                                   -- the room for a figure of "Cleared", with what is left before it
+local WITHOUT = { cleared = 340, best = 416, gear = 496 }  -- the right ends of the columns; and where there is gold as well
+local GOLDEN = { cleared = 276, best = 344, gold = 428, gear = 496 }
 local PIP, STEP = 7, 8.5                            -- a boss's mark, and from one to the next
 local WHEEL = 86
 local DONE, OPEN = { 1, 0.6, 0.24 }, { 1, 1, 1 }
 local KEYS = { "cleared", "best", "gold", "gear" }
 local RAIDS_FIRST = { "raid", "done", "now", "past", "ahead" }
 local RAIDS_LAST = { "done", "now", "past", "ahead", "raid" }
-local page, figures, pane, block
+local page, pane, block
+local near = ns.EMPTY                               -- the groups there are now that he could get together with
 local heads, rows, names = {}, {}, {}
 local better                                        -- how many pieces of each place are (Paths.lua)
 local ends = WITHOUT                                -- where the columns end now
@@ -48,7 +51,7 @@ end
 
 -- What some gold is made of, for a tooltip, below what it has: the coins, and what a vendor gives for the rest; of so many
 -- runs together the average of one.
-local LEAST = 50                                    -- less than half a silver is none
+local LEAST = 0.5                                   -- less than half a copper is none
 function ns.Halves(told, its, many)
     for _, half in ipairs({ { W.COINS, its.coins }, { W.LOOTED, its.worth } }) do
         local copper = half[2] / (many or 1)
@@ -69,7 +72,7 @@ local function Began()
     return first and Totals.Date(first.day) or nil
 end
 
--- All there is of one, for its row, and for its own page.
+-- All there is of one, for its own page too; and for its row, with who is up for it now under its name.
 function Overview.Tell(its)
     local lines, sum, lock = { Dungeons.Name(its.key) }, Count.Of(its.key), Locks.Of(its.key)
     lines[2] = { Dungeons.Levels(its) }
@@ -93,6 +96,11 @@ function Overview.Tell(its)
     end
     return lines
 end
+local function TellRow(its)
+    local lines = Overview.Tell(its)
+    for i, one in ipairs(Crews.Up(near, its.key)) do table.insert(lines, 1 + i, one) end
+    return lines
+end
 
 ------------------------------------------------------------------ a row
 
@@ -104,9 +112,9 @@ local function Row(i)
     row.light = Look.Flat(row, "BACKGROUND", -7, Look.WHITE, 0.05)
     row.painting = Look.Painting(row, "BACKGROUND", -6, 0.5)
     row.name, row.word = Look.Write(row, Look.LARGE, { 1, 0.98, 0.94 }), Look.Write(row, Look.SMALL, Look.COLD)
-    row.pips, row.figures = {}, {}
+    row.pips, row.figures, row.many = {}, {}, Look.Badge(row)
     for _, key in ipairs(KEYS) do row.figures[key] = Look.Write(row, Look.PLAIN, Look.CREAM) end
-    Look.Tip(row, function() return row.its and Overview.Tell(row.its) end)
+    Look.Tip(row, function() return row.its and TellRow(row.its) end)
     function row.Light(on) row.light:SetShown(on) end
     row:RegisterForClicks("LeftButtonUp")
     ns.Script(row, "OnClick", function()
@@ -154,7 +162,7 @@ local function Under(row, its, x, middle, kind)
     if words then
         Look.Tone(row.word, run and run.key == its.key and Look.GOLD or Look.COLD)
         Look.Say(row.word, words, "LEFT", x, middle + (kind == "raid" and 12 or 9),
-            (kind == "raid" and WIDE - NEAR or ends.cleared - 40) - x, 9)
+            (kind == "raid" and WIDE - NEAR or ends.cleared - FIGURE) - x, 9)
     end
     return words ~= nil or kind == "raid" and its.usual > 1
 end
@@ -192,9 +200,11 @@ local function Put(row, its, y, kind)
         Look.Tone(row.figures.gear, Look.GRAY)
         row.figures.gear:Show()
     end
+    -- Rather its short name than a small one.
     local room = till - NEAR - x
-    local _, cut = Look.Say(row.name, Dungeons.Name(its.key), "LEFT", x, line, room, 13)
-    if cut then Look.Say(row.name, Dungeons.Name(its.key, true), "LEFT", x, line, room, 11) end
+    local long, cut = Look.Say(row.name, Dungeons.Name(its.key), "LEFT", x, line, room, 14)
+    if cut then long = Look.Say(row.name, Dungeons.Name(its.key, true), "LEFT", x, line, room, 11) end
+    row.many.Put(#Crews.Up(near, its.key), bare and x + long + AFTER or MANY, bare and line or MANY)
     row:Show()
 end
 
@@ -205,37 +215,32 @@ function Overview.Upgrades(key)
     return many > 0 and many or nil
 end
 
------------------------------------------------------------------- over it
+------------------------------------------------------------------ all together
 
--- All he has cleared, by the game's own counts where it has them; the bosses he has killed, the last ones by those too, the
--- others since they are written down; and how often he died in there, by the game's count.
-local DEATHS = 321
-local function Above()
+-- The bosses he has killed, the last ones by the game's own counts, the others since they are written down; and how much he
+-- has cleared, by those counts where the game has them. They stand at his feet, as his kills do in the other half
+-- (Person.lua): { words, Tell } each.
+function Overview.Facts()
     local cleared, killed, list, ever = 0, 0, {}, false
     for _, its in ipairs(Dungeons.LIST) do
         local many, whole = Count.Cleared(its.key)
         cleared, killed, ever = cleared + many, killed + Count.Bosses(its.key), ever or whole
     end
-    local deaths = Game.Statistic(DEATHS) or 0
+    local since = Began() and W.SINCE:format(Began())
+    if killed > 0 then
+        list[1] = { words = killed == 1 and W.ONE_BOSS or W.MANY_BOSSES:format(ns.Thousands(killed)), Tell = function()
+            local lines = { W.RUN_ALL.bosses, long = true }
+            if ever then lines[2] = W.BOSSES_EVER end
+            lines[#lines + 1] = since
+            return lines
+        end }
+    end
     if cleared > 0 then
-        list[1] = { figure = cleared, word = W.RUN_HEADS.cleared,
-            Tell = function() return { W.RUN_ALL.cleared, ever and W.EVER or Began() and W.SINCE:format(Began())
-                or nil } end }
-    end
-    -- Of what was before the log the game counts last bosses alone: those are the same as how many it were.
-    if killed > cleared then
-        list[#list + 1] = { figure = killed, word = W.BOSSES, Tell = function()
-            return { W.RUN_ALL.bosses, ever and W.BOSSES_EVER or nil, Began() and W.SINCE:format(Began()) or nil,
-                long = true }
+        list[#list + 1] = { words = W.MANY_CLEARED:format(ns.Thousands(cleared)), Tell = function()
+            return { W.RUN_ALL.cleared, ever and W.EVER or since }
         end }
     end
-    if deaths > 0 then
-        list[#list + 1] = { figure = deaths, word = W.CAREER.deaths, Tell = function()
-            return { W.RUN_ALL.deaths, W.EVER }
-        end }
-    end
-    figures.Put(list, Look.LEFT, ABOVE, { each = 3, wide = WIDE / 3, high = 0, size = Look.BIG })
-    return list[1] ~= nil
+    return list
 end
 
 ------------------------------------------------------------------ the page
@@ -253,7 +258,6 @@ end
 
 function Overview.Make(window)
     page = ns.Stage.Page(window)
-    figures = ns.Facts(page)
     pane = ns.Pane(page, Look.LEFT, WIDE, WHEEL, function(offset) pane.Scroll(offset) end)
     function pane.Scroll() end
     for _, key in ipairs(KEYS) do
@@ -286,8 +290,7 @@ local function Done(...)
 end
 
 function Overview.Draw()
-    local over = Above()
-    local top = over and TOP or FIRST
+    near = ns.Wants("numbers") and ns.Queue.Near(true) or ns.EMPTY
     local raids, now, past, ahead = Dungeons.For(Kit.Level(), Count.Seen())
     local lists = { raid = raids }
     lists.done, lists.now, lists.past, lists.ahead = Done(now, past, ahead)
@@ -299,15 +302,14 @@ function Overview.Draw()
     for key in pairs(Count.Seen()) do
         if Count.Of(key).gold > 0 then ends = GOLDEN end
     end
-    pane.Put(top, Look.FOOT - top)
+    pane.Put(FIRST, Look.FOOT - FIRST)
     for _, kind in ipairs(first and RAIDS_FIRST or RAIDS_LAST) do
         if lists[kind][1] then
             k = k + 1
-            names[k] = names[k] or Look.Write(pane.content, Look.SMALL, Look.GOLD)
             -- The first one's name stands in the line of the heads.
-            Look.Say(names[k], Called(kind), "LEFT", k > 1 and 2 or 0, y + HEAD / 2 + 2)
-            names[k]:SetShown(k > 1)
-            if k > 1 then y = y + HEAD else some.first = Called(kind) end
+            names[k] = names[k] or Look.Write(k > 1 and pane.content or page, Look.LARGE, Look.GOLD)
+            Look.Say(names[k], Called(kind), "LEFT", k > 1 and 0 or Look.LEFT, k > 1 and y + SO or HEADS)
+            y = y + (k > 1 and HEAD or 0)
             for _, its in ipairs(lists[kind]) do
                 n = n + 1
                 Put(Row(n), its, y, kind)
@@ -319,17 +321,14 @@ function Overview.Draw()
     for i = n + 1, #rows do rows[i]:Hide() end
     for i = k + 1, #names do names[i]:Hide() end
     pane.Set(y - GAP, pane.offset)
-    local line = over and HEADS or ALONE
-    heads.first = heads.first or Look.Write(page, Look.SMALL, Look.GOLD)
-    Look.Say(heads.first, some.first, "LEFT", Look.LEFT + 2, line)
     for _, key in ipairs(KEYS) do
         local head = heads[key]
         head:SetShown(some[key] == true)
         head.over:SetShown(some[key] == true)
         if some[key] then
             local right = Look.LEFT + ends[key]
-            local long = Look.Say(head, W.RUN_HEADS[key], "RIGHT", right, line)
-            head.over.Put(right - long - 4, line - 9, long + 8, 18)
+            local long = Look.Say(head, W.RUN_HEADS[key], "RIGHT", right, HEADS + 2)
+            head.over.Put(right - long - 4, HEADS - 9, long + 8, 18)
         end
     end
     block.Put(ns.Person.Pve())
@@ -342,5 +341,5 @@ function Overview.Show(on) page.Turn(on) end
 
 -- Its pieces, for the tests.
 function Overview.Parts()
-    return { page = page, figures = figures, pane = pane, heads = heads, rows = rows, names = names, block = block }
+    return { page = page, pane = pane, heads = heads, rows = rows, names = names, block = block }
 end

@@ -88,7 +88,9 @@ do
     local words = Card(odoba)
     check(words:find("^Cleared / Scholomance, Cleared 7 times | Time %d+:%d%d | "), "cleared: " .. words)
     check(words:find("Tooth of Gnarr$") ~= nil, "what he got, by its name: " .. words)
-    same(Tip(odoba, Frame(odoba)), "Scholomance | Looted items: 1|cffffd27dg|r 21|cffc7ccd6s|r | Click: show it", "under the pointer")
+    local COIN = "|TInterface\\MoneyFrame\\UI-%sIcon:0:0:2:0|t"
+    same(Tip(odoba, Frame(odoba)), ("Scholomance | Looted items: 1%s 21%s | Click: show it"):format(COIN:format("Gold"),
+        COIN:format("Silver")), "under the pointer")
     local at = Places(odoba)
     same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place or cut on it")
     Pass(net, 6)

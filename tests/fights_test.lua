@@ -18,7 +18,9 @@ local function Out(w)
     if at.wrong[1] or at.cut[1] then
         same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "out of place on the page of World PVP")
     end
-    return Plain(Read.Crews(w))
+    -- What calls for help stands at the page's top, beside the button that says he is up for it.
+    local help = w.ns.Field.Parts().help
+    return Plain((Read.Crews(w):gsub("^[^\n]+", function(head) return head .. (help.shown and " | " .. Read.Button(help) or "") end)))
 end
 -- What one's addon has sent from there on of fights and calls: "GUILD W1;1446;420;370;2;0", the times left out.
 local function Sent(w, from)
@@ -201,7 +203,7 @@ do
     odoba.ns.Field.Open("world")
     odoba.ns.Redraw()
     Come(odoba)
-    local chip = odoba.ns.Field.Parts().crews.chip
+    local chip = odoba.ns.Field.Parts().help
     same(Read.Button(chip) .. " " .. Tip(odoba, chip), "[Call for help] Call for help | Click: your guild, communities "
         .. "and friends who run KinetixPVPForever get an alert with where you are. | And in guild chat: | \"Need help in "
         .. "Tanaris (42, 37)! Whisper me \"inv\".\"", "the button")

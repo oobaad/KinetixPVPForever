@@ -17,7 +17,7 @@ local W, Kit, Hands, Bars, MacroMake, Swap, Look, Columns = ns.W, ns.Kit, ns.Han
     ns.Look, ns.Columns
 
 local LINE = Look.FIRST                             -- the middle of the first line: the lists' names, and the field
-local TOP, END = 102, Look.FOOT + 2                 -- the list's top, and where it ends
+local TOP, END = 107, Look.FOOT + 2                 -- the list's top, and where it ends
 local BEFORE, ACROSS, EACH = 4, 172, 3              -- a row's ground before its picture; from column to column; how many
 local WIDE, ROW, LOW, WHEEL = 164, 24, 22, 72       -- a row, and the lowest it may be; how far the wheel goes
 local WORD, HEAD = 9, 19                            -- a group's word: its middle, and the room for it

@@ -2,10 +2,10 @@ local _, ns = ...
 
 -- The page of World PVP (Field.lua): where there is a fight, help in one, and how he does out there. At the right is who of
 -- his guild, communities and friends is out there now: who calls for help, who fights and how that goes, who is up for it,
--- and who is in the zone he is in; with the button that calls for help himself (Fights.lua). Under that is every place he
--- has fought in since the log began, with his kills and deaths there. On the stage he stands with all there ever was; or,
--- of a place or a fight that is clicked on, there is its map, with a dot for each kill and each death, or where the fight
--- is (Chart.lua).
+-- and who is in the zone he is in; with the button in the page's first line that calls for help himself (Fights.lua). Under
+-- that is every place he has fought in since the log began, with his kills and deaths there, and under those his duels, by
+-- the class of the other. On the stage he stands with all there ever was; or, of a place or a fight that is clicked on,
+-- there is its map, with a dot for each kill and each death, or where the fight is (Chart.lua).
 
 local Outside = {}
 ns.Outside = Outside
@@ -15,23 +15,24 @@ local Crews, Queue, Share, Fights = ns.Crews, ns.Queue, ns.Share, ns.Fights
 
 -- On the stage: the middles of the name, of the line under it and of the first line of figures, the same with a map in his
 -- place; from line to line, so many to one; the map's left, its top, how wide it is.
-local NAME, LINE, CELLS, HIGH, EACH = 414, 452, 497, 45, 4
+local Field = ns.Field
+local NAME, LINE, CELLS, HIGH, EACH = Field.NAME, Field.LINE, Field.CELLS, Field.DOWN, Field.EACH
 local PLACE, SCORE, UNDER = 402, 440, 484
 local MAP = { Look.SIDE, 82, Look.END - Look.SIDE }
-local WIDE = Look.END - Look.SIDE + 4
+local WIDE = Look.END - Look.SIDE
 -- At the right: the middle of the first heading, so many rows of who is out there at the most; from there to the heading of
 -- the places, from that to their first row; how high a row is, how far a turn of the wheel goes, and the columns' right
 -- ends.
-local FIRST, MOST, NEXT, BEGINS, ROW, WHEEL = 124, 4, 28, 18, 24, 72
+local FIRST, MOST, NEXT, BEGINS, ROW, WHEEL = Field.TITLE, 4, Field.NEXT, Field.BEGINS, 24, 72
 local ACROSS = Look.RIGHT - Look.LEFT
 local PLACES, SCORES, HONOR, LAST = 14, 318, 400, ACROSS - 10
 local BLOWS = 1488                                  -- the game's number for that count
--- The duels, at the foot: half the height of their heading's line; so many classes in a line, how wide and high each is.
+-- The duels under the places: half the height of their heading's line; so many classes in a line, how wide and high each is.
 local HALF, EACH_LINE, CELL, CLASS = 14, 4, ACROSS / 4, 21
 
 local view, name, line, record, facts, more, chart, over
 local page, looks, crews, title, heads, none, pane
-local duels, score, fought
+local duels, score, fought, help
 local rows, places, foes = {}, {}, {}
 local its_                                          -- his row of the Summary
 local picked, spot                                  -- the place in view on the stage, by its key; or whose fight, by the
@@ -193,8 +194,15 @@ local function Against(i)
     return cell
 end
 
--- Won and lost in all, and against each class he has met in one, the most met first. How far down the rest may reach.
-local function DrawDuels()
+-- How high the duels are, with the room over them; none where there were none.
+local function Room()
+    local all, by = Wild.Duels()
+    local many = 0
+    for _ in pairs(by) do many = many + 1 end
+    return all.won + all.lost > 0 and NEXT + HALF + math.ceil(many / EACH_LINE) * CLASS or 0
+end
+-- Won and lost in all, and against each class he has met in one, the most met first; y: the middle of their heading.
+local function DrawDuels(y)
     local all, by = Wild.Duels()
     local any, list = all.won + all.lost > 0, {}
     for class, its in pairs(by) do list[#list + 1] = { class = class, won = its.won, lost = its.lost } end
@@ -203,26 +211,22 @@ local function DrawDuels()
         if one ~= other then return one > other end
         return a.class < b.class
     end)
-    local y = Look.FOOT - math.ceil(#list / EACH_LINE) * CLASS - HALF
     duels:SetShown(any)
     fought:SetShown(any)
-    score.Put(any and all.won or 0, any and all.lost or 0, "RIGHT", Look.RIGHT, y)
-    if any then
-        Look.Say(duels, W.DUELS, "LEFT", Look.LEFT, y)
-        fought.Put(Look.LEFT, y - HALF, ACROSS, 2 * HALF)
-    end
+    local long = any and Look.Say(duels, W.DUELS, "LEFT", Look.LEFT, y) or 0
+    score.Put(any and all.won or 0, any and all.lost or 0, "LEFT", Look.LEFT + long + 14, y)
+    if any then fought.Put(Look.LEFT, y - HALF, ACROSS, 2 * HALF) end
     for i = 1, math.max(#foes, #list) do
         local its, cell = list[i], foes[i] or Against(i)
         cell:SetShown(its ~= nil)
         if its then
             cell.its = its
             cell.Put(Look.LEFT + (i - 1) % EACH_LINE * CELL, y + HALF + math.floor((i - 1) / EACH_LINE) * CLASS, CELL, CLASS)
-            local long = Look.Say(cell.name, Share.Who({ class = its.class }), "LEFT", 0, CLASS / 2)
+            local wide = Look.Say(cell.name, Share.Who({ class = its.class }), "LEFT", 0, CLASS / 2)
             Look.Tone(cell.name, Share.Tone({ class = its.class }))
-            cell.record.Put(its.won, its.lost, "LEFT", long + 8, CLASS / 2)
+            cell.record.Put(its.won, its.lost, "LEFT", wide + 8, CLASS / 2)
         end
     end
-    return any and y - 26 or Look.FOOT
 end
 
 ------------------------------------------------------------------ the page
@@ -234,12 +238,13 @@ function Outside.Make(room, caption)
     facts, more = ns.Facts(view), ns.Facts(view)
     over = Look.Over(view, function() return not (picked or spot) and ns.Summary.Tell(its_) or nil end)
     looks = Crews.Looks(page)
-    crews = Crews.List(page, W.OUT_THERE, W.NOBODY_OUT, function()
+    help = Look.Chip(page, function()
         if not Fights.Can() then return end
         Look.Sound("IG_MAINMENU_OPTION_CHECKBOX_ON")
         Fights.Call()
         ns.Redraw()
-    end, Fights.TellCall, function(group)
+    end, Fights.TellCall)
+    crews = Crews.List(page, W.OUT_THERE, W.NOBODY_OUT, function() end, nil, function(group)
         local _, call = Fights.Caller(group)
         if call or Fights.In(group) then Pick(nil, group.leader) end
     end)
@@ -273,9 +278,14 @@ function Outside.Draw(its, right)
     Crews.Fresh()
     looks.Put(Game.WORLD, right, Look.FIRST - 1, mine)
     local can, heard = Fights.Can(), Share.On() or Game.Ask(IsInGuild) == true
+    help:SetShown(heard)
+    if heard then
+        if looks.chip:IsShown() then right = right - looks.chip.wide - 8 end
+        help.Put(Fights.Called() and W.HELP_DONE or W.HELP, "RIGHT", right, Look.FIRST - 1, { lit = can })
+        Look.Dim(help, not can)
+    end
     local list = Fights.List(mine)
-    local foot = crews.Put(list, mine, FIRST, FIRST + BEGINS + MOST * Crews.HIGH, { key = Game.WORLD, lit = can,
-        dim = not can, words = heard and (Fights.Called() and W.HELP_DONE or W.HELP) or nil })
+    local foot = crews.Put(list, mine, FIRST, FIRST + BEGINS + MOST * Crews.HIGH, { key = Game.WORLD })
 
     places = Totals.Places()
     local y, one = foot + NEXT, nil
@@ -288,9 +298,10 @@ function Outside.Draw(its, right)
         heads[i]:SetShown(places[1] ~= nil)
         if places[1] then Look.Say(heads[i], heads[i].words, "RIGHT", Look.LEFT + at, y + 3) end
     end
-    pane.high = math.min(#places * ROW, math.floor((DrawDuels() - y - BEGINS) / ROW) * ROW)
+    pane.high = math.min(#places * ROW, math.floor((Look.FOOT - Room() - y - BEGINS) / ROW) * ROW)
     pane.Put(y + BEGINS, pane.high)
     pane.Set(#places * ROW)
+    DrawDuels(y + BEGINS + (places[1] and pane.high or 28) + NEXT)
 
     local whose, group = Spot(list)
     name.size = (one or whose) and Look.BIG or Look.GREAT
@@ -301,13 +312,12 @@ end
 
 function Outside.Stage()
     if picked or spot then return { place = "world", x = 234, y = 370, high = 251, none = true } end
-    return { place = "world", x = 234, y = 370, high = 273, top = NAME }
+    return { place = "world", x = 234, y = Field.STAND, high = Field.TALL, top = NAME }
 end
 function Outside.Off() picked, spot = nil, nil end
 
 function Outside.Parts()
-    return { view = view, name = name, line = line, record = record, facts = facts, more = more, chart = chart,
+    return { view = view, name = name, line = line, record = record, facts = facts, more = more, chart = chart, help = help,
         over = over, duels = duels, score = score, fought = fought, foes = foes, looks = looks.chip, crews = crews,
-            title = title,
-        heads = heads, none = none, pane = pane, rows = rows, places = places, picked = picked, spot = spot }
+        title = title, heads = heads, none = none, pane = pane, rows = rows, places = places, picked = picked, spot = spot }
 end

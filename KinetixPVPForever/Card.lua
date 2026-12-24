@@ -26,7 +26,7 @@ local ROW = 20                                    -- from its first line to how 
 local BAR, TALL, WORDS = 101, 19, 34              -- the bar's top under one line of them, how high it is, from there to the
                                                   -- middle of the words under it
 local FOOT, SHORT = 49, 32                        -- how much of it is under the bar's top; and where that is a line of words
-local LINE = 38                                   -- how high a line at its foot is
+local LINE, TAIL = 38, 8                          -- how high a line at its foot is, and what is left under the last one
 local WAIT = 15                                   -- seconds after the match's end it waits at most for what that gave
 local COME, STAY, GO = 0.3, 10, 1                 -- seconds: coming into view, there in all, fading away
 local LONGER, READ = 20, 4                        -- there in all with a button on it; and still, once a line at its foot
@@ -144,7 +144,7 @@ local function Lines(y)
     now = table.concat(now, ";")
     if said and now ~= said then time = math.min(time, (asks and LONGER or STAY) - READ) end
     said = now
-    return y
+    return y + (list[1] and TAIL or 0)
 end
 
 -- It is so high, over the painting of where the game was, or paler.

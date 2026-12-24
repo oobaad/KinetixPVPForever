@@ -3,9 +3,9 @@ local _, ns = ...
 -- The page Attunements: what lets him into a dungeon or raid, or further in (Keys.lua). At the top each of them as a small
 -- picture, with a check where he has it, else how far he is; a click picks one. Under them are its steps in their order:
 -- those that are done, the one he is at, lit, with how far it is, and those to come; each with the place where it is done.
--- Under these is who else of his guild, communities and friends has begun it or has it, those at the same step first, with
--- what gets him hold of each. On the stage he stands in the place it is for; under him are how far he is, what he has in the
--- end, and what that does.
+-- Under these is who else of his guild, communities and friends has begun it or has it, as many as there is room for, those
+-- at the same step first, with what gets him hold of each. On the stage he stands in the place it is for; under him are how
+-- far he is, what he has in the end, and what that does.
 
 local Attune = {}
 ns.Attune = Attune
@@ -18,8 +18,9 @@ local TILES, STEP, DOWN, EACH, UNDER = 72, 102, 62, 5, 16
 local ROW, WHEEL = 27, 81                           -- how high a step's row is; how far a turn of the wheel goes
 local MARK, NAME, PLACE, PIP = 14, 30, WIDE - 10, 4.5       -- in it: the mark's middle and half its size, where the name
                                                     -- begins, and where the place ends
-local ONE, HEAD, MOST = 30, 26, 3                   -- the others: how high a row and the heading are, and the most of them
-local STATE, REACH = 166, 268                       -- in it: where their state stands, and where the buttons begin
+local ONE, HEAD, LEAST = 28, 26, 3                  -- the others: how high a row and the heading are; so many at the least
+local STATE, ROOM, REACH = 176, 136, WIDE - 8       -- in it: where their state stands, how long it may be, and where the
+                                                    -- buttons end
 local GAP = 14                                      -- from the steps to the others
 -- On the stage: the middles of the name, the line under it and the bar; the thing: its top and size, and the middles of the
 -- lines beside it.
@@ -59,7 +60,7 @@ local function PutTiles()
         tile.sum = sum
         tile.Put(sum.its.key, Keys.Name(sum.its, true), Look.LEFT + (i - 1) % EACH * STEP,
             TILES + math.floor((i - 1) / EACH) * DOWN,
-            { lit = sum == shown, can = true, tone = Look.PALE, done = sum.had, word = sum.begun and sum.of > 1
+            { lit = sum == shown, can = true, done = sum.had, word = sum.begun and sum.of > 1
                 and W.STEPS_SHORT:format(sum.done, sum.of) or nil })
     end
     for i = #list + 1, #tiles do tiles[i]:Hide() end
@@ -178,11 +179,11 @@ local function One(i)
     return row
 end
 local function PutOthers(all, y)
-    local many = math.min(MOST, #all)
+    local many = math.min(math.max(LEAST, math.floor((Look.FOOT - y - HEAD) / ONE)), #all)
     who:SetShown(many > 0)
     more:SetShown(#all > many)
     more.over:SetShown(#all > many)
-    more.over.all = all
+    more.over.all, more.over.from = all, many
     if many > 0 then Look.Say(who, W.ON_IT, "LEFT", Look.LEFT, y + HEAD / 2 - 2) end
     if #all > many then
         local long = Look.Say(more, W.MORE_OF:format(#all - many), "RIGHT", Look.RIGHT - 10, y + HEAD / 2)
@@ -198,10 +199,10 @@ local function PutOthers(all, y)
             row.Ground(WIDE, ONE, false, i % 2 == 1, 0.16)
             Look.Say(row.name, one.name, "LEFT", 10, ONE / 2, STATE - 20, 10)
             Look.Tone(row.name, Share.Tone(one.its))
-            Look.Say(row.state, words, "LEFT", STATE, ONE / 2, REACH - STATE - 8, 9)
+            Look.Say(row.state, words, "LEFT", STATE, ONE / 2, ROOM, 9)
             Look.Tone(row.state, good and Look.GREEN or Look.COLD)
             row.contact.Hide()
-            if one.on then row.contact.Put(one.name, reach, REACH, ONE / 2, true) end
+            if one.on then row.contact.One(one.name, reach, REACH, ONE / 2, true) end
         end
     end
 end
@@ -247,7 +248,7 @@ function Attune.Make(window)
     who, more = Look.Write(page, Look.LARGE, Look.GOLD), Look.Write(page, Look.SMALL, Look.COLD)
     more.over = Look.Over(page, function()
         local lines = { W.ON_IT }
-        for i = MOST + 1, math.min(#more.over.all, MOST + 15) do
+        for i = more.over.from + 1, math.min(#more.over.all, more.over.from + 15) do
             local one = more.over.all[i]
             lines[#lines + 1] = { one.name, (Beside(one)) }
         end
@@ -283,7 +284,7 @@ function Attune.Draw()
     local top = PutTiles() + UNDER - 6
     local all = Others()
     local high = #shown.steps * ROW
-    local room = Look.FOOT - top - (all[1] and HEAD + math.min(MOST, #all) * ONE + GAP or 0)
+    local room = Look.FOOT - top - (all[1] and HEAD + math.min(LEAST, #all) * ONE + GAP or 0)
     pane.high = math.min(high, math.floor(room / ROW) * ROW)
     pane.Put(top, pane.high)
     -- With another one the step he is at is brought into view.
@@ -295,7 +296,7 @@ function Attune.Draw()
 end
 
 function Attune.Stage()
-    return { place = shown and shown.its.key, x = 234, y = 404, high = 300, top = TITLE }
+    return { place = shown and shown.its.key, x = 234, y = 400, high = 296, top = TITLE }
 end
 function Attune.Show(on) page.Turn(on) end
 function Attune.Reset() picked, stood = nil, nil end

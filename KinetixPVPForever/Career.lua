@@ -1,12 +1,13 @@
 local _, ns = ...
 
 -- The page Career. At its top the Rank Points of the season, and the climb to them: a bar for each game and quest that gave
--- some, as far as the log goes back, with the insignia of every rank where it was reached. Under that all he ever did, by
--- the game's own count, which goes on whether or not this log does: a column for all battlegrounds and one for each he
--- has been in, a row for the games won and lost, for what share of them was won and for everything the game counts there,
--- in one game on average or in all, as is picked; the damage and the healing, which the game does not count, are those of
--- the log. In all, the kills out in the world and the duels stand under them. On the stage he is ready to fight, and at
--- his feet is the most there ever was in one game, and won in a row; a click on that opens that game in the history.
+-- some, as far as the log goes back, from the rank he had then up to the next one he can reach, whose insignia stands at
+-- the end; a line for each rank between, and its insignia where it was reached. Under that all he ever did, by the game's
+-- own count, which goes on whether or not this log does: a column for all battlegrounds and one for each he has been in, a
+-- row for the games won and lost, for what share of them was won and for everything the game counts there, in one game on
+-- average or in all, as is picked; the damage and the healing, which the game does not count, are those of the log. In all,
+-- the kills out in the world and the duels stand under them. On the stage he is ready to fight, and at his feet is the most
+-- there ever was in one game, and won in a row; a click on that opens that game in the history.
 
 local Career = {}
 ns.Career = Career
@@ -15,15 +16,15 @@ local W, Game, Look, Art, Totals = ns.W, ns.Game, ns.Look, ns.Art, ns.Totals
 local WIDE = Look.RIGHT - Look.LEFT
 -- The climb: the middles of its figure and of the word beside it; the highest a bar may reach, and lower where an insignia
 -- would stand on those; the bars' foot; so many at the most, and so wide at the most; how high a rank's insignia is over its
--- bar, how large, and how far its light reaches; how far they are apart at the least; the middle of the days' line; and how
--- far beside an insignia its number is, how wide that may be: at the right end it stands at the left.
-local TOTAL, WORD, TOP, LOWER, BASE, MOST, THICK = 92, 98, 140, 162, 262, 126, 12
-local ABOVE, SIGN, LIGHT, APART, DAYS, NUMBER, DIGITS = 26, 32, 24, 52, 12, 19, 15
+-- bar, how large, and how far its light reaches; how far they are apart at the least; the middle of the days' line; how far
+-- beside an insignia its number is, and how wide that may be; and at the right end the room for the next rank's insignia:
+-- beside that the number of another stands at the left.
+local TOTAL, WORD, TOP, LOWER, BASE, MOST, THICK = 92, 98, 134, 162, 248, 126, 12
+local ABOVE, SIGN, LIGHT, APART, DAYS, NUMBER, DIGITS, GOAL = 26, 32, 24, 52, 12, 19, 15, 48
 local FOOT, HEAD = { 0.45, 0.10, 0.07 }, { 1, 0.60, 0.22 }
 -- The table: the middle of its heads under the climb, and under the figure alone; the first row so far under that; a row,
--- and the lowest it may be; how far the ground of one reaches out; how far apart two columns are, and the room for the
--- names.
-local HEADS, NEAR, UNDER, ROW, LOW, OUT, ACROSS, NAMES = 312, 142, 20, 26, 22, 8, 105, 170
+-- and the lowest it may be; the room at its two ends; how far apart two columns are, and the room for the names.
+local HEADS, NEAR, UNDER, ROW, LOW, PAD, ACROSS, NAMES = 296, 142, 18, 26, 20, 8, 104, 170
 local BEST, CELLS, LINE, EACH = 428, 466, 62, 148   -- the middle of what is over the most, the first line of that, the next
 local ORDER = { "kills", "blows", "deaths", "damage", "healing", "flags", "returned", "bases", "held", "towers", "guarded" }
 -- The game's numbers for these counts (its statistics), for each battleground.
@@ -40,6 +41,7 @@ local LOGGED = { damage = true, healing = true }
 local page, climb, total, word, nothing, views, pane, best, facts
 local each = true                                   -- in one game on average, not in all
 local bars, marks, days, heads, rows = {}, {}, {}, {}, {}
+local steps, goal = {}, nil                         -- the lines at the ranks; the next one's insignia
 local columns, lines = {}, {}                       -- what the table shows: all together, then each battleground; its rows
 
 -- The kills in all battlegrounds together, and those out in the world.
@@ -114,26 +116,64 @@ local function Bars(gains)
     return list
 end
 
+-- What the climb stands on, the Rank Points of the rank he had before the first bar; how many it is from there to its top,
+-- which are those of the next rank, or, with the highest, those he has; and that next rank, by its number.
+local function Scale(first, sum)
+    local his, low = Game.Rank().rank, 0
+    for rank = 1, his do
+        local points = Game.RankTotal(rank)
+        if points and points <= first.total - first.points then low = points end
+    end
+    local aim = his < Game.LAST and Game.RankTotal(his + 1)
+    return low, math.max(1, (aim or sum) - low), aim and his + 1 or nil
+end
+
+-- A line at each rank from the one the climb stands on up to the next, and that one's insignia at the end of its own, its
+-- number under it as on the page Ranks.
+local function Steps(Y, low, full, aim, sum)
+    local many = 0
+    for rank = 1, Game.LAST do
+        local points = Game.RankTotal(rank)
+        if points and points > low and points <= low + full then
+            many = many + 1
+            steps[many] = steps[many] or Look.Flat(climb, "ARTWORK", 3, Look.WHITE, 0.14)
+            Look.Place(steps[many], Look.LEFT, Y(points) - 0.5, rank == aim and WIDE - SIGN - 4 or WIDE - GOAL, 1)
+            steps[many]:Show()
+        end
+    end
+    for i = many + 1, #steps do steps[i]:Hide() end
+    for _, piece in ipairs({ goal.sign, goal.number, goal.over }) do piece:SetShown(aim ~= nil) end
+    goal.rank, goal.left = aim, aim and Game.RankTotal(aim) - sum
+    if not aim then return end
+    local x, y = Look.RIGHT - SIGN / 2, Y(low + full)
+    Look.Cut(goal.sign, Art.Emblem(aim))
+    Look.Around(goal.sign, x, y, SIGN / 2)
+    Look.Say(goal.number, tostring(aim), "CENTER", x, y + SIGN / 2 + 8)
+    goal.over.Put(x - SIGN / 2, y - SIGN / 2, SIGN, SIGN + 16)
+end
+
 -- Whether there is any.
 local function Climb(sum)
     local list = Bars(Totals.Climb())
     climb:SetShown(list[1] ~= nil)
     if not list[1] then return false end
-    local across = math.min(THICK, WIDE / #list)
+    local across = math.min(THICK, (WIDE - GOAL) / #list)
+    local low, full, aim = Scale(list[1].first, sum)
+    local top = TOP
+    local function Y(points) return BASE - (BASE - top) * math.max(0, points - low) / full end
     -- The insignia, from the last on: one too close before another is left out. Where one would stand on the figure over the
     -- climb, all of it is lower.
-    local shown, before, top = {}, math.huge, TOP
+    local shown, before = {}, math.huge
     for i = #list, 1, -1 do
         local x = (i - 0.5) * across
         if list[i].rank and before - x >= APART then
-            local last = x + NUMBER + DIGITS > WIDE
+            local last = x + NUMBER + DIGITS > WIDE - SIGN
             shown[#shown + 1], before = { i = i, x = x, rank = list[i].rank, last = last }, last and x - DIGITS - 3 or x
         end
     end
     local room = total.long + 40
     for _, mark in ipairs(shown) do
-        local y = BASE - (BASE - TOP) * list[mark.i].last.total / sum
-        if mark.x - LIGHT < room and y - ABOVE - LIGHT < TOTAL + Look.GREAT / 2 then top = LOWER end
+        if mark.x - LIGHT < room and Y(list[mark.i].last.total) - ABOVE - LIGHT < TOTAL + Look.GREAT / 2 then top = LOWER end
     end
     local high = BASE - top
     for i = 1, math.max(#list, #bars) do
@@ -141,7 +181,7 @@ local function Climb(sum)
         bar:SetShown(its ~= nil)
         bar.its = its
         if its then
-            local tall = math.max(1, high * its.last.total / sum)
+            local tall = math.max(1, BASE - Y(its.last.total))
             Look.Place(bar, Look.LEFT + (i - 1) * across, top, across, high)
             for _, piece in ipairs({ bar.art, bar.light }) do
                 Look.Place(piece, 0, high - tall, across > 2 and across - 1 or across, tall)
@@ -152,7 +192,7 @@ local function Climb(sum)
         local mark, its = marks[i] or Mark(i), shown[i]
         for _, piece in pairs(mark) do piece:SetShown(its ~= nil) end
         if its then
-            local x, y = Look.LEFT + its.x, BASE - high * list[its.i].last.total / sum
+            local x, y = Look.LEFT + its.x, Y(list[its.i].last.total)
             Look.Place(mark.stem, x - 0.75, y - 10, 1.5, 10)
             Look.Around(mark.glow, x, y - ABOVE, LIGHT)
             Look.Cut(mark.sign, Art.Emblem(its.rank))
@@ -161,6 +201,7 @@ local function Climb(sum)
             Look.Say(mark.number, tostring(its.rank), side, x + beside, y - 17)
         end
     end
+    Steps(Y, low, full, aim, sum)
     -- Where a day begins, a line, and its date under the bars, the month with the first and where another one begins; one
     -- with no room for its date is left out.
     local many, free, month = 0, -math.huge, nil
@@ -264,7 +305,8 @@ end
 
 local function TellHead(column)
     if not column then return nil end
-    return { column.name, { W.CAREER.played, ns.Thousands(column.won + column.lost) }, { W.IN_SHARE, Share(column) } }
+    return { column.name, { W.CAREER.played, ns.Thousands(column.won + column.lost) }, { W.IN_SHARE, Share(column) },
+        column.key and { W.TO_FIELD, tone = Look.GRAY } or nil }
 end
 
 -- A row: what the other view has of it, in every column; since when, where that is the log's; and what it takes for lost.
@@ -305,9 +347,9 @@ local WORDS = { record = W.CAREER.record, share = W.CAREER.won, world = W.WORLD_
 local function PutRow(row, its, i, high, ends)
     local middle = high / 2
     row.its = its
-    Look.Place(row, 0, (i - 1) * high, WIDE + 2 * OUT, high)
-    row.Ground(WIDE + 2 * OUT, high, false, i % 2 == 1)
-    Look.Say(row.word, WORDS[its.key] or W.CAREER[its.key], "LEFT", OUT, middle, NAMES - 60, 11)
+    Look.Place(row, 0, (i - 1) * high, WIDE, high)
+    row.Ground(WIDE, high, false, i % 2 == 1)
+    Look.Say(row.word, WORDS[its.key] or W.CAREER[its.key], "LEFT", PAD, middle, NAMES - 60, 11)
     for n = 1, math.max(#columns, #row.cells, 1) do
         local column = columns[n]
         row.cells[n] = row.cells[n] or Look.Write(row, Look.PLAIN, Look.CREAM)
@@ -324,7 +366,7 @@ local function PutRow(row, its, i, high, ends)
             local sum = column.sum[its.key]
             words = each and Each(sum, column.games[its.key]) or not each and ns.Thousands(math.floor(sum + 0.5)) or nil
         end
-        local right = (ends[n] or ends[1] or Look.RIGHT) - Look.LEFT + OUT
+        local right = (ends[n] or ends[1] or Look.RIGHT - PAD) - Look.LEFT
         cell:SetShown(words ~= nil)
         if words then Look.Say(cell, words, "RIGHT", right, middle) end
         record.Put(won, lost, "RIGHT", right, middle)
@@ -338,16 +380,20 @@ local function Table(y)
     for i = 1, math.max(#columns, #heads) do
         local head, column = heads[i], columns[i]
         if not head then
-            head = Look.Write(page, Look.PLAIN, Look.PALE)
-            head.over = Look.Over(page, function() return TellHead(head.its) end)
+            head = Look.Write(page, Look.SMALL, Look.COLD)
+            head.over = Look.Over(page, function() return TellHead(head.its) end, function()
+                if not (head.its and head.its.key) then return end
+                Look.Sound("IG_CHARACTER_INFO_TAB")
+                ns.Field.Open(head.its.key)
+            end)
             heads[i] = head
         end
         head.its = column
         head:SetShown(column ~= nil)
         head.over:SetShown(column ~= nil)
         if column then
-            ends[i] = Look.RIGHT - (#columns - i) * step
-            local long = Look.Say(head, column.short, "RIGHT", ends[i], y, step - 6, 10)
+            ends[i] = Look.RIGHT - PAD - (#columns - i) * step
+            local long = Look.Say(head, column.short, "RIGHT", ends[i], y + 1, step - 6, 10)
             head.over.Put(ends[i] - long - 4, y - 11, long + 8, 22)
         end
     end
@@ -399,13 +445,22 @@ function Career.Make(window)
         local ends = Game.SeasonEnds()
         return { W.POINTS, W.RAISES, ends and { W.SEASON_ENDS, Totals.DayName(ends) } or nil }
     end)
+    goal = { sign = Look.Picture(climb, nil, "OVERLAY", 2), number = Look.Write(climb, Look.SMALL, Look.COLD) }
+    Look.Tint(goal.sign, Look.WHITE, 0.6)
+    goal.over = Look.Over(climb, function()
+        return { W.RANK_TITLE:format(goal.rank, Game.RankName(goal.rank)), { W.TO_GO, ns.Thousands(goal.left) },
+            { W.TO_RANKS, tone = Look.GRAY } }
+    end, function()
+        Look.Sound("IG_CHARACTER_INFO_TAB")
+        ns.Page("ranks")
+    end)
     nothing = Look.Write(page, Look.PLAIN, Look.GRAY)
-    Look.Say(nothing, W.NOTHING, "CENTER", (Look.LEFT + Look.RIGHT) / 2, 300)
+    Look.Say(nothing, W.NOTHING_BY.career, "CENTER", (Look.LEFT + Look.RIGHT) / 2, 300)
     views = Look.Switch(page, Look.PLAIN, function(key)
         each = key == "each"
         ns.Redraw()
     end, function(key) return key == "each" and { W.A_GAME, W.A_GAME_TIP } or { W.IN_ALL, W.IN_ALL_TIP } end)
-    pane = ns.Pane(page, Look.LEFT - OUT, WIDE + 2 * OUT, 3 * ROW, function() end)
+    pane = ns.Pane(page, Look.LEFT, WIDE, 3 * ROW, function() end)
     pane.Put(HEADS + UNDER, Look.FOOT - HEADS - UNDER)
     best, facts = Look.Write(page.caption, Look.LARGE, Look.GOLD), ns.Facts(page.caption)
     Look.Say(best, W.YOUR_BEST, "LEFT", Look.SIDE, BEST)
@@ -435,6 +490,6 @@ function Career.Show(on) page.Turn(on) end
 -- Its pieces, for the tests.
 function Career.Parts()
     return { page = page, total = total, word = word, nothing = nothing, views = views, climb = climb, bars = bars,
-        marks = marks, days = days, heads = heads, rows = rows, lines = lines, columns = columns, best = best, facts = facts,
-        pane = pane }
+        marks = marks, steps = steps, goal = goal, days = days, heads = heads, rows = rows, lines = lines, columns = columns,
+        best = best, facts = facts, pane = pane }
 end

@@ -101,10 +101,11 @@ end
 local function Spent(run, at) return math.max(0, (at or Now()) - run.at - (run.pause or 0)) end
 Runs.Spent = Spent
 
--- Whether anything happened in one.
+-- Whether anything happened in one. A while in it is enough where it gave him anything, if only some copper: who stood in
+-- there and did nothing had no run. (Of one from before gold was written down that can not be told.)
 local function Something(run)
-    return run.kills ~= nil or run.tries ~= nil or run.deaths ~= nil or run.loot ~= nil or (run.inside or 0) >= GLIMPSE
-        or (run.coins or 0) + (run.worth or 0) >= SOME
+    if run.kills or run.tries or run.deaths or run.loot or (run.coins or 0) + (run.worth or 0) >= SOME then return true end
+    return (run.inside or 0) >= GLIMPSE and (run.coins ~= 0 or run.worth ~= nil or run.xp ~= nil or run.rep ~= nil)
 end
 
 ------------------------------------------------------------------ what it brings

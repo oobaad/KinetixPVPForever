@@ -59,9 +59,7 @@ local function Tell()
     local lines = { ns.NAME, W.DRAG }
     for i, group in ipairs(Queue.Near()) do
         if i > MOST then break end
-        local name = group.leader
-        if group.many > 1 then name = ("%s +%d"):format(name, group.many - 1) end
-        lines[#lines + 1] = { name, (Queue.Brief(group.fields)) }
+        lines[#lines + 1] = { ns.Crews.Led(group), (Queue.Brief(group.fields)) }
     end
     Look.Tell(lines)
 end

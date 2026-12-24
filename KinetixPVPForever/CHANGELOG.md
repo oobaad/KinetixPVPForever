@@ -1,5 +1,29 @@
 # KinetixPVPForever
 
+## Version 2.2.0 (2026-12-24)
+
+### Added
+- Summary: a gold number on each battleground, dungeon and raid shows how many of your guild, communities and friends are up for it right now. Point at it to see who. "Numbers on the Summary" in Settings turns it off.
+- Career: the next rank stands at the end of your climb, and there's a line for every rank. Point at it to see how many Rank Points it still takes.
+- Guild: how many Legendary steps a player has stands under their character too.
+- More to click: your rank opens Ranks, your honor opens what you can buy with it, and your kills and record open Career. In PVE your item level opens Gear, and your bosses open Career. A battleground in Career opens its page.
+
+### Changed
+- Gold: shown with the game's own coins, on every page and card. With the game's colorblind mode on you get letters, like everywhere in the game.
+- Groups: whoever is up for something comes first, with a gold button. Everyone else who's online is under that, one line each. The battlegrounds are in color, and at the left you see how you do alone and in a group.
+- Past groups and Players: one line and one button for each player, so 15 fit instead of 10. Click someone to whisper them or add them as a friend.
+- Battlegrounds, World PVP, Quests, dungeons and raids: their pages all have the same layout now.
+- Summary in PVE: six dungeons in view instead of four.
+- Attunements: in color, and with more of the players who are on the same one.
+- History: a day shows a total only if you did more than one thing that day.
+- Career: the bars start at the rank you had when your log began, and the whole table fits without scrolling.
+- Ranks: Rank Points to go, wins and the day a rank opens each have a column.
+- Guild: Invite and Whisper are under the character's feet, not over the helm.
+- Cards: a challenge shows its own picture.
+
+### Fixed
+- Standing around in a dungeon without doing anything no longer counts as a run.
+
 ## Version 2.1.0 (2026-12-24)
 
 ### Added

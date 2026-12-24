@@ -17,7 +17,7 @@ local _, ns = ...
 -- the page Guild. News he had hardly any time to see before a fight comes again after it. Several who have won as many in
 -- a row, as a group does, are one card; none is about one of his own group where he has done the same himself. A Legendary
 -- step of a challenge has the game's own sound for that, and orange around the card and on what was reached: another one's,
--- and his own.
+-- and his own. What is about a challenge has that one's picture in place of the emblem.
 -- So are those who have cleared a raid for the first time; that, and an attunement, stand over the painting of the raid,
 -- with the ring of one's class, and lead to the page Guild of the half for dungeons and raids. One who is up for a dungeon
 -- or raid (pve, Seek.lua) has the same card, over that one's painting, with the ring of his class in place of his rank's
@@ -32,7 +32,8 @@ ns.Call = Call
 local W, Look, Art, Share, Queue, Game = ns.W, ns.Look, ns.Art, ns.Share, ns.Queue, ns.Game
 
 local WIDE, HIGH = 344, 84                          -- its size
-local LEFT, RIGHT, FACE = 62, WIDE - 14, 34         -- where its writing begins and its button ends; the emblem's middle
+local LEFT, RIGHT, FACE = 62, WIDE - 14, 34         -- where its writing begins and its button ends; the emblem's middle,
+local ICON = 18                                     -- and half as large as a challenge's picture there
 local FIRST, SECOND, THIRD = 22, 43, 63             -- the middles of its three lines
 local COME, STAY, ASKED, GO = 0.3, 12, 30, 1        -- seconds: coming into view; there in all, and as a question; fading
 local HOLD = 2                                      -- those it still stays after the pointer was on it
@@ -208,10 +209,19 @@ end
 
 ------------------------------------------------------------------ the card
 
+-- What stands at its left: an emblem, or the picture of the challenge it is about.
+local function Face(art, feat, legend)
+    frame.emblem:SetShown(feat == nil)
+    for _, piece in ipairs({ frame.edge, frame.icon }) do piece:SetShown(feat ~= nil) end
+    if not feat then return Look.Cut(frame.emblem, art) end
+    Look.Icon(frame.icon, ns.Challenges.Icon(feat))
+    Look.Tint(frame.edge, legend and Look.LEGENDARY or Look.BRONZE)
+    Look.Around(frame.edge, FACE, HIGH / 2, ICON + Game.Dot(frame))
+end
 -- The emblem of one's rank; for dungeons and raids the ring of his class.
-local function PutEmblem(name, pve)
+local function Emblem(name, pve, rank)
     local its = Its(name)
-    Look.Cut(frame.emblem, pve and its.class and Art.Class(its.class) or Art.Emblem(its.rank))
+    return pve and its.class and Art.Class(its.class) or Art.Emblem(rank or its.rank)
 end
 
 -- It goes, and the next one has its turn. Hidden with the whole interface it only waits for that to come back.
@@ -247,7 +257,7 @@ local function Tell(news)
     local legend = ns.News.Legend(news)
     frame.group, frame.all = nil, nil
     Paint(key, legend)
-    if shown.pve then PutEmblem(names[1], true) else Look.Cut(frame.emblem, Art.Emblem(news.rank or its.rank)) end
+    Face(Emblem(names[1], shown.pve, news.rank), news.feat, legend)
     Title(names, #names)
     frame.called:Hide()
     local what = legend and W.NEWS_LEGEND or news.force and W.NEWS_BEST:format(Game.StandingName(Game.BEST) or "")
@@ -317,7 +327,7 @@ local function Words(card)
     local first = card.fields and card.fields[1]
     frame.group, frame.all = nil, nil
     Paint(first and first.key, card.legend)
-    Look.Cut(frame.emblem, Art.Emblem(card.rank or Its(card.names[1]).rank))
+    Face(Emblem(card.names[1], false, card.rank), card.feat, card.legend)
     if card.title then
         Look.Say(frame.name, card.title, "LEFT", LEFT, FIRST, RIGHT - LEFT - 16, 12)
         Look.Tone(frame.name, card.legend and Look.LEGENDARY or Look.CREAM)
@@ -352,7 +362,7 @@ local function Gather(list)
     Seen(key)
     frame.group, frame.all = first, nil
     Paint(key)
-    PutEmblem(first.leader, Pve(shown))
+    Face(Emblem(first.leader, Pve(shown)))
     Title(leaders, people)
     Look.Say(frame.what, queued and W.QUEUED_FOR or W.LOOKS_FOR[people > 1 and 2 or 1], "LEFT", LEFT, SECOND,
         RIGHT - LEFT, 9)
@@ -398,7 +408,7 @@ local function Draw()
     local first = fields[1]
     for _, one in ipairs(asks and ns.EMPTY or fields) do Seen(one.key) end
     Paint(first and first.key)
-    PutEmblem(shown.name, Pve(shown))
+    Face(Emblem(shown.name, Pve(shown)))
     Title({ shown.name }, group.many)
     Look.Say(frame.what, asks and W.WANTS_IN or group.state == "queue" and W.QUEUED_FOR or How(group), "LEFT", LEFT,
         SECOND, RIGHT - LEFT, 9)
@@ -446,6 +456,8 @@ local function Make()
     frame.rim = Look.Rim(frame, "BORDER", Look.BRONZE)
     frame.emblem = Look.Picture(frame, nil, "ARTWORK", 0)
     Look.Around(frame.emblem, FACE, HIGH / 2, 23)
+    frame.edge, frame.icon = Look.Flat(frame, "ARTWORK", 0, Look.WHITE), Look.Picture(frame, nil, "ARTWORK", 1)
+    Look.Around(frame.icon, FACE, HIGH / 2, ICON)
     frame.name, frame.more = Look.Write(frame, Look.LARGE, Look.CREAM), Look.Write(frame, Look.PLAIN, Look.PALE)
     frame.what, frame.field = Look.Write(frame, Look.SMALL, Look.PALE), Look.Write(frame, Look.PLAIN, Look.GOLD)
     frame.called = Look.Write(frame, Look.SMALL, Look.BRIGHT)

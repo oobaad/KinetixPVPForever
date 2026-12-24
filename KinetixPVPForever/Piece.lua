@@ -58,7 +58,7 @@ local function Shown(part, full, bare)
     if part.what == "honor" then return not bare and Art.Side().crest or nil, nil, figure end
     if part.what == "marks" then return nil, Art.Face(part.key).marks, both end
     if part.what == "rank" then return Art.Emblem(part.need), nil, figure end
-    if part.what == "gold" then return nil, Art.GOLD, figure end
+    if part.what == "gold" then return nil, nil, Look.Gold(part.need * 10000) end
     if part.what == "item" then return nil, Kit.ItemIcon(part.id) or Look.UNKNOWN, part.need > 1 and both or nil end
     if part.what == "standing" then return nil, nil, Game.StandingName(part.need) or "" end
     if part.what == "level" then return nil, nil, ns.W.AT_LEVEL:format(part.need) end

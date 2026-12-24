@@ -1,36 +1,35 @@
 local _, ns = ...
 
 -- A battleground's own page (Field.lua): what he plays it for, and with whom. On the stage he stands in it; under him are
--- its name, the games won and lost there ever, how its side thinks of him, what a game won gives and one lost, how he does
--- in one, how long he waits for it, and how he does alone and in a group. At the right are its rewards: a line for each
--- standing its quartermaster asks for, with the pieces for his class, how far that is and how many wins it takes; its marks
--- of honor, what they are turned in for and what they buy; and its week of the Field of Honor, while that is open. A click
--- on a piece puts it on him, and off again. Under that is who of his guild, communities and friends is up for it now, and
--- whom of those online he has played it with, and how that went.
+-- its name, the games won and lost there ever, how he does in one, how long he waits for it, and how he does alone and in a
+-- group. At the right are its rewards: what a game won gives, and one lost; a line for each standing its quartermaster asks
+-- for, with the pieces for his class, how far that is and how many wins it takes, the next one with the bar of that; its
+-- marks of honor, what they are turned in for and what they buy; and its week of the Field of Honor, while that is open. A
+-- click on a piece puts it on him, and off again. Under that is who of his guild, communities and friends is up for it now,
+-- and whom of those online he has played it with, and how that went.
 
 local Ground = {}
 ns.Field.VIEWS.bg = Ground
 local W, Game, Look, Art, Totals, Goods = ns.W, ns.Game, ns.Look, ns.Art, ns.Totals, ns.Goods
 local Rewards, Weekly, Kit, Crews, Queue = ns.Rewards, ns.Weekly, ns.Kit, ns.Crews, ns.Queue
 
--- On the stage: the middles of the name and of the line of its games; a standing: its left and its right end, the middle of
--- its words; what a game gives: the middle of the heads, of the first line under them, on to the next, and the columns'
--- right ends; and the middles of the two lines of figures, so many to a line.
-local NAME, LINE = 382, 418
-local STANDS, FAR, BAR = 262, 462, 412
-local HEADS, FIRST, NEXT, COLUMNS = 447, 466, 19, { 180, 268, 356, 444 }
-local CELLS, EACH = { 512, 552 }, 4
-local WIDE = Look.END - Look.SIDE + 4
+-- On the stage: the middles of the name, of the line of its games, and of the two lines of figures, so many to a line.
+local Field = ns.Field
+local NAME, LINE = Field.NAME, Field.LINE
+local CELLS, EACH = { Field.CELLS, Field.CELLS + Field.DOWN }, Field.EACH
+local WIDE = Look.END - Look.SIDE
 -- At the right: the middle of the heading, the first line's top, how high one is; its words' room; the pieces: the first
 -- one's left, their size, from one to the next at the most; how far a line's writing is from its ends.
-local TITLE, TOP, HIGH = 124, 142, 40
-local WORDS, PIECES, SIZE, STEP, PAD = 158, 170, 28, 40, 6
+local TITLE, TOP, HIGH = Field.TITLE, Field.TOP, 40
+local WORDS, PIECES, SIZE, STEP, PAD = 172, 184, 28, 40, 8
+-- What a game gives: how high such a line is, the right ends of its figures, and from there to what each is of.
+local LOW, GIVEN, UNIT = 27, { 208, 290, 402, 466 }, 4
 local ROOM = Look.RIGHT - Look.LEFT
 local FRIENDLY, EXALTED = 5, 8
 -- How far it is from the beginning of a standing to that of the next one.
 local TAKES = { 3000, 3000, 3000, 3000, 6000, 12000, 21000 }
 
-local view, name, called, record, share, word, far, back, fill, over, standing, gives, facts, more
+local view, name, called, record, share, over, facts, more
 local ladder, shelf, title, seller, crews, looks     -- shelf: over the lines, for the pieces in them
 local rows, pieces = {}, {}
 local key, its_                                     -- which battleground, and its row of the Summary
@@ -51,32 +50,19 @@ local function Tell()
     return lines
 end
 
-local function Standing()
-    local force = Game.Reputation(key)
-    if not force then return nil end
-    local lines = { force.name or W.REPUTATION, force.word }
-    if force.of > 0 and force.next then
-        lines[2] = { force.word, W.LEFT_TO:format(ns.Thousands(math.max(0, force.of - force.have)), force.next) }
-    end
-    return lines
-end
-
--- What a game won gives, and one lost: the columns there are, each with its head and the figure of either.
+-- What a game won gives, and one lost: the columns there are: { what, won, lost } each.
 local function Gives()
     local all, points, columns = Totals.Averages(key), {}, {}
     points.won, points.lost = Game.PointsFor(key)
-    local function Add(what, head, Of)
-        local column = { what = what, head = head, won = all.won and Of(all.won, "won"),
-            lost = all.lost and Of(all.lost, "lost") }
+    local function Add(what, Of)
+        local column = { what = what, won = all.won and Of(all.won, "won"), lost = all.lost and Of(all.lost, "lost") }
         if column.won or column.lost then columns[#columns + 1] = column end
     end
-    Add("honor", W.HEADS.honor, function(its) return Whole(its.honor) end)
+    Add("honor", function(its) return Whole(its.honor) end)
     -- Alterac Valley gives none, and that stands there.
-    Add("points", W.HEADS.points, function(_, result) return points[result] or 0 end)
-    Add("rep", W.HEADS.rep, function(its) return Whole(its.rep) end)
-    Add("minutes", W.HEADS.minutes, function(its)
-        return its.seconds and math.max(1, math.floor(its.seconds / 60 + 0.5))
-    end)
+    Add("points", function(_, result) return points[result] or 0 end)
+    Add("rep", function(its) return Whole(its.rep) end)
+    Add("minutes", function(its) return its.seconds and math.max(1, math.floor(its.seconds / 60 + 0.5)) end)
     return columns, all
 end
 local function TellGives(result)
@@ -95,33 +81,6 @@ local function TellGives(result)
     end
     lines[#lines + 1] = { W.GAMES, ns.Thousands(all.games) }
     return lines
-end
-
-local function DrawGives()
-    local columns = Gives()
-    for i, right in ipairs(COLUMNS) do
-        local column = columns[i]
-        for _, text in ipairs(gives[i]) do text:SetShown(column ~= nil) end
-        if column then
-            Look.Say(gives[i][1], column.head, "RIGHT", right, HEADS)
-            for n, result in ipairs({ "won", "lost" }) do
-                local figure = column[result]
-                gives[i][n + 1]:SetShown(figure ~= nil and figure ~= false)
-                if figure then Look.Say(gives[i][n + 1], ns.Thousands(figure), "RIGHT", right, FIRST + (n - 1) * NEXT) end
-            end
-        end
-    end
-    local all = Totals.Averages(key)
-    for n, result in ipairs({ "won", "lost" }) do
-        local y = FIRST + (n - 1) * NEXT
-        gives[result]:SetShown(all[result] ~= nil)
-        if all[result] then
-            Look.Say(gives[result], W.A_RESULT[result], "LEFT", Look.SIDE, y)
-            gives[result].over.Put(Look.SIDE - 4, y - NEXT / 2, WIDE, NEXT)
-        else
-            gives[result].over:Hide()
-        end
-    end
 end
 
 -- What he does in a game there on average, with the most he ever did in one; and how long he waits, how he does alone and in
@@ -180,35 +139,12 @@ local function Line()
     return long
 end
 
--- How its side thinks of him: the word for that in its color, how far into it he is, and the bar of that.
-local function Stand()
-    local force = Game.Reputation(key)
-    local through = force and (force.of > 0 and math.min(1, force.have / force.of) or 1) or 0
-    for _, piece in ipairs({ word, back, standing }) do piece:SetShown(force ~= nil) end
-    far:SetShown(force ~= nil and force.of > 0)
-    fill:SetShown(through > 0)
-    if not force then return end
-    local tone = ns.Liking(force.level)
-    Look.Tone(word, tone)
-    Look.Tint(fill, tone)
-    local long = Look.Say(word, force.word or "", "LEFT", STANDS, BAR)
-    if force.of > 0 then
-        local words = W.PART:format(ns.Thousands(force.have), ns.Thousands(force.of))
-        Look.Say(far, words, "RIGHT", FAR, BAR, FAR - STANDS - long - 8, 11)
-    end
-    Look.Place(back, STANDS, BAR + 14, FAR - STANDS, 4)
-    Look.Place(fill, STANDS, BAR + 14, math.max(1, (FAR - STANDS) * through), 4)
-    standing.Put(STANDS - 4, BAR - 12, FAR - STANDS + 8, 34)
-end
-
 local function DrawStage()
     local on = Game.CallToArms()[key] == true
     local long = Look.Say(name, its_.name, "LEFT", Look.SIDE, NAME, WIDE - (on and 90 or 0), 24)
     called:SetShown(on)
     if on then long = long + 14 + Look.Say(called, W.CALLED, "LEFT", Look.SIDE + long + 14, NAME + 9) end
     over.Put(Look.SIDE, NAME - 20, math.max(long, Line()), LINE - NAME + 34)
-    Stand()
-    DrawGives()
     DrawFacts()
 end
 
@@ -225,9 +161,21 @@ local function Left(level)
     return left, each and each > 0 and math.ceil(left / each) or nil
 end
 
--- The lines there are: { kind, name, under, tone, reached, pieces, right, below, Tell, Click } each.
+-- The lines there are: { kind, name, under, tone, reached, pieces, right, below, Tell, Click } each; of what a game gives
+-- with gives: { figure, what } each, from the first or the second place on; of the next standing with far: how far that is,
+-- for its bar, and part: the same in words.
 local function Lines(all)
     local lines, by, quests, sold = {}, {}, {}, {}
+    local columns, every = Gives()
+    for _, result in ipairs({ "won", "lost" }) do
+        if every[result] then
+            -- "rank points" is too long for the first place: without honor before it that one stays empty.
+            local gives = { from = columns[1] and columns[1].what == "points" and 1 or 0 }
+            for i, column in ipairs(columns) do gives[i] = { figure = column[result], what = column.what } end
+            lines[#lines + 1] = { kind = "game", name = W.A_RESULT[result], reached = true, gives = gives,
+                tone = result == "won" and Look.GREEN or Look.RED, Tell = function() return TellGives(result) end }
+        end
+    end
     for _, its in ipairs(all) do
         if its.key == key and its.standing then
             by[its.standing] = by[its.standing] or {}
@@ -240,9 +188,10 @@ local function Lines(all)
     end
     local force = Game.Reputation(key)
     if quests[1] then
-        lines[1] = { kind = "quest", name = W.QUEST, under = quests[1].quest, tone = Look.CREAM, pieces = quests,
+        lines[#lines + 1] = { kind = "quest", name = W.QUEST, under = quests[1].quest, tone = Look.CREAM, pieces = quests,
             reached = true }
     end
+    local next_
     for level = FRIENDLY, EXALTED do
         if by[level] then
             local left, wins = Left(level)
@@ -251,9 +200,16 @@ local function Lines(all)
             if left then
                 line.under = wins and W.GO_WINS:format(ns.Thousands(left), Totals.WinsWord(wins))
                     or W.TO_GO_ALONE:format(ns.Thousands(left))
+                if not next_ then
+                    local whole = force.of
+                    for i = force.level + 1, level - 1 do whole = whole + TAKES[i] end
+                    next_, line.far = line, whole > 0 and 1 - left / whole or 0
+                    line.part = W.PART:format(ns.Thousands(whole - left), ns.Thousands(whole))
+                end
                 line.Tell = function()
-                    local told = { force.name or W.REPUTATION, { W.TO_GO, ns.Thousands(left) }, long = true }
-                    if wins then told[3] = { W.WINS, W.WINS_EACH:format(ns.Thousands(wins),
+                    local told = { force.name or W.REPUTATION, { force.word, W.PART:format(ns.Thousands(force.have),
+                        ns.Thousands(force.of)) }, { W.TO_GO, ns.Thousands(left) }, long = true }
+                    if wins then told[4] = { W.WINS, W.WINS_EACH:format(ns.Thousands(wins),
                         W.GAINED:format(ns.Thousands(Whole(Totals.Averages(key).won.rep)))) } end
                     return told
                 end
@@ -293,6 +249,12 @@ local function Row(i)
     row.icon, row.check = Look.Picture(row, nil, "ARTWORK"), Look.Picture(row, Art.CHECK, "ARTWORK")
     row.name, row.under = Look.Write(row, Look.PLAIN, Look.CREAM), Look.Write(row, Look.SMALL, Look.COLD)
     row.right, row.below = Look.Write(row, Look.PLAIN, Look.CREAM), Look.Write(row, Look.SMALL, Look.COLD)
+    row.back, row.fill = Look.Flat(row, "ARTWORK", 0, Look.WHITE, 0.13), Look.Flat(row, "ARTWORK", 1, Look.WHITE, 0.9)
+    row.part = Look.Write(row, Look.SMALL, Look.COLD)
+    row.figures, row.units = {}, {}
+    for k = 1, #GIVEN do
+        row.figures[k], row.units[k] = Look.Write(row, Look.PLAIN, Look.CREAM), Look.Write(row, Look.SMALL, Look.COLD)
+    end
     Look.Tip(row, function() return row.its and row.its.Tell and row.its.Tell() end)
     row:RegisterForClicks("LeftButtonUp")
     ns.Script(row, "OnClick", function() if row.its.Click then row.its.Click() end end)
@@ -319,13 +281,42 @@ local function Piece(i)
     return piece
 end
 
+-- How high a line is.
+local function High(line) return line.gives and LOW or HIGH end
+
+-- What a game gives: each figure with what it is of.
+local function PutGives(row, gives, middle)
+    for k = 1, #GIVEN do
+        local one = gives and gives[k - gives.from]
+        local some = one ~= nil and one.figure ~= nil and one.figure ~= false
+        row.figures[k]:SetShown(some)
+        row.units[k]:SetShown(some)
+        if some then
+            Look.Say(row.figures[k], ns.Thousands(one.figure), "RIGHT", GIVEN[k], middle)
+            Look.Say(row.units[k], W.UNITS[one.what], "LEFT", GIVEN[k] + UNIT, middle + 1)
+        end
+    end
+end
+-- How far the next standing is, along the foot of its words; how much higher up those stand.
+local function PutBar(row, line)
+    row.back:SetShown(line.far ~= nil)
+    row.fill:SetShown((line.far or 0) > 0)
+    if not line.far then return 0 end
+    Look.Tint(row.fill, line.tone, 0.9)
+    Look.Place(row.back, PAD, HIGH - 6, WORDS - PAD, 3)
+    Look.Place(row.fill, PAD, HIGH - 6, math.max(1, (WORDS - PAD) * line.far), 3)
+    return 3
+end
+
 -- One line: its words at the left in one line or two, its pieces beside them, or its words at the right.
 local function PutRow(i, line, y, n)
-    local row = rows[i] or Row(i)
+    local row, high = rows[i] or Row(i), High(line)
     row.its = line
-    Look.Place(row, Look.LEFT, y, ROOM, HIGH)
-    row.Ground(ROOM, HIGH, false, i % 2 == 1, 0.16)
-    local x, middle, many = PAD, HIGH / 2, #(line.pieces or ns.EMPTY)
+    Look.Place(row, Look.LEFT, y, ROOM, high)
+    row.Ground(ROOM, high, false, i % 2 == 1, 0.16)
+    local x, middle, many = PAD, high / 2, #(line.pieces or ns.EMPTY)
+    PutGives(row, line.gives, middle)
+    local up = PutBar(row, line)
     row.icon:SetShown(line.icon ~= nil)
     if line.icon then
         Look.Icon(row.icon, line.icon)
@@ -334,9 +325,11 @@ local function PutRow(i, line, y, n)
     end
     local wide = (many > 0 and WORDS or ROOM - 150) - x
     Look.Tone(row.name, line.reached and line.tone or Look.PALE)
-    local long = Look.Say(row.name, line.name, "LEFT", x, line.under and middle - 8 or middle, wide, 11)
+    local long = Look.Say(row.name, line.name, "LEFT", x, line.under and middle - 8 - up or middle, wide, 11)
     row.under:SetShown(line.under ~= nil)
-    if line.under then Look.Say(row.under, line.under, "LEFT", x, middle + 9, wide, 9) end
+    if line.under then Look.Say(row.under, line.under, "LEFT", x, middle + 9 - up, wide, 9) end
+    row.part:SetShown(line.part ~= nil)
+    if line.part then Look.Say(row.part, line.part, "RIGHT", WORDS, middle - 8 - up, wide - long - 8, 9) end
     row.check:SetShown(line.kind == "stand" and line.reached)
     Look.Around(row.check, x + long + 14, middle, 9)
     row.right:SetShown(line.right ~= nil)
@@ -354,9 +347,8 @@ local function PutRow(i, line, y, n)
         local seen = ns.Seen(its.id)
         local slot = seen and ns.Gear.Where(its.id)
         piece.Put(Kit.ItemIcon(its.id), Look.LEFT + PIECES + (k - 1) * step, y + (HIGH - SIZE) / 2, SIZE,
-            { tone = ns.Tone(its.id), lit = slot ~= nil and fitting.On(slot) == its.id, dim = not line.reached
-                and not its.mine,
-                ready = Goods.Ready(its), dead = not seen })
+            { tone = ns.Tone(its.id), lit = slot ~= nil and fitting.On(slot) == its.id,
+                dim = not line.reached and not its.mine, ready = Goods.Ready(its), dead = not seen })
         piece.mark:SetShown(its.mine == true)
         Look.Around(piece.mark, SIZE - 5, SIZE - 5, 9)
     end
@@ -368,20 +360,9 @@ end
 
 function Ground.Make(page, caption)
     ladder, shelf, view = page, Look.Room(page, 1), caption
-    over, standing = Look.Over(view, Tell), Look.Over(view, Standing)
+    over = Look.Over(view, Tell)
     name, called = Look.Write(view, Look.GREAT, { 1, 0.98, 0.94 }), Look.Write(view, Look.SMALL, Look.GOLD)
     record, share = Look.Record(view, Look.BIG), Look.Write(view, Look.PLAIN, Look.PALE)
-    word, far = Look.Write(view, Look.PLAIN, Look.CREAM), Look.Write(view, Look.PLAIN, Look.CREAM)
-    back, fill = Look.Flat(view, "ARTWORK", 0, Look.WHITE, 0.16), Look.Flat(view, "ARTWORK", 1, Look.WHITE)
-    gives = {}
-    for i = 1, #COLUMNS do
-        gives[i] = { Look.Write(view, Look.SMALL, Look.COLD), Look.Write(view, Look.PLAIN, Look.CREAM),
-            Look.Write(view, Look.PLAIN, Look.CREAM) }
-    end
-    for _, result in ipairs({ "won", "lost" }) do
-        gives[result] = Look.Write(view, Look.PLAIN, result == "won" and Look.GREEN or Look.RED)
-        gives[result].over = Look.Over(view, function() return TellGives(result) end)
-    end
     facts, more = ns.Facts(view), ns.Facts(view)
     title, seller = Look.Write(ladder, Look.LARGE, Look.GOLD), Look.Write(ladder, Look.SMALL, Look.COLD)
     looks = Crews.Looks(ladder)
@@ -408,21 +389,25 @@ function Ground.Draw(its, right)
     local who, where = Rewards.Seller(key)
     seller:SetShown(who ~= nil)
     if who then Look.Say(seller, W.WITH_PLACE:format(who, where or ""), "RIGHT", Look.RIGHT, TITLE + 1) end
-    for i, line in ipairs(list) do n = PutRow(i, line, TOP + (i - 1) * HIGH, n) end
+    local y = TOP
+    for i, line in ipairs(list) do
+        n = PutRow(i, line, y, n)
+        y = y + High(line)
+    end
     for i = #list + 1, #rows do rows[i]:Hide() end
     for i = n + 1, #pieces do pieces[i]:Hide() end
-    crews.Put(Crews.For(key, mine), mine, TOP + #list * HIGH + 26, Look.FOOT, { key = key,
+    crews.Put(Crews.For(key, mine), mine, y + Field.NEXT, Look.FOOT, { key = key,
         words = Queue.CanSay() and W.TELL or nil })
 end
 
 function Ground.Stage()
     local wear, empty = fitting.Wear()
-    return { place = key, x = 234, y = 338, high = 241, wear = wear, empty = empty, top = NAME }
+    return { place = key, x = 234, y = Field.STAND, high = Field.TALL, wear = wear, empty = empty, top = NAME }
 end
 function Ground.Off() fitting.Clear() end
 
 function Ground.Parts()
-    return { view = view, name = name, called = called, record = record, share = share, word = word, far = far, back = back,
-        fill = fill, over = over, standing = standing, gives = gives, facts = facts, more = more, title = title,
-        seller = seller, looks = looks.chip, rows = rows, pieces = pieces, crews = crews, fitting = fitting }
+    return { view = view, name = name, called = called, record = record, share = share, over = over, facts = facts,
+        more = more, title = title, seller = seller, looks = looks.chip, rows = rows, pieces = pieces, crews = crews,
+        fitting = fitting }
 end

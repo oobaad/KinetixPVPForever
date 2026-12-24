@@ -38,14 +38,15 @@ local GOLD, WHITE = "1 0.82 0", "1 1 1"
 
 -- The tooltip's lines, a word and its figure with a colon between; "" where there is none.
 -- What a click does stands last there, in gray: a "+" behind the rest for one that shows something, "/" for one with Shift,
--- "^" for one that puts the most of it first.
+-- "^" for one that puts the most of it first, ">" for one that opens another page.
 -- The Call to Arms on a battleground is in the window's gold.
 local function Tip(w, piece)
     w.enterFrame(piece)
     local words, clicks = {}, ""
     for i, line in ipairs(w.tooltip.shown and w.tooltip.lines or {}) do
-        local click = line.text == w.ns.W.SAY_IT and "/" or i > 1 and (line.text == w.ns.W.SHOW_IT and "+"
-            or line.text == w.ns.W.MOST_FIRST and "^") or nil
+        local W = w.ns.W
+        local click = line.text == W.SAY_IT and "/" or i > 1 and (line.text == W.SHOW_IT and "+" or line.text == W.MOST_FIRST
+            and "^" or (line.text == W.TO_CAREER or line.text == W.TO_RANKS or line.text == W.BUYS_TIP) and ">") or nil
         local its = line.right and line.text .. ": " .. line.right or line.text
         check(click or clicks == "", "what a click does comes last")
         if click then clicks = clicks .. click else words[i] = its end
@@ -227,13 +228,13 @@ do
     same(Read.Fields(w):match("^[^\n]+"), "Warsong 38–36 | honor 635 | points 200", "all there ever were")
     same(Read.All(w), "38–36, 51% won | Last 5: WLLLL | Honor, Rank Points", "over the rows too")
     same(Tip(w, parts.rows[1]) .. " / " .. Tip(w, parts.record.over), "Warsong Gulch | Since December 18: 1–4 / "
-        .. "All battlegrounds | Played: 74 | Since December 18: 1–4", "and of those the log's")
+        .. "All battlegrounds | Played: 74 | Since December 18: 1–4 >", "and of those the log's")
     same(Tip(w, parts.rows[1].overs.honor), "635 honor | Earned in Warsong Gulch since December 18.", "its honor since then")
     -- Won and lost: what the game counts as played and not won. Fewer than the log knows: the log's.
     w.game.stats[52], w.game.stats[105] = "4", "1"
     w.ns.Redraw()
     same(Read.All(w), "1–4, 20% won | Last 5: WLLLL | Honor, Rank Points", "a count that is behind the log's")
-    same(Tip(w, parts.rows[1]) .. " / " .. Tip(w, parts.record.over), "Warsong Gulch / All battlegrounds | Played: 5", "nothing more of them")
+    same(Tip(w, parts.rows[1]) .. " / " .. Tip(w, parts.record.over), "Warsong Gulch / All battlegrounds | Played: 5 >", "nothing more of them")
     w = Open("empty", "summary")
     parts = w.ns.Summary.Parts()
     check(not (parts.heads.honor.shown or parts.heads.honor.over.shown or parts.heads.points.shown), "no head over nothing at all")
@@ -248,11 +249,9 @@ do
     for _, page in ipairs(PAGES) do
         w.click(TabOf(w, page))
         w.watch(0.2)
-        -- At his feet on the Summary, and on the Groups while he is up for none; every other page has its own words there.
+        -- At his feet on the Summary; every other page has its own words there.
         same(block.name:IsVisible(), page == "summary", "his rank, on " .. page)
-        local its = page == "groups" and w.ns.Groups.Parts().block or block
-        if its.name:IsVisible() then same(Read.Block(its), HIM, "his rank on " .. page) end
-        check(page ~= "groups" or its.name:IsVisible(), "there too")
+        if block.name:IsVisible() then same(Read.Block(block), HIM, "his rank on " .. page) end
         same(Read.Filled(w, 1650), "0-1135, none", "filled as far as the points go, on " .. page)
     end
     w.click(TabOf(w, "summary"))
@@ -260,7 +259,7 @@ do
     same(Read.Tone(block.title) .. " " .. Read.Tone(block.name), "ffd27d f6ecd9", "the title gold, the name light")
     same(("%g %g"):format(block.title.fontSize, block.name.fontSize), "28 18", "the title the larger")
     local more = "6 Stone Guard | Rank Points: 7,885 | Weekly maximum: Lieutenant General"
-        .. " | Warsong Gulch, Arathi Basin, Darkspear Islands: 6 wins, 100 each"
+        .. " | Warsong Gulch, Arathi Basin, Darkspear Islands: 6 wins, 100 each >"
     for i, piece in ipairs({ "medal", "names", "bar" }) do same(Tip(w, block.overs[i]), more, "more of it under the pointer: " .. piece) end
     -- Each of those lies over what it tells of.
     local at = Places(w)
@@ -272,10 +271,23 @@ do
                 "all of it under the pointer, " .. i)
         end
     end
-    same(Tip(w, block.facts[2].over), "", "and of the kills nothing, as long as the game's statistics have none")
+    same(Tip(w, block.facts[2].over), "Kills >", "and of the kills their name alone, as long as the game's statistics have none")
     w.game.stats[1115], w.game.stats[1114], w.game.stats[381] = "1,900", "290", "38"
-    same(Tip(w, block.facts[2].over), "Kills | In battlegrounds: 2,190 | World PVP: 38", "where they were")
+    same(Tip(w, block.facts[2].over), "Kills | In battlegrounds: 2,190 | World PVP: 38 >", "where they were")
     w.game.stats[1115], w.game.stats[1114], w.game.stats[381] = nil, nil, nil
+    -- A click on any of it opens the page that has all of it: his rank the Ranks, his honor what there is for it, his kills
+    -- and all he won and lost the Career; and nothing of that is left on the Summary.
+    for _, its in ipairs({ { block.overs[1], "Ranks", "his medal" }, { block.overs[2], "Ranks", "his name" },
+        { block.overs[3], "Ranks", "the bar" }, { block.facts[1].over, "Gear", "his honor" },
+        { block.facts[2].over, "Career", "his kills" }, { w.ns.Summary.Parts().record.over, "Career", "all he won and lost" } }) do
+        Click(w, its[1], its[3])
+        w.pass(1)
+        same(Read.Tabs(w), its[2], "a click on " .. its[3])
+        if its[2] == "Gear" then same(Read.Slot(w):match("^[^\n]+"), "Honor", "all there is for honor") end
+        Click(w, TabOf(w, "summary"), "Summary")
+        w.pass(1)
+        same(Read.Tabs(w) .. ", " .. Read.Person(w), "Summary, " .. HIM, "and back from " .. its[3])
+    end
 
     -- Rank Points that come while it is open move it at once.
     w.points(515)
@@ -305,13 +317,13 @@ do
     w = New({ game = { total = 24750, limit = 14, topNeed = 2500 } }).ready()
     w.ns.Toggle()
     same(Read.Person(w), "High Warlord Odoba | Highest rank | 1,200 honor | 812 kills | Icon-14", "the highest, a threshold told")
-    same(Tip(w, w.ns.Person.Parts().block.overs[1]), "14 High Warlord | Rank Points: 24,750", "and no wins under the pointer")
+    same(Tip(w, w.ns.Person.Parts().block.overs[1]), "14 High Warlord | Rank Points: 24,750 >", "and no wins under the pointer")
 
     -- Below the first rank, at the highest, with a single kill or none, and where the game tells of no rank.
     for _, its in ipairs({ { 100, "Odoba | 100 / 750 | 650 to Scout, 7 wins | 1,200 honor | 1 kill | Icon-Horde", "0-100, none", 750, 1 },
         { 0, "Odoba | 0 / 750 | 750 to Scout, 8 wins | 1,200 honor | Icon-Horde", "none, none", 750, 0 },
         { 800, "Scout Odoba | 50 / 900 | 850 to Grunt | 1,200 honor | 812 kills | Icon-1", "0-50, none", 900, nil, 1,
-            "1 Scout | Rank Points: 800 | Weekly maximum: Scout" },
+            "1 Scout | Rank Points: 800 | Weekly maximum: Scout >" },
         { 24750, "High Warlord Odoba | Highest rank | 1,200 honor | 812 kills | Icon-14", "0-1, none", 1 },
         { 30000, "High Warlord Odoba | Highest rank | 1,200 honor | 812 kills | Icon-14", "0-1, none", 1 } }) do
         w = New({ game = { total = its[1], limit = its[6] or 14, kills = its[5] or 812 } }).ready()
@@ -322,7 +334,8 @@ do
         same(medal.number.shown and medal.number.text or "none", its[1] < 750 and "none" or its[1] < 24750 and "1" or "14",
             "the rank's number on its medal at " .. its[1])
         check(medal.rim.shown == medal.number.shown and medal.disc.shown == medal.number.shown, "the number whole, or none of it")
-        same(Tip(w, block.overs[1]), its[7] or its[1] > 1000 and "14 High Warlord | Rank Points: " .. w.ns.Thousands(its[1]) or "",
+        same(Tip(w, block.overs[1]), its[7] or its[1] > 1000 and "14 High Warlord | Rank Points: " .. w.ns.Thousands(its[1])
+            .. " >" or "",
             "under the pointer at " .. its[1])
         w.game.limit = 0
         w.ns.Redraw()
@@ -346,7 +359,7 @@ do
     same(Read.Person(w), "Rank 6 Odoba | 1,135 / 1,650 | 515 to Rank 7, 6 wins | 8,177 honor | 2,190 kills | Icon-6",
         "no titles told: the ranks' numbers")
     same(Tip(w, w.ns.Person.Parts().block.overs[1]), "6 Rank 6 | Rank Points: 7,885 | Weekly maximum: Rank 11"
-        .. " | Warsong Gulch, Arathi Basin, Darkspear Islands: 6 wins, 100 each", "under the pointer")
+        .. " | Warsong Gulch, Arathi Basin, Darkspear Islands: 6 wins, 100 each >", "under the pointer")
     w.ns.Page("ranks")
     same(Read.Ranks(w):match("^[^:]+") .. " / " .. Read.RankStage(w):match("^[^|]+"), "[7 Rank 7], 515 to go, 6 wins, 1,135 / 1,650 / Rank 7 ",
         "on the Ranks")
@@ -528,10 +541,10 @@ do
 
     -- The honor on hand, beside his kills, out of the most that can be held; spent it is less at once, and none is nothing.
     local fact = next.ns.Person.Parts().block.facts[1]
-    same(Tip(next, fact.over), "Honor: 8,177 of 25,000", "under the pointer")
+    same(Tip(next, fact.over), "Honor: 8,177 of 25,000 >", "under the pointer")
     next.honor(25000 - 8177)
     next.pass(1)
-    same(Tip(next, fact.over), "Honor: 25,000 of 25,000 | " .. next.ns.W.AT_CAP_TIP, "the most there can be")
+    same(Tip(next, fact.over), "Honor: 25,000 of 25,000 | " .. next.ns.W.AT_CAP_TIP .. " >", "the most there can be")
     check(Read.Person(next):find("| 25,000 honor at cap |", 1, true) ~= nil and Read.Tone(fact.note) == "ffd27d", "said beside it, in gold")
     next.honor(8177 - 25000)
     next.pass(1)
@@ -544,7 +557,7 @@ do
     check(not Tip(next, fact.over):find("Honor", 1, true), "nor anything of it under the pointer")
     next.env.C_CurrencyInfo.GetCurrencyInfo = function() return { quantity = 500 } end
     next.ns.Redraw()
-    same(Tip(next, fact.over), "Honor: 500", "the most there is not told")
+    same(Tip(next, fact.over), "Honor: 500 >", "the most there is not told")
     next.env.C_CurrencyInfo = nil
     next.ns.Redraw()
     check(not Read.Person(next):find("honor", 1, true), "not told")
@@ -617,7 +630,7 @@ do
         check(parts.rows[1].light.shown, "the row lit under it")
         w.leaveFrame(over)
         Click(w, over, "a figure or a reputation")
-        same(Read.Field(w):match("^[^\n]+"), "Warsong Gulch 4–8, 33% won, Friendly 2,950 / 6,000", "the row's own page")
+        same(Read.Field(w):match("^[^\n]+"), "Warsong Gulch 4–8, 33% won", "the row's own page")
         Click(w, w.ns.Field.Parts().plate, "back")
     end
     -- The row under the pointer is lit all over, and no longer than that.
@@ -631,7 +644,7 @@ do
         check(not row.light.shown, "and dark again, row " .. i)
     end
     -- A click on a battleground's opens its page, and so does one on the world's or the quests'.
-    for i, want in pairs({ [5] = "World PVP, 14 kills", [6] = "Week 8, Kill 25 players in the Battle Ring, Opens Dec 22" }) do
+    for i, want in pairs({ [5] = "World PVP, 14 kills", [6] = "Week 8, Kill 25 players in the Battle Ring" }) do
         Click(w, parts.rows[i], "row " .. i)
         same(Read.Field(w):match("^[^\n]+"), want, "its own page, row " .. i)
         Click(w, w.ns.Field.Parts().plate, "back")
@@ -744,7 +757,7 @@ do
         for i = 1, 2 do
             local record = w.ns.Summary.Parts().rows[i].record
             local middle = (at.Rect(record[1])[1] + at.Rect(record[3])[3]) / 2
-            check(math.abs(middle - 780) < 2, ("%d–%d in their column, row %d: %.1f"):format(its[1], its[2], i, middle))
+            check(math.abs(middle - 765) < 2, ("%d–%d in their column, row %d: %.1f"):format(its[1], its[2], i, middle))
         end
     end
     -- The marks' count beside their picture, however many there are.
@@ -896,7 +909,7 @@ do
     local old = Open("veteran", "summary")
     same(Read.Fields(old), "Warsong 38–36\nArathi 33–28\nAlterac, Not played\nDarkspear, Not played", "played before the log, or never")
     same(Read.All(old), "71–64, 53% won | Honor, Rank Points", "all together; no last ones, as the log has none; the quests gave some")
-    same(Tip(old, old.ns.Summary.Parts().record.over), "All battlegrounds | Played: 135", "how many there were")
+    same(Tip(old, old.ns.Summary.Parts().record.over), "All battlegrounds | Played: 135 >", "how many there were")
     same(Tip(old, old.ns.Summary.Parts().rows[1]), "Warsong Gulch", "the log knows none of them")
     same(Stands(old, "a veteran's first day"), "", "nothing cut")
 
@@ -1036,7 +1049,7 @@ do
         "Conquering Arathi Basin x5: - 240 - -", "Conflict at Darkspear Islands x4: - 220 - -",
         "Invaders of Alterac Valley: - 75 - -" }, "\n"),
         "every kind of row")
-    same(Read.Heads(w), "Kills Honor Points Rep", "the heads over their columns")
+    same(Read.Heads(w), "Kills Honor Rank Points Rep", "the heads over their columns")
     -- More of each game under the pointer, of a day and of a place in the world, and of every row that can be picked what
     -- a click does.
     for _, its in ipairs({ { "Alterac In", "Alterac Valley | In progress" },
@@ -1091,18 +1104,35 @@ do
         return Read.Heads(one), one
     end
     same(Heads({ key = "quest:8369", times = 1, honor = 75 }), "Honor Rep", "honor alone")
-    same(Heads({ key = "quest:8369", times = 1, points = 75 }), "Points Rep", "Rank Points alone")
+    same(Heads({ key = "quest:8369", times = 1, points = 75 }), "Rank Points Rep", "Rank Points alone")
     same(Heads({ key = "zone:1446", kills = 2 }), "Kills Rep", "kills alone")
     same(Heads({ games = 1, result = "won", blows = 0, deaths = 0, damage = 0 }), "Rep", "a game in which nothing was done")
     local none, empty = Heads()
     same(none, "", "nothing at all")
     local words = empty.ns.Days.Parts().nothing
-    same(("%s %s %g %g"):format(words.text, words.points[1][1], words.points[1][4], words.points[1][5]), "Nothing recorded yet CENTER 764 -300",
-        "but words for it in the middle")
+    same(("%s %s %g %g"):format(words.text, words.points[1][1], words.points[1][4], words.points[1][5]), "Your battlegrounds, duels and PVP "
+        .. "quests will show up here CENTER 764 -300", "but words for it in the middle: what will stand there")
+
+    -- The first figure of a row beside the time it has: of four digits hardly smaller than any, a longer one smaller rather
+    -- than into the time.
+    for _, its in ipairs({ { 75, 15 }, { 1882, 14 }, { 9999, 14 }, { 23456, 11 }, { 99999, 11 } }) do
+        for _, kind in ipairs({ "honor", "points" }) do
+            local _, one = Heads({ key = "quest:8369", times = 1, [kind] = its[1] })
+            local at, line = Places(one), nil
+            for _, row in ipairs(one.ns.Days.Parts().rows) do
+                if row:IsVisible() and row.row and row.clock.shown then line = row end
+            end
+            local figure = line.figures[kind]
+            local free = at.Rect(figure)[1] - at.Rect(line.clock)[3]
+            check(free >= 5 and figure.fontSize >= its[2],
+                ("%s %s beside its time: %.1f between them, letters of %g"):format(figure.text, kind, free, figure.fontSize))
+            same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing over anything: " .. figure.text)
+        end
+    end
 
     -- The longest name a day can have between its games and its sums: nothing over anything, and as large as any, beside
     -- more than any day can bring.
-    local _, large = Heads({ games = 1, result = "won", honor = 5, points = 5, kills = 1, rep = 5 })
+    local _, large = Heads({ games = 1, result = "won", honor = 5, points = 5, kills = 1, rep = 5 }, { key = "zone:1446", kills = 2 })
     local History = large.ns.Totals.History
     for _, its in ipairs({ { 12, 13, 987, 88, 9999, 2400, "15" }, { 45, 45, 2468, 288, 24999, 16600, "15" },
         { 99, 99, 23456, 999, 99999, 24750, "15" } }) do
@@ -1127,7 +1157,7 @@ do
         for i, key in ipairs({ "kills", "honor", "points", "rep" }) do
             ends[i] = ("%.3g"):format(at.Rect(line.sums[key])[3] - at.Rect(line)[1])
         end
-        same(table.concat(ends, " "), "324 382 440 494", "which end where their columns do")
+        same(table.concat(ends, " "), "318 372 450 494", "which end where their columns do")
     end
     large.ns.Totals.History = History
 
@@ -1340,13 +1370,41 @@ do
     local w = Open("week", "ranks")
     local ROWS = { "[7 Blood Guard], 515 to go, 6 wins, 1,135 / 1,650: Battle Standard", "8 Legionnaire, 2,315 to go, 24 wins: 272511 272512",
         "9 Centurion, 4,265 to go, 43 wins: 272510", "10 Champion, 6,365 to go, 64 wins: 272513",
-        "11 Lieutenant General, 8,715 to go, 88 wins: Black War Mounts", "12 General, 11,215 to go, 113 wins: 272509 272508",
-        "13 Warlord, 13,865 to go, 139 wins: 272507 272506", "14 High Warlord, 16,865 to go, 169 wins: 272592 272593 272594 272591" }
-    same(Read.Ranks(w), table.concat(ROWS, "\n"), "every rank to come, with what is still to go and what it unlocks; the next one lit")
+        "11 Lieutenant General, 8,715 to go, 88 wins: Black War Mounts",
+        "12 General, 11,215 to go, 113 wins, Opens Dec 22: 272509 272508",
+        "13 Warlord, 13,865 to go, 139 wins, Opens Dec 29: 272507 272506",
+        "14 High Warlord, 16,865 to go, 169 wins, Opens Jan 5: 272592 272593 272594 272591" }
+    same(Read.Ranks(w), table.concat(ROWS, "\n"), "every rank to come, with what is still to go, when it opens and what it unlocks; "
+        .. "the next one lit")
     same(Read.Signs(w), "1 2 3 4 5 6*", "those he has over them, his own bright")
     same(Read.RankStage(w), "Blood Guard | Battle Standard", "and what the next one unlocks on the stage")
     same(Stands(w, "the Ranks"), "", "nothing cut")
     local parts = w.ns.Ranks.Parts()
+    -- The figures of the small rows stand in columns, a head over each that tells what they are; the next rank says its own
+    -- in words, over the heads.
+    local function Heads(one)
+        local list, at = {}, Places(one)
+        local its = one.ns.Ranks.Parts()
+        for _, key in ipairs({ "left", "wins", "opens" }) do
+            local head, under = its.heads[key], 0
+            same(head.over.shown == true, head.shown == true, "to be pointed at as long as it is there: " .. key)
+            for _, row in ipairs(its.rows) do
+                local figure = row.figures[key]
+                if row.shown and figure.shown then
+                    under = under + 1
+                    if head.shown then
+                        check(math.abs(at.Rect(figure)[3] - at.Rect(head)[3]) < 0.01, "each at its head's end: " .. figure.text)
+                        check(at.Rect(figure)[2] > at.Rect(head)[4], "and under it: " .. figure.text)
+                    end
+                end
+            end
+            same(under > 0, head.shown == true, "a head over figures alone: " .. key)
+            if head.shown then list[#list + 1] = head.text .. " [" .. Tip(one, head.over) .. "]" end
+        end
+        return table.concat(list, ", ")
+    end
+    same(Heads(w), "To go [To go | Rank Points from where you are now.], Wins [Wins | The fewest battleground wins that takes.], "
+        .. "Opens [Opens | Before that day the week's maximum stops you.]", "the heads, and what they are of")
     local tips = 0
     for i, want in pairs({ [1] = "1 Scout | Unlocks: Faction Tabard | Rank Points it takes: 750 | Season total: 750 | Reached",
         [6] = "6 Stone Guard | Unlocks: Elite Faction Tabard | Rank Points it takes: 1,500 | Season total: 6,750 | "
@@ -1410,6 +1468,7 @@ do
         for _, sign in ipairs(one.ns.Ranks.Parts().signs) do if sign.shown then signs = signs + 1 end end
         for _, row in ipairs(one.ns.Ranks.Parts().rows) do if row.shown then rows = rows + 1 end end
         same(signs .. " " .. rows, its[2] .. " " .. its[3], "insignias and rows at rank " .. rank)
+        check((Heads(one) ~= "") == (rank < 9), "heads as long as the rows are small ones, at rank " .. rank)
         same(Stands(one, "the Ranks at " .. rank), "", "nothing cut at " .. rank)
     end
 
@@ -1443,6 +1502,7 @@ do
         same(past:find("Opens: ") ~= nil, want ~= "", "told in the tooltip: " .. past)
         same(past == " Past this week's maximum", limit == 10, "or that it is not to be had yet: " .. past)
         same(Stands(w, "the ranks open up to " .. limit), "", "nothing cut")
+        same(Heads(w):find("Opens [", 1, true) ~= nil, want ~= "", "a head over the days as long as there are any")
     end
     -- Where he stands before one that is not open yet, its row says when it opens.
     w = Open("week", "ranks", { game = { total = 16700, limit = 11 } })
@@ -1450,12 +1510,12 @@ do
     w.ns.Page("summary")
     check(Read.Person(w):find("| 2,400 to General, opens December 22 |", 1, true), "not in so many games: " .. Read.Person(w))
     local function Over() return Tip(w, w.ns.Person.Parts().block.overs[1]) end
-    same(Over(), "11 Lieutenant General | Rank Points: 16,700 | Weekly maximum: Lieutenant General",
+    same(Over(), "11 Lieutenant General | Rank Points: 16,700 | Weekly maximum: Lieutenant General >",
         "nor any wins under the pointer: none give Rank Points till it opens")
     -- Where the day it opens is not known, nothing in its place.
     w = Open("week", "summary", { game = { total = 14300, limit = 10 } })
     check(Read.Person(w):find("| 2,300 to Lieutenant General |", 1, true), "no day, no wins: " .. Read.Person(w))
-    same(Over(), "10 Champion | Rank Points: 14,300 | Weekly maximum: Champion", "nor under the pointer")
+    same(Over(), "10 Champion | Rank Points: 14,300 | Weekly maximum: Champion >", "nor under the pointer")
     -- The wins: 150 Rank Points each in the week's Call to Arms battleground, 100 in the others, none in Alterac Valley. Where
     -- they are the fewest in one battleground alone, that one is named with them.
     for _, its in ipairs({ { nil, "24 wins", { "Warsong Gulch, Arathi Basin, Darkspear Islands: 24 wins, 100 each" } },
@@ -1468,7 +1528,7 @@ do
         w = Open("week", "summary", { game = { total = 16700, limit = 12, call = its[1], realm = its[4] } })
         check(Read.Person(w):find("| 2,400 to General, " .. its[2] .. " |", 1, true), "the fewest: " .. Read.Person(w))
         same(Over(), "11 Lieutenant General | Rank Points: 16,700 | Weekly maximum: General | "
-            .. table.concat(its[3], " | "), "under the pointer, a Call to Arms for " .. tostring(its[1]))
+            .. table.concat(its[3], " | ") .. " >", "under the pointer, a Call to Arms for " .. tostring(its[1]))
         w.ns.Page("ranks")
         local one = its[2]:match("%d+ (%u%l+)")
         local general
@@ -1491,7 +1551,7 @@ do
     w.game.total, w.game.call = 19099, 2
     w.ns.Page("summary")
     check(Read.Person(w):find("| 1 to General, 1 win |", 1, true), "a single win, wherever it is: " .. Read.Person(w))
-    same(Over():match("Warsong.*"), "Warsong Gulch, Call to Arms: 1 win, 150 each | Arathi Basin, Darkspear Islands: 1 win, 100 each", "one each")
+    same(Over():match("Warsong.*"), "Warsong Gulch, Call to Arms: 1 win, 150 each | Arathi Basin, Darkspear Islands: 1 win, 100 each >", "one each")
     -- At the highest: the last three are rows, his own lit, and on the stage stands he with everything.
     w = Open("day", "ranks", { game = { total = 24750, limit = 14 } })
     same(Read.Ranks(w):gsub("%d%d%d%d%d%d", "#"), "12 General, Reached: # #\n13 Warlord, Reached: # #\n"

@@ -545,7 +545,7 @@ tip 512 132 1016 168 [Will of the Martyr] color=1 1 1
     512 132 1016 168 [Click: see it on you, and every upgrade for this slot] color=1 0.82 0
 tip 512 168 1016 204 [Darkspear Spaulders] color=1 1 1
     512 168 1016 204 [ ] color=1 0.82 0
-    512 168 1016 204 [Gold] [0 of 17] color=1 0.82 0
+    512 168 1016 204 [Gold] [0 of 17|TInterface\MoneyFrame\UI-GoldIcon:0:0:2:0|t] color=1 0.82 0
     512 168 1016 204 [Creeg Bothunk] [Merchant Coast] color=1 0.82 0
     512 168 1016 204 [Click: see it on you, and every upgrade for this slot] color=1 0.82 0
 tip 512 204 1016 240 [Premier Sergeant's Cape] color=1 1 1
@@ -1446,7 +1446,7 @@ tip 512 132 1016 168 [Will of the Martyr] color=1 1 1
     512 132 1016 168 [Click: see it on you, and every upgrade for this slot] color=1 0.82 0
 tip 512 168 1016 204 [Darkspear Spaulders] color=1 1 1
     512 168 1016 204 [ ] color=1 0.82 0
-    512 168 1016 204 [Gold] [0 of 17] color=1 0.82 0
+    512 168 1016 204 [Gold] [0 of 17|TInterface\MoneyFrame\UI-GoldIcon:0:0:2:0|t] color=1 0.82 0
     512 168 1016 204 [Creeg Bothunk] [Merchant Coast] color=1 0.82 0
     512 168 1016 204 [Click: see it on you, and every upgrade for this slot] color=1 0.82 0
 tip 512 204 1016 240 [Premier Sergeant's Cape] color=1 1 1
@@ -2176,7 +2176,7 @@ tip 512 508 1016 566 [Watcher's Signet of Ferocity] color=1 1 1
     512 508 1016 566 [Click: try it on] color=1 0.82 0
 tip 512 566 1016 624 [Don Julio's Band] color=1 1 1
     512 566 1016 624 [ ] color=1 0.82 0
-    512 566 1016 624 [Gold] [0 of 76] color=1 0.82 0
+    512 566 1016 624 [Gold] [0 of 76|TInterface\MoneyFrame\UI-GoldIcon:0:0:2:0|t] color=1 0.82 0
     512 566 1016 624 [Jekyll Flandring] [Alterac Mountains] color=1 0.82 0
     512 566 1016 624 [Click: try it on] color=1 0.82 0
 tip 512 624 1016 682 [Warden's Signet of Ferocity] color=1 1 1
@@ -3466,7 +3466,7 @@ picture 3 367 489 505 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216
 picture 3 505 489 597 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0.94
 picture 59 366 419 432 Interface\AddOns\KinetixPVPForever\Glow.tga color=0.45 0.62 1 0.34
 picture 154 19 155 41 Interface\Buttons\WHITE8X8 color=1 1 1 0.16
-words 930.66 77 1008 89 [Next upgrade] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=RIGHT wrap=false alpha=0
+words 900.83 77 1008 89 [Next upgrade from] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=RIGHT wrap=false alpha=0
 picture 32 17 84 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.16471 0.12549 0.086275 1 0.2902 0.22745 0.14118 1
 picture 88 17 140 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1
 picture 512 104 1016 138 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 alpha=0
@@ -3625,57 +3625,57 @@ picture -13.5 -6.5 81.5 93.5 8069116 part=0.00097656 0.18652 0.39258 0.0019531
 picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
 picture 958.5 -6.5 1053.5 93.5 8069116 part=0.18652 0.00097656 0.39258 0.0019531
 figure -40 3 529 597  alpha=0
-picture 24.5 70.5 61.5 107.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 107.25 61.5 144.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 144 61.5 181 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 180.75 61.5 217.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 217.5 61.5 254.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 254.25 61.5 291.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 291 61.5 328 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 327.75 61.5 364.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 364.5 61.5 401.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 70.5 453.5 107.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 112.5 453.5 149.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 154.5 453.5 191.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 196.5 453.5 233.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 238.5 453.5 275.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 280.5 453.5 317.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 322.5 453.5 359.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 364.5 453.5 401.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 26 72 60 106 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 108.75 60 142.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 145.5 60 179.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 182.25 60 216.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 219 60 253 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 255.75 60 289.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 292.5 60 326.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 329.25 60 363.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 366 60 400 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 72 452 106 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 114 452 148 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 156 452 190 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 198 452 232 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 240 452 274 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 282 452 316 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 324 452 358 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 366 452 400 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 72 60 106 136516 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 108.75 60 142.75 136519 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 145.5 60 179.5 136526 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 182.25 60 216.25 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 219 60 253 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 255.75 60 289.75 136530 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 292.5 60 326.5 136518 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 329.25 60 363.25 136524 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 366 60 400 136520 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 72 452 106 136515 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 114 452 148 136529 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 156 452 190 136517 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 198 452 232 136513 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 240 452 274 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 282 452 316 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 324 452 358 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 366 452 400 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 26 70.5 60 104.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 107.25 60 141.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 144 60 178 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 180.75 60 214.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 217.5 60 251.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 254.25 60 288.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 291 60 325 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 327.75 60 361.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 364.5 60 398.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 70.5 452 104.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 107.25 452 141.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 144 452 178 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 180.75 452 214.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 217.5 452 251.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 254.25 452 288.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 291 452 325 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 327.75 452 361.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 27.5 72 58.5 103 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 108.75 58.5 139.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 145.5 58.5 176.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 182.25 58.5 213.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 219 58.5 250 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 255.75 58.5 286.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 292.5 58.5 323.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 329.25 58.5 360.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 366 58.5 397 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 72 450.5 103 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 108.75 450.5 139.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 145.5 450.5 176.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 182.25 450.5 213.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 219 450.5 250 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 255.75 450.5 286.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 292.5 450.5 323.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 329.25 450.5 360.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 72 58.5 103 136516 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 108.75 58.5 139.75 136519 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 145.5 58.5 176.5 136526 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 182.25 58.5 213.25 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 219 58.5 250 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 255.75 58.5 286.75 136530 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 292.5 58.5 323.5 136518 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 329.25 58.5 360.25 136524 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 366 58.5 397 136520 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 72 450.5 103 136515 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 108.75 450.5 139.75 136529 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 145.5 450.5 176.5 136517 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 182.25 450.5 213.25 136513 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 219 450.5 250 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 255.75 450.5 286.75 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 292.5 450.5 323.5 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 329.25 450.5 360.25 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
 picture 31 482 53 504 8198435 part=0.63379 0.78027 0.81543 0.96191 alpha=0
 picture 32 517 52 537 134420 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
 picture 76 517 96 537 133282 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
@@ -3687,23 +3687,23 @@ picture 416 408 454 446 Interface\Buttons\WHITE8X8 color=0.427 0.325 0.204 1
 picture 417 409 453 445 Interface\Buttons\WHITE8X8 color=0 0 0 1
 picture 418 410 452 444 132251 part=0.08 0.92 0.08 0.92 color=0.88 0.88 0.88 1
 mouse 0 0 1040 600 Frame
-mouse 26 72 60 106 Button clicks=LeftButtonUp enabled=true
-mouse 26 108.75 60 142.75 Button clicks=LeftButtonUp enabled=true
-mouse 26 145.5 60 179.5 Button clicks=LeftButtonUp enabled=true
-mouse 26 182.25 60 216.25 Button clicks=LeftButtonUp enabled=true
-mouse 26 219 60 253 Button clicks=LeftButtonUp enabled=true
-mouse 26 255.75 60 289.75 Button clicks=LeftButtonUp enabled=true
-mouse 26 292.5 60 326.5 Button clicks=LeftButtonUp enabled=true
-mouse 26 329.25 60 363.25 Button clicks=LeftButtonUp enabled=true
-mouse 26 366 60 400 Button clicks=LeftButtonUp enabled=true
-mouse 418 72 452 106 Button clicks=LeftButtonUp enabled=true
-mouse 418 114 452 148 Button clicks=LeftButtonUp enabled=true
-mouse 418 156 452 190 Button clicks=LeftButtonUp enabled=true
-mouse 418 198 452 232 Button clicks=LeftButtonUp enabled=true
-mouse 418 240 452 274 Button clicks=LeftButtonUp enabled=true
-mouse 418 282 452 316 Button clicks=LeftButtonUp enabled=true
-mouse 418 324 452 358 Button clicks=LeftButtonUp enabled=true
-mouse 418 366 452 400 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 72 58.5 103 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 108.75 58.5 139.75 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 145.5 58.5 176.5 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 182.25 58.5 213.25 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 219 58.5 250 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 255.75 58.5 286.75 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 292.5 58.5 323.5 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 329.25 58.5 360.25 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 366 58.5 397 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 72 450.5 103 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 108.75 450.5 139.75 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 145.5 450.5 176.5 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 182.25 450.5 213.25 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 219 450.5 250 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 255.75 450.5 286.75 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 292.5 450.5 323.5 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 329.25 450.5 360.25 Button clicks=LeftButtonUp enabled=true
 mouse 28 420 103.57 468 Button clicks=LeftButtonUp enabled=true
 mouse 28 481 145.13 505 Button clicks=LeftButtonUp enabled=true
 mouse 28 515 56 539 Button clicks=LeftButtonUp enabled=true
@@ -3742,40 +3742,40 @@ mouse 512 444 1016 478 Button clicks=LeftButtonUp enabled=true
 mouse 512 478 1016 512 Button clicks=LeftButtonUp enabled=true
 mouse 512 512 1016 546 Button clicks=LeftButtonUp enabled=true
 mouse 512 546 1016 580 Button clicks=LeftButtonUp enabled=true
-tip 26 72 60 106 [Head] color=1 1 1
-    26 72 60 106 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 108.75 60 142.75 [Neck] color=1 1 1
-    26 108.75 60 142.75 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 145.5 60 179.5 [Shoulders] color=1 1 1
-    26 145.5 60 179.5 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 182.25 60 216.25 [Cloak] color=1 1 1
-    26 182.25 60 216.25 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 219 60 253 [Chest] color=1 1 1
-    26 219 60 253 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 255.75 60 289.75 [Wrist] color=1 1 1
-    26 255.75 60 289.75 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 292.5 60 326.5 [Main hand] color=1 1 1
-    26 292.5 60 326.5 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 329.25 60 363.25 [Off hand] color=1 1 1
-    26 329.25 60 363.25 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 366 60 400 [Ranged] color=1 1 1
-    26 366 60 400 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 72 452 106 [Hands] color=1 1 1
-    418 72 452 106 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 114 452 148 [Waist] color=1 1 1
-    418 114 452 148 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 156 452 190 [Legs] color=1 1 1
-    418 156 452 190 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 198 452 232 [Feet] color=1 1 1
-    418 198 452 232 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 240 452 274 [Ring] color=1 1 1
-    418 240 452 274 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 282 452 316 [Ring] color=1 1 1
-    418 282 452 316 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 324 452 358 [Trinket] color=1 1 1
-    418 324 452 358 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 366 452 400 [Trinket] color=1 1 1
-    418 366 452 400 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 72 58.5 103 [Head] color=1 1 1
+    27.5 72 58.5 103 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 108.75 58.5 139.75 [Neck] color=1 1 1
+    27.5 108.75 58.5 139.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 145.5 58.5 176.5 [Shoulders] color=1 1 1
+    27.5 145.5 58.5 176.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 182.25 58.5 213.25 [Cloak] color=1 1 1
+    27.5 182.25 58.5 213.25 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 219 58.5 250 [Chest] color=1 1 1
+    27.5 219 58.5 250 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 255.75 58.5 286.75 [Wrist] color=1 1 1
+    27.5 255.75 58.5 286.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 292.5 58.5 323.5 [Main hand] color=1 1 1
+    27.5 292.5 58.5 323.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 329.25 58.5 360.25 [Off hand] color=1 1 1
+    27.5 329.25 58.5 360.25 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 366 58.5 397 [Ranged] color=1 1 1
+    27.5 366 58.5 397 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 72 450.5 103 [Hands] color=1 1 1
+    419.5 72 450.5 103 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 108.75 450.5 139.75 [Waist] color=1 1 1
+    419.5 108.75 450.5 139.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 145.5 450.5 176.5 [Legs] color=1 1 1
+    419.5 145.5 450.5 176.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 182.25 450.5 213.25 [Feet] color=1 1 1
+    419.5 182.25 450.5 213.25 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 219 450.5 250 [Ring] color=1 1 1
+    419.5 219 450.5 250 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 255.75 450.5 286.75 [Ring] color=1 1 1
+    419.5 255.75 450.5 286.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 292.5 450.5 323.5 [Trinket] color=1 1 1
+    419.5 292.5 450.5 323.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 329.25 450.5 360.25 [Trinket] color=1 1 1
+    419.5 329.25 450.5 360.25 [Click: every upgrade for this slot] color=1 0.82 0
 tip 28 420 103.57 468 [Rare set] [0 of 8] color=1 0.82 0
     28 420 103.57 468 [(2) +23 Spell Power] color=0.5 0.5 0.5 wrap=true
     28 420 103.57 468 [(4) Shocks +2% crit] color=0.5 0.5 0.5 wrap=true
@@ -4080,58 +4080,58 @@ picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.392
 picture 958.5 -6.5 1053.5 93.5 8069116 part=0.18652 0.00097656 0.39258 0.0019531
 figure -40 3 529 597  alpha=0
 picture 502 550 1016 580 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0 alpha=0
-picture 10.7 203.7 75.3 268.3 Interface\AddOns\KinetixPVPForever\Glow.tga color=1 0.745 0.353 0.9 alpha=0
-picture 24.5 70.5 61.5 107.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 107.25 61.5 144.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 144 61.5 181 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 180.75 61.5 217.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 217.5 61.5 254.5 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 1 alpha=0
-picture 24.5 254.25 61.5 291.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 291 61.5 328 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 327.75 61.5 364.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 364.5 61.5 401.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 70.5 453.5 107.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 112.5 453.5 149.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 154.5 453.5 191.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 196.5 453.5 233.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 238.5 453.5 275.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 280.5 453.5 317.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 322.5 453.5 359.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 364.5 453.5 401.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 26 72 60 106 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 108.75 60 142.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 145.5 60 179.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 182.25 60 216.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 219 60 253 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 255.75 60 289.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 292.5 60 326.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 329.25 60 363.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 366 60 400 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 72 452 106 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 114 452 148 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 156 452 190 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 198 452 232 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 240 452 274 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 282 452 316 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 324 452 358 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 366 452 400 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 72 60 106 136516 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 108.75 60 142.75 136519 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 145.5 60 179.5 136526 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 182.25 60 216.25 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 219 60 253 132638 part=0.08 0.92 0.08 0.92 color=1 1 1 1 alpha=0
-picture 26 255.75 60 289.75 136530 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 292.5 60 326.5 136518 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 329.25 60 363.25 136524 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 366 60 400 136520 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 72 452 106 136515 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 114 452 148 136529 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 156 452 190 136517 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 198 452 232 136513 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 240 452 274 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 282 452 316 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 324 452 358 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 366 452 400 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 13.55 205.05 72.45 263.95 Interface\AddOns\KinetixPVPForever\Glow.tga color=1 0.745 0.353 0.9 alpha=0
+picture 26 70.5 60 104.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 107.25 60 141.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 144 60 178 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 180.75 60 214.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 217.5 60 251.5 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 1 alpha=0
+picture 26 254.25 60 288.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 291 60 325 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 327.75 60 361.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 364.5 60 398.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 70.5 452 104.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 107.25 452 141.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 144 452 178 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 180.75 452 214.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 217.5 452 251.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 254.25 452 288.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 291 452 325 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 327.75 452 361.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 27.5 72 58.5 103 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 108.75 58.5 139.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 145.5 58.5 176.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 182.25 58.5 213.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 219 58.5 250 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 255.75 58.5 286.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 292.5 58.5 323.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 329.25 58.5 360.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 366 58.5 397 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 72 450.5 103 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 108.75 450.5 139.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 145.5 450.5 176.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 182.25 450.5 213.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 219 450.5 250 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 255.75 450.5 286.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 292.5 450.5 323.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 329.25 450.5 360.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 72 58.5 103 136516 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 108.75 58.5 139.75 136519 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 145.5 58.5 176.5 136526 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 182.25 58.5 213.25 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 219 58.5 250 132638 part=0.08 0.92 0.08 0.92 color=1 1 1 1 alpha=0
+picture 27.5 255.75 58.5 286.75 136530 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 292.5 58.5 323.5 136518 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 329.25 58.5 360.25 136524 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 366 58.5 397 136520 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 72 450.5 103 136515 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 108.75 450.5 139.75 136529 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 145.5 450.5 176.5 136517 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 182.25 450.5 213.25 136513 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 219 450.5 250 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 255.75 450.5 286.75 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 292.5 450.5 323.5 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 329.25 450.5 360.25 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
 picture 31 482 53 504 8198435 part=0.78223 0.92871 0.66699 0.81348 alpha=0
 picture 32 517 52 537 134420 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
 picture 76 517 96 537 133282 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
@@ -4143,23 +4143,23 @@ picture 416 408 454 446 Interface\Buttons\WHITE8X8 color=0.427 0.325 0.204 1
 picture 417 409 453 445 Interface\Buttons\WHITE8X8 color=0 0 0 1
 picture 418 410 452 444 132224 part=0.08 0.92 0.08 0.92 color=0.88 0.88 0.88 1
 mouse 0 0 1040 600 Frame
-mouse 26 72 60 106 Button clicks=LeftButtonUp enabled=true
-mouse 26 108.75 60 142.75 Button clicks=LeftButtonUp enabled=true
-mouse 26 145.5 60 179.5 Button clicks=LeftButtonUp enabled=true
-mouse 26 182.25 60 216.25 Button clicks=LeftButtonUp enabled=true
-mouse 26 219 60 253 Button clicks=LeftButtonUp enabled=true
-mouse 26 255.75 60 289.75 Button clicks=LeftButtonUp enabled=true
-mouse 26 292.5 60 326.5 Button clicks=LeftButtonUp enabled=true
-mouse 26 329.25 60 363.25 Button clicks=LeftButtonUp enabled=true
-mouse 26 366 60 400 Button clicks=LeftButtonUp enabled=true
-mouse 418 72 452 106 Button clicks=LeftButtonUp enabled=true
-mouse 418 114 452 148 Button clicks=LeftButtonUp enabled=true
-mouse 418 156 452 190 Button clicks=LeftButtonUp enabled=true
-mouse 418 198 452 232 Button clicks=LeftButtonUp enabled=true
-mouse 418 240 452 274 Button clicks=LeftButtonUp enabled=true
-mouse 418 282 452 316 Button clicks=LeftButtonUp enabled=true
-mouse 418 324 452 358 Button clicks=LeftButtonUp enabled=true
-mouse 418 366 452 400 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 72 58.5 103 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 108.75 58.5 139.75 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 145.5 58.5 176.5 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 182.25 58.5 213.25 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 219 58.5 250 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 255.75 58.5 286.75 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 292.5 58.5 323.5 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 329.25 58.5 360.25 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 366 58.5 397 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 72 450.5 103 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 108.75 450.5 139.75 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 145.5 450.5 176.5 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 182.25 450.5 213.25 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 219 450.5 250 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 255.75 450.5 286.75 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 292.5 450.5 323.5 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 329.25 450.5 360.25 Button clicks=LeftButtonUp enabled=true
 mouse 28 420 103.57 468 Button clicks=LeftButtonUp enabled=true
 mouse 28 481 145.13 505 Button clicks=LeftButtonUp enabled=true
 mouse 28 515 56 539 Button clicks=LeftButtonUp enabled=true
@@ -4193,41 +4193,41 @@ mouse 512 394 1016 482 Button clicks=LeftButtonUp enabled=true
 mouse 512 482 1016 555 Button clicks=LeftButtonUp enabled=true
 mouse 512 555 1016 628 Button clicks=LeftButtonUp enabled=true
 mouse 512 628 1016 701 Button clicks=LeftButtonUp enabled=true
-tip 26 72 60 106 [Head] color=1 1 1
-    26 72 60 106 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 108.75 60 142.75 [Neck] color=1 1 1
-    26 108.75 60 142.75 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 145.5 60 179.5 [Shoulders] color=1 1 1
-    26 145.5 60 179.5 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 182.25 60 216.25 [Cloak] color=1 1 1
-    26 182.25 60 216.25 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 219 60 253 [Premier Warlord's Kodohide Hauberk] color=1 1 1
-    26 219 60 253 [Durability] color=1 1 1
-    26 219 60 253 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 255.75 60 289.75 [Wrist] color=1 1 1
-    26 255.75 60 289.75 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 292.5 60 326.5 [Main hand] color=1 1 1
-    26 292.5 60 326.5 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 329.25 60 363.25 [Off hand] color=1 1 1
-    26 329.25 60 363.25 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 366 60 400 [Ranged] color=1 1 1
-    26 366 60 400 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 72 452 106 [Hands] color=1 1 1
-    418 72 452 106 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 114 452 148 [Waist] color=1 1 1
-    418 114 452 148 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 156 452 190 [Legs] color=1 1 1
-    418 156 452 190 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 198 452 232 [Feet] color=1 1 1
-    418 198 452 232 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 240 452 274 [Ring] color=1 1 1
-    418 240 452 274 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 282 452 316 [Ring] color=1 1 1
-    418 282 452 316 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 324 452 358 [Trinket] color=1 1 1
-    418 324 452 358 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 366 452 400 [Trinket] color=1 1 1
-    418 366 452 400 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 72 58.5 103 [Head] color=1 1 1
+    27.5 72 58.5 103 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 108.75 58.5 139.75 [Neck] color=1 1 1
+    27.5 108.75 58.5 139.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 145.5 58.5 176.5 [Shoulders] color=1 1 1
+    27.5 145.5 58.5 176.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 182.25 58.5 213.25 [Cloak] color=1 1 1
+    27.5 182.25 58.5 213.25 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 219 58.5 250 [Premier Warlord's Kodohide Hauberk] color=1 1 1
+    27.5 219 58.5 250 [Durability] color=1 1 1
+    27.5 219 58.5 250 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 255.75 58.5 286.75 [Wrist] color=1 1 1
+    27.5 255.75 58.5 286.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 292.5 58.5 323.5 [Main hand] color=1 1 1
+    27.5 292.5 58.5 323.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 329.25 58.5 360.25 [Off hand] color=1 1 1
+    27.5 329.25 58.5 360.25 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 366 58.5 397 [Ranged] color=1 1 1
+    27.5 366 58.5 397 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 72 450.5 103 [Hands] color=1 1 1
+    419.5 72 450.5 103 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 108.75 450.5 139.75 [Waist] color=1 1 1
+    419.5 108.75 450.5 139.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 145.5 450.5 176.5 [Legs] color=1 1 1
+    419.5 145.5 450.5 176.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 182.25 450.5 213.25 [Feet] color=1 1 1
+    419.5 182.25 450.5 213.25 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 219 450.5 250 [Ring] color=1 1 1
+    419.5 219 450.5 250 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 255.75 450.5 286.75 [Ring] color=1 1 1
+    419.5 255.75 450.5 286.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 292.5 450.5 323.5 [Trinket] color=1 1 1
+    419.5 292.5 450.5 323.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 329.25 450.5 360.25 [Trinket] color=1 1 1
+    419.5 329.25 450.5 360.25 [Click: every upgrade for this slot] color=1 0.82 0
 tip 28 420 103.57 468 [Rare set] [0 of 8] color=1 0.82 0
     28 420 103.57 468 [(2) +40 Attack Power] color=0.5 0.5 0.5 wrap=true
     28 420 103.57 468 [(4) +15% movement speed in your forms] color=0.5 0.5 0.5 wrap=true
@@ -4381,57 +4381,57 @@ picture -13.5 -6.5 81.5 93.5 8069116 part=0.00097656 0.18652 0.39258 0.0019531
 picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
 picture 958.5 -6.5 1053.5 93.5 8069116 part=0.18652 0.00097656 0.39258 0.0019531
 figure -40 3 529 597  alpha=0
-picture 24.5 70.5 61.5 107.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 107.25 61.5 144.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 144 61.5 181 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 180.75 61.5 217.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 217.5 61.5 254.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 254.25 61.5 291.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 291 61.5 328 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 327.75 61.5 364.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 364.5 61.5 401.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 70.5 453.5 107.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 112.5 453.5 149.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 154.5 453.5 191.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 196.5 453.5 233.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 238.5 453.5 275.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 280.5 453.5 317.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 322.5 453.5 359.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 364.5 453.5 401.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 26 72 60 106 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 108.75 60 142.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 145.5 60 179.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 182.25 60 216.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 219 60 253 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 255.75 60 289.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 292.5 60 326.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 329.25 60 363.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 366 60 400 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 72 452 106 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 114 452 148 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 156 452 190 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 198 452 232 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 240 452 274 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 282 452 316 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 324 452 358 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 366 452 400 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 72 60 106 136516 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 108.75 60 142.75 136519 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 145.5 60 179.5 136526 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 182.25 60 216.25 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 219 60 253 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 255.75 60 289.75 136530 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 292.5 60 326.5 136518 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 329.25 60 363.25 136524 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 366 60 400 136520 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 72 452 106 136515 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 114 452 148 136529 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 156 452 190 136517 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 198 452 232 136513 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 240 452 274 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 282 452 316 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 324 452 358 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 366 452 400 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 26 70.5 60 104.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 107.25 60 141.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 144 60 178 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 180.75 60 214.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 217.5 60 251.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 254.25 60 288.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 291 60 325 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 327.75 60 361.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 364.5 60 398.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 70.5 452 104.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 107.25 452 141.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 144 452 178 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 180.75 452 214.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 217.5 452 251.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 254.25 452 288.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 291 452 325 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 327.75 452 361.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 27.5 72 58.5 103 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 108.75 58.5 139.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 145.5 58.5 176.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 182.25 58.5 213.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 219 58.5 250 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 255.75 58.5 286.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 292.5 58.5 323.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 329.25 58.5 360.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 366 58.5 397 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 72 450.5 103 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 108.75 450.5 139.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 145.5 450.5 176.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 182.25 450.5 213.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 219 450.5 250 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 255.75 450.5 286.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 292.5 450.5 323.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 329.25 450.5 360.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 72 58.5 103 136516 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 108.75 58.5 139.75 136519 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 145.5 58.5 176.5 136526 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 182.25 58.5 213.25 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 219 58.5 250 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 255.75 58.5 286.75 136530 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 292.5 58.5 323.5 136518 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 329.25 58.5 360.25 136524 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 366 58.5 397 136520 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 72 450.5 103 136515 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 108.75 450.5 139.75 136529 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 145.5 450.5 176.5 136517 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 182.25 450.5 213.25 136513 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 219 450.5 250 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 255.75 450.5 286.75 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 292.5 450.5 323.5 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 329.25 450.5 360.25 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
 picture 31 482 53 504 8198435 part=0.78223 0.92871 0.66699 0.81348 alpha=0
 picture 32 517 52 537 134420 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
 picture 76 517 96 537 133282 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
@@ -4443,23 +4443,23 @@ picture 416 408 454 446 Interface\Buttons\WHITE8X8 color=0.427 0.325 0.204 1
 picture 417 409 453 445 Interface\Buttons\WHITE8X8 color=0 0 0 1
 picture 418 410 452 444 132224 part=0.08 0.92 0.08 0.92 color=0.88 0.88 0.88 1
 mouse 0 0 1040 600 Frame
-mouse 26 72 60 106 Button clicks=LeftButtonUp enabled=true
-mouse 26 108.75 60 142.75 Button clicks=LeftButtonUp enabled=true
-mouse 26 145.5 60 179.5 Button clicks=LeftButtonUp enabled=true
-mouse 26 182.25 60 216.25 Button clicks=LeftButtonUp enabled=true
-mouse 26 219 60 253 Button clicks=LeftButtonUp enabled=true
-mouse 26 255.75 60 289.75 Button clicks=LeftButtonUp enabled=true
-mouse 26 292.5 60 326.5 Button clicks=LeftButtonUp enabled=true
-mouse 26 329.25 60 363.25 Button clicks=LeftButtonUp enabled=true
-mouse 26 366 60 400 Button clicks=LeftButtonUp enabled=true
-mouse 418 72 452 106 Button clicks=LeftButtonUp enabled=true
-mouse 418 114 452 148 Button clicks=LeftButtonUp enabled=true
-mouse 418 156 452 190 Button clicks=LeftButtonUp enabled=true
-mouse 418 198 452 232 Button clicks=LeftButtonUp enabled=true
-mouse 418 240 452 274 Button clicks=LeftButtonUp enabled=true
-mouse 418 282 452 316 Button clicks=LeftButtonUp enabled=true
-mouse 418 324 452 358 Button clicks=LeftButtonUp enabled=true
-mouse 418 366 452 400 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 72 58.5 103 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 108.75 58.5 139.75 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 145.5 58.5 176.5 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 182.25 58.5 213.25 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 219 58.5 250 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 255.75 58.5 286.75 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 292.5 58.5 323.5 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 329.25 58.5 360.25 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 366 58.5 397 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 72 450.5 103 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 108.75 450.5 139.75 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 145.5 450.5 176.5 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 182.25 450.5 213.25 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 219 450.5 250 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 255.75 450.5 286.75 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 292.5 450.5 323.5 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 329.25 450.5 360.25 Button clicks=LeftButtonUp enabled=true
 mouse 28 420 103.57 468 Button clicks=LeftButtonUp enabled=true
 mouse 28 481 145.13 505 Button clicks=LeftButtonUp enabled=true
 mouse 28 515 56 539 Button clicks=LeftButtonUp enabled=true
@@ -4482,40 +4482,40 @@ mouse 910.39 12 985 48 Button clicks=LeftButtonUp enabled=true
 mouse 993 17 1019 43 Button enabled=true
 mouse 112 85.359 366 424.36 Frame
 mouse 512 96 1016 132 Button clicks=LeftButtonUp enabled=true
-tip 26 72 60 106 [Head] color=1 1 1
-    26 72 60 106 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 108.75 60 142.75 [Neck] color=1 1 1
-    26 108.75 60 142.75 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 145.5 60 179.5 [Shoulders] color=1 1 1
-    26 145.5 60 179.5 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 182.25 60 216.25 [Cloak] color=1 1 1
-    26 182.25 60 216.25 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 219 60 253 [Chest] color=1 1 1
-    26 219 60 253 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 255.75 60 289.75 [Wrist] color=1 1 1
-    26 255.75 60 289.75 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 292.5 60 326.5 [Main hand] color=1 1 1
-    26 292.5 60 326.5 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 329.25 60 363.25 [Off hand] color=1 1 1
-    26 329.25 60 363.25 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 366 60 400 [Ranged] color=1 1 1
-    26 366 60 400 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 72 452 106 [Hands] color=1 1 1
-    418 72 452 106 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 114 452 148 [Waist] color=1 1 1
-    418 114 452 148 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 156 452 190 [Legs] color=1 1 1
-    418 156 452 190 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 198 452 232 [Feet] color=1 1 1
-    418 198 452 232 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 240 452 274 [Ring] color=1 1 1
-    418 240 452 274 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 282 452 316 [Ring] color=1 1 1
-    418 282 452 316 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 324 452 358 [Trinket] color=1 1 1
-    418 324 452 358 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 366 452 400 [Trinket] color=1 1 1
-    418 366 452 400 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 72 58.5 103 [Head] color=1 1 1
+    27.5 72 58.5 103 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 108.75 58.5 139.75 [Neck] color=1 1 1
+    27.5 108.75 58.5 139.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 145.5 58.5 176.5 [Shoulders] color=1 1 1
+    27.5 145.5 58.5 176.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 182.25 58.5 213.25 [Cloak] color=1 1 1
+    27.5 182.25 58.5 213.25 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 219 58.5 250 [Chest] color=1 1 1
+    27.5 219 58.5 250 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 255.75 58.5 286.75 [Wrist] color=1 1 1
+    27.5 255.75 58.5 286.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 292.5 58.5 323.5 [Main hand] color=1 1 1
+    27.5 292.5 58.5 323.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 329.25 58.5 360.25 [Off hand] color=1 1 1
+    27.5 329.25 58.5 360.25 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 366 58.5 397 [Ranged] color=1 1 1
+    27.5 366 58.5 397 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 72 450.5 103 [Hands] color=1 1 1
+    419.5 72 450.5 103 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 108.75 450.5 139.75 [Waist] color=1 1 1
+    419.5 108.75 450.5 139.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 145.5 450.5 176.5 [Legs] color=1 1 1
+    419.5 145.5 450.5 176.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 182.25 450.5 213.25 [Feet] color=1 1 1
+    419.5 182.25 450.5 213.25 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 219 450.5 250 [Ring] color=1 1 1
+    419.5 219 450.5 250 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 255.75 450.5 286.75 [Ring] color=1 1 1
+    419.5 255.75 450.5 286.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 292.5 450.5 323.5 [Trinket] color=1 1 1
+    419.5 292.5 450.5 323.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 329.25 450.5 360.25 [Trinket] color=1 1 1
+    419.5 329.25 450.5 360.25 [Click: every upgrade for this slot] color=1 0.82 0
 tip 28 420 103.57 468 [Rare set] [0 of 8] color=1 0.82 0
     28 420 103.57 468 [(2) +23 Spell Power] color=0.5 0.5 0.5 wrap=true
     28 420 103.57 468 [(4) Blink cooldown -1.5 sec] color=0.5 0.5 0.5 wrap=true
@@ -4629,57 +4629,57 @@ picture -13.5 -6.5 81.5 93.5 8069116 part=0.00097656 0.18652 0.39258 0.0019531
 picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
 picture 958.5 -6.5 1053.5 93.5 8069116 part=0.18652 0.00097656 0.39258 0.0019531
 figure -40 3 529 597  alpha=0
-picture 24.5 70.5 61.5 107.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 107.25 61.5 144.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 144 61.5 181 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 180.75 61.5 217.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 217.5 61.5 254.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 254.25 61.5 291.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 291 61.5 328 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 327.75 61.5 364.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 24.5 364.5 61.5 401.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 70.5 453.5 107.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 112.5 453.5 149.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 154.5 453.5 191.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 196.5 453.5 233.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 238.5 453.5 275.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 280.5 453.5 317.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 322.5 453.5 359.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 416.5 364.5 453.5 401.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
-picture 26 72 60 106 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 108.75 60 142.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 145.5 60 179.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 182.25 60 216.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 219 60 253 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 255.75 60 289.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 292.5 60 326.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 329.25 60 363.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 366 60 400 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 72 452 106 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 114 452 148 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 156 452 190 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 198 452 232 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 240 452 274 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 282 452 316 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 324 452 358 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 418 366 452 400 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
-picture 26 72 60 106 136516 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 108.75 60 142.75 136519 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 145.5 60 179.5 136526 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 182.25 60 216.25 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 219 60 253 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 255.75 60 289.75 136530 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 292.5 60 326.5 136518 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 329.25 60 363.25 136524 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 26 366 60 400 136520 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 72 452 106 136515 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 114 452 148 136529 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 156 452 190 136517 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 198 452 232 136513 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 240 452 274 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 282 452 316 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 324 452 358 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
-picture 418 366 452 400 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 26 70.5 60 104.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 107.25 60 141.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 144 60 178 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 180.75 60 214.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 217.5 60 251.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 254.25 60 288.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 291 60 325 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 327.75 60 361.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 26 364.5 60 398.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 70.5 452 104.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 107.25 452 141.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 144 452 178 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 180.75 452 214.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 217.5 452 251.5 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 254.25 452 288.25 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 291 452 325 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 418 327.75 452 361.75 Interface\Buttons\WHITE8X8 color=0 0 0 0.55 alpha=0
+picture 27.5 72 58.5 103 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 108.75 58.5 139.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 145.5 58.5 176.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 182.25 58.5 213.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 219 58.5 250 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 255.75 58.5 286.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 292.5 58.5 323.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 329.25 58.5 360.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 366 58.5 397 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 72 450.5 103 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 108.75 450.5 139.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 145.5 450.5 176.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 182.25 450.5 213.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 219 450.5 250 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 255.75 450.5 286.75 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 292.5 450.5 323.5 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 419.5 329.25 450.5 360.25 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1 alpha=0
+picture 27.5 72 58.5 103 136516 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 108.75 58.5 139.75 136519 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 145.5 58.5 176.5 136526 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 182.25 58.5 213.25 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 219 58.5 250 136512 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 255.75 58.5 286.75 136530 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 292.5 58.5 323.5 136518 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 329.25 58.5 360.25 136524 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 27.5 366 58.5 397 136520 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 72 450.5 103 136515 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 108.75 450.5 139.75 136529 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 145.5 450.5 176.5 136517 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 182.25 450.5 213.25 136513 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 219 450.5 250 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 255.75 450.5 286.75 136514 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 292.5 450.5 323.5 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
+picture 419.5 329.25 450.5 360.25 136528 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
 picture 31 482 53 504 8198435 part=0.78223 0.92871 0.66699 0.81348 alpha=0
 picture 32 517 52 537 134420 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
 picture 76 517 96 537 133282 part=0.08 0.92 0.08 0.92 color=1 1 1 0.6 gray=1 alpha=0
@@ -4690,23 +4690,23 @@ picture 416 408 454 446 Interface\Buttons\WHITE8X8 color=0.427 0.325 0.204 1
 picture 417 409 453 445 Interface\Buttons\WHITE8X8 color=0 0 0 1
 picture 418 410 452 444 132224 part=0.08 0.92 0.08 0.92 color=0.88 0.88 0.88 1
 mouse 0 0 1040 600 Frame
-mouse 26 72 60 106 Button clicks=LeftButtonUp enabled=true
-mouse 26 108.75 60 142.75 Button clicks=LeftButtonUp enabled=true
-mouse 26 145.5 60 179.5 Button clicks=LeftButtonUp enabled=true
-mouse 26 182.25 60 216.25 Button clicks=LeftButtonUp enabled=true
-mouse 26 219 60 253 Button clicks=LeftButtonUp enabled=true
-mouse 26 255.75 60 289.75 Button clicks=LeftButtonUp enabled=true
-mouse 26 292.5 60 326.5 Button clicks=LeftButtonUp enabled=true
-mouse 26 329.25 60 363.25 Button clicks=LeftButtonUp enabled=true
-mouse 26 366 60 400 Button clicks=LeftButtonUp enabled=true
-mouse 418 72 452 106 Button clicks=LeftButtonUp enabled=true
-mouse 418 114 452 148 Button clicks=LeftButtonUp enabled=true
-mouse 418 156 452 190 Button clicks=LeftButtonUp enabled=true
-mouse 418 198 452 232 Button clicks=LeftButtonUp enabled=true
-mouse 418 240 452 274 Button clicks=LeftButtonUp enabled=true
-mouse 418 282 452 316 Button clicks=LeftButtonUp enabled=true
-mouse 418 324 452 358 Button clicks=LeftButtonUp enabled=true
-mouse 418 366 452 400 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 72 58.5 103 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 108.75 58.5 139.75 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 145.5 58.5 176.5 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 182.25 58.5 213.25 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 219 58.5 250 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 255.75 58.5 286.75 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 292.5 58.5 323.5 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 329.25 58.5 360.25 Button clicks=LeftButtonUp enabled=true
+mouse 27.5 366 58.5 397 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 72 450.5 103 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 108.75 450.5 139.75 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 145.5 450.5 176.5 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 182.25 450.5 213.25 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 219 450.5 250 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 255.75 450.5 286.75 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 292.5 450.5 323.5 Button clicks=LeftButtonUp enabled=true
+mouse 419.5 329.25 450.5 360.25 Button clicks=LeftButtonUp enabled=true
 mouse 28 481 145.13 505 Button clicks=LeftButtonUp enabled=true
 mouse 28 515 56 539 Button clicks=LeftButtonUp enabled=true
 mouse 72 515 100 539 Button clicks=LeftButtonUp enabled=true
@@ -4727,40 +4727,40 @@ mouse 825.44 12 895.97 48 Button clicks=LeftButtonUp enabled=true
 mouse 910.39 12 985 48 Button clicks=LeftButtonUp enabled=true
 mouse 993 17 1019 43 Button enabled=true
 mouse 112 85.359 366 424.36 Frame
-tip 26 72 60 106 [Head] color=1 1 1
-    26 72 60 106 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 108.75 60 142.75 [Neck] color=1 1 1
-    26 108.75 60 142.75 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 145.5 60 179.5 [Shoulders] color=1 1 1
-    26 145.5 60 179.5 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 182.25 60 216.25 [Cloak] color=1 1 1
-    26 182.25 60 216.25 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 219 60 253 [Chest] color=1 1 1
-    26 219 60 253 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 255.75 60 289.75 [Wrist] color=1 1 1
-    26 255.75 60 289.75 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 292.5 60 326.5 [Main hand] color=1 1 1
-    26 292.5 60 326.5 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 329.25 60 363.25 [Off hand] color=1 1 1
-    26 329.25 60 363.25 [Click: every upgrade for this slot] color=1 0.82 0
-tip 26 366 60 400 [Ranged] color=1 1 1
-    26 366 60 400 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 72 452 106 [Hands] color=1 1 1
-    418 72 452 106 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 114 452 148 [Waist] color=1 1 1
-    418 114 452 148 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 156 452 190 [Legs] color=1 1 1
-    418 156 452 190 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 198 452 232 [Feet] color=1 1 1
-    418 198 452 232 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 240 452 274 [Ring] color=1 1 1
-    418 240 452 274 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 282 452 316 [Ring] color=1 1 1
-    418 282 452 316 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 324 452 358 [Trinket] color=1 1 1
-    418 324 452 358 [Click: every upgrade for this slot] color=1 0.82 0
-tip 418 366 452 400 [Trinket] color=1 1 1
-    418 366 452 400 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 72 58.5 103 [Head] color=1 1 1
+    27.5 72 58.5 103 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 108.75 58.5 139.75 [Neck] color=1 1 1
+    27.5 108.75 58.5 139.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 145.5 58.5 176.5 [Shoulders] color=1 1 1
+    27.5 145.5 58.5 176.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 182.25 58.5 213.25 [Cloak] color=1 1 1
+    27.5 182.25 58.5 213.25 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 219 58.5 250 [Chest] color=1 1 1
+    27.5 219 58.5 250 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 255.75 58.5 286.75 [Wrist] color=1 1 1
+    27.5 255.75 58.5 286.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 292.5 58.5 323.5 [Main hand] color=1 1 1
+    27.5 292.5 58.5 323.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 329.25 58.5 360.25 [Off hand] color=1 1 1
+    27.5 329.25 58.5 360.25 [Click: every upgrade for this slot] color=1 0.82 0
+tip 27.5 366 58.5 397 [Ranged] color=1 1 1
+    27.5 366 58.5 397 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 72 450.5 103 [Hands] color=1 1 1
+    419.5 72 450.5 103 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 108.75 450.5 139.75 [Waist] color=1 1 1
+    419.5 108.75 450.5 139.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 145.5 450.5 176.5 [Legs] color=1 1 1
+    419.5 145.5 450.5 176.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 182.25 450.5 213.25 [Feet] color=1 1 1
+    419.5 182.25 450.5 213.25 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 219 450.5 250 [Ring] color=1 1 1
+    419.5 219 450.5 250 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 255.75 450.5 286.75 [Ring] color=1 1 1
+    419.5 255.75 450.5 286.75 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 292.5 450.5 323.5 [Trinket] color=1 1 1
+    419.5 292.5 450.5 323.5 [Click: every upgrade for this slot] color=1 0.82 0
+tip 419.5 329.25 450.5 360.25 [Trinket] color=1 1 1
+    419.5 329.25 450.5 360.25 [Click: every upgrade for this slot] color=1 0.82 0
 tip 28 481 145.13 505 [Honor] [8,177 of 25,000] color=1 0.82 0
     28 481 145.13 505 [Click: all gear honor buys] color=1 0.82 0
 tip 28 515 56 539 [Warsong Gulch marks] [0] color=1 0.82 0

@@ -6,7 +6,8 @@ local _, ns = ...
 -- front, over the heads of those behind them. Under them how they stand to a battleground now, their record together at the
 -- end of that line; or, of a group or a player from before, that record itself: in all, how many in a row were won, by
 -- battleground, and what one does in a game. Of more than five the first five stand there, and all of them are listed under
--- that. In the minimal view nobody stands there: one by himself has his name and his rank at the top, several are listed.
+-- that; those of a group from before have their names in the list beside it. In the minimal view nobody stands there: one by
+-- himself has his name and his rank at the top, several are listed.
 -- For dungeons and raids (its.pve) it is the same, but that the sign of what one plays there is in the emblem's place, his
 -- class and item level in that of his rank, and what they cleared together in that of the record (ns.Allies).
 
@@ -19,7 +20,7 @@ local Roles, Dungeons = ns.Roles, ns.Dungeons
 local X = 246                                       -- the middle of those who stand there
 -- Where their feet are, how high one by himself is, and the middles of the word, of the first line under it, and of the
 -- figures: in all, by battleground, in a game. The player alone, waiting, where he stands on the Summary too; somebody
--- else, of whom there is more to say, or nothing; up to five; and more, of whom only the list has the names.
+-- else, of whom there is more to say, or nothing; up to five; and more, of whom only a list has the names.
 local OWN = { x = 234, y = 426, high = 296, word = 470, field = 505 }
 local ONE = { y = 304, high = 240, word = 404, field = 440, all = 396, each = 454, game = 508, named = true }
 local SOLE = { y = 446, high = 316, named = true }
@@ -39,12 +40,9 @@ local FIRST, SECOND, THIRD = 26, 51, 71
 local HALF, SIGN, BESIDE = 10, 7.5, 4
 -- The list of more than five: from the last line above it, and so much more from the large words themselves (CLOSE), down to
 -- there, from one to the next, where the second column begins, how wide one is, and one where there is no second, half an
--- emblem's size; both smaller where there are too many.
--- In a line the rank's number and the name. Of a group from before the first names alone, so many to a line, higher up where
--- it was in one battleground only.
+-- emblem's size; both smaller where there are too many. In a line the rank's number and the name.
 local UNDER, CLOSE, LAST, ACROSS, ROOM, ALL = 30, 10, 574, 222, 210, 290
 local APART, WIDE, TIGHT, SMALL, RANK, NAMED = 26, 12, 22, 10, 28, 48
-local NAMES, SOON, STEP, EACH = 512, 464, 17, 4
 
 local view, word, record, more, all, each, game, contact
 local labels, crests, lines, list = {}, {}, {}, {}
@@ -338,7 +336,7 @@ local function Cleared(sum, by, large)
 end
 
 -- The record together where no word stands: in all, how many of the last were won in a row, and by battleground, where
--- there were several. And of one what he does in a game.
+-- there were several. And of one what he does in a game. In the minimal view: from where on there is room for more.
 local function DrawTimes()
     local sum, by, large, own = not shown.word and shown.sum or nil, {}, {}, {}
     if shown.pve and sum and sum.games > 0 then Cleared(sum, by, large) end
@@ -381,8 +379,7 @@ local function DrawTimes()
     all.Put(large, Look.SIDE, first, { each = 2, wide = 218, high = 0, size = Look.BIG })
     each.Put(by[2] and by or ns.EMPTY, Look.SIDE, second, { each = 4, wide = 109, high = 0 })
     game.Put(own, Look.SIDE, third, { each = 3, wide = 146, high = 0 })
-    if at.bare then return third + (own[1] and PARTS[2] or 0) - UNDER end
-    return by[2] and NAMES or SOON
+    return third + (own[1] and PARTS[2] or 0) - UNDER
 end
 
 ------------------------------------------------------------------ the list of more than five
@@ -430,30 +427,13 @@ local function DrawList(y)
     return many + (rest > 0 and 1 or 0)
 end
 
--- Those of a group from before by their first names, from there down.
-local function DrawNames(from)
-    for i, one in ipairs(shown.cast) do
-        local its = Line(i)
-        local x, middle = Look.SIDE + (i - 1) % EACH * 109, from + math.floor((i - 1) / EACH) * STEP
-        its.one = one
-        its.emblem:Hide()
-        its.number:Hide()
-        its.record.Hide()
-        its.name.size = Look.SMALL
-        Look.Say(its.name, shown.firsts[i], "LEFT", x, middle, 104, 9)
-        Look.Tone(its.name, Share.Tone(one.its))
-        its.over.Put(x, middle - STEP / 2, 104, STEP)
-    end
-    return #shown.cast
-end
-
 ------------------------------------------------------------------ for the page
 
 -- its: { names: whom it is about, the first of them in the middle; many: how many they are, where not all of them are known;
 -- word, lines (Band.Lines): how they stand to a battleground now; sum: their record with the player (Mates.lua), at the end
 -- of the word's line, or by itself; does: what one did in his games with him (Met.lua); place: the battleground behind
--- them, where not the one they were in most; talk: his row has no button to write to him; pve: it is about dungeons and
--- raids }; nil: nothing is written.
+-- them, where not the one they were in most; talk: his row has a button that gets them together, and here is what writes to
+-- him; pve: it is about dungeons and raids }; nil: nothing is written.
 function Band.Put(its)
     shown = its
     view:SetShown(its ~= nil)
@@ -492,7 +472,7 @@ function Band.Put(its)
     local last, many = DrawWord(), 0
     local from = DrawTimes()
     if at == MANY then
-        many = its.word and DrawList(last) or DrawNames(from)
+        many = its.word and DrawList(last) or 0
     elseif at.bare then
         last = its.word and last or from
         -- With no line between them the first name would stand in the large words over it.
@@ -501,7 +481,7 @@ function Band.Put(its)
     end
     -- Over one who stands there alone, what gets him hold of that one beside the button of his row.
     if its.talk and #its.cast == 1 and its.many == 1 and not one.me then
-        contact.Put(one.name, Queue.Reach(), Look.SIDE, at.bare and last + UNDER + PARTS[3] or Look.FIRST, false, true)
+        contact.Put(one.name, Queue.Reach(), Look.SIDE, at.bare and last + UNDER + PARTS[3] or Look.FIRST, true)
     else
         contact.Hide()
     end

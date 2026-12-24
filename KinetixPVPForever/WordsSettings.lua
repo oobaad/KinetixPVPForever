@@ -66,6 +66,7 @@ W.SWITCHES = {
         tip = "No characters, no mounts, no paintings and no screen for a new rank: only what there is to read." },
     react = { "Opening emote", "Your character cheers or mourns your last game", find = "animation" },
     badge = { "Numbers in the menu", "How many groups there are, next to Groups", find = "count" },
+    numbers = { "Numbers on the Summary", "How many are up for each place, on its picture", find = "count badge groups" },
     button = { "Minimap button", "Without it, type /kpp to open the window", find = "icon" },
     count = { "Number on the button", "How many groups there are right now", find = "minimap" },
 

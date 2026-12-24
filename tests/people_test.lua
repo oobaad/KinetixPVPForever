@@ -1402,7 +1402,10 @@ do
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "C1;5;WARLOCK;14;30000;123456;", "GUILD", "Grimtusk Madeup")
     odoba.watch(1)
     same(Read.People(odoba):match("\n([^\n]+)"), "14 Grimtusk: -, 123,456, -, 1! | Online*", "the highest rank: nothing to go, and a Legendary step")
-    same(Read.PeopleStage(odoba), "High Warlord Grimtusk | Highest rank | 123,456 kills | Icon-14 | [Invite] / Whisper", "said so")
+    same(Read.PeopleStage(odoba), "High Warlord Grimtusk | Highest rank | 1 Legendary! | 123,456 kills | Icon-14 | [Invite] "
+        .. "/ Whisper", "said so, and in how many challenges he has a Legendary step, in orange")
+    local legend = odoba.ns.People.Parts().block.right.over
+    same(Tip(odoba, legend), "Legendary | 14 High Warlord", "under the pointer which that is")
     same(Read.Round(block.bar.fill.width), 314, "the bar full")
     same(Tip(odoba, block.overs[1]):match("^[^|]+| ([^|]+) |"), "Undead Warlock", "race and class changed with what was told")
     Stands(odoba, "the highest rank")

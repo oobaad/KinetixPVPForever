@@ -218,9 +218,6 @@ function Wild.Row(duel)
     return 0
 end
 
--- How often other players have ever killed him, by the same count; nil where the game does not tell.
-function Wild.Deaths() return Game.Statistic(COUNTS.deaths) end
-
 ------------------------------------------------------------------ the arena's chest
 
 -- How many of its trinkets he has won since the log counts them, and at least how many ever: those he has, and the twelve
@@ -256,6 +253,3 @@ end
 ns.On({ "PLAYER_ENTERING_WORLD" }, function()
     if ns.char and ns.Record.Calm() then ns.After(LATER[2], function() if ns.char then Anew() end end) end
 end)
-
--- For the tests.
-function Wild.Foe() return foe end

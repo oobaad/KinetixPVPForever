@@ -229,16 +229,21 @@ end
 function Look.Scored(won, lost)
     return Look.Signed(ns.Thousands(won), Look.GREEN) .. "–" .. Look.Signed(ns.Thousands(lost), Look.RED)
 end
--- So much gold as players write it, out of copper: "12g 34s", each letter in its metal's color; from a hundred gold on the
--- silver is left out.
-local SILVER, WHOLE = { 0.78, 0.80, 0.84 }, 100
+-- So much gold, out of copper, as the game writes it: each number with its coin, as high as the letters beside it, and none
+-- for what there is none of; or with a letter, where the game writes those. Of the three the two largest: silver with gold,
+-- up to a hundred of that, and copper with silver.
+local COPPERS, WHOLE, COIN = { 10000, 100, 1 }, 100, "|T%s:0:0:2:0|t"
 function Look.Gold(copper)
-    local silver = math.floor(copper / 100 + 0.5)
-    local gold = math.floor((silver + (silver >= WHOLE * 100 and 50 or 0)) / 100)
-    silver = gold < WHOLE and silver % 100 or 0
-    local words = gold > 0 and ns.Thousands(gold) .. Look.Signed(ns.W.METALS[1], Look.GOLD) or nil
-    if words and silver == 0 then return words end
-    return (words and words .. " " or "") .. silver .. Look.Signed(ns.W.METALS[2], SILVER)
+    local least = copper >= WHOLE * COPPERS[1] and COPPERS[1] or copper >= COPPERS[1] and COPPERS[2] or COPPERS[3]
+    local left, letters, words = math.floor(copper / least + 0.5) * least, Game.Letters(), {}
+    for i, worth in ipairs(COPPERS) do
+        local many = math.floor(left / worth)
+        left = left - many * worth
+        if many > 0 or i == #COPPERS and #words == 0 then
+            words[#words + 1] = ns.Thousands(many) .. (letters and ns.W.METALS[i] or COIN:format(Art.COINS[i]))
+        end
+    end
+    return table.concat(words, " ")
 end
 
 function Look.Long(text) return text:GetUnboundedStringWidth() end
@@ -638,10 +643,13 @@ end
 
 -- A small plate with a word on it, to be clicked; Tip() gives its tooltip, where it has one. Put(words, side, x, y, its):
 -- its left or its right end, its middle, and of these what it has: lit, as the one that comes first; least and most, how
--- wide it is; pad, the room at either side of its words; tone, their color.
-local PLATE, PAD = 26, 14
+-- wide it is, or wide, where it is that wide whatever it says, its words written smaller for it; high, for a lower one; pad,
+-- the room at either side of its words; tone, their color. Low(words, right, y, lit): in a row of one line, where each is as
+-- wide as the next one's.
+local PLATE, PAD, LEAST = 26, 14, 11
+local LOW, NARROW, LESS = 22, 76, 8
 local DARK, WARM = { Color("16121d"), Color("241f2b") }, { Color("2a2016"), Color("4a3a24") }
-Look.PLATE = PLATE
+Look.PLATE, Look.NARROW = PLATE, NARROW
 function Look.Chip(parent, Click, Tip)
     local chip = CreateFrame("Button", nil, parent)
     chip.wide, chip.high = PLATE, PLATE
@@ -653,20 +661,24 @@ function Look.Chip(parent, Click, Tip)
         Look.Tone(chip.text, chip.tone or over and Look.WHITE or chip.lit and Look.BRIGHT or Look.CREAM)
         Look.Fade(chip.back, "VERTICAL", ground[1], 1, ground[2], 1)
         chip.light:SetShown(over)
-        chip.rim.Put(chip.wide, PLATE, (chip.lit or over) and 0.95 or 0.6)
+        chip.rim.Put(chip.wide, chip.high, (chip.lit or over) and 0.95 or 0.6)
     end
     function chip.Put(words, side, x, y, its)
         its = its or ns.EMPTY
-        chip.lit, chip.tone = its.lit, its.tone
-        local pad = 2 * (its.pad or PAD)
-        local room = its.most and its.most - pad
-        chip.wide = math.max(its.least or 0, Look.Say(chip.text, words, "LEFT", 0, PLATE / 2, room) + pad)
-        Look.Place(chip, side == "RIGHT" and x - chip.wide or x, y - PLATE / 2, chip.wide, PLATE)
-        Look.Place(chip.back, 0, 0, chip.wide, PLATE)
-        Look.Place(chip.light, 0, 0, chip.wide, PLATE)
-        Look.Say(chip.text, words, "CENTER", chip.wide / 2, PLATE / 2, room)
+        chip.lit, chip.tone, chip.high = its.lit, its.tone, its.high or PLATE
+        local high, pad, least = chip.high, 2 * (its.pad or PAD), its.wide and LEAST
+        local room = its.wide or its.most
+        room = room and room - pad
+        chip.wide = math.max(its.wide or its.least or 0, Look.Say(chip.text, words, "LEFT", 0, high / 2, room, least) + pad)
+        Look.Place(chip, side == "RIGHT" and x - chip.wide or x, y - high / 2, chip.wide, high)
+        Look.Place(chip.back, 0, 0, chip.wide, high)
+        Look.Place(chip.light, 0, 0, chip.wide, high)
+        Look.Say(chip.text, words, "CENTER", chip.wide / 2, high / 2, room, least)
         chip.Light(chip:IsMouseOver())
         chip:Show()
+    end
+    function chip.Low(words, right, y, lit)
+        chip.Put(words, "RIGHT", right, y, { wide = NARROW, high = LOW, pad = LESS, lit = lit })
     end
     Look.Tip(chip, Tip or function() end)
     chip:RegisterForClicks("LeftButtonUp")

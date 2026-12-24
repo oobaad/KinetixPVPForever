@@ -1,12 +1,13 @@
 local _, ns = ...
 
 -- The page History of the half for dungeons and raids: every run there was, day by day, the newest first (Count.lua): a
--- line for each day with the sums of what it had, and under that a row for each run, over its painting: how many bosses
--- were killed, the time it took, the gold, how often he died, the reputation, and the rare pieces he got. Over it are the
--- heads of the columns, and under those the sums of all that is in view. A click on a head puts the rows with the most of
--- that first, of the time the fastest. The words at its top pick raids or dungeons alone, and a plate beside them the one
--- place the run in view was in; from the page Groups it opens on the runs with one group (Journal.With). The run picked, the
--- newest one by itself, stands on the stage with all there is to it; the names of those with him lead to their group.
+-- line for each day, where it had more than one with the sums of them, and under that a row for each run, over its painting:
+-- how many bosses were killed, the time it took, the gold, how often he died, the reputation, and the rare pieces he got.
+-- Over it are the heads of the columns, and under those the sums of all that is in view. A click on a head puts the rows
+-- with the most of that first, of the time the fastest. The words at its top pick raids or dungeons alone, and a plate
+-- beside them the one place the run in view was in; from the page Groups it opens on the runs with one group
+-- (Journal.With). The run picked, the newest one by itself, stands on the stage with all there is to it; the names of those
+-- with him lead to their group.
 
 local Journal = {}
 ns.Journal = Journal
@@ -18,12 +19,12 @@ local Dungeons, Count, Kit, Met = ns.Dungeons, ns.Count, ns.Kit, ns.Met
 -- that fades; where a name begins, over a painting and without one; how far a turn of the wheel goes.
 local HEAD, SUM, TOP = 113, 131, 146
 local WIDE, HIGH = Look.RIGHT - Look.LEFT, Look.FOOT - TOP
-local DAY, APART, ROW, BODY = 32, 6, 29, 27
-local EDGE, STRIP, FADES = 3, 62, 0.55
-local NAME, BARE, WHEEL = 64, 14, 3 * ROW
+local DAY, APART, ROW, BODY = 26, 6, 29, 27
+local EDGE, STRIP, FADES = 3, 43, 0.55
+local NAME, BARE, WHEEL = 45, 14, 3 * ROW
 local DATED = 130                                   -- the room there has to be for a name and the day beside it
 local ORDER = { "bosses", "took", "gold", "deaths", "rep", "loot" }
-local ROOM = { bosses = 58, took = 64, gold = 64, deaths = 48, rep = 52, loot = 46 }    -- how wide each of these is
+local ROOM = { bosses = 58, took = 62, gold = 84, deaths = 46, rep = 49, loot = 41 }    -- how wide each of these is
 local LAST = WIDE - 10                              -- the right end of the last one
 -- On the stage: the middles of its lines, of the line that shows how it went, and of the figures; how wide those are
 -- together, and how many stand in a line at least; the pieces he got: their size, from one to the next, the middle of their
@@ -95,6 +96,9 @@ local function TellDay(day)
     return told
 end
 
+-- What the plate says that leaves the runs through one place alone.
+local function Only() return W.ONLY_HERE[Count.IsRaid(shown) and "raid" or "dungeon"] end
+
 ------------------------------------------------------------------ the list
 
 local function Pick(number)
@@ -157,7 +161,7 @@ end
 
 local function PutDay(line, day)
     line.day = day
-    local first = Figures(line.figures, day, DAY / 2)
+    local first = Figures(line.figures, #day.rows > 1 and day or ns.EMPTY, DAY / 2)
     Look.Say(line.name, Totals.DayLine(day.day), "LEFT", 0, DAY / 2, first - 10, 11)
 end
 local function PutRow(line, its)
@@ -169,20 +173,22 @@ local function PutRow(line, its)
     Look.Tint(line.edge, (its.cleared or its.on) and tone or Look.GRAY)
     if its.key then line.painting.Put(its.key, "row", EDGE, 0, STRIP, BODY, its.cleared and 1 or 0.55)
     else line.painting.Hide() end
-    local left = math.min(from, Figures(line.figures, its, middle) - 5)
+    local free = Figures(line.figures, its, middle) - 5
     for _, key in ipairs(ORDER) do Look.Tone(line.figures[key], its.cleared and Look.CREAM or Look.PALE) end
     Look.Tone(line.figures.bosses, its.cleared and Look.GREEN or Look.CREAM)
     Look.Tone(line.name, its.cleared and Look.CREAM or Look.PALE)
-    -- When it was is told under the pointer and on the stage: here a name needs the room. In a list that is not by days the
-    -- day stands beside it, where all of them have the room for that.
+    -- When it was is told under the pointer and on the stage: here a name needs the room, all that the figures of its row
+    -- leave. In a list that is not by days the day stands beside it, where all of them have the room for that. Rather a
+    -- place's short name than a small one.
     local x = bare and BARE or NAME
     local at = its.on and W.ONGOING or sort and from - x >= DATED and Totals.DateShort(its.run.day) or nil
-    local first = left - (at and Look.Say(line.clock, at, "RIGHT", left, middle) + 8 or 0)
+    local left = math.min(from, free)
+    local first = at and left - Look.Say(line.clock, at, "RIGHT", left, middle) - 8 or free
     Look.Tone(line.clock, its.on and Look.BRIGHT or Look.COLD)
-    local _, cut = Look.Say(line.name, Named(its), "LEFT", x, middle, first - x, 12)
+    local _, cut = Look.Say(line.name, Named(its), "LEFT", x, middle, first - x, 14)
     if cut then _, cut = Look.Say(line.name, Named(its, true), "LEFT", x, middle, first - x, 11) end
     line.clock:SetShown(at ~= nil and not cut)
-    if cut then Look.Say(line.name, Named(its, true), "LEFT", x, middle, left - x, 11) end
+    if cut then Look.Say(line.name, Named(its, true), "LEFT", x, middle, free - x, 11) end
 end
 
 -- The pieces for what is in view, put where it stands in the whole.
@@ -455,7 +461,7 @@ function Journal.Make(window)
             return lines_
         end
         if only then return { Dungeons.Name(its), { W.ALL_AGAIN, tone = Look.GRAY } } end
-        return { W.ONLY_HERE, W.ONLY_HERE_TIP:format(its and Dungeons.Name(its) or ""), long = true }
+        return { Only(), W.ONLY_HERE_TIP:format(its and Dungeons.Name(its) or ""), long = true }
     end)
     view = Look.Room(page.caption, 0)
     title, name = Look.Write(view, Look.GREAT, Look.CREAM), Look.Write(view, Look.LARGE, Look.CREAM)
@@ -525,7 +531,7 @@ function Journal.Draw()
         plate.Put(W.CLOSE_IT:format(W.WITH_THEM:format(ns.Join.Names(fellows, true))), "LEFT", Look.LEFT, Look.FIRST - 1,
             { most = WIDE, least = 62, lit = true })
     elseif more then
-        plate.Put(only and W.CLOSE_IT:format(Dungeons.Name(only)) or W.ONLY_HERE, only and "LEFT" or "RIGHT",
+        plate.Put(only and W.CLOSE_IT:format(Dungeons.Name(only)) or Only(), only and "LEFT" or "RIGHT",
             only and Look.LEFT or Look.RIGHT, Look.FIRST - 1, { lit = only ~= nil, least = 62 })
     end
     Fill(days)

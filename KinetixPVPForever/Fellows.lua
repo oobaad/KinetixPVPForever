@@ -3,11 +3,12 @@ local _, ns = ...
 -- Two of the lists of the page Groups (Groups.lua): the groups the player has queued with, and everyone who was in one of
 -- them, by his own history (Mates.lua): the games won and lost together, and when the last of them was. By either of these
 -- they are sorted, to begin with the latest first. A group's row has the button that invites all of it who are online and
--- can come; a click on it opens the group: everyone who was in it, one under the other, with what gets the player hold of
--- each (Contact.lua), and over them the way to the games they played together. One player's row has the same in the list of
--- all. Of a stranger, who is in none of the game's lists, nobody knows whether he is online: his buttons are there, but
--- none is lit. Last of the groups is how he does alone.
--- On the stage is the group picked, to begin with the first, or the one of it, or of all, who was clicked on (Band.lua).
+-- can come; a click on it opens the group: everyone who was in it, one under the other, and over them the way to the games
+-- they played together. One player has a row of one line, there and in the list of all, with the button that gets them
+-- together (Contact.lua). Of a stranger, who is in none of the game's lists, nobody knows whether he is online: his button
+-- is there, but not lit. Last of the groups is how he does alone.
+-- On the stage is the group picked, to begin with the first, or the one of it, or of all, who was clicked on, with what
+-- writes to him (Band.lua).
 -- In the window's half for dungeons and raids these are the ones he did those with, with how many they cleared together.
 
 local Fellows = {}
@@ -16,15 +17,16 @@ local W, Game, Look, Art, Share, Queue = ns.W, ns.Game, ns.Look, ns.Art, ns.Shar
 local Met, Mates, Band, Totals = ns.Met, ns.Mates, ns.Band, ns.Totals
 
 local WIDE = Look.RIGHT - Look.LEFT                 -- how wide the part is that scrolls
-local ROW, WHEEL = 46, 3 * 46                       -- how high a row is; how far a turn of the wheel goes
-local ONE, TWO = 15, 32                             -- the middles of its two lines
-local EMBLEM, SIZE, NUMBER, NAME, FIRST = 18, 13, 48, 56, 12        -- the emblem's middle and half its size; where the
-                                                    -- number ends and the name begins; where a group's names do
-local TOGETHER, REACH = 256, 268                    -- where the record and the day of the last game end, and the buttons of
-                                                    -- a player's row begin
+local GROUP, LINE, WHEEL = 40, ns.Crews.LOW, 120    -- how high a group's row is, and a player's; how far a turn of the wheel
+                                                    -- goes
+local EMBLEM, SIZE, SIGNED = 20, 11, 9              -- the emblem's middle and half its size; the most half a role's
+local NUMBER, NAME, FIRST = 52, 60, 12              -- where the number ends and the name begins; where a group's names do
+local STATE, RECORD, LATEST = 212, 322, 396         -- where the word begins how he stands now; where the record ends, and
+                                                    -- the day of the last game
 local PAD, OFF, SIGN, APART = 6, 8, 12, 8           -- the room at a row's end; two lines of names, so far from its middle;
                                                     -- the sign that a row opens; between what stands beside each other
-local COLUMNS, SORTS = { "record", "last" }, { record = 430, last = 504 }   -- what they are sorted by, and where that ends
+local COLUMNS, SORTS = { "record", "last" }, { record = RECORD, last = LATEST }     -- what they are sorted by, and where
+                                                    -- that ends
 local TITLE, BEGINS = 122, 142                      -- of a group opened: the middle of its title, and the top of its rows
 local PARTY = 5                                     -- as many a party holds
 
@@ -36,6 +38,7 @@ local picked = {}                                   -- the row picked in each: a
                                                     -- log, one by his place in the list of those met, or "alone"
 local opened, one                                   -- whether the group picked is open; who of it was clicked on, by name
 local now                                           -- how it stands with everyone, for one drawing (Queue.Reach)
+local high = GROUP                                  -- how high the rows in view are
 local pve = false                                   -- whether it is the half for dungeons and raids
 local function Book() return Mates.Of(pve) end      -- the sums the lists are made from
 
@@ -75,7 +78,7 @@ local function Open(names)
     return some, math.max(0, places - now.mine.many - pressed), way, pressed > 0, own
 end
 
--- How one stands now, in a word, and its color; nil of whom nobody knows.
+-- How one stands now, in a word or two, and their color; nil of whom nobody knows.
 local function State(name)
     local how, of = now.Stands(name)
     if how == "inside" then return W.IN_FIELD:format(Totals.Short(Game.FieldName(of) or "", of)), Look.CREAM end
@@ -114,11 +117,11 @@ end
 local function PutSome(chip, names, right, y)
     local some, places, way, pressed, own = Open(names)
     if some[1] and places > 0 then
-        chip.Put(names[2] and W.WAYS_SOME[way]:format(#some) or W.WAYS_IN[way], "RIGHT", right, y,
-            { least = ns.Crews.BUTTON, pad = 10, lit = true })
+        chip.Put(names[2] and W.WAYS_SOME[way]:format(#some) or W.WAYS_IN[way], "RIGHT", right, y, { wide = Look.NARROW,
+            pad = 8, lit = true })
         Look.Dim(chip, false)
     elseif pressed then
-        chip.Put(W.PRESSED.invite, "RIGHT", right, y, { least = ns.Crews.BUTTON, pad = 10 })
+        chip.Put(W.PRESSED.invite, "RIGHT", right, y, { wide = Look.NARROW, pad = 8 })
         Look.Dim(chip, true)
     else
         chip:Hide()
@@ -156,7 +159,7 @@ local function NewRow(content)
     row.signs = { row.emblem }
     row.number, row.name = Look.Write(row, Look.PLAIN, Look.COLD), Look.Write(row, Look.PLAIN, Look.CREAM)
     row.more, row.last = Look.Write(row, Look.SMALL, Look.CREAM), Look.Write(row, Look.SMALL, Look.COLD)
-    row.who, row.state = Look.Write(row, Look.SMALL, Look.COLD), Look.Write(row, Look.SMALL, Look.CREAM)
+    row.state = Look.Write(row, Look.SMALL, Look.CREAM)
     row.record, row.sign = Look.Record(row, Look.PLAIN), Look.Write(row, Look.LARGE, Look.GRAY)
     Look.Tip(row, function() return row.its and Tell(row.its) end)
     row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -183,7 +186,7 @@ end
 -- A group's names by the first of each, in the colors of their classes: in one line, smaller, in two, or as many as there
 -- is room for and how many more.
 local function PutNames(row, names, right)
-    local words, wide, middle = ns.Crews.Firsts(names), right - FIRST, ROW / 2
+    local words, wide, middle = ns.Crews.Firsts(names), right - FIRST, high / 2
     for i, name in ipairs(names) do words[i] = ns.Crews.Colored(words[i], Met.Facts(name, now.there)) end
     row.name.size = Look.PLAIN
     local _, cut = Look.Say(row.name, table.concat(words, ", "), "LEFT", FIRST, middle, wide, Look.SMALL)
@@ -205,74 +208,62 @@ local function PutNames(row, names, right)
     if many < #words then Line(row.more, middle + OFF, many + 1, true) else row.more:Hide() end
 end
 
--- One player: his rank, or what he plays, his name, and under it who he is and how he stands now; most, under: how far these
--- may reach.
-local function PutPlayer(row, name, most, under)
-    local facts = Met.Facts(name, now.there)
+-- One player in a line: his rank, or what he plays, his name, and how he stands now; record: how wide what stands behind
+-- that is.
+local function PutPlayer(row, name, record)
+    local facts, y = Met.Facts(name, now.there), high / 2
     local rank = facts.rank or 0
     if pve then
-        ns.Crews.Signs(row, ((ns.char.people[name] or ns.EMPTY).pve or ns.EMPTY).plays or "", facts.class, ROW / 2)
+        ns.Crews.Signs(row, ((ns.char.people[name] or ns.EMPTY).pve or ns.EMPTY).plays or "", facts.class, y, SIGNED)
     else
         Look.Cut(row.emblem, Art.Emblem(rank))
-        Look.Around(row.emblem, EMBLEM, ROW / 2, SIZE)
+        Look.Around(row.emblem, EMBLEM, y, SIZE)
         row.number:SetShown(rank > 0)
-        if rank > 0 then Look.Say(row.number, tostring(rank), "RIGHT", NUMBER, ROW / 2) end
+        if rank > 0 then Look.Say(row.number, tostring(rank), "RIGHT", NUMBER, y) end
     end
     row.name.size = Look.PLAIN
-    Look.Say(row.name, name, "LEFT", NAME, ONE, most - NAME, 11)
+    Look.Say(row.name, name, "LEFT", NAME, y, STATE - NAME - APART, 11)
     Look.Tone(row.name, Share.Tone(facts))
-    local race, _, class = Met.Body(name, facts, now.there)
-    local who, words, tone = class and Share.Who({ race = race, class = class }) or nil, State(name)
-    local long, needs = 0, words and Look.Say(row.state, words, "LEFT", NAME, TWO) + 4 or 0
-    row.who:SetShown(who ~= nil)
-    if who then
-        local comma = words and "," or ""
-        long = Look.Say(row.who, who .. comma, "LEFT", NAME, TWO)
-        if long + needs > under - NAME then
-            long = Look.Say(row.who, Share.Who({ class = class }) .. comma, "LEFT", NAME, TWO, under - NAME, 10)
-        end
-        long = long + 4
-    end
-    row.state:SetShown(words ~= nil and long < under - NAME - 20)
-    if row.state:IsShown() then
-        Look.Say(row.state, words, "LEFT", NAME + long, TWO, under - NAME - long, 9)
+    local words, tone = State(name)
+    row.state:SetShown(words ~= nil)
+    if words then
+        Look.Say(row.state, words, "LEFT", STATE, y, RECORD - APART - record - STATE, 10)
         Look.Tone(row.state, tone)
     end
 end
 
 local function PutRow(row, its, i)
-    local sum, player = its.sum, not (its.group or its.alone)
+    local sum, player, y = its.sum, not (its.group or its.alone), high / 2
     row.its = its
-    row.Ground(WIDE, ROW, opened and its.names[1] == one or not opened and its.key == picked[kind], i % 2 == 1, 0.16)
-    -- What stands in the upper line at its left or right.
-    local under = player or sum ~= nil and sum.won + (pve and 0 or sum.lost) > 0
+    row.Ground(WIDE, high, opened and its.names[1] == one or not opened and its.key == picked[kind], i % 2 == 1, 0.16)
     row.last:SetShown(sum ~= nil)
-    local last = sum and Look.Say(row.last, Totals.Ago(sum.last) or "", "RIGHT", TOGETHER, under and TWO or ROW / 2, 84, 10)
-        or 0
-    local record = Band.PutRecord(row.record, sum, pve, "RIGHT", TOGETHER, ONE)
-    local most = TOGETHER - APART - (player and record or math.max(record, last))
-    for _, piece in ipairs({ "emblem", "number", "who", "state" }) do row[piece]:SetShown(player) end
+    if sum then Look.Say(row.last, Totals.Ago(sum.last) or "", "RIGHT", LATEST, y, LATEST - RECORD - APART, 10) end
+    -- Of dungeons and raids the figure alone: the head over it says what it counts.
+    local record = pve and row.record.Say(sum and sum.won > 0 and ns.Thousands(sum.won) or nil, "RIGHT", RECORD, y)
+        or not pve and Band.PutRecord(row.record, sum, false, "RIGHT", RECORD, y) or 0
+    local most = RECORD - APART - record
+    for _, piece in ipairs({ "emblem", "number", "state" }) do row[piece]:SetShown(player) end
     for n = 2, #row.signs do row.signs[n]:Hide() end
     row.more:Hide()
     row.sign:SetShown(its.group == true)
     row.chip:Hide()
     row.contact.Hide()
     if player then
-        PutPlayer(row, its.names[1], most, TOGETHER - APART - last)
-        return row.contact.Put(its.names[1], now, REACH, ROW / 2, true)
+        PutPlayer(row, its.names[1], record)
+        return row.contact.One(its.names[1], now, WIDE - PAD, y)
     end
     Look.Tone(row.name, Look.CREAM)
     if its.alone then
         row.name.size = Look.PLAIN
-        Look.Say(row.name, W.ALONE, "LEFT", FIRST, ROW / 2, most - FIRST, 11)
+        Look.Say(row.name, W.ALONE, "LEFT", FIRST, y, most - FIRST, 11)
         return
     end
     PutNames(row, its.names, most)
-    Look.Say(row.sign, W.OPENS_SIGN, "RIGHT", WIDE - PAD, ROW / 2 - 1)
-    local button, own = PutSome(row.chip, its.names, WIDE - PAD - SIGN, ROW / 2)
+    Look.Say(row.sign, W.OPENS_SIGN, "RIGHT", WIDE - PAD, y - 1)
+    local button, own = PutSome(row.chip, its.names, WIDE - PAD - SIGN, y)
     if own and not button then
         row.state:Show()
-        Look.Say(row.state, W.YOUR_GROUP, "RIGHT", WIDE - PAD - SIGN, ROW / 2, ns.Crews.BUTTON, 11)
+        Look.Say(row.state, W.YOUR_GROUP, "RIGHT", WIDE - PAD - SIGN, y, Look.NARROW, 11)
         Look.Tone(row.state, Look.COLD)
     end
 end
@@ -280,11 +271,11 @@ end
 local function Draw(offset)
     local n = 0
     for i, its in ipairs(list) do
-        local at = (i - 1) * ROW
-        if at + ROW > offset and at < offset + pane.high then
+        local at = (i - 1) * high
+        if at + high > offset and at < offset + pane.high then
             n = n + 1
             rows[n] = rows[n] or NewRow(pane.content)
-            Look.Place(rows[n], 0, at, WIDE, ROW)
+            Look.Place(rows[n], 0, at, WIDE, high)
             PutRow(rows[n], its, i)
             rows[n]:Show()
         end
@@ -408,14 +399,15 @@ function Fellows.Put(which)
         list = {}
         for i, name in ipairs(its.names) do list[i] = { key = name, names = { name }, sum = Book().With(name) } end
     end
+    high = (opened or kind == "players") and LINE or GROUP
     pane.high = Look.FOOT - (opened and BEGINS or Look.TOP)
     pane.Put(opened and BEGINS or Look.TOP, pane.high)
-    pane.Set(#list * ROW)
+    pane.Set(#list * high)
     for key, words in pairs(nobody) do words.Show(key == (pve and "pve " or "") .. kind and not its) end
     if not its then return nil end
     if one or kind == "players" then
         local name = one or its.names[1]
-        return { names = { name }, sum = Book().With(name), does = Met.Of(name), pve = pve }
+        return { names = { name }, sum = Book().With(name), does = Met.Of(name), pve = pve, talk = true }
     end
     local names = { Share.Me() or "" }
     for _, name in ipairs(its.names) do names[#names + 1] = name end

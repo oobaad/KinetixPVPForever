@@ -224,7 +224,8 @@ function Goods.Tell(piece, seller, place, goal)
         elseif part.what == "standing" and Goods.Standing(part.key) then
             Add(Game.FieldName(part.key) or "", Goods.Standing(part.key))
         elseif part.what == "quest" then Add(W.QUEST, part.word)
-        elseif part.what == "gold" then Add(W.GOLD, Of(part))
+        elseif part.what == "gold" then
+            Add(W.GOLD, W.OF:format(ns.Thousands(part.have), ns.Look.Gold(part.need * 10000)))
         elseif part.what == "item" and part.need > 1 then Add(Kit.ItemName(part.id) or "", Of(part))
         end
     end

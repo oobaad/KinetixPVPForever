@@ -20,9 +20,9 @@ local WIDE = Look.RIGHT - Look.LEFT
 -- of them each is lower.
 local FIGURE, WORD, RAIDS, HIGH, GAP, ROOM = 92, 98, 126, 34, 4, 200
 local FACE, NAME, BARE, PIPS, STEP, PIP, FAR = 120, 126, 10, 300, 12, 11, 62
--- The table: its heads so far under the raids, its first row so far under those; a row, and the lowest it may be; how far
--- its ground reaches out; how far apart two columns are, and the room for the names.
-local UNDER, NEAR, ROW, LOW, OUT, ACROSS, NAMES = 30, 20, 26, 22, 8, 105, 200
+-- The table: its heads so far under the raids, its first row so far under those; a row, and the lowest it may be; the room
+-- at its two ends; how far apart two columns are, and the room for the names.
+local UNDER, NEAR, ROW, LOW, PAD, ACROSS, NAMES = 30, 20, 26, 22, 8, 105, 200
 local BEST, CELLS, LINE, EACH = 428, 466, 62, 148   -- the middle of what is over the best, the first line of that, the next
 local ORDER = { "entered", "cleared", "bosses", "wipes", "deaths", "spent", "gold", "loot", "xp", "TANK", "HEALER",
     "DAMAGER" }
@@ -228,31 +228,31 @@ local function Table(y)
         end
     end
     for i = 1, math.max(#columns, #heads) do
-        local head, column = heads[i] or Look.Write(page, Look.PLAIN, Look.PALE), columns[i]
+        local head, column = heads[i] or Look.Write(page, Look.SMALL, Look.COLD), columns[i]
         heads[i] = head
         head:SetShown(column ~= nil)
         if column then
-            Look.Say(head, W.RUN_WORDS[column.key], "RIGHT", Look.RIGHT - (#columns - i) * ACROSS, y, ACROSS - 6, 10)
+            Look.Say(head, W.RUN_WORDS[column.key], "RIGHT", Look.RIGHT - PAD - (#columns - i) * ACROSS, y + 1,
+                ACROSS - 6, 10)
         end
     end
     local logged = ns.char.runs[1] ~= nil
     views.Put(logged and { { "each", W.A_RUN }, { "all", W.IN_ALL } } or ns.EMPTY, each and "each" or "all", "LEFT",
-        Look.LEFT,
-        y)
+        Look.LEFT, y)
     local top = y + NEAR
     local high = math.max(LOW, math.min(ROW, (Look.FOOT - top) / math.max(1, #lines)))
     for i, key in ipairs(lines) do
         local row = rows[i] or Row(i)
         row.its = key
-        Look.Place(row, 0, (i - 1) * high, WIDE + 2 * OUT, high)
-        row.Ground(WIDE + 2 * OUT, high, false, i % 2 == 1)
-        Look.Say(row.word, W.DEEDS[key], "LEFT", OUT, high / 2, NAMES - 10, 11)
+        Look.Place(row, 0, (i - 1) * high, WIDE, high)
+        row.Ground(WIDE, high, false, i % 2 == 1)
+        Look.Say(row.word, W.DEEDS[key], "LEFT", PAD, high / 2, NAMES - 10, 11)
         for n = 1, math.max(#columns, #row.cells) do
             local cell = row.cells[n] or Look.Write(row, Look.PLAIN, Look.CREAM)
             local words = columns[n] and Written(columns[n], key, each)
             row.cells[n] = cell
             cell:SetShown(words ~= nil)
-            if words then Look.Say(cell, words, "RIGHT", WIDE + OUT - (#columns - n) * ACROSS, high / 2) end
+            if words then Look.Say(cell, words, "RIGHT", WIDE - PAD - (#columns - n) * ACROSS, high / 2) end
         end
         row:Show()
     end
@@ -318,7 +318,7 @@ function Deeds.Make(window)
         each = key == "each"
         ns.Redraw()
     end, function(key) return key == "each" and { W.A_RUN, W.A_RUN_TIP } or { W.IN_ALL, W.RUN_ALL_TIP } end)
-    pane = ns.Pane(page, Look.LEFT - OUT, WIDE + 2 * OUT, 3 * ROW, function() end)
+    pane = ns.Pane(page, Look.LEFT, WIDE, 3 * ROW, function() end)
     best, facts = Look.Write(page.caption, Look.LARGE, Look.GOLD), ns.Facts(page.caption)
     Look.Say(best, W.YOUR_BEST, "LEFT", Look.SIDE, BEST)
 end

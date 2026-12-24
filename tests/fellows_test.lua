@@ -79,7 +79,7 @@ do
     local net, odoba = Guild()
     Open(odoba, "past")
     same(List(odoba), "No groups yet | Everyone you queue with from now on shows up here, | with your record together.", "no groups")
-    same(Stage(odoba):match("^[^|]+"), "Legionnaire Odoba ", "his rank on the stage")
+    same(Stage(odoba), "", "himself on the stage, and nothing to tell of him")
     Stands(odoba, "no groups")
     Open(odoba, "players")
     same(List(odoba), "No players yet | Everyone you queue with from now on shows up here, | with your record together.", "no players")
@@ -143,8 +143,7 @@ do
     -- A click opens a group: who was in it, and how to get hold of each. Whether one who is of none of his lists is online
     -- nobody knows, so his buttons are there, but none is lit, and none is for the group.
     Pick(odoba, "Drozz")
-    same(List(odoba), "Back | Group of 2, Last game 8 days ago | Your games\nDrozz, Mage | 1–0 | 8 days ago | "
-        .. "Invite / Whisper / + Friend", "a click opens it")
+    same(List(odoba), "Back | Group of 2, Last game 8 days ago | Your games\nDrozz | 1–0 | 8 days ago | Invite", "a click opens it")
     same(Stage(odoba), "Odoba 8, Drozz (an emblem) 1–0 | Together in Warsong 1–0", "one battleground: named beside the record, in no "
         .. "line of its own")
     Stands(odoba, "one stranger")
@@ -152,24 +151,25 @@ do
     same(List(odoba):match("\n(Drozz[^\n]+)"), "Drozz | 1–0 | 8 days ago ›*", "and back: still picked")
     -- One of his own guild and friends, and one who is not online.
     Pick(odoba, "Grimtusk, Skarn")
-    same(List(odoba), "Back | Group of 3, Last game 9 days ago | [Invite 1] | Your games\n9 Grimtusk, Orc Rogue, online "
-        .. "| 5–2 | 30 min ago | [Invite] / Whisper\nSkarn, Hunter, offline | 1–1 | 9 days ago",
-        "whoever is there can be invited and whispered to; who is not has no button; the record with each over all their games")
+    same(List(odoba), "Back | Group of 3, Last game 9 days ago | [Invite 1] | Your games\n9 Grimtusk, Online | 5–2 | "
+        .. "30 min ago | [Invite]\nSkarn, Offline | 1–1 | 9 days ago",
+        "whoever is there can be invited; who is not has no button; the record with each over all their games")
     same(Stage(odoba), "Odoba 8, Grimtusk 9 5–2, Skarn (an emblem) 1–1 | Together in Arathi 1–1", "all of it on the stage")
     Stands(odoba, "a group opened")
     shape.Add("a group opened", odoba)
     -- A click on one of them: that one alone on the stage; once more: all of them again.
     Pick(odoba, "Grimtusk")
-    same(List(odoba):match("\n(9 Grimtusk[^\n]+)"), "9 Grimtusk, Orc Rogue, online | 5–2 | 30 min ago | [Invite] / "
-        .. "Whisper*", "one of it picked")
+    same(List(odoba):match("\n(9 Grimtusk[^\n]+)"), "9 Grimtusk, Online | 5–2 | 30 min ago | [Invite]*", "one of it picked")
     same(Stage(odoba), "Grimtusk 9 Centurion | Together 5–2 | Warsong 2–0 | Arathi 3–2 | Killing blows a game 2.7 | "
-        .. "Damage a game 18,857 | Healing a game 5,714", "by himself, with what gets hold of him")
+        .. "Damage a game 18,857 | Healing a game 5,714 | Whisper", "by himself, with what writes to him")
     Stands(odoba, "one of a group opened")
+    -- Who stands there can be written to.
+    same(Tip(odoba, odoba.ns.Band.Parts().contact.write), "Grimtusk | Click: write to them", "the button's")
+    odoba.click(odoba.ns.Band.Parts().contact.write)
+    same(odoba.chat[#odoba.chat], "opened: /w Grimtusk Madeup: ", "a whisper begun")
     Pick(odoba, "Grimtusk")
     same(Stage(odoba):match("^[^|]+"), "Odoba 8, Grimtusk 9 5–2, Skarn (an emblem) 1–1 ", "clicked again: all of them")
-    -- The buttons: a whisper begun, an invitation, said so.
-    odoba.click(Row(odoba, "Grimtusk").contact.write)
-    same(odoba.chat[#odoba.chat], "opened: /w Grimtusk Madeup: ", "a whisper begun")
+    same(odoba.ns.Band.Parts().contact.write.shown, false, "several of them: no button for one")
     -- Their games: the page History with nothing else; and back here the group is open still.
     odoba.click(odoba.ns.Fellows.Parts().games)
     Come(odoba)
@@ -241,10 +241,9 @@ do
         w.ns.Changed()
     end)
     Open(odoba, "past")
-    same(List(odoba), "Record, [Last game]\nDrozz, Grimtusk, Hexla, Kazgar, Moktar, 4 more | 2–1 | 16 min ago | [Invite "
-        .. "7] ›*", "as many as fit into two lines, how many more there are, and how many can come")
-    same(Stage(odoba), "Together 2–1 | Warsong 2–0 | Arathi 0–1 | List: Odoba, Grimtusk, Hexla, Kazgar, Moktar, Mortis, "
-        .. "Zulgar, Drozz, Skarn, Velka", "who can be shown come first")
+    same(List(odoba), "Record, [Last game]\nDrozz, Grimtusk, Hexla, Kazgar, Moktar, Mortis, Skarn, Velka, Zulgar | 2–1 | "
+        .. "16 min ago | [Invite 7] ›*", "everyone in two lines, and how many can come")
+    same(Stage(odoba), "Together 2–1 | Warsong 2–0 | Arathi 0–1", "their names are in the list beside it")
     same(Party(odoba), "Odoba: himself, Grimtusk: his own race with 3 pieces, Hexla: his own race with 3 pieces, "
         .. "Kazgar: his own race with 3 pieces, Moktar: his own race with 3 pieces", "five of them")
     same(Spots(odoba), "0/0 -152/0 152/0 -76/1 76/1", "he himself in the middle, the others to both sides, each a step back")
@@ -268,66 +267,70 @@ do
         w.ns.Changed()
     end)
     Open(odoba, "players")
-    same(List(odoba), "Record, [Last game]\n4 Ashka, Tauren Druid, online | 0–1 | 11 min ago | [Invite] / Whisper*\n"
-        .. "Skarn, Hunter, offline | 2–1 | 15 min ago\nMortis, Undead Mage, online | 1–0 | 15 min ago | [Invite] / "
-        .. "Whisper\n9 Grimtusk, Orc Rogue, online | 5–2 | 30 min ago | [Invite] / Whisper\n1 Zulgar, Troll Shaman, online "
-        .. "| 4–1 | 30 min ago | [Invite] / Whisper\nVelka, Priest, online | 4–1 | 30 min ago | [Invite] / Whisper\nDrozz, "
-        .. "Mage | 1–0 | 8 days ago | Invite / Whisper / + Friend",
+    same(List(odoba), "Record, [Last game]\n4 Ashka, Online | 0–1 | 11 min ago | [Invite]*\nSkarn, Offline | 2–1 | "
+        .. "15 min ago\nMortis, Online | 1–0 | 15 min ago | [Invite]\n9 Grimtusk, Online | 5–2 | 30 min ago | [Invite]\n"
+        .. "1 Zulgar, Online | 4–1 | 30 min ago | [Invite]\nVelka, Online | 4–1 | 30 min ago | [Invite]\nDrozz | 1–0 | "
+        .. "8 days ago | Invite",
         "each by rank and name, the latest first; not lit where nobody knows whether he is online; none for who is not")
     Stands(odoba, "players")
     shape.Add("players", odoba)
-    same(Stage(odoba), "Ashka 4 Senior Sergeant | Together in Warsong 0–1 | Damage a game 500 | Healing a game 60,500",
-        "who is picked: the rank, the record, what he does in a game")
+    same(Stage(odoba), "Ashka 4 Senior Sergeant | Together in Warsong 0–1 | Damage a game 500 | Healing a game 60,500 | "
+        .. "Whisper", "who is picked: the rank, the record, what he does in a game")
     same(Party(odoba) .. "|" .. tostring(odoba.ns.Groups.Stage().none) .. "|" .. odoba.ns.Groups.Stage().who.race, "|nil|6",
         "one by himself stands there as on the page Guild")
     Pick(odoba, "Grimtusk")
     same(Stage(odoba), "Grimtusk 9 Centurion | Together 5–2 | Warsong 2–0 | Arathi 3–2 | Killing blows a game 2.7 | "
-        .. "Damage a game 18,857 | Healing a game 5,714", "over all his games with him")
+        .. "Damage a game 18,857 | Healing a game 5,714 | Whisper", "over all his games with him")
     same(Tip(odoba, Row(odoba, "Grimtusk")), "Grimtusk | Orc Rogue | Rank: 9 Centurion | Together: 5–2 | Last game: Today, 7:30 PM | "
         .. "Right-click: whisper or invite", "under the pointer")
-    same(Tip(odoba, Row(odoba, "Grimtusk").contact.join) .. " / " .. Tip(odoba, Row(odoba, "Grimtusk").contact.write),
-        "Grimtusk | Click: invite them to your group / Grimtusk | Click: write to them", "the buttons'")
+    same(Tip(odoba, Row(odoba, "Grimtusk").contact.join), "Grimtusk | Click: invite them to your group", "the button's")
     Stands(odoba, "one of the players")
     shape.Add("one of the players", odoba)
     odoba.click(odoba.ns.Fellows.Parts().heads.record)
-    same(List(odoba):gsub(" |[^\n]*", ""), "[Record], Last game\n9 Grimtusk, Orc Rogue, online\n1 Zulgar, Troll Shaman, "
-        .. "online\nVelka, Priest, online\nSkarn, Hunter, offline\nMortis, Undead Mage, online\nDrozz, Mage\n4 Ashka, "
-        .. "Tauren Druid, online",
+    same(List(odoba):gsub(" |[^\n]*", ""), "[Record], Last game\n9 Grimtusk, Online\n1 Zulgar, Online\nVelka, Online\n"
+        .. "Skarn, Offline\nMortis, Online\nDrozz\n4 Ashka, Online",
         "by the record: the most wins first, of as many the fewer losses, then the latest")
-    -- A stranger's button invites him all the same.
-    same(Tip(odoba, Row(odoba, "Drozz").contact.friend),
-        "Drozz | Click: add them to your friends. From then on you see when they're online.", "one who is in none of his lists")
+    -- A stranger's button invites him all the same; on the stage he can be made a friend.
+    Pick(odoba, "Drozz")
+    same(Stage(odoba):match("Whisper.*"), "Whisper / + Friend", "one who is in none of his lists")
+    same(Tip(odoba, odoba.ns.Band.Parts().contact.friend),
+        "Drozz | Click: add them to your friends. From then on you see when they're online.", "the button's")
+    Pick(odoba, "Grimtusk")
     odoba.click(Row(odoba, "Drozz").contact.join)
     same(table.concat(odoba.invited, ", "), "Drozz", "a stranger invited")
-    same(List(odoba):match("\n(Drozz[^\n]+)"), "Drozz, Mage | 1–0 | 8 days ago | (Invited) / Whisper / + Friend", "said so")
+    same(List(odoba):match("\n(Drozz[^\n]+)"), "Drozz | 1–0 | 8 days ago | (Invited)", "said so")
     -- What each of them is doing: in his group, inside a battleground, in a group of another's, queued.
     net.group({ odoba, mortis })
     zul.queue(WARSONG)
     grim.queue(ARATHI, "active")
     Pass(net, 32)
-    same(List(odoba):gsub("([^\n|]+)|[^\n]*| ([^|\n]+)", "%1| %2"), "[Record], Last game\n9 Grimtusk, Orc Rogue, In "
-        .. "Arathi | Whisper*\n1 Zulgar, Troll Shaman, online | [Invite] / Whisper\nVelka, Priest, online | [Invite] / "
-        .. "Whisper\nSkarn, Hunter, offline | 15 min ago\nMortis, Mage, in your group | Whisper\nDrozz, Mage | Invite / "
-        .. "Whisper / + Friend\n4 Ashka, Tauren Druid, online | [Invite] / Whisper", "each as it stands with him")
+    same(List(odoba):gsub("([^\n|]+)|[^\n]*| ([^|\n]+)", "%1| %2"), "[Record], Last game\n9 Grimtusk, In Arathi | "
+        .. "30 min ago*\n1 Zulgar, Online | [Invite]\nVelka, Online | [Invite]\nSkarn, Offline | 15 min ago\nMortis, In "
+        .. "your group | 15 min ago\nDrozz | Invite\n4 Ashka, Online | [Invite]", "each as it stands with him")
     Stands(odoba, "players, each otherwise")
     net.group({ odoba })
     net.group({ mortis })
     Pass(net, SETTLE)
-    same(List(odoba):match("\n1 (Zulgar[^\n]+)"), "Zulgar, Troll Shaman, online | 4–1 | 30 min ago | [Ask to join] / "
-        .. "Whisper", "alone himself: ask to join who is queued")
+    same(List(odoba):match("\n1 (Zulgar[^\n]+)"), "Zulgar, Online | 4–1 | 30 min ago | [Ask to join]",
+        "alone himself: ask to join who is queued")
+    same(("%g %g"):format(Row(odoba, "Zulgar").contact.join.width, Row(odoba, "Velka").contact.join.width), "76 76",
+        "no wider than the others' buttons")
     odoba.click(Row(odoba, "Zulgar").contact.join)
     Pass(net, 1)
-    same(List(odoba):match("\n1 (Zulgar[^\n]+)"), "Zulgar, Troll Shaman, online | 4–1 | 30 min ago | (Asked) / Whisper", "asked")
+    same(List(odoba):match("\n1 (Zulgar[^\n]+)"), "Zulgar, Online | 4–1 | 30 min ago | (Asked)", "asked")
     -- A stranger made a friend: asked of the game once, and said so.
-    odoba.click(Row(odoba, "Drozz").contact.friend)
+    Pick(odoba, "Drozz")
+    odoba.click(odoba.ns.Band.Parts().contact.friend)
     Pass(net, 1)
     same(table.concat(odoba.befriended, ", "), "Drozz", "a stranger made a friend")
-    same(List(odoba):match("\n(Drozz[^\n]+)"), "Drozz, Mage | 1–0 | 8 days ago | Invite / Whisper / (Added)", "said so; not invited any more")
+    same(Stage(odoba):match("Whisper.*"), "Whisper / (Added)", "said so")
+    same(List(odoba):match("\n(Drozz[^\n]+)"), "Drozz | 1–0 | 8 days ago | Invite*", "not invited any more")
+    Pick(odoba, "Grimtusk")
     -- One who asked to be forgotten stands there by name alone.
     odoba.ns.Met.Out("Drozz Madeup")
     odoba.ns.Changed()
     Pick(odoba, "Drozz")
-    same(Stage(odoba), "Drozz (an emblem) | Together in Warsong 1–0", "one of whom nothing is kept but the games with him")
+    same(Stage(odoba), "Drozz (an emblem) | Together in Warsong 1–0 | Whisper / (Added)", "one of whom nothing is kept but the games with him")
     Stands(odoba, "one of whom nothing is kept")
     Fine(net, "players")
 end
@@ -345,9 +348,9 @@ do
     Played(odoba, 50, 529, "lost", "Drozz Skarn Velka Mortis")
     odoba.ns.Changed()
     Pass(net, 1)
-    same(List(odoba), "Back | Group of 5, Last game 1 min ago | [Invite 2] | Your games\nDrozz, Mage | 1–1 | 1 min ago "
-        .. "| Invite / Whisper / + Friend\nMortis, Undead Mage, online | 1–1 | 1 min ago | [Invite] / Whisper\nSkarn, "
-        .. "Hunter, offline | 1–1 | 1 min ago\nVelka, Priest, online | 1–1 | 1 min ago | [Invite] / Whisper",
+    same(List(odoba), "Back | Group of 5, Last game 1 min ago | [Invite 2] | Your games\nDrozz | 1–1 | 1 min ago "
+        .. "| Invite\nMortis, Online | 1–1 | 1 min ago | [Invite]\nSkarn, Offline | 1–1 | 1 min ago\nVelka, Online | 1–1 | "
+        .. "1 min ago | [Invite]",
         "one of four is another: the same group, still picked, with who was in it last")
     Fine(net, "a group that changed")
 end
@@ -463,8 +466,8 @@ do
     -- Velka runs no addon, but has queued with him: she is there, as she is online.
     same(Now(odoba), "Grimtusk, with Zulgar | Warsong Gulch, Queued <1 min, 2 of 10 | [Ask to join]\nMortis, Undead "
         .. "Mage | Warsong, Arathi, Looking for group, 1 of 15 | [Invite]\nVelka, Priest | In Orgrimmar, Online | Invite\n"
-        .. "Kazgar | In Alterac, In battle <1 min", "all of them")
-    same(Stage(odoba):match("^[^|]+"), "Legionnaire Odoba ", "his rank, before any is clicked")
+        .. "Kazgar | In Alterac, <1 min", "all of them")
+    same(Stage(odoba), "Alone, 67% won 2–1 | In a group, 75% won 6–2", "himself, before any is clicked: how he does alone and in a group")
     Pick(odoba, "Grimtusk")
     same(Stage(odoba), "Grimtusk 9 5–2, Zulgar 1 4–1 | In queue | Warsong Gulch, 1 minute", "the group: who, and for how long")
     same(Party(odoba), "Grimtusk: his own race with 3 pieces, Zulgar: 8 with 3 pieces", "side by side")
@@ -480,14 +483,14 @@ do
     same(Stage(odoba), "Kazgar 3 Sergeant | In battle | Alterac Valley, 1 minute", "one who is inside")
     Stands(odoba, "one inside clicked")
     Pick(odoba, "Kazgar")
-    same(Stage(odoba):match("^[^|]+"), "Legionnaire Odoba ", "clicked again: himself")
+    same(Stage(odoba):match("^[^|]+"), "Alone, 67% won 2–1 ", "clicked again: himself")
     -- Whom he had clicked on goes: he himself again.
     Pick(odoba, "Velka")
     for _, its in ipairs(odoba.game.members) do if its.name == "Velka Madeup" then its.online = false end end
     odoba.comes("Velka Madeup", true)
     odoba.fire("GUILD_ROSTER_UPDATE", false)
     Pass(net, 2)
-    same(Stage(odoba):match("^[^|]+") .. tostring(odoba.ns.Groups.Parts().picked), "Legionnaire Odoba nil", "gone: himself")
+    same(Stage(odoba):match("^[^|]+") .. tostring(odoba.ns.Groups.Parts().picked), "Alone, 67% won 2–1 nil", "gone: himself")
     -- The row's button does not pick it.
     odoba.click(Row(odoba, "Mortis").chip)
     same(tostring(odoba.ns.Groups.Parts().picked), "nil", "a click on the button is none on the row")
@@ -760,8 +763,8 @@ do
         local want = {}
         for name, its in pairs(record) do
             local state = how[name]
-            local HOW = { own = "in your group | Whisper", inside = "In Warsong | Whisper", there = "online | [Invite] / Whisper",
-                stranger = " | Invite / Whisper / + Friend", away = "offline | " }
+            local HOW = { own = "In your group | ", inside = "In Warsong | ", there = "Online | [Invite]", stranger = " | Invite",
+                away = "Offline | " }
             want[#want + 1] = ("%s | %s | %s"):format(name, its.won + its.lost > 0 and its.won .. "–" .. its.lost or "", HOW[state])
         end
         table.sort(want)
@@ -834,6 +837,9 @@ do
             odoba.click(first)
             if not Fits_("one of them") then return false end
             same(Stage(odoba):match("^%S+"), first.its.names[1]:match("^%S+"), "random play: one of them alone on the stage")
+            local state = how[Plain(first.its.names[1])]
+            same(Read.Contact(odoba.ns.Band.Parts().contact), state == "stranger" and "Whisper / + Friend" or state ~= "away"
+                and "Whisper" or "", "random play: with what writes to him")
             Back(odoba)
         end
         Fine(net, "random play")

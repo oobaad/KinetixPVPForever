@@ -20,6 +20,7 @@ local function Last(file) return tostring(file):match("[^\\]+$") end
 -- The window's colors by their names (Look.lua).
 local GOLD, BRIGHT, CREAM, PALE, COLD, GRAY = "ffd27d", "ffdf9a", "f6ecd9", "cfc6d8", "b0a8bd", "8f879b"
 local GREEN, RED, WHITE, RARE, EPIC = "73e073", "ff7361", "ffffff", "4a9dff", "c07bff"
+local LEGENDARY, BRONZE = "ff8000", "8a6a43"
 
 -- Which piece of the game's newer art a picture shows: its name, without what all of them begin with; nil for none.
 local function Art(picture)
@@ -35,8 +36,12 @@ local function Art(picture)
     return nil
 end
 
--- What a line says without the game's signs for colors in it.
-local function Plain(text) return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+-- What a line says without the game's signs for colors in it, a coin of the game's as the letter that stands for it.
+local COINS = { UI_GoldIcon = "g", UI_SilverIcon = "s", UI_CopperIcon = "c" }
+local function Plain(text)
+    text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    return (text:gsub("|TInterface\\MoneyFrame\\([^:|]+):0:0:2:0|t", function(name) return COINS[name:gsub("%-", "_")] end))
+end
 
 -- Won and lost as they stand beside a name: " 4–8"; "" for neither. The wins are green and the losses red.
 local function Record(its)
@@ -63,11 +68,16 @@ end
 
 -- A rank's block (Person.lua): "Legionnaire Odoba | 125 / 1,950 | 1,825 to Centurion, 19 wins | 3,233 honor at cap |
 -- 3,028 kills | Icon-8": the figures on its bar, what is left under it, each fact with its note, the games won and lost with
--- him ("7–2 with you"); the last is the emblem in the medal, "no emblem" for none.
+-- him ("7–2 with you"); the last is the emblem in the medal, "no emblem" for none. What stands at the end of a line comes
+-- after what is left: "1 Legendary!", "!" for orange.
 local function Block(block)
     local words = { (block.title.shown and block.title.text .. " " or "") .. block.name.text }
     if block.bar.shown and block.bar.text.shown then words[#words + 1] = block.bar.text.text end
     if block.rest.shown then words[#words + 1] = block.rest.text end
+    if block.right and block.right.shown then       -- a build before 2.2.0 has none
+        words[#words + 1] = block.right.text .. (Tone(block.right) == LEGENDARY and "!" or "")
+    end
+    if block.right and block.right.shown ~= block.right.over.shown then words[#words + 1] = "half an end" end
     for _, fact in ipairs(block.facts) do
         if fact.words.shown then
             words[#words + 1] = fact.words.text .. (fact.note.shown and " " .. fact.note.text or "")
@@ -182,11 +192,18 @@ end
 
 -- The Summary's rows, a line each: of the battlegrounds he can play (Fields) "Warsong 4–8 | honor 1,930 | points 495 |
 -- marks of Warsong 3 | Friendly 48%"; where no game was won or lost, "Alterac, Not played"; with a Call to Arms, "Arathi 1–2,
--- Call to Arms". Of all else (Others) "World PVP, 14 kills | honor 118" and "Quests, 7 of 10 | honor 700 | points 1,000". A
--- figure without its head over it, or without what it tells under the pointer, is told of.
+-- Call to Arms". Of all else (Others) "World PVP, 14 kills | honor 118" and "Quests, 7 of 10 | honor 700 | points 1,000". How
+-- many are up for it comes right behind the name: "Warsong (2 up) 4–8". A figure without its head over it, or without what it
+-- tells under the pointer, is told of.
 local function Row(w, row, heads)
-    local words = { row.name.text .. Record(row.record) .. (row.none.shown and ", " .. row.none.text or "") }
+    local words = { row.name.text }
     local function Wrong(its) words[#words + 1] = its end
+    if row.many and row.many.shown then words[1] = words[1] .. " (" .. row.many.many.text .. " up)" end
+    words[1] = words[1] .. Record(row.record)
+    if row.none.shown then words[1] = words[1] .. ", " .. row.none.text end
+    -- The kills out in the world stand as large as a record, their word beside them.
+    if row.kills and row.kills.shown then words[1] = words[1] .. ", " .. row.kills.text .. " " .. row.kill.text end
+    if row.kills and row.kills.shown ~= row.kill.shown then Wrong("half its kills") end
     local got, all = 0, 0
     for _, week in ipairs(row.weeks) do
         all = all + (week.shown and 1 or 0)
@@ -408,7 +425,8 @@ local function Whole(w)
     return table.concat(words, "\n")
 end
 -- What that should be by the log's figures (Totals.History), but for which row is lit; key: of one battleground, World PVP,
--- the duels or the quests alone. The columns are those the list has now (Heads has them told apart).
+-- the duels or the quests alone. The columns are those the list has now (Heads has them told apart). A day with one row alone
+-- is its name: the row right under it says the rest.
 local ENDED = { won = "Won", lost = "Lost", draw = "Draw", left = "Left early" }
 local COLORS = { won = " green", lost = " red" }
 local SHORT = { ["Warsong Gulch"] = "Warsong", ["Arathi Basin"] = "Arathi", ["Alterac Valley"] = "Alterac",
@@ -427,15 +445,17 @@ local function Wanted(w, key)
         return table.concat(list, " ")
     end
     for _, day in ipairs(w.ns.Totals.History(key)) do
-        local damage, capped = 0, false
+        local damage, capped, one = 0, false, #day.rows == 1
         for _, row in ipairs(day.rows) do
             local its = row.entry or {}
             damage = damage + (its.damage or 0)
             row.capped = row.kind == "bg" and its.games ~= nil and its.result ~= "left" and its.full and row.honor == 0
-            capped = capped or row.capped and day.honor == 0
+            capped = capped or not one and row.capped and day.honor == 0
         end
-        words[#words + 1] = Line("== " .. day.name .. Won(day), { kills = Any(day.kills), deaths = Any(day.deaths),
-            damage = Any(damage), honor = capped and "at cap" or Any(day.honor), points = Any(day.points), rep = Any(day.rep) })
+        local none = { kills = "-", deaths = "-", damage = "-", honor = "-", points = "-", rep = "-" }
+        local sums = { kills = Any(day.kills), deaths = Any(day.deaths), damage = Any(damage),
+            honor = capped and "at cap" or Any(day.honor), points = Any(day.points), rep = Any(day.rep) }
+        words[#words + 1] = Line("== " .. day.name .. (one and "" or Won(day)), one and none or sums)
         for _, row in ipairs(day.rows) do
             local its, game = row.entry or {}, row.kind == "bg"
             local duel = key == "duel" and row.entry ~= nil
@@ -487,10 +507,12 @@ local function Price(w, price)
     local list = {}
     for _, its in ipairs(price.parts) do
         local words, gray = its.figure.shown and its.figure.text or nil, nil
+        -- Gold as the game writes it: the figure, and its coin behind it.
+        local gold = words and words:match("^([%d,]+)|TInterface\\MoneyFrame\\UI%-GoldIcon:0:0:2:0|t$")
+        if gold then words = "gold " .. gold end
         if its.icon.shown then
             local art, what = Art(its.icon), Meaning(w, its.icon)
             if art and art:find("^Icon%-%d+$") then what = art == "Icon-" .. tostring(words) and "rank" or "a wrong emblem" end
-            if tostring(its.icon.file):find("UI-GoldIcon", 1, true) then what = "gold" end
             words = (tonumber(what) and "item " or "") .. what .. (words and " " .. words or "")
             gray = its.icon.color[4] < 1
         end
@@ -541,7 +563,8 @@ local function Shelf(w, pieces)
 end
 -- The ranks that stand as rows, a line each: "[12 General], 1,490 to go, 10 wins, 1,010 / 2,500: 272509 272508": in brackets
 -- the one picked; what is still to go or when he reached it, when it opens, how far he is into it; what it unlocks, of
--- weapons how many there are.
+-- weapons how many there are. A small one has what is to go, the wins and the day it opens in columns: those read the same,
+-- "8 Legionnaire, 2,315 to go, 24 wins, Opens Dec 29".
 local function Ranks(w)
     local lines = {}
     for _, row in ipairs(w.ns.Ranks.Parts().rows) do
@@ -551,6 +574,14 @@ local function Ranks(w)
             if (row.lit == true) ~= (Tone(row.name) == GOLD) then words = words .. " in the wrong color" end
             if row.go.shown then words = words .. ", " .. row.go.text end
             if row.opens.shown then words = words .. ", " .. row.opens.text end
+            local cells = row.figures
+            if cells and cells.left.shown then
+                words = words .. ", " .. cells.left.text .. " to go"
+                if cells.wins.shown then words = words .. ", " .. cells.wins.text .. (cells.wins.text == "1" and " win" or " wins") end
+                if cells.opens.shown then words = words .. ", Opens " .. cells.opens.text end
+            elseif cells and (cells.wins.shown or cells.opens.shown) then
+                words = words .. ", figures of nothing to go"
+            end
             if row.bar and row.bar.shown then words = words .. ", " .. row.bar.text.text end
             local list = {}
             for i, face in ipairs(row.faces) do
@@ -1010,11 +1041,18 @@ local function Plays(signs)
     end
     return words ~= "" and "(" .. words .. ") " or ""
 end
--- One: "Zulgar Ironjaw, with Skarn, Velka | Warsong, Arathi, In the queue for 4 min, 3 of 10 | [Ask to join]"; "*" for the one
--- picked.
-local function Crew(row)
+-- One: "Zulgar Ironjaw, with Skarn, Velka | Warsong, Arathi, In the queue for 4 min, 3 of 10 | [Ask to join]". One of a single
+-- line: "Grimtusk Ironjaw, Orc Rogue | In Orgrimmar | Invite", "-" where nothing stands there; under: what the heading over it
+-- says of them all, which then comes behind that: "In Orgrimmar, Online".
+local function Crew(row, under)
     local words = Plays(row.signs or { row.emblem }) .. Plain(row.name.text) .. (row.with.shown and ", " .. Plain(row.with.text) or "")
-        .. " | " .. Plain(row.what.text) .. (row.how.shown and ", " .. Plain(row.how.text) or "")
+    local what, how = row.what.shown and Plain(row.what.text) or nil, row.how.shown and Plain(row.how.text) or nil
+    if what then
+        words = words .. " | " .. what .. (how and ", " .. how or "")
+    else
+        local names = under and row.its.leader and under or nil
+        words = words .. " | " .. (how and names and how .. ", " .. names or how or names or "-")
+    end
     -- The number of a rank stands beside its emblem, none beside that of one who has no rank.
     local emblem = (Art(row.emblem) or ""):match("^Icon%-(%d+)$")
     if row.number.shown and row.number.text ~= emblem or not row.number.shown and emblem then words = words .. " with another emblem" end
@@ -1022,10 +1060,10 @@ local function Crew(row)
     return words
 end
 -- Some of them, from the top down.
-local function CrewRows(rows)
+local function CrewRows(rows, under)
     local list = {}
     for _, row in ipairs(rows) do
-        if row.shown and row:IsVisible() then list[#list + 1] = { -row.points[1][5], Crew(row) } end
+        if row.shown and row:IsVisible() then list[#list + 1] = { -row.points[1][5], Crew(row, under) } end
     end
     table.sort(list, function(a, b) return a[1] < b[1] end)
     for i, its in ipairs(list) do list[i] = its[2] end
@@ -1044,41 +1082,11 @@ end
 
 ------------------------------------------------------------------ a page over the Summary
 
--- What stands on the stage of a battleground's own page: "Warsong Gulch 4–8, 33% won, Friendly 2,950 / 6,000", with ", Call to
--- Arms" where there is one; what a game gives, "Honor Points Rep Min. | A win 269 100 - 12 | A loss 107 25 - 12"; and its
--- figures (Facts), a line each.
+-- What stands on the stage of a battleground's own page: "Warsong Gulch 4–8, 33% won", with ", Call to Arms" where there is
+-- one; and its figures (Facts), a line each.
 local function Ground(parts)
-    local lines = { parts.name.text .. Record(parts.record) }
-    local function Add(words) lines[1] = lines[1] .. words end
-    if parts.share.shown then Add(", " .. parts.share.text) end
-    if parts.word.shown then
-        Add(", " .. parts.word.text .. (parts.far.shown and " " .. parts.far.text or ""))
-        -- How far the bar under it is filled says the same.
-        local have, need = (parts.far.shown and parts.far.text or "1 / 1"):gsub(",", ""):match("(%d+) / (%d+)")
-        local full = parts.fill.shown and parts.fill.width / parts.back.width or 0
-        if math.abs(full - have / need) > 0.006 then Add(" by another bar") end
-        if Tone(parts.word) ~= Tone(parts.fill) and parts.fill.shown then Add(" in two colors") end
-    end
-    if parts.word.shown ~= parts.back.shown or parts.fill.shown and not parts.back.shown then Add(" half a bar") end
-    if parts.word.shown ~= parts.standing.shown then Add(" half a hint") end
-    if parts.called.shown then Add(", " .. parts.called.text) end
-    local gives, table_ = parts.gives, {}
-    for n, row in ipairs({ false, gives.won, gives.lost }) do
-        if not row or row.shown then
-            local words = row and row.text or ""
-            for _, column in ipairs(gives) do
-                if column[1].shown then
-                    words = words .. " " .. (column[n].shown and column[n].text or "-")
-                elseif column[n].shown then
-                    words = words .. " a figure without its head"
-                end
-            end
-            if row and row.shown ~= row.over.shown then words = words .. " half a hint" end
-            table_[#table_ + 1] = words
-        end
-    end
-    for i, words in ipairs(table_) do table_[i] = words:gsub("^ ", "") end
-    if table_[1] ~= "" then lines[2] = table.concat(table_, " | ") end
+    local lines = { parts.name.text .. Record(parts.record) .. (parts.share.shown and ", " .. parts.share.text or "")
+        .. (parts.called.shown and ", " .. parts.called.text or "") }
     for _, some in ipairs({ parts.facts, parts.more }) do
         local facts = Facts(some, "\n")
         if facts ~= "" then lines[#lines + 1] = facts end
@@ -1106,25 +1114,17 @@ local function World(parts)
     end
     return table.concat(lines, "\n")
 end
--- That of the quests: "Week 8, Kill 25 players in the Battle Ring, 17 / 25 by the bar 68%", its figures, who else is at it,
--- "Also on it: Zulgar Ironjaw 3 / 25 [Invite]", or what the weeks have given so far, "So far: Weeks done 7 / 10 | Honor 2,100".
+-- That of the quests: "Week 8, Kill 25 players in the Battle Ring, 17 of 25, 68%", or from whom, while it is still to be had;
+-- and what the weeks have given so far, "Weeks done 7 of 10 | Honor 2,100".
 local function Week(parts)
-    local lines = { parts.name.text .. ", " .. parts.asks.text .. ", " .. parts.far.text }
+    local lines = { parts.name.text .. ", " .. parts.asks.text .. (parts.far.shown and ", " .. parts.far.text or "") }
     if parts.back.shown then
         lines[1] = lines[1] .. (", %d%%"):format(parts.fill.shown and Round(parts.fill.width / parts.back.width * 100) or 0)
     elseif parts.fill.shown then
         lines[1] = lines[1] .. " half a bar"
     end
-    local facts, so, others = Facts(parts.facts), Facts(parts.so), {}
-    if facts ~= "" then lines[#lines + 1] = facts end
-    for _, one in ipairs(parts.others) do
-        if one.shown then
-            others[#others + 1] = one.name.text .. " " .. one.far.text .. (one.chip.shown and " " .. Button(one.chip) or "")
-        end
-    end
-    if others[1] then lines[#lines + 1] = parts.also.text .. ": " .. table.concat(others, ", ") end
-    if so ~= "" then lines[#lines + 1] = parts.also.text .. ": " .. so end
-    if parts.also.shown ~= (others[1] ~= nil or so ~= "") or others[1] and so ~= "" then lines[#lines + 1] = "half a heading" end
+    local so = Facts(parts.so)
+    if so ~= "" then lines[#lines + 1] = so end
     return table.concat(lines, "\n")
 end
 -- Any of the three.
@@ -1134,9 +1134,28 @@ local function Field(w)
     return (picked == "world" and World or picked == "quest" and Week or Ground)(parts)
 end
 
--- The rewards of a battleground: who has them, then a line each: "Friendly, 3,050 to go, 12 wins: 20426, 19534~", in the order
--- they stand: "~" for one he can not have yet, "!" one he can have now, "+" one he has, "*" tried on; what stands there at
--- the right: "Week 3, Kill 25 players: 17 / 25, 300 honor".
+-- What stands in a line of them of the next standing: how far that is, and what the bar under it says, "2,950 / 6,000 49%".
+local function Next(row)
+    if not row.part.shown then return row.back.shown and " a bar of nothing" or "" end
+    local have, need = row.part.text:gsub(",", ""):match("^(%d+) / (%d+)$")
+    local full, words = row.fill.shown and row.fill.width / row.back.width or 0, " " .. row.part.text
+    if not row.back.shown then words = words .. " without its bar" end
+    if math.abs(full - have / need) > 0.008 then words = words .. " by another bar" end
+    return words
+end
+-- What a game gives, in such a line: "269 honor, 100 rank points, 12 min".
+local function Given(row)
+    local list = {}
+    for i, figure in ipairs(row.figures) do
+        if figure.shown then list[#list + 1] = figure.text .. " " .. row.units[i].text end
+        if figure.shown ~= row.units[i].shown then list[#list + 1] = "half a figure" end
+    end
+    return list[1] and ": " .. table.concat(list, ", ") or ""
+end
+-- The rewards of a battleground: who has them, then a line each: of a game, "Win: 269 honor, 100 rank points, 12 min";
+-- "Friendly, 3,050 to go, 12 wins 2,950 / 6,000: 20426, 19534~", in the order they stand: "~" for one he can not have yet,
+-- "!" one he can have now, "+" one he has, "*" tried on; what stands there at the right: "Week 3, Kill 25 players: 17 / 25,
+-- 300 honor".
 local function Rewards(w)
     local parts, lines = w.ns.Field.Parts(), {}
     local at = Places(w)
@@ -1145,6 +1164,7 @@ local function Rewards(w)
         if row.shown then
             local words, its, pieces = row.name.text .. (row.under.shown and ", " .. row.under.text or ""), at.Rect(row), {}
             if row.check.shown then words = words .. " (reached)" end
+            words = words .. Next(row) .. Given(row)
             for _, piece in ipairs(parts.pieces) do
                 if piece.shown then
                     local place = at.Rect(piece)
@@ -1201,7 +1221,8 @@ local function Seats(w)
 end
 
 -- The weeks at the right of the quests' page: "8 Kill 25 players in the Battle Ring: 300 1,000 17 / 25", "done" where it has
--- the check, "*" for the one on the stage; then the marks, "Marks to turn in: 30 1,000 honor, ..., All four 500 honor", in
+-- the check, "*" for the one on the stage; who else is at that one, "On it too: Zulgar Ironjaw, Troll Shaman | 3 of 25 |
+-- Invite", a line each; then the marks, which stand on the stage, "Marks: 30 1,000 honor, ..., 3 of each 500 honor", in
 -- parentheses what it would give; and the quests there are once: "One-time quests: A, B (In your log)".
 local function Weeks(w)
     local parts, lines, marks, once = w.ns.Field.Parts(), {}, {}, {}
@@ -1218,7 +1239,10 @@ local function Weeks(w)
         local gives = cell.gives.shown and cell.gives.text or "nothing"
         marks[i] = cell.many.text .. " " .. (Tone(cell.gives) == GOLD and gives or "(" .. gives .. ")")
     end
-    lines[#lines + 1] = parts.marks.text .. ": " .. table.concat(marks, ", ")
+    local others = CrewRows(parts.who.rows)
+    if parts.also.shown ~= (others[1] ~= nil) then lines[#lines + 1] = "half a heading" end
+    for i, one in ipairs(others) do lines[#lines + 1] = (i == 1 and parts.also.text .. ": " or "") .. one end
+    lines[#lines + 1] = "Marks: " .. table.concat(marks, ", ")
     for _, one in ipairs(parts.names) do
         if one.shown then once[#once + 1] = one.words.text .. (one.state.shown and " (" .. one.state.text .. ")" or "") end
     end
@@ -1239,9 +1263,46 @@ local function Nobody(parts)
     for _, line in ipairs(parts.how) do if line.shown then words[#words + 1] = line.text end end
     return table.concat(words, " | ")
 end
+-- Whether the headings of the list on the page Groups stand where they belong: one over those who are up for something, one
+-- over those of a single line, who are only online, with how many they are; nil where they do, or there are none in a build
+-- before 2.2.0.
+local function Headings(w, parts)
+    if not parts.titles then return nil end
+    local at, found, many = Places(w), {}, 0
+    for _, row in ipairs(parts.rows) do
+        if row.shown and row:IsVisible() then
+            found[#found + 1] = { at.Rect(row)[2], row.what.shown and "up" or "low" }
+            if not row.what.shown then many = many + (row.its.many or #row.its.names) end
+        end
+    end
+    for _, title in ipairs(parts.titles) do
+        if title.name:IsVisible() then
+            found[#found + 1] = { at.Rect(title.name)[2], title.name.text, title.many.shown and title.many.text or nil }
+        end
+    end
+    table.sort(found, function(a, b) return a[1] < b[1] end)
+    local heading, seen = "none", {}
+    for _, its in ipairs(found) do
+        if its[2] == "up" or its[2] == "low" then
+            local right = its[2] == "up" and w.ns.W.WHO_ELSE or w.ns.W.ONLINE
+            if heading ~= right then return "a row under the heading " .. heading end
+        else
+            heading = its[2]
+            if seen[heading] or heading == w.ns.W.WHO_ELSE and seen[w.ns.W.ONLINE] then return "a heading twice or too late" end
+            seen[heading] = true
+            -- How many they are is told of those online; in full view, that can be counted.
+            if (its[3] ~= nil) ~= (heading == w.ns.W.ONLINE) then return heading .. " with the number " .. tostring(its[3]) end
+            if its[3] and not parts.pane.knob.shown and its[3] ~= tostring(many) then
+                return ("%s says %s, there are %d"):format(heading, its[3], many)
+            end
+        end
+    end
+    return nil
+end
 -- The page Groups: "I'm up for: Warsong, [Arathi], Alterac, Darkspear, World PVP | [Invite all (3)] | Tell the guild | Alerts
--- off": in brackets what he is up for, in the queue for or inside; then its rows, a line each (Crew). For dungeons and raids
--- also the roles: "I play [T] D", in brackets those he plays, or "We need T [H] D".
+-- off": in brackets what he is up for, in the queue for or inside; then its rows, a line each (Crew), of those under the
+-- heading Online with that word; the headings themselves are told of only where one is wrong. For dungeons and raids also the
+-- roles: "I play [T] D", in brackets those he plays, or "We need T [H] D".
 local function Groups(w)
     local parts, tiles, lines = w.ns.Groups.Parts(), {}, {}
     for _, tile in ipairs(parts.tiles) do
@@ -1249,6 +1310,10 @@ local function Groups(w)
             local words = tile.name.text .. (tile.rest.shown and " " .. tile.rest.text or "")
             if tile.lit then words = "[" .. words .. "]" end
             if (tile.lit == true) ~= (Tone(tile.name) == BRIGHT) then words = words .. " in the wrong color" end
+            -- One he can pick is in color and its name bright, one he can not is gray.
+            if tile.can ~= nil and not tile.lit and Tone(tile.name) ~= (tile.can and CREAM or GRAY) then
+                words = words .. (tile.can and " as if he could not" or " as if he could")
+            end
             tiles[#tiles + 1] = words
         end
     end
@@ -1261,7 +1326,8 @@ local function Groups(w)
     end
     for _, chip in ipairs({ parts.all, parts.say }) do if chip.shown then lines[1] = lines[1] .. " | " .. Button(chip) end end
     if parts.quiet.shown then lines[1] = lines[1] .. " | " .. parts.quiet.text.text end
-    for _, row in ipairs(CrewRows(parts.rows)) do lines[#lines + 1] = row end
+    lines[#lines + 1] = Headings(w, parts)
+    for _, row in ipairs(CrewRows(parts.rows, w.ns.W.ONLINE)) do lines[#lines + 1] = row end
     lines[#lines + 1] = Nobody(parts)
     lines[#lines + 1] = parts.nowhere and Nobody({ nobody = parts.nowhere, how = parts.nohow }) or nil
     return table.concat(lines, "\n")
@@ -1296,7 +1362,7 @@ local function Fellows(w)
         if row.shown and row:IsVisible() then
             local words = Plays(row.signs) .. (row.number.shown and row.number.text .. " " or "") .. Plain(row.name.text)
             if row.more.shown then words = words .. " " .. Plain(row.more.text) end
-            if row.who.shown then words = words .. ", " .. row.who.text:gsub(",$", "") end
+            if row.who and row.who.shown then words = words .. ", " .. row.who.text:gsub(",$", "") end   -- a build before 2.2.0
             local player = not (row.its.group or row.its.alone)
             if row.state.shown and player then words = words .. ", " .. row.state.text end
             words = words .. " |" .. Record(row.record) .. " | " .. (row.last.shown and row.last.text or "-")
@@ -1317,14 +1383,22 @@ local function Fellows(w)
     return table.concat(lines, "\n")
 end
 
--- The stage of the page Groups: his rank (Block) while he is alone and up for nothing. Else who stands there, each with the
+-- The stage of the page Groups: how he does alone and in a group while he is alone and up for nothing, "Alone, 71% won 12–5 |
+-- In a group, 65% won 15–8", in the minimal view after his name. Else who stands there, each with the
 -- number of his rank, "+" for who heals, "an emblem" where that of his class stands in his place, and the games with him:
 -- "Odoba 12, Grimtusk 9 7–2, Zulgar + (an emblem)"; how many more there are; then the word with the record at its end, the
 -- battlegrounds, the figures; the list of more than five, and what gets him hold of one alone (Contact): "In queue 7–2 |
 -- Warsong Gulch, 4 minutes, you usually wait 5 | List: Odoba Madeup, Zulgar Ironjaw 3–1, 2 more".
 local function GroupsStage(w)
-    local block, parts, words, names = w.ns.Groups.Parts().block, w.ns.Band.Parts(), {}, {}
-    if block.title:IsVisible() or block.name:IsVisible() then words[#words + 1] = Block(block) end
+    local own, parts, words, names = w.ns.Groups.Parts(), w.ns.Band.Parts(), {}, {}
+    if own.block then                               -- a build before 2.2.0: his rank
+        if own.block.title:IsVisible() or own.block.name:IsVisible() then words[1] = Block(own.block) end
+    elseif own.room:IsVisible() then
+        if own.name.shown then words[1] = own.name.text end
+        local facts = Facts(own.facts)
+        if facts ~= "" then words[#words + 1] = facts end
+        if parts.view.shown then words[#words + 1] = "himself and somebody" end
+    end
     if not parts.view.shown then return table.concat(words, " | ") end
     for i, label in ipairs(parts.labels) do
         if label.name.shown then
@@ -1487,7 +1561,23 @@ local function Alert(w)
     local world = w.ns.Art.Face("world").file
     if not frame.painting.whole[1].shown then words[#words + 1] = "no picture" end
     if frame.dusk.shown ~= (frame.painting.whole[1].file == world) then words[#words + 1] = "half a night" end
+    -- At its left one picture: an emblem, or that of a challenge with its edge (Face); a build before 2.2.0 has emblems alone.
+    local icon = frame.icon
+    if icon and (icon.shown ~= frame.edge.shown or icon.shown == frame.emblem.shown) then words[#words + 1] = "half a face" end
     return table.concat(words, " | ") .. (Orange(frame.field) and "!" or "")
+end
+-- What stands at the alert's left: "Icon-12", the emblem of a rank; "best", a challenge by its key, "best!" with the orange
+-- edge of a Legendary step.
+local function Face(w)
+    local frame, Feats = w.ns.Call.Parts().frame, w.ns.Feats
+    if frame.emblem.shown then return tostring(Art(frame.emblem)) end
+    local names, tone = {}, Tone(frame.edge)
+    for number = 1, 200 do
+        local feat = Feats.Number(number)
+        if feat and w.ns.Challenges.Icon(feat) == frame.icon.file then names[#names + 1] = feat.key end
+    end
+    return (names[1] and table.concat(names, " or ") or "a picture of nothing")
+        .. (tone == LEGENDARY and "!" or tone == BRONZE and "" or " in the wrong color")
 end
 
 -- All the writing in view, line by line from the top, what stands on the stage before what stands at its right; what stands
@@ -1530,4 +1620,4 @@ return { Page = Page, Round = Round, Color = Color, Tone = Tone, Last = Last, Ar
     Gear = Gear, Steps = Steps, Slot = Slot, Goal = Goal, Feet = Feet, Doll = Doll, Career = Career, Climb = Climb,
     Field = Field, Rewards = Rewards, Places = Seats, Weeks = Weeks, Crews = Crews, Crew = Crew, Contact = Contact,
     Groups = Groups, Fellows = Fellows, GroupsStage = GroupsStage, People = People, PeopleStage = PeopleStage,
-    Challenges = Challenges, Challenge = Challenge, Latest = Latest, Alert = Alert }
+    Challenges = Challenges, Challenge = Challenge, Latest = Latest, Alert = Alert, Face = Face }

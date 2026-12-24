@@ -104,15 +104,18 @@ picture 712 267 728 283 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275
 picture 712 307 728 323 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.9 in=706 108 1016 580
 picture 712 347 728 363 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.9 in=706 108 1016 580
 picture 712 387 728 403 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.9 in=706 108 1016 580
+picture 712 427 728 443 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.9 in=706 108 1016 580
 picture 712.53 227.53 727.47 242.47 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=706 108 1016 580
 picture 712.53 267.53 727.47 282.47 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=706 108 1016 580
 picture 712.53 307.53 727.47 322.47 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=706 108 1016 580
 picture 712.53 347.53 727.47 362.47 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=706 108 1016 580
 picture 712.53 387.53 727.47 402.47 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=706 108 1016 580
+picture 712.53 427.53 727.47 442.47 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=706 108 1016 580
 picture 712.5 266 729.5 283 Interface\Buttons\UI-CheckBox-Check in=706 108 1016 580
 picture 712.5 306 729.5 323 Interface\Buttons\UI-CheckBox-Check in=706 108 1016 580
 picture 712.5 346 729.5 363 Interface\Buttons\UI-CheckBox-Check in=706 108 1016 580
 picture 712.5 386 729.5 403 Interface\Buttons\UI-CheckBox-Check in=706 108 1016 580
+picture 712.5 426 729.5 443 Interface\Buttons\UI-CheckBox-Check in=706 108 1016 580
 words 735 115.5 824.94 130.5 [Window size] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
 words 735 147.5 854.73 162.5 [Window position] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
 words 735 165 936.22 177 [Drag it anywhere. This brings it back] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
@@ -124,10 +127,12 @@ words 735 267.5 846.5 282.5 [Opening emote] font=Fonts\FRIZQT__.TTF 15  color=0.
 words 735 285 1002.3 297 [Your character cheers or mourns your last game] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
 words 735 307.5 886.85 322.5 [Numbers in the menu] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
 words 735 325 981.89 337 [How many groups there are, next to Groups] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
-words 735 347.5 848.28 362.5 [Minimap button] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
-words 735 365 968.26 377 [Without it, type /kpp to open the window] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
-words 735 387.5 891.35 402.5 [Number on the button] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
-words 735 405 948.41 417 [How many groups there are right now] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
+words 735 347.5 919.82 362.5 [Numbers on the Summary] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
+words 735 365 995.77 377 [How many are up for each place, on its picture] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
+words 735 387.5 848.28 402.5 [Minimap button] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
+words 735 405 968.26 417 [Without it, type /kpp to open the window] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
+words 735 427.5 891.35 442.5 [Number on the button] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
+words 735 445 948.41 457 [How many groups there are right now] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
 picture 949.27 147 1016 173 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1 alpha=0.38 in=706 108 1016 580
 picture 942.11 187 1016 213 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1 in=706 108 1016 580
 picture 949.27 147 1016 147.53 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6 alpha=0.38 in=706 108 1016 580
@@ -236,6 +241,7 @@ mouse 706 260 1016 300 Button clicks=LeftButtonUp enabled=true
 mouse 706 300 1016 340 Button clicks=LeftButtonUp enabled=true
 mouse 706 340 1016 380 Button clicks=LeftButtonUp enabled=true
 mouse 706 380 1016 420 Button clicks=LeftButtonUp enabled=true
+mouse 706 420 1016 460 Button clicks=LeftButtonUp enabled=true
 tip 430 374 468 412 [Mount] color=1 1 1
     430 374 468 412 [The mount your character is shown with.] color=1 0.82 0
 tip 856 71 1016 97 [Search all settings] color=1 1 1
@@ -1569,7 +1575,7 @@ words 683.94 22.5 735.57 37.5 [Groups] font=Fonts\FRIZQT__.TTF 15  color=0.81176
 words 767.99 22.5 802.02 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 834.44 22.5 886.97 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
-words 735 115.5 825.33 130.5 [Version (version)] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
+words 735 115.5 827.68 130.5 [Version (version)] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
 words 735 133 878.42 145 [No newer one seen so far] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
 words 735 155.5 857.61 170.5 [Report a problem] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
 words 735 173 899.29 185 [A text to send, no names in it] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580

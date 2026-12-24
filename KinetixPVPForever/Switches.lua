@@ -17,7 +17,7 @@ ns.Switches = Switches
 -- said: under a switch stands the very line it is about. A part: word, a small line over it (Words.lua: SWITCH_PARTS);
 -- two: they stand two to a line, by their names alone.
 Switches.GROUPS = {
-    { key = "window", { "size", "middle", "place", "minimal", "react", "badge", "button", "count" } },
+    { key = "window", { "size", "middle", "place", "minimal", "react", "badge", "numbers", "button", "count" } },
     { key = "pages", { "page:pvp", "page:pve", "page:history", "page:ranks", "page:attune", "page:career", "page:challenges",
         "page:people", "page:groups", "page:gear", "page:macros" } },
     { key = "after", box = true, apart = true, { "card:bg", "card:run", "rise", "emote:bg", "emote:run" } },

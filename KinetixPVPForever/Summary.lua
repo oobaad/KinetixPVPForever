@@ -5,26 +5,29 @@ local _, ns = ...
 -- one for World PVP and one for all quests, each over its painting: its name, the games won and lost, or World PVP's kills,
 -- the honor and the Rank Points it brought, and how many of its marks of honor he has; under a battleground's name how its
 -- side thinks of him, under the quests the weeks of the Field of Honor, and on the painting whether there is a Call to Arms
--- for it this week. The games are all there ever were, by the game's own count; the honor and the Rank Points those since
--- the log began, but the quests' all there were, as is told under the pointer. A click on a row opens its own page
--- (Field.lua). At the character's feet stands his rank (Person.lua).
+-- for it this week, and how many of his guild, communities and friends are up for it now. The games are all there ever were,
+-- by the game's own count; the honor and the Rank Points those since the log began, but the quests' all there were, as is
+-- told under the pointer. A click on a row opens its own page (Field.lua). At the character's feet stands his rank
+-- (Person.lua).
 
 local Summary = {}
 ns.Summary = Summary
-local W, Game, Look, Art, Totals = ns.W, ns.Game, ns.Look, ns.Art, ns.Totals
+local W, Game, Look, Art, Totals, Crews = ns.W, ns.Game, ns.Look, ns.Art, ns.Totals, ns.Crews
 
 local WIDE = Look.RIGHT - Look.LEFT
 local ABOVE, HEADS, TOP = 92, 142, 156              -- the middles of the games of all and of the heads, the first row's top
 local ALONE, FIRST = Look.FIRST, Look.TOP           -- the heads' and the first row's where there is nothing over them
 local HIGH, MOST, GAP = 64, 78, 6                   -- a row's height, the most it may be, and between two of them
-local FACE, SIGN = 140, 64                          -- how far a row's painting reaches; the middle of a sign on it
-local NAME, BAR = 132, 84                           -- where the names begin; how long the bar of a standing is
-local NEAR, ALSO = 12, 14                           -- in the minimal view: where the names begin; from the bar's end to the
-                                                    -- Call to Arms beside it
+local FACE, SIGN, MANY = 122, 56, 15                -- how far a row's painting reaches; the middle of a sign on it, and
+                                                    -- from its corner that of the number of those up for it
+local NAME, BAR = 112, 84                           -- where the names begin; how long the bar of a standing is
+local NEAR, ALSO, AFTER = 12, 14, 16                -- in the minimal view: where the names begin; from the bar's end to the
+                                                    -- Call to Arms beside it; from a name to that number
 local UNDER = 34                                    -- from his rank to the last games under it there
-local GAMES, LEAST, WORDS = 268, 0.5, 66            -- the middle of the games won and lost; no smaller than such a share;
+local GAMES, LEAST, WORDS = 253, 0.5, 66            -- the middle of the games won and lost; no smaller than such a share;
                                                     -- and the room for words in their place
-local HONOR, POINTS, MARK, MARKS = 366, 443, 456, 497   -- the right ends of the figures, the mark's left, its count's right
+local KILLS, BELOW = 6, 5                           -- from the kills to their word, and how much lower that stands
+local HONOR, POINTS, MARK, MARKS = 362, 442, 464, 497   -- the right ends of the figures, the mark's left, its count's right
 local ENDS = { honor = HONOR, points = POINTS, marks = MARKS }
 local SIZE, BESIDE, COUNT = 14, 5, 30               -- a mark's size, from there to its count, and the most room for that
 local TICK, STEP, STROKE = 8, 12, 13                -- one of the last games: how wide, one to the next, how high
@@ -38,6 +41,7 @@ local GOOD, KNOWN, HATED = { 0.522, 0.820, 0.451 }, { 0.910, 0.776, 0.420 }, { 0
 -- The color of a standing with a battleground's side, by its level; here and on the battleground's own page.
 function ns.Liking(level) return level > 4 and GOOD or level == 4 and KNOWN or HATED end
 local page, record, share, won, lately, ruler, latest
+local near = ns.EMPTY                               -- the groups there are now that he could get together with
 local heads, rows, ticks = {}, {}, {}
 
 -- "December 18", the day the log began.
@@ -135,17 +139,22 @@ local function Behind(its)
     return lines
 end
 
--- Of any row, for its own page too.
+-- Of any row, for its own page too; and of a row, with who is up for it now under its name.
 function Summary.Tell(its) return its.behind and Behind(its) or TellField(its) end
+local function TellRow(its)
+    local lines = Summary.Tell(its)
+    for i, one in ipairs(Crews.Up(near, its.key)) do table.insert(lines, 1 + i, one) end
+    return lines
+end
 
 -- What stands in the place of the games won and lost where there are none of either: how many there were, a draw or such
--- whose end nobody told; else how many were left early; else that there was none. Of the world its kills; of it and the
--- quests, where there was nothing yet; nil for none.
+-- whose end nobody told; else how many were left early; else that there was none. Of the world its kills, and so many they
+-- are; of it and the quests, where there was nothing yet; nil for none.
 local function Instead(its)
     local wins, losses = Summary.Games(its)
     if wins + losses > 0 then return nil end
     local kills = its.key == "world" and Totals.InWorld(its.kills) or 0
-    if kills > 0 then return kills == 1 and W.ONE_KILL or W.KILLS:format(ns.Thousands(kills)), true end
+    if kills > 0 then return kills == 1 and W.ONE_KILL or W.KILLS:format(ns.Thousands(kills)), kills end
     local played = its.games - its.left
     if played > 0 then return played == 1 and W.ONE_GAME or W.MANY_GAMES:format(ns.Thousands(played)) end
     if its.left > 0 then return W.MANY_LEFT:format(its.left) end
@@ -174,9 +183,11 @@ local function Row(i)
     row.painting = Look.Painting(row, "BACKGROUND", -6, 0.5)
     row.sign, row.dark = Look.Picture(row, nil, "BACKGROUND", -3), Look.Glow(row, "BACKGROUND", -3, Look.NIGHT, 0.95)
     row.called = Look.Write(row, Look.SMALL, Look.GOLD)
+    row.many = Look.Badge(row)
     row.name, row.word = Look.Write(row, Look.LARGE, { 1, 0.98, 0.94 }), Look.Write(row, Look.SMALL, Look.COLD)
     row.back, row.fill = Look.Flat(row, "ARTWORK", 0, Look.WHITE, 0.13), Look.Flat(row, "ARTWORK", 1, Look.WHITE, 0.9)
-    row.record, row.none = Look.Record(row, Look.BIG), Look.Write(row, Look.PLAIN, Look.CREAM)
+    row.record, row.none = Look.Record(row, Look.BIG), Look.Write(row, Look.SMALL, Look.PALE)
+    row.kills, row.kill = Look.Write(row, Look.BIG, Look.CREAM), Look.Write(row, Look.SMALL, Look.COLD)
     -- A click opens its own page, where it has one.
     function row.Open()
         if not ns.Field.Has(row.its) then return end
@@ -192,7 +203,7 @@ local function Row(i)
     row.standing = Over(row, function() return Standing(row.its) end)
     row.weeks = {}
     for week = 1, Game.WEEKS do row.weeks[week] = Look.Picture(row, Art.WEEK, "ARTWORK") end
-    Look.Tip(row, function() return row.its and Summary.Tell(row.its) end)
+    Look.Tip(row, function() return row.its and TellRow(row.its) end)
     function row.Light(on)
         row.light:SetShown(on)
         Look.Tint(row.glow, Art.Face(row.its.key).glow, ns.Minimal() and 0 or on and BRIGHT or GLOW)
@@ -235,6 +246,25 @@ local function Under(row, its, middle, room)
     return row.word:IsShown()
 end
 
+-- The world's kills, as large as the games won and lost over them, with a small word after them; smaller where they are too
+-- long for that. None for nil.
+local function PutKills(row, kills, middle, at)
+    row.kills:SetShown(kills ~= nil)
+    row.kill:SetShown(kills ~= nil)
+    if not kills then return end
+    local figure, word, from = ns.Thousands(kills), W.A_KILL[kills == 1 and 1 or 2], 0
+    local function Write(size)
+        row.kills.size = size
+        local long = Look.Say(row.kills, figure, "LEFT", from, middle) + KILLS
+        return long + Look.Say(row.kill, word, "LEFT", from + long, middle + BELOW)
+    end
+    local size = Look.BIG * at.scale
+    local long
+    long, size = Look.Fit(size, Write(size), at.wide, Look.PLAIN, Write)
+    from = at.games - long / 2
+    Write(size)
+end
+
 -- In its place; at: where its games stand, how large, and the room for its name (Columns); called: whether there is a
 -- Call to Arms for it.
 local function Put(row, its, y, high, at, called)
@@ -257,23 +287,24 @@ local function Put(row, its, y, high, at, called)
 
     local under = Under(row, its, middle, at.room)
     if called and bare then
-        local long = math.max(under and Look.Long(row.word) or 0, under and BAR or 0)
-        Look.Say(row.called, W.CALLED, "LEFT", NEAR + long + (under and ALSO or 0), middle + 10)
+        local bar = math.max(under and Look.Long(row.word) or 0, under and BAR or 0)
+        Look.Say(row.called, W.CALLED, "LEFT", NEAR + bar + (under and ALSO or 0), middle + 10)
     elseif called then
         Look.Place(row.dark, -30, high - 30, 160, 44)
         Look.Say(row.called, W.CALLED, "LEFT", 8, high - 10, FACE - 16, 9)
     end
-    Look.Say(row.name, its.short, "LEFT", First(), middle - ((under or called and bare) and 9 or 0), at.room, 11)
+    local line = middle - ((under or called and bare) and 9 or 0)
+    local long = Look.Say(row.name, its.short, "LEFT", First(), line, at.room, 11)
+    row.many.Put(#Crews.Up(near, its.key), bare and NEAR + long + AFTER or MANY, bare and line or MANY)
     local wins, losses = Summary.Games(its)
     row.record.Put(wins, losses, "MIDDLE", at.games, middle, at.scale)
-    local none, large = Instead(its)
-    row.none:SetShown(none ~= nil)
-    row.none.size = large and Look.PLAIN or Look.SMALL
-    Look.Tone(row.none, large and Look.CREAM or Look.PALE)
-    if none then Look.Say(row.none, none, "CENTER", at.games, middle, at.wide, 9) end
+    local none, kills = Instead(its)
+    PutKills(row, kills, middle, at)
+    row.none:SetShown(none ~= nil and not kills)
+    if row.none:IsShown() then Look.Say(row.none, none, "CENTER", at.games, middle, at.wide, 9) end
     for key, right in pairs(ENDS) do
         local figure = its[key] > 0 and its[key] or nil
-        local long = Look.Count(row.figures[key], figure, "RIGHT", right, middle, key == "marks" and COUNT or nil, 10)
+        long = Look.Count(row.figures[key], figure, "RIGHT", right, middle, key == "marks" and COUNT or nil, 10)
         row.overs[key]:SetShown(figure ~= nil)
         if figure then
             local from = key == "marks" and at.mark or right - long
@@ -323,6 +354,7 @@ local function TellAll()
     local lines, its = { W.ALL_FIELDS }, record.its
     lines[2] = { W.CAREER.played, ns.Thousands(its.wins + its.losses) }
     Lately(lines, its, its.wins, its.losses)
+    lines[#lines + 1] = { W.TO_CAREER, tone = Look.GRAY }
     return lines
 end
 
@@ -407,7 +439,10 @@ function Summary.Make(window)
     page = ns.Stage.Page(window)
     ruler = Look.Write(page, Look.SMALL, Look.GRAY)
     record = Look.Record(page, Look.GREAT)
-    record.over = Look.Over(page, TellAll)
+    record.over = Look.Over(page, TellAll, function()
+        Look.Sound("IG_CHARACTER_INFO_TAB")
+        ns.Page("career")
+    end)
     share, won = Look.Write(page, Look.LARGE, Look.CREAM), Look.Write(page, Look.SMALL, Look.COLD)
     lately = Look.Write(page, Look.SMALL, Look.COLD)
     for _, key in ipairs({ "honor", "points" }) do
@@ -432,6 +467,7 @@ function Summary.Draw()
         end
     end
     local over = Together(list)
+    near = ns.Wants("numbers") and ns.Queue.Near(false) or ns.EMPTY
     for key, head in pairs(heads) do
         local y = over and HEADS or ALONE
         head:SetShown(some[key] == true)
@@ -448,8 +484,8 @@ function Summary.Draw()
         if i > #list then rows[i]:Hide() end
         rows[i].glow:SetShown(i <= #list)
     end
-    ns.Person.Draw()
     local Person = ns.Person
+    Person.Draw()
     if ns.Minimal() then
         latest.Put(Person.FOOT + UNDER, Look.FOOT + Person.TOP - ns.Stage.FIRST)
     else

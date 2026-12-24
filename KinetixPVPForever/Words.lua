@@ -20,7 +20,9 @@ ns.W = {
         people = "Your guild, communities and friends: their ranks, kills and gear.",
         settings = "The game's PVP settings, your profiles, and this addon's options.",
         mount = "The mount your character is shown with." },
-    NOTHING = "Nothing recorded yet",
+    -- What will be on a page that has nothing yet.
+    NOTHING_BY = { history = "Your battlegrounds, duels and PVP quests will show up here",
+        career = "Your kills, wins and records will add up here" },
     -- Since when a figure counts, and how many of the last games are shown.
     SINCE = "Since %s",
     LATELY = "Last %d",
@@ -33,6 +35,7 @@ ns.W = {
     TOP = "Highest rank",
     KILLS = "%s kills",
     ONE_KILL = "1 kill",
+    A_KILL = { "kill", "kills" },
     IN_GAMES = "In battlegrounds",
     LIMIT_IS = "Weekly maximum",
 
@@ -63,6 +66,10 @@ ns.W = {
     CALLED = "Call to Arms",
     CALLED_TIP = "150 Rank Points a win this week, 35 a loss.",
     SHOW_IT = "Click: show it",
+    TO_RANKS = "Click: all 14 ranks",
+    TO_CAREER = "Click: your career",
+    TO_GEAR = "Click: your gear",
+    TO_FIELD = "Click: its page",
     -- The Summary's figures and a reputation, under the pointer.
     EARNED = "Earned in %s since %s.",
     EARNED_QUESTS = "Earned from PVP quests.",
@@ -87,6 +94,7 @@ ns.W = {
     WEEKS_OF = "%d of %d weeks",
     -- A battleground's own page (Ground.lua): what a game gives, its rewards, and who is up for it.
     A_RESULT = { won = "Win", lost = "Loss" },
+    UNITS = { honor = "honor", points = "rank points", rep = "rep", minutes = "min" },
     REWARDS = "Rewards",
     MANY_MARKS = "%s marks",
     TURN_INS = { "%d turn-in, %s honor", "%d turn-ins, %s honor" },
@@ -126,10 +134,7 @@ ns.W = {
     WEEK_LEVEL = "For level 60.",
     WEEK_TIP = "Click: all ten weeks",
     ALSO_ON = "On it too",
-    WEEKS_SO = "So far",
     SO_TIP = "By what each week gives.",
-    WEEK_GIVES = "You get it as you turn the week in.",
-    MARKS_IN = "Marks to turn in",
     ALL_FOUR = "3 of each",
     ALL_FOUR_TIP = "%d marks of each battleground can be turned in together for %s honor.",
     TURN_INS_NOW = "Turn-ins now",
@@ -175,7 +180,7 @@ ns.W = {
     DUEL_WITH = "Duel vs %s",
     WHERE = "Where",
     AGAINST = "vs %s",
-    HEADS = { kills = "Kills", deaths = "Deaths", damage = "Damage", honor = "Honor", points = "Points", rep = "Rep",
+    HEADS = { kills = "Kills", deaths = "Deaths", damage = "Damage", honor = "Honor", points = "Rank Points", rep = "Rep",
         minutes = "Minutes" },
     HEAD_TIPS = { kills = { "Kills", "Every kill you had a part in." }, deaths = { "Deaths", "How often you died." },
         damage = { "Damage", "All the damage you did." },
@@ -270,6 +275,10 @@ ns.W = {
     CALLED_AT = "%s, Call to Arms",
     OPENS = "Opens",
     OPENS_ON = "opens %s",
+    -- What is told of a column of the ranks to come.
+    TO_GO_TIP = "Rank Points from where you are now.",
+    WINS_TIP = "The fewest battleground wins that takes.",
+    OPENS_TIP = "Before that day the week's maximum stops you.",
     MANY_GAMES = "%s games",
     ONE_GAME = "1 game",
     NOT_NOW = "Past this week's maximum",
@@ -551,7 +560,7 @@ ns.W = {
     YESTERDAY_IN = "yesterday",          -- within a line
     OPENS_SIGN = "›",
     -- How one stands who is in the row: in his group, in the game or not.
-    NOW_STANDS = { own = "in your group", there = "online", away = "offline" },
+    NOW_STANDS = { own = "In your group", there = "Online", away = "Offline" },
     -- Why someone else stands on the stage for him.
     STAND_INS = { gear = "The figure is a stand-in: their gear isn't known yet.", sex = "The figure is a stand-in: "
         .. "in their own gear the game only shows others of your character's sex." },
@@ -705,9 +714,13 @@ ns.W = {
         },
     },
 
-    -- The groups. Himself, alone or with others: the line over the battlegrounds, with whom; what tells it in the guild's
-    -- chat, and the line that says there.
+    -- The groups. The heading over the battlegrounds, by how he stands to them, and the one over the others who are up for
+    -- something; what one is up for in the other half of the window.
     MINE = { look = "I'm up for", queue = "I'm queued for", inside = "I'm playing" },
+    WHO_ELSE = "Who else is up",
+    UP_FOR = "Up for %s",
+    -- On the stage, while he is alone and up for nothing: how he does by himself, and with others.
+    HOW_WON = { alone = "Alone, %d%% won", group = "In a group, %d%% won" },
     -- On the stage: how he stands, alone or with others where he looks for a group; how long he has waited, and how long he
     -- does as a rule.
     IS_NOW = { queue = "In queue", inside = "In battle" },
@@ -762,6 +775,7 @@ ns.W = {
     WITH_YOU_IN = "Together in %s",
     ALONE_IN = "Alone in %s",
     ALONE_TIP = "The battlegrounds you queued for alone",
+    GROUPED_TIP = "The battlegrounds you queued for in a group",
     HEALER = "Healer",
     ROLE = "Role",
     -- The button of a group from before: for how many of them.

@@ -37,7 +37,6 @@ W.ALIVE = "Alive"
 W.RESETS = "resets %s"
 W.RESETS_ON = "Resets"
 W.NOW_IN = "in it now, %s of %s"
-W.LAST_CLEARED = "Last cleared"
 W.LAST_IN = "Last there"
 W.RUNS = "Runs"
 W.AVERAGE_TIME = "Average time"
@@ -54,7 +53,7 @@ W.CLEARS = { "clear", "clears" }
 W.CLEARS_SO = { "%s clear", "%s clears" }
 W.NOT_CLEARED = "Not cleared yet"
 W.BEST_TIME = "Best time"
-W.METALS = { "g", "s" }
+W.METALS = { "g", "s", "c" }
 W.COINS = "Coins"
 W.LOOTED = "Looted items"
 W.MOST_GOLD = "Most gold"
@@ -91,6 +90,7 @@ W.SPEC_TIPS = { Tank = "Upgrades by stamina, armor and defense.",
     Balance = "Upgrades by spell power, hit and crit." }
 W.NO_SPOIL = "Nothing better from dungeons and raids at your level."
 W.GEAR_LEVEL = "item level"
+W.NEXT_FROM = "Next upgrade from"
 W.BARE = "Not enchanted"
 W.BARE_TIP = "What you wear that has no enchantment."
 W.SCHOOLS = { [2] = "Fire", [3] = "Nature", [4] = "Frost", [5] = "Shadow", [6] = "Arcane" }
@@ -136,14 +136,13 @@ W.CLEARED = "Cleared"
 W.BOSSES_OF = "%s of %s bosses"
 W.ONE_BOSS = "1 boss"
 W.MANY_BOSSES = "%s bosses"
+W.MANY_CLEARED = "%s cleared"
 W.NO_BOSS = "No boss killed"
 W.TIME_INSIDE = "Time inside"
-W.ONLY_HERE = "Only this one"
+W.ONLY_HERE = { dungeon = "Only this dungeon", raid = "Only this raid" }
 W.ONLY_HERE_TIP = "Show just the runs through %s."
 W.WENT_WITH = "With"
-W.SOLO = "Alone"
 W.ITS_PAGE = "Click: its page"
-W.LEFT_AT = "%s, %d%% left"
 W.BEST_RUN = "Your best time"
 W.NOBODY_RUN = "No one you know is up for it right now"
 
@@ -171,7 +170,6 @@ W.PROGRESS = "Progress"
 W.TO_PAGE = "Click: its page"
 W.KEY_PICK = "Click: its steps"
 W.ON_IT = "Who else is on it"
-W.ON_IT_HAD = "Who has it"
 W.SAME_STEP = "same step"
 W.STEPS_BEHIND = { "1 step behind", "%d steps behind" }
 W.STEPS_AHEAD = { "1 step ahead", "%d steps ahead" }
@@ -259,6 +257,7 @@ W.NEED_TIPS = { on = "Click: we have one", off = "Click: we need one" }
 W.PLAY_TIP = "Your guild, communities and friends see it next to your name."
 W.NEEDS = "Needs %s"
 W.ITEM_LEVEL_OF = "%s, item level %d"
+W.ITEM_LEVEL_LOW, W.LEVEL_LOW = "item level %d", "level %d"
 W.LEVEL_OF = "Level %d %s"
 W.RUNNING = "On a run"
 W.PLAYS = "Plays"
@@ -284,6 +283,8 @@ W.RUNS_WITH = "Runs together"
 W.THEIR_RUNS_TIP = "Click: the runs you did with this group, in History"
 W.LAST_RUN = "Last run %s"
 W.ALONE_RUNS_TIP = "The dungeons you did alone"
+W.GROUPED_RUNS_TIP = "The dungeons and raids you did in a group"
+W.HOW_CLEARED = { alone = "Cleared alone", group = "Cleared in a group" }
 W.TOGETHER_TIP = "Dungeons and raids you cleared together"
 W.INVITE_ALL_RUN_TIP = "Click: invite everyone who's up for the same dungeon or raid as you"
 W.LATE_RUN = "You're queued for a battleground: the game takes you out of that queue once you join them."

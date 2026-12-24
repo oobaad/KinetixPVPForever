@@ -2,8 +2,8 @@ local _, ns = ...
 
 -- What a click on a row of the Summary opens, over that page: a battleground (Ground.lua), World PVP (Outside.lua), the
 -- quests (Quests.lua), a dungeon or a raid (Lair.lua), each a view of its own with what one comes for there. What they have
--- in common is here: which one is
--- in view, the plate that leads back to the Summary, and the one that leads to all there was of it in the History.
+-- in common is here: where things stand on them, which one is in view, the plate that leads back to the Summary, and the one
+-- that leads to all there was of it in the History.
 
 local Field = {}
 ns.Field = Field
@@ -11,9 +11,15 @@ local W, Game, Look, Totals, Dungeons = ns.W, ns.Game, ns.Look, ns.Totals, ns.Du
 
 -- The views by their kinds, each file its own: Make(page, caption): a room at the right and one on the stage; Draw(its,
 -- right): its: its row of the Summary, or what Dungeons.lua has of it, right: how far to the right there is room in the
--- page's first line; Stage(); Off():
--- it is left, and forgets what was picked on it; Parts(): its pieces, for the tests.
+-- page's first line; Stage(); Off(): it is left, and forgets what was picked on it; Parts(): its pieces, for the tests.
 Field.VIEWS = {}
+-- Where things stand on all of them. On the stage: his feet and how tall he is; the middles of the name, of the line under
+-- it and of the first line of figures, from there to the next, so many to a line. At the right: the middle of the first
+-- heading, the top of the first row; from the foot of one part to the middle of the next heading, and from there to its
+-- first row.
+Field.STAND, Field.TALL = 368, 270
+Field.NAME, Field.LINE, Field.CELLS, Field.DOWN, Field.EACH = 412, 447, 491, 42, 4
+Field.TITLE, Field.TOP, Field.NEXT, Field.BEGINS = 122, 138, 28, 18
 local KINDS = { "bg", "world", "quest", "run" }
 local page, plate, past
 local rooms = {}                                    -- { the view's room, and that of its caption } each, by the kind

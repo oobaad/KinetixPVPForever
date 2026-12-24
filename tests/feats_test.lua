@@ -322,6 +322,7 @@ do
     same(Reach({ [588] = 10001 }) .. " # " .. Card(odoba), "GUILD T1;0 # none", "two more of them: the same")
     same(Reach({ [588] = 50000 }), "GUILD T1;0", "its last: no word to the others, no line in the guild's chat")
     same(Card(odoba) .. " # " .. Card(grim), "50,000 honorable kills | Milestone | Step 5 of 5 # none", "his own card, none for the others")
+    same(Read.Face(odoba), "kills", "with that one's own picture")
     -- A click on the card: the page, with that one in its list.
     odoba.click(odoba.ns.Call.Parts().frame)
     Come(odoba)
@@ -337,6 +338,7 @@ do
     -- A challenge: at every step his own card; the others hear nothing of it before the first Legendary one.
     same(Reach(Lost(12, 3)), "GUILD T1;0", "the first step of a challenge")
     same(Card(odoba) .. " # " .. Card(grim), "10 killing blows in one game | Challenge | Step 1 of 5 # none", "his own card alone")
+    same(Read.Face(odoba), "best", "its picture on it")
     Pass(net, 70)
     same(Reach(Lost(21, 3)), "GUILD T1;0", "two steps at once")
     same(Card(odoba) .. " # " .. Card(grim), "20 killing blows in one game | Challenge | Step 3 of 5 # none", "one card, the last of them")
@@ -346,6 +348,7 @@ do
         "a Legendary step: told to everyone")
     same(Card(odoba) .. " # " .. Card(grim), "30 killing blows in one game | Legendary challenge | Step 4 of 5! # Odoba | Legendary challenge | "
         .. "30 killing blows in one game | [Grats]!", "a card for him, and one for them")
+    same(Read.Face(odoba) .. " " .. Read.Face(grim), "best! best!", "both with its picture, in an orange edge")
     grim.click(grim.ns.Call.Parts().frame)
     Come(grim)
     same(Read.Tabs(grim) .. " " .. grim.ns.Challenges.Parts().shown.feat.key, "Challenges best", "a click on theirs: that challenge too")
@@ -383,6 +386,7 @@ do
     Pass(net, 3)
     same(before .. " " .. Card(grim), "none none", "no cards of others where he wants none")
     same(Card(mortis), "Zulgar | Legendary challenge | 40 killing blows in one game | [Grats]!", "another has it")
+    same(Read.Face(mortis), "best!", "with the picture too")
     -- What can not be is no news; nor what is no Legendary step, as those before 2.1.0 told of.
     for _, words in ipairs({ "c;99;1", "c;13;9", "c;13", "c;13;4;4", "c;0;1", "c;12;3", "c;12;5", "c;13;3", "c;27;3", "c;13;0", "c;13;", "s;5;1",
         "r;14;2" }) do

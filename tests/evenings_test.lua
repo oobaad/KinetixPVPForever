@@ -853,14 +853,16 @@ local function Evening(seed, anew)
     end
     local function OnStage(page) return (Read.Match(w, page):gsub("( %d+:%d+ [AP]M)[^\n]*", "%1", 1)) end
 
-    -- Each battleground's own page, a click on its row away: the games won and lost, what its side thinks of him; what one won
-    -- gives and one lost, and how long it takes; what he does in one on average.
+    -- Each battleground's own page, a click on its row away: the games won and lost, and what he does in one on average; in the
+    -- rewards what one won gives and one lost, and how long it takes, and how far the next standing is.
     local COLUMNS = { "kills", "deaths", "damage", "honor", "points", "rep" }
     local function PageOf(name, words)
         for _, row in ipairs(w.ns.Summary.Parts().rows) do if row.shown and row.its.name == name then w.click(row) end end
         Compare("the page of " .. name, Read.Field(w), table.concat(words, "\n"))
         Stands("the page of " .. name)
     end
+    -- How far each standing is from that of a friend.
+    local FAR = { Honored = 6000, Revered = 18000, Exalted = 39000 }
     for _, field in ipairs(FIELDS) do
         local name, its = field[2], {}
         for n, came in ipairs(games) do if came.field == field then table.insert(its, 1, { one = came, n = n }) end end
@@ -876,22 +878,20 @@ local function Evening(seed, anew)
             end
         end
         local words = { name .. Record(sum.won, sum.lost) .. ", " .. (sum.won + sum.lost > 0 and Won(sum) .. " won"
-            or sum.left > 0 and sum.left .. " left early" or "Not played")
-            .. (", Friendly %s / 6,000"):format(Figure(w.game.reputation[field[5]][1] - 3000)) }
-        -- The columns there is anything of, for a game won and one lost.
-        local tops, lines = {}, { won = "Win", lost = "Loss" }
-        for _, column in ipairs({ { "Honor", function(part) return Whole(part.honor / part.many) end },
-            { "Points", function(_, result) return field[4] and (result == "won" and 100 or 25) or 0 end },
-            { "Rep", function(part) return part.thanked > 0 and Whole(part.rep / part.thanked) or nil end },
-            { "Minutes", function(part) return part.timed > 0 and math.max(1, Whole(part.seconds / part.timed / 60)) or nil end } }) do
-            local won, lost = gives.won and column[2](gives.won, "won"), gives.lost and column[2](gives.lost, "lost")
-            if won or lost then
-                tops[#tops + 1] = column[1]
-                lines.won, lines.lost = lines.won .. " " .. (won and Figure(won) or "-"), lines.lost .. " " .. (lost and Figure(lost) or "-")
+            or sum.left > 0 and sum.left .. " left early" or "Not played") }
+        -- What there is of a game won and of one lost, a line each.
+        local lines = {}
+        for _, result in ipairs({ "won", "lost" }) do
+            local part, list = gives[result], {}
+            local function Add(figure, unit) if figure then list[#list + 1] = Figure(figure) .. " " .. unit end end
+            if part then
+                local honor = Whole(part.honor / part.many)
+                Add(honor > 0 and honor or nil, "honor")
+                Add(field[4] and (result == "won" and 100 or 25) or 0, "rank points")
+                Add(part.thanked > 0 and Whole(part.rep / part.thanked) or nil, "rep")
+                Add(part.timed > 0 and math.max(1, Whole(part.seconds / part.timed / 60)) or nil, "min")
+                lines[#lines + 1] = (result == "won" and "Win: " or "Loss: ") .. table.concat(list, ", ")
             end
-        end
-        if tops[1] then
-            words[2] = table.concat(tops, " ") .. (gives.won and " | " .. lines.won or "") .. (gives.lost and " | " .. lines.lost or "")
         end
         for _, key in ipairs({ "kills", "deaths", "damage", "healing" }) do
             local figure = sum.of[key] and sum.did[key] / sum.of[key] or 0
@@ -902,6 +902,17 @@ local function Evening(seed, anew)
         end
         if sum.row > 1 then words[#words + 1] = "Best win streak " .. sum.row end
         PageOf(name, words)
+        local each, line = {}, nil
+        for one in Read.Rewards(w):gmatch("[^\n]+") do
+            if one:find("^Win: ") or one:find("^Loss: ") then each[#each + 1] = one end
+            if not line and one:find(" / ", 1, true) then line = one:match("^[^:]+") end
+        end
+        Compare("what a game of " .. name .. " gives", table.concat(each, "\n"), table.concat(lines, "\n"))
+        -- The next standing there is anything of: what is left to it, how many wins that is, and the bar's figures.
+        local standing, liking = line and line:match("^%a+"), w.game.reputation[field[5]][1] - 3000
+        local far, win = FAR[standing] or 0, gives.won and gives.won.thanked > 0 and gives.won.rep / gives.won.thanked or 0
+        Compare("the next standing of " .. name, line, ("%s, %s to go%s %s / %s"):format(tostring(standing), Figure(far - liking),
+            win > 0 and ", " .. Wins((far - liking) / win * 100) or "", Figure(liking), Figure(far)))
         local over = { name }
         if sum.row > 1 then over[2] = "Best win streak: " .. sum.row end
         if sum.left > 0 then over[#over + 1] = "Left early: " .. sum.left end
@@ -940,8 +951,10 @@ local function Evening(seed, anew)
                             for _, key in ipairs(COLUMNS) do of[key] = (of[key] or 0) + (other[key] or 0) end
                         end
                     end
-                    for _, key in ipairs(COLUMNS) do figures[key] = of[key] > 0 and Figure(of[key]) or "-" end
-                    list[#list + 1] = Line("== " .. Date(day, "%A, %b") .. Record(of.won, of.lost) .. ":", figures)
+                    -- Of a single game the day is the name alone.
+                    local one = of.won + of.lost + of.left == 1
+                    for _, key in ipairs(COLUMNS) do figures[key] = not one and of[key] > 0 and Figure(of[key]) or "-" end
+                    list[#list + 1] = Line("== " .. Date(day, "%A, %b") .. (one and "" or Record(of.won, of.lost)) .. ":", figures)
                 end
                 local ended = came.result ~= "left"
                 local function Told(key) return (ended or came[key] > 0) and Figure(came[key]) or "-" end
@@ -1052,7 +1065,7 @@ local function Evening(seed, anew)
             cells[i] = many .. (times > 0 and " " .. Figure(times * each) .. " honor" or " (" .. each .. " honor)")
         end
         cells[5] = "3 of each " .. (least > 0 and Figure(500 * least) .. " honor" or "(500 honor)")
-        Compare("the marks", Read.Weeks(w):match("Marks to turn in: ([^\n]+)"), table.concat(cells, ", "))
+        Compare("the marks", Read.Weeks(w):match("\nMarks: ([^\n]+)"), table.concat(cells, ", "))
         Stands("the page of the quests")
         Page("summary")
     end
@@ -1093,7 +1106,7 @@ local function Evening(seed, anew)
             local figure = key == "row" and all.row or most[key] or 0
             if figure > 0 then lines[#lines + 1] = Figure(figure) .. " " .. (NAMES[key] or key == "row" and "Win streak" or "Honor") end
         end
-        if not lines[1] and w.game.total == 0 then lines[1] = "Nothing recorded yet" end
+        if not lines[1] and w.game.total == 0 then lines[1] = "Your kills, wins and records will add up here" end
         return table.concat(lines, "\n")
     end
     Compare("the Career", Read.Career(w), Table(true))

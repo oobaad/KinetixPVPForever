@@ -62,7 +62,8 @@ local rows, lows, people = {}, {}, {}               -- the challenges' rows, the
 local part, picked = "hard", nil                    -- the list in view, "hard" or "quiet"; and the one picked, by its key
 local list, shown = {}, nil                         -- what is in it; and the one on the stage
 
-local function Icon(feat)
+-- The picture of a challenge, here and on the cards about one (Call.lua).
+function Challenges.Icon(feat)
     local its = ICONS[feat.key]
     if type(its) == "table" then its = its[Game.Alliance() and 2 or 1] end
     return tonumber(its) or its and "Interface\\Icons\\" .. its or Art.Face(feat.key).marks
@@ -112,7 +113,7 @@ local function PutBase(row, i, its, top, high)
     row.its = its
     Look.Place(row, Look.LEFT, top + (i - 1) * high, ACROSS, high)
     row.Ground(ACROSS, high, shown == its, i % 2 == 1, 0.16)
-    Look.Icon(row.icon, Icon(its.feat))
+    Look.Icon(row.icon, Challenges.Icon(its.feat))
     row.icon:SetDesaturation(its.reached > 0 and 0 or 1)
     Look.Tone(row.name, its.figure > 0 and Look.CREAM or Look.PALE)
     row:Show()

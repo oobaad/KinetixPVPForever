@@ -1,7 +1,7 @@
 ## Interface: 16001, 16002
 ## Title: KinetixPVPForever
 ## Notes: Group up with your guild, communities and friends for battlegrounds, World PVP, dungeons and raids. PVP: where your honor and Rank Points come from, every game by itself, your way through the ranks, your record alone and with every group. PVE: every run with its time, gold and drops, your raid lockouts and attunements. Both with challenges, gear upgrades, macros and profiles.
-## Version: 2.1.0
+## Version: 2.2.0
 ## IconTexture: Interface\Icons\INV_BannerPVP_01
 ## Category: PVP
 ## DefaultState: enabled

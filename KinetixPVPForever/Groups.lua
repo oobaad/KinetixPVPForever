@@ -3,12 +3,13 @@ local _, ns = ...
 -- The page Groups: to get into a battleground together. Its three lists are picked by the words above them: who is up for
 -- one now (Queue.lua), the groups he has queued with, and everyone who was in one of those (Fellows.lua).
 -- The first of them: at its top the four battlegrounds and World PVP as he stands to them: a click on one tells the others
--- that he is up for it, and lit are those he is up for, in the queue for or inside. Under them is one list of the others
--- (Crews.lua): who calls for help or asks to join him, then those he can join, by who leads them, with what they are for;
--- then who is online and up for no battleground, and what they do; then who is inside a battleground.
+-- that he is up for it, and lit are those he is up for, in the queue for or inside. Under them is the list of the others
+-- (Crews.lua), in two parts: who is up for something: who calls for help or asks to join him, then those he can join, by who
+-- leads them, with what they are for; and in a line each who is only online, and what they do, then who is inside a
+-- battleground.
 -- On the stage are he himself and his group, before the battleground it is about, with how long they have been in the queue
--- and how long that takes as a rule; his rank while he is alone and up for nothing; or whichever row he clicks on, until he
--- clicks on it again (Band.lua).
+-- and how long that takes as a rule; while he is alone and up for nothing how he does by himself, and in a group; or
+-- whichever row he clicks on, until he clicks on it again (Band.lua).
 -- In the window's half for dungeons and raids it is the same page of these (Seek.lua): in place of the five the raids and
 -- the dungeons for his level, lower ones, and at the end of the line over them the roles: those he plays, or, where he has
 -- a group that looks for more, those it still needs. In a dungeon the stage tells how the run goes.
@@ -20,21 +21,28 @@ local Band, Fellows, Mates, Crews, Seek, Roles = ns.Band, ns.Fellows, ns.Mates, 
 
 local WIDE = Look.RIGHT - Look.LEFT                 -- how wide a row is
 local LISTS = { "now", "past", "players" }
-local UP = 114                                      -- the middle of the line over the five
-local TILES, STEP = 126, 102                        -- the five (Tile.lua): their top, and from one to the next
+local UP = 122                                      -- the middle of the heading over the five
+local TILES, STEP = 138, 102                        -- the five (Tile.lua): their top, and from one to the next
 local LOW, DOWN, FIVE = 36, 40, 5                   -- the dungeons: how high one is, from one line of them to the next, and
                                                     -- how many are in one
-local LIST, ROW, WHEEL = 200, ns.Crews.HIGH, 3 * ns.Crews.HIGH      -- the list's top, how high a row is, how far a turn of
-                                                    -- the wheel goes
+local LIST, WHEEL = 200, 3 * ns.Crews.HIGH          -- the list's top; how far a turn of the wheel goes
+local HEAD, NEXT, WORDS = 34, 40, 16                -- how high the first heading in it is, and one under some rows; the
+                                                    -- middle of its words, from its foot
 local SIGN, BESIDE = 10, 27                         -- half the size of a role's sign, and from one to the next
 local EACH = 20                                     -- the page counts the minutes: so often it is drawn anew
 local KEYS = { inside = "inside", queue = "queues", look = "looking" }
 
 local page, views, here, up, say, all, quiet, pane, nobody, nowhere, plays, none
-local room, block                                   -- the stage while there is nothing but his rank to tell
-local tiles, signs, rows, there = {}, {}, {}, {}      -- and those online, as of the last drawing
+local room, name, facts                             -- the stage while he is alone and up for nothing: his name, which stands
+                                                    -- there in the minimal view alone, and how he does
+local ALONE, OVER, LINES = 478, 34, 12              -- the middle of the figures, and how far over that the name; and so much
+                                                    -- higher up they are as lines, in that view
+local tiles, signs, rows, there = {}, {}, {}, {}    -- and those online, as of the last drawing
 local pve, keys = false, {}                         -- whether it is the half for dungeons and raids; what the tiles are of
-local list, mine = {}, nil                          -- the rows: a group (Queue.lua), or those inside one battleground
+local list, tall, mine = {}, 0, nil                 -- what the list has, one under the other, and how high all of it is: {
+                                                    -- at, high, word, many: a heading, or of (a group (Queue.lua), or
+                                                    -- those inside one battleground), low, faint } each
+local titles = {}                                   -- the headings in it
 local state                                         -- how he stands: "inside", "queue", "look"; nil: up for nothing
 local others, places                                -- whom "Invite all" is about, how many of them at once (Queue.lua)
 local view, picked = "now", nil                     -- the list in view; of the first, the row he clicked on: by who leads
@@ -112,7 +120,8 @@ local function PutTile(i)
     local key = keys[i]
     if not tiles[i] then Tile(i) end
     tiles[i].Put(key, Totals.Short(Game.FieldName(key) or "", key), Look.LEFT + (i - 1) % FIVE * STEP,
-        TILES + math.floor((i - 1) / FIVE) * DOWN, { lit = Stands(key) ~= nil, can = Can(key), high = pve and LOW or nil })
+        TILES + math.floor((i - 1) / FIVE) * DOWN, { lit = Stands(key) ~= nil, done = Stands(key) ~= nil, can = Can(key),
+        high = pve and LOW or nil })
 end
 
 -- The signs of the roles, the last one's right end there: alone those of his class, where it has more than one, lit are
@@ -196,7 +205,7 @@ local function DrawMine()
     quiet:SetShown(hushed)
     if hushed then quiet.Put(W.QUIET, right, UP, "RIGHT", Look.COLD) end
     local long = Look.Say(up, W.MINE[not pve and state or "look"], "LEFT", Look.LEFT, UP)
-    up.over.Put(Look.LEFT, UP - 10, long, 20)
+    up.over.Put(Look.LEFT, UP - 12, long, 24)
     for i = 1, #keys do PutTile(i) end
     for i = #keys + 1, #tiles do tiles[i]:Hide() end
     -- One who is too low for any dungeon.
@@ -207,7 +216,7 @@ end
 -- Where the list begins, under them.
 local function Top()
     if not pve then return LIST end
-    return TILES + math.max(1, math.ceil(#keys / FIVE)) * DOWN + 10
+    return TILES + math.max(1, math.ceil(#keys / FIVE)) * DOWN + 2
 end
 
 -- What the button says that invites all of them.
@@ -230,30 +239,47 @@ local function Pick(its)
     ns.Redraw()
 end
 
+-- A heading in the list, with how many there are under it.
+local function PutTitle(i, its)
+    local title = titles[i] or { name = Look.Write(pane.content, Look.LARGE, Look.GOLD),
+        many = Look.Write(pane.content, Look.SMALL, Look.COLD) }
+    titles[i] = title
+    local middle = its.at + its.high - WORDS
+    local long = Look.Say(title.name, its.word, "LEFT", 0, middle)
+    title.many:SetShown(its.many ~= nil)
+    if its.many then Look.Say(title.many, ns.Thousands(its.many), "LEFT", long + 8, middle + 1) end
+end
+
 local function Draw(offset)
-    local n, high = 0, Look.FOOT - Top()
-    for i, its in ipairs(list) do
-        local at = (i - 1) * ROW
-        if at + ROW > offset and at < offset + high then
+    local n, heads, high = 0, 0, Look.FOOT - Top()
+    for _, its in ipairs(list) do
+        if its.word then
+            heads = heads + 1
+            PutTitle(heads, its)
+        elseif its.at + its.high > offset and its.at < offset + high then
             n = n + 1
             rows[n] = rows[n] or Crews.Row(pane.content, Pick)
-            Look.Place(rows[n], 0, at, WIDE, ROW)
-            Crews.Put(rows[n], its, mine, picked ~= nil and picked == (its.leader or its.key), i % 2 == 1)
+            Look.Place(rows[n], 0, its.at, WIDE, its.high)
+            local Put = its.low and Crews.Low or Crews.Put
+            Put(rows[n], its.of, mine, picked ~= nil and picked == (its.of.leader or its.of.key), its.faint)
         end
     end
     for i = n + 1, #rows do rows[i]:Hide() end
+    for i = heads + 1, #titles do
+        for _, piece in pairs(titles[i]) do piece:Hide() end
+    end
 end
 
 -- All of them in the order they matter to him: who asks to join him, who calls for help, those he can join, those he can
--- invite, those there is no way with now; who is online, first those who fight, then whom he can invite; and those inside a
--- battleground. Within each as Queue.Groups has them.
+-- invite, those there is no way with now, those who fight out in the world; then, a line each, who is only online, first
+-- whom he can invite, and those inside a battleground. Within each as Queue.Groups has them.
 local function Gather()
     local groups, playing = Queue.Groups(pve)
     others, places = Queue.Others(groups, mine, pve and mine.runs or nil)
     local asks = Queue.Wants(mine)
-    for _, name in ipairs(asks) do
+    for _, one in ipairs(asks) do
         for i = #groups, 1, -1 do
-            if groups[i].leader == name then table.remove(groups, i) end
+            if groups[i].leader == one then table.remove(groups, i) end
         end
     end
     local at, by = {}, {}
@@ -268,14 +294,29 @@ local function Gather()
         if by[a] ~= by[b] then return by[a] < by[b] end
         return at[a] < at[b]
     end)
-    list = {}
-    for i, name in ipairs(asks) do
-        list[i] = { leader = name, names = { name }, many = 1, state = "asks", fields = {}, level = Crews.Its(name).level,
+    local ups, online, many = {}, {}, 0
+    for i, one in ipairs(asks) do
+        ups[i] = { leader = one, names = { one }, many = 1, state = "asks", fields = {}, level = Crews.Its(one).level,
             pve = pve or nil }
     end
-    for _, some in ipairs({ groups, playing }) do
-        for _, its in ipairs(some) do list[#list + 1] = its end
+    for _, its in ipairs(groups) do
+        local some = by[its] < 5 and ups or online
+        some[#some + 1] = its
+        if some == online then many = many + its.many end
     end
+    for _, its in ipairs(playing) do
+        online[#online + 1] = its
+        many = many + #its.names
+    end
+    list, tall = {}, 0
+    local function Add(its)
+        its.at, list[#list + 1] = tall, its
+        tall = tall + its.high
+    end
+    if ups[1] then Add({ word = W.WHO_ELSE, high = HEAD }) end
+    for i, its in ipairs(ups) do Add({ of = its, high = Crews.HIGH, faint = i % 2 == 1 }) end
+    if online[1] then Add({ word = W.ONLINE, many = many, high = ups[1] and NEXT or HEAD }) end
+    for i, its in ipairs(online) do Add({ of = its, high = Crews.LOW, low = true, faint = i % 2 == 1 }) end
 end
 
 ------------------------------------------------------------------ on the stage
@@ -339,22 +380,58 @@ local function Own()
         sum = Mates.Known(fellows), place = fields[1] and fields[1].key }
 end
 
+-- How he does by himself, and in a group: the battlegrounds won and lost, or what he cleared. For dungeons and raids first
+-- what the others see of him in their own lists: the level of his gear.
+local function DrawAlone()
+    room:SetShown(not told)
+    if told then return end
+    local some, sums, worth = {}, Mates.Of(pve), pve and Game.GearLevel()
+    if worth then
+        some[1] = { figure = worth, word = W.ITEM_LEVEL_TIP[1], Tell = function() return W.ITEM_LEVEL_TIP end }
+    end
+    local tips = pve and { alone = W.ALONE_RUNS_TIP, group = W.GROUPED_RUNS_TIP }
+        or { alone = W.ALONE_TIP, group = W.GROUPED_TIP }
+    for _, how in ipairs({ "alone", "group" }) do
+        local its = how == "alone" and sums.Alone() or how == "group" and sums.Grouped() or nil
+        local of = its and its.won + its.lost or 0
+        if of > 0 and (its.won > 0 or not pve) then
+            some[#some + 1] = { record = not pve and its or nil, figure = pve and its.won or nil,
+                word = pve and W.HOW_CLEARED[how] or W.HOW_WON[how]:format(math.floor(its.won / of * 100 + 0.5)),
+                Tell = function()
+                    local last = (pve and W.RUNS_HEADS or W.TIMES_HEADS).last
+                    return { tips[how], { last, Totals.When(its.last) }, long = true }
+                end }
+        end
+    end
+    -- In the minimal view, where he does not stand over them himself, his name does.
+    local bare = ns.Minimal() and some[1] ~= nil
+    name:SetShown(bare)
+    if bare then Look.Say(name, Game.Name() or "", "LEFT", Look.SIDE, ALONE - OVER, Look.END - Look.SIDE, 12) end
+    local each = pve and 3 or 2
+    facts.Put(some, Look.SIDE, ALONE - (bare and LINES or 0), { each = each, wide = (Look.END - Look.SIDE) / each, high = 0,
+        size = Look.BIG, rows = true })
+end
+
 local function DrawStage(its)
     if view == "now" then
         local one
         for _, row in ipairs(list) do
-            if picked and (row.leader or row.key) == picked then one = row end
+            if picked and row.of and (row.of.leader or row.of.key) == picked then one = row.of end
         end
         picked = one and picked
         its = one and Of(one) or Own()
     end
     told = its ~= nil
     Band.Put(its)
-    room:SetShown(not told)
-    if not told then block.Put(pve and ns.Person.Pve() or ns.Person.Its()) end
+    DrawAlone()
 end
 
-function Groups.Stage() return told and Band.Stage() or (pve and ns.Overview or ns.Summary).Stage() end
+-- Alone he stands there as on the Summary.
+function Groups.Stage()
+    local stage = told and Band.Stage() or (pve and ns.Overview or ns.Summary).Stage()
+    if not told then stage.top = ALONE - OVER end
+    return stage
+end
 
 ------------------------------------------------------------------ the page
 
@@ -385,7 +462,7 @@ function Groups.Make(window)
         ns.Redraw()
     end, function(key) return { W.LISTS[key], (pve and W.PVE_LIST_TIPS or W.LIST_TIPS)[key], long = true } end)
     here = Look.Room(page, 0)
-    up = Look.Write(here, Look.SMALL, Look.COLD)
+    up = Look.Write(here, Look.LARGE, Look.GOLD)
     up.over = Look.Over(here, function()
         local queued = not pve and (state == "queue" or state == "inside")
         return { up:GetText(), not Share.On("queue") and W.SHARES_NOTHING or pve and W.UP_RUN_TIP or queued and W.QUEUED_TIP
@@ -419,7 +496,7 @@ function Groups.Make(window)
     Fellows.Make(page)
     Band.Make(page.caption)
     room = Look.Room(page.caption, 0)
-    block = ns.Block(room)
+    name, facts = Look.Write(room, Look.LARGE, Look.GOLD), ns.Facts(room)
 end
 
 function Groups.Draw()
@@ -448,7 +525,7 @@ function Groups.Draw()
     DrawStage(its)
     if view == "now" then
         pane.Put(Top(), Look.FOOT - Top())
-        pane.Set(#list * ROW)
+        pane.Set(tall)
         nobody.Show(not pve and list[1] == nil)
         nowhere.Show(pve and list[1] == nil)
     end
@@ -490,6 +567,7 @@ end
 -- Its pieces, for the tests.
 function Groups.Parts()
     return { page = page, views = views, all = all, up = up, say = say, tiles = tiles, quiet = quiet, pane = pane,
-        rows = rows, block = block, room = room, nobody = nobody.title, how = nobody.lines, view = view, picked = picked,
-        signs = signs, plays = plays, none = none, nowhere = nowhere.title, nohow = nowhere.lines }
+        rows = rows, titles = titles, name = name, facts = facts, room = room, nobody = nobody.title, how = nobody.lines,
+        view = view, picked = picked, signs = signs, plays = plays, none = none, nowhere = nowhere.title,
+        nohow = nowhere.lines }
 end

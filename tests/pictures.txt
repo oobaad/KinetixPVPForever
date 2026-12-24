@@ -370,6 +370,7 @@
 133069
 133070
 133071
+133072
 133073
 133074
 133076
@@ -390,6 +391,7 @@
 133127
 133129
 133130
+133131
 133132
 133133
 133134
@@ -478,6 +480,7 @@
 133441
 133442
 133444
+133445
 133447
 133452
 133453
@@ -1224,3 +1227,5 @@ Interface\Icons\Achievement_Boss_Onyxia
 Interface\Icons\Achievement_Dungeon_GloryoftheRaider
 Interface\Icons\Achievement_GuildPerk_EverybodysFriend
 Interface\Icons\Achievement_Reputation_08
+Interface\MoneyFrame\UI-CopperIcon
+Interface\MoneyFrame\UI-SilverIcon

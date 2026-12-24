@@ -85,10 +85,10 @@ end
 CARDS.step = { calm = true }
 function CARDS.step.Open(its) ns.Challenges.Open(its.mark.key) end
 function CARDS.step.Now(its)
-    local rank, feat = Game.Rank(), its.mark
+    local feat = its.mark
     local figure, offer = feat.steps[its.nth], ns.Wins.Offered(feat, its.nth)
     local legend = ns.Feats.Legendary(feat, figure)
-    return { names = { Share.Me() }, title = ns.Feats.Did(feat, figure), rank = rank and rank.rank, legend = legend,
+    return { names = { Share.Me() }, title = ns.Feats.Did(feat, figure), feat = feat, legend = legend,
         what = legend and W.NEWS_LEGEND or feat.quiet and W.MILE_DONE or W.STEP_DONE,
         line = W.STEP_OF:format(its.nth, #feat.steps), button = offer and offer.button or nil,
         step = (offer or its.told) and "tell" or nil }

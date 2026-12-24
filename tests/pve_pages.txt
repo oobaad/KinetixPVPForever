@@ -3,10 +3,9 @@
 == summary
 Odoba
 Item level 61
+236 bosses | 143 cleared
 60
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-143 | 236 | 143
-Cleared | Bosses | Deaths
 Raids | Cleared | Best time | Gold per run | Upgrades
 The Barrow Deeps | 12g 16s | 35
 6 of 9, resets Tuesday
@@ -19,8 +18,12 @@ Scholomance | 17 | 43:00 | 8g 96s | 51
 Blackrock Depths | 14 | 1:14:00 | 3g 2s | 86
 Scarlet Cathedral | 11
 Lower Blackrock Spire | 9 | 1:01:00 | 43
+Upper Blackrock Spire | 6 | 1:06:00 | 7g 50s | 39
+Ragefire Chasm | 6
 > Mount | The mount your character is shown with.
-> Item level | The average of everything you wear.
+> Item level | The average of everything you wear. | Click: your gear
+> Bosses killed | The last bosses by the game's own count, the others by this log. | Since December 9 | Click: your career
+> Dungeons and raids cleared | By the game's own count. | Click: your career
 > Every raid and dungeon: what you cleared, and how fast.
 > Every run, day by day.
 > The keys and attunements, step by step.
@@ -33,9 +36,6 @@ Lower Blackrock Spire | 9 | 1:01:00 | 43
 > The game's PVE settings, your profiles, and this addon's options.
 > PVP | Battlegrounds, World PVP, duels and ranks.
 > PVE | Dungeons, raids and attunements.
-> Dungeons and raids cleared | By the game's own count.
-> Bosses killed | The last bosses by the game's own count, the others by this log. | Since December 9
-> Deaths inside | By the game's own count.
 > Cleared | How often you killed the last boss.
 > Best time | From going in to the last boss, with at least half of the other bosses killed.
 > Gold per run | Your average: the coins, and what a vendor gives for everything you looted, sold or not.
@@ -80,22 +80,24 @@ Blackrock Depths | Dec 18, 11:22 AM
 Time | Gold | Reputation
 with Grimtusk, Zulgar and 2 more | ›
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-All | Raids | Dungeons | Only this one
+All | Raids | Dungeons | Only this dungeon
 Bosses | Time | Gold | Deaths | Rep | Drops
 Since Dec 9 | 104 | 11:42:00 | 83g 56s | 16 | 1,830 | 8
-Friday, Dec 18 | 10 | 22:30 | 3g 2s | +40
+Friday, Dec 18
 Blackrock Depths | 10/19 | 22:30 | 3g 2s | +40
 Thursday, Dec 17 | 18 | 1:16:00 | 14g 81s | 2 | +535 | 2
 Scholomance | 12/12 | 43:00 | 8g 96s | 2 | +205 | 1
 Strat Service | 6/6 | 33:00 | 5g 85s | +330 | 1
-Wednesday, Dec 16 | 5 | 39:00 | 10g 73s
+Wednesday, Dec 16
 Dire Maul West | 5/5 | 39:00 | 10g 73s
-Tuesday, Dec 15 | 6 | 2:22:30 | 12g 16s | 6
-Barrow Deeps | 6/9 | 2:22:30 | 12g 16s | 6
-Monday, Dec 14 | 4 | 1:06:00 | 7g 50s | 1 | 1
+Tuesday, Dec 15
+The Barrow Deeps | 6/9 | 2:22:30 | 12g 16s | 6
+Monday, Dec 14
 UBRS | 4/4 | 1:06:00 | 7g 50s | 1 | 1
-Sunday, Dec 13 | 7 | 44:00 | 12g 75s | 2
+Sunday, Dec 13
 Dire Maul North | 7/7 | 44:00 | 12g 75s | 2
+Saturday, Dec 12 | 12 | 1:28:00 | 15g 79s | 4 | +585
+Strat Main | 6/7 | 52:00 | 8g 69s | 3 | +260
 > Bosses | High Interrogator Gerstahn: 2:17 | Lord Roccor: 4:10 | Houndmaster Grebmar: 6:03 | Ring of Law: 8:46 | Pyromancer Loregrain: 10:39 | Lord Incendius: 12:32 | Warder Stilgiss: 14:25 | Fineous Darkvire: 17:08 | Bael'Gar: 19:01 | General Angerforge: 21:00
 > Blackrock Depths | Click: its page
 > Time | Time inside: 23 min | Best time: 1:14:00
@@ -105,7 +107,7 @@ Dire Maul North | 7/7 | 44:00 | 12g 75s | 2
 > Every run, day by day.
 > Your evenings in raids.
 > Your dungeon runs.
-> Only this one | Show just the runs through Blackrock Depths.
+> Only this dungeon | Show just the runs through Blackrock Depths.
 > Bosses | How many you killed, and +1 for one that isn't there every time. Green: the last one too, so it's cleared. | Click: highest first
 > Time | From going in to the last boss, or to when you left. | Click: fastest first
 > Gold | The coins, and what a vendor gives for everything you looted, sold or not. | Click: highest first
@@ -126,6 +128,7 @@ Dire Maul North | 7/7 | 44:00 | 12g 75s | 2
 > Sunday, December 13 | Runs: 1 | Cleared: 1 | Time inside: 46 min
 > Dire Maul North | Cleared | When: 8:00 PM to 8:45 PM | With: Grimtusk, Zulgar and 2 more | Click: show it
 > Saturday, December 12 | Runs: 2 | Cleared: 2 | Time inside: 1 h 31 min | Wipes: 2
+> Stratholme Main Gate | Cleared | When: 9:00 PM to 9:53 PM | With: Grimtusk, Zulgar and 2 more | Click: show it
 == attune
 Onyxia's Lair
 14 of 15 steps
@@ -148,9 +151,9 @@ The Test of Skulls, Axtroz | Wetlands
 Ascension... | Desolace
 Blood of the Black Dragon Champion | Upper Blackrock Spire
 Who else is on it | 3 more
-Grimtusk Ironjaw | same step | Invite | Whisper
-Zulgar Plainstrider | 2 steps behind | Invite | Whisper
-Hexla Shadowbrew | 11 steps behind | Invite | Whisper
+Grimtusk Ironjaw | same step | Whisper | Invite
+Zulgar Plainstrider | 2 steps behind | Whisper | Invite
+Hexla Shadowbrew | 11 steps behind | Whisper | Invite
 > Drakefire Amulet
 > Onyxia's Lair | Drakefire Amulet | 14 of 15 steps
 > Upper Blackrock Spire | Seal of Ascension | 0 of 2 steps | Click: its steps
@@ -173,14 +176,14 @@ Hexla Shadowbrew | 11 steps behind | Invite | Whisper
 > Blood of the Black Dragon Champion | Where: Upper Blackrock Spire | In your quest log | Click: its page
 > Who else is on it | Velka Stormhoof: attuned | Mortis Graves: 5 steps behind | Kazgar Skullsplitter: 8 steps behind
 > Grimtusk Ironjaw | Undead Priest | Item level: 58 | Plays: healer | Together: 7 clears | Last run: Today, 11:22 AM
-> Grimtusk Ironjaw | Click: invite them to your group
 > Grimtusk Ironjaw | Click: write to them
+> Grimtusk Ironjaw | Click: invite them to your group
 > Zulgar Plainstrider | Troll Rogue | Item level: 57 | Plays: damage | Together: 11 clears | Last run: Today, 11:22 AM
-> Zulgar Plainstrider | Click: invite them to your group
 > Zulgar Plainstrider | Click: write to them
+> Zulgar Plainstrider | Click: invite them to your group
 > Hexla Shadowbrew | Troll Warlock | Item level: 52 | Plays: damage | Together: 5 clears | Last run: Tuesday, December 15
-> Hexla Shadowbrew | Click: invite them to your group
 > Hexla Shadowbrew | Click: write to them
+> Hexla Shadowbrew | Click: invite them to your group
 == career
 Your best
 33:00 | 12g 75s | 16
@@ -266,7 +269,7 @@ Raid bosses | 7 | 3 | 6 | 12 | 18 | 23 | Velka | 31
 > Raid bosses | How many different ones you killed. | Next step: 12 | To go: 5 | Velka Stormhoof: 31 | Grimtusk Ironjaw: 19 | Zulgar Plainstrider: 16 | Mortis Graves: 12 | Kazgar Skullsplitter: 9 | Counted since December 18.
 == people
 Invite | Whisper
-Velka
+Velka | 6 Legendary
 Item level 63 | Healer or damage
 5 clears | with you
 60 | 1 of 1 | 8 of 9
@@ -280,8 +283,6 @@ Zulgar Plainstrider | 57 | 1 | Online
 Mortis Graves | 55 | 1 | Yesterday
 Kazgar Skullsplitter | 54 | 2 | 1 | 3 days ago
 Hexla Shadowbrew | 52 | 1 | Online
-> Velka Stormhoof | Click: invite them to your group
-> Velka Stormhoof | Click: write to them
 > Head
 > Hands
 > Neck
@@ -297,6 +298,9 @@ Hexla Shadowbrew | 52 | 1 | Online
 > Trinket
 > Off hand
 > Ranged
+> Velka Stormhoof | Click: invite them to your group
+> Velka Stormhoof | Click: write to them
+> Legendary | 7 level 60 dungeons with 3 or fewer | 7 level 60 dungeons cleared alone | 10 deathless dungeons in a row | 3 raids cleared at half size | 25 raid bosses with everyone alive | 23 different raid bosses killed
 > Velka Stormhoof | Tauren Shaman | Guild | Level: 60 | Item level: 63 | Plays: healer or damage | Onyxia's Lair: 1 of 1 | The Barrow Deeps: 8 of 9 | Attunements: Onyxia, UBRS, Scholomance, BRD | 7 level 60 dungeons with 3 or fewer | 7 level 60 dungeons cleared alone | 10 deathless dungeons in a row | 3 raids cleared at half size | 25 raid bosses with everyone alive | 23 different raid bosses killed | Together: 5 clears
 > Item level | The average of everything you wear.
 > Healer or damage | What they say they play.
@@ -315,29 +319,22 @@ Hexla Shadowbrew | 52 | 1 | Online
 > Kazgar Skullsplitter | Orc Hunter | Guild | Item level: 54 | Plays: damage | Attunements: UBRS, Scholomance | 2 level 60 dungeons cleared alone | Together: 8 clears | Last seen: Tuesday, December 15
 > Hexla Shadowbrew | Troll Warlock | Guild | Level: 60 | Item level: 52 | Plays: damage | A level 60 dungeon cleared alone | Together: 5 clears | Right-click: whisper or invite
 == groups
-Odoba
-Item level 61
-60
+61 | 11
+Item level | Cleared in a group
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Now | Past groups | Players
 I'm up for | I play
 Barrow Deeps | Hyjal | Onyxia | UBRS | Scholomance
 Strat Main | Strat Service | DM West | DM North | LBRS
 DM East | BRD | Sunken Temple
-Velka Stormhoof | In Orgrimmar
-Invite
-Shaman, item level 63 | Online
-Grimtusk Ironjaw | In Orgrimmar
-Invite
-Priest, item level 58 | Online
-Zulgar Plainstrider | In Orgrimmar
-Invite
-Rogue, item level 57 | Online
-Hexla Shadowbrew | In Orgrimmar
-Invite
-Warlock, item level 52 | Online
+Online | 4
+Velka Stormhoof | item level 63 | In Orgrimmar | Invite
+Grimtusk Ironjaw | item level 58 | In Orgrimmar | Invite
+Zulgar Plainstrider | item level 57 | In Orgrimmar | Invite
+Hexla Shadowbrew | item level 52 | In Orgrimmar | Invite
 > Mount | The mount your character is shown with.
 > Item level | The average of everything you wear.
+> The dungeons and raids you did in a group | Last run: Today, 11:22 AM
 > Now | Who's up for a dungeon or raid, and who's online
 > Past groups | The groups you did dungeons and raids with
 > Players | Everyone you did a dungeon or raid with
@@ -368,7 +365,7 @@ Warlock, item level 52 | Online
 == gear
 61 | item level
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-Tank | Damage | Next upgrade
+Tank | Damage | Next upgrade from
 Head | Eye of Rend | Upper Blackrock Spire
 Neck | Pendant of Celerity | Upper Blackrock Spire
 Shoulders | Truestrike Shoulders | Upper Blackrock Spire
@@ -518,12 +515,13 @@ News
 Your character cheers or mourns your last game
 Your progress | Numbers in the menu
 How many groups there are, next to Groups
-Sounds | Minimap button
-Without it, type /kpp to open the window
+Sounds | Numbers on the Summary
+How many are up for each place, on its picture
 Guild chat
+Minimap button
+Sharing | Without it, type /kpp to open the window
 Number on the button
-Sharing | How many groups there are right now
-Automatic
+Automatic | How many groups there are right now
 Tracking
 About
 > Mount | The mount your character is shown with.
@@ -561,8 +559,8 @@ The Barrow Deeps
 Not cleared yet | 6 of 9 this week | resets Tuesday
 12g 16s | 1 | 7 | 6
 Gold per run | Runs | Wipes | Deaths
-Dec 15 | 60 | 10
-Last there | Level | Players
+Dec 15
+Last there
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it | History
 Bosses | Killed | Wipes | For you
@@ -642,9 +640,8 @@ Scholomance
 17 | clears | Honored | 400 / 12,000
 43:00 | 45:30 | 8g 96s | 1
 Best time | Average time | Gold per run | Wipes
-2 | Dec 17 | 58–60
-Deaths | Last there | Levels
-Skeleton Key | 3 of 8 steps
+2 | Skeleton Key
+Deaths | 3 of 8 steps
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it | History
 Bosses | Killed | Wipes | For you
@@ -659,6 +656,7 @@ Instructor Malicia | 2
 Doctor Theolen Krastinov | 2
 Lorekeeper Polkelt | 2
 The Ravenian | 2
+Lord Alexei Barov | 2
 Run it with
 Zulgar Plainstrider | 2 clears with you
 Invite
@@ -666,13 +664,13 @@ Rogue, item level 57 | Online
 Grimtusk Ironjaw | 1 clear with you
 Invite
 Priest, item level 58 | Online
+Velka Stormhoof | 1 clear with you
 > Scholomance | Cleared: 17 | By the game's own count. | Levels: 58–60 | Average time: 45:30 | Gold per run: 8g 96s | Coins: 2g 45s | Looted items: 6g 51s | Last there: Yesterday
 > Faction 529 | Honored: 11,600 to Revered
 > Best time | From going in to the last boss, with at least half of the other bosses killed. | When: Yesterday | Click: that run
 > Average time | of 2 runs
 > Gold per run | Coins: 2g 45s | Looted items: 6g 51s
 > Deaths | In Scholomance
-> Last there | Yesterday
 > Skeleton Key | Opens the door to Scholomance. | One in the group is enough. | Click: its steps
 > Click: back to Summary
 > I'm up for it | Click: show your guild, communities and friends you're up for it
@@ -712,18 +710,20 @@ Priest, item level 58 | Online
 > Doctor Theolen Krastinov | Killed: 2 | Last killed: Yesterday
 > Lorekeeper Polkelt | Killed: 2 | Last killed: Yesterday
 > The Ravenian | Killed: 2 | Last killed: Yesterday
+> Lord Alexei Barov | Killed: 2 | Last killed: Yesterday
 > Zulgar Plainstrider | Troll Rogue | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Where: Orgrimmar | Right-click: whisper or invite
 > Zulgar Plainstrider | Troll Rogue | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Where: Orgrimmar | Click: invite them to your group
 > Grimtusk Ironjaw | Undead Priest | Level: 60 | Item level: 58 | Plays: healer | Together: 7 clears | Where: Orgrimmar | Right-click: whisper or invite
 > Grimtusk Ironjaw | Undead Priest | Level: 60 | Item level: 58 | Plays: healer | Together: 7 clears | Where: Orgrimmar | Click: invite them to your group
+> Velka Stormhoof | Tauren Shaman | Level: 60 | Item level: 63 | Plays: healer or damage | Together: 5 clears | Where: Orgrimmar | Right-click: whisper or invite
+> Velka Stormhoof | Tauren Shaman | Level: 60 | Item level: 63 | Plays: healer or damage | Together: 5 clears | Where: Orgrimmar | Click: invite them to your group
 == run:811
 Blackrock Depths
 14 | clears
-1:14:00 | 3g 2s | 2 | 1
-Best time | Gold per run | Runs | Wipes
-2 | Dec 18 | 52–60
-Deaths | Last there | Levels
-Shadowforge Key | You have it
+1:14:00 | 3g 2s | 1 | 2
+Best time | Gold per run | Wipes | Deaths
+Shadowforge Key
+You have it
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it | History
 Bosses | Killed | Wipes | For you
@@ -738,6 +738,7 @@ Fineous Darkvire | 2
 Bael'Gar | 2
 General Angerforge | 2
 Golem Lord Argelmach | 1
+Hurley Blackbreath | 1
 Run it with
 Grimtusk Ironjaw | 1 clear with you
 Invite
@@ -748,9 +749,7 @@ Rogue, item level 57 | Online
 > Blackrock Depths | Cleared: 14 | By the game's own count. | Levels: 52–60 | Runs: 2 | Gold per run: 3g 2s | Coins: 88s | Looted items: 2g 14s | Last there: Today
 > Best time | From going in to the last boss, with at least half of the other bosses killed. | When: Wednesday, December 9 | Click: that run
 > Gold per run | Coins: 88s | Looted items: 2g 14s
-> Runs | Since December 9
 > Deaths | In Blackrock Depths
-> Last there | Today
 > Shadowforge Key | Opens the locked doors and gates inside. | One in the group is enough. | Click: its steps
 > Click: back to Summary
 > I'm up for it | Click: show your guild, communities and friends you're up for it
@@ -794,6 +793,10 @@ Rogue, item level 57 | Online
 > Lord General's Sword |   | Blackrock Depths: General Angerforge | Click: try it on
 > Golem Lord Argelmach | Killed: 1 | Last killed: Wednesday, December 9 |   | Naglering: Upgrade
 > Naglering |   | Blackrock Depths: Golem Lord Argelmach
+> Hurley Blackbreath | Killed: 1 | Last killed: Wednesday, December 9 |   | Ragefury Eyepatch: Upgrade | Coal Miner Boots: Upgrade | Hurley's Tankard: Main hand
+> Ragefury Eyepatch |   | Blackrock Depths: Hurley Blackbreath | Click: try it on
+> Coal Miner Boots |   | Blackrock Depths: Hurley Blackbreath | Click: try it on
+> Hurley's Tankard |   | Blackrock Depths: Hurley Blackbreath | Click: try it on
 > Grimtusk Ironjaw | Undead Priest | Level: 60 | Item level: 58 | Plays: healer | Together: 7 clears | Where: Orgrimmar | Right-click: whisper or invite
 > Grimtusk Ironjaw | Undead Priest | Level: 60 | Item level: 58 | Plays: healer | Together: 7 clears | Where: Orgrimmar | Click: invite them to your group
 > Zulgar Plainstrider | Troll Rogue | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Where: Orgrimmar | Right-click: whisper or invite
@@ -801,9 +804,8 @@ Rogue, item level 57 | Online
 == run:838
 Onyxia's Lair
 1 | clear
-60 | 40
-Level | Players
-Drakefire Amulet | 14 of 15 steps
+60 | 40 | Drakefire Amulet
+Level | Players | 14 of 15 steps
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it
 Bosses | For you
@@ -826,9 +828,8 @@ No one you know is up for it right now
 == run:815
 Dire Maul North
 4 | clears
-44:00 | 12g 75s | Dec 13 | 56–60
-Best time | Gold per run | Last there | Levels
-Crescent Key | Not yet
+44:00 | 12g 75s | Crescent Key
+Best time | Gold per run | Not yet
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it | History
 Bosses | Killed | For you
@@ -855,7 +856,6 @@ Rogue, item level 57 | Online
 > Dire Maul North | Cleared: 4 | By the game's own count. | Levels: 56–60 | Gold per run: 12g 75s | Coins: 3g 20s | Looted items: 9g 55s | Last there: Sunday, December 13
 > Best time | From going in to the last boss, with at least half of the other bosses killed. | When: Sunday, December 13 | Click: that run
 > Gold per run | Coins: 3g 20s | Looted items: 9g 55s
-> Last there | Sunday, December 13
 > Crescent Key | Opens the doors to the west and north wings. | One in the group is enough. | Click: its steps
 > Click: back to Summary
 > I'm up for it | Click: show your guild, communities and friends you're up for it
@@ -899,9 +899,8 @@ Rogue, item level 57 | Online
 == run:828
 Scarlet Cathedral
 11 | clears
-38–46
-Levels
-The Scarlet Key | You have it
+38–46 | The Scarlet Key
+Levels | You have it
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it
 Bosses | For you
@@ -982,7 +981,7 @@ PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Grou
 All | Raids | Dungeons
 Bosses | Time | Gold | Deaths
 Since Dec 15 | 6 | 2:22:30 | 12g 16s | 6
-Tuesday, Dec 15 | 6 | 2:22:30 | 12g 16s | 6
+Tuesday, Dec 15
 The Barrow Deeps | 6/9 | 2:22:30 | 12g 16s | 6
 == history, dungeons, the second picked
 Cleared
@@ -991,23 +990,24 @@ Scholomance | Dec 17, 9:44 PM
 Best time | Gold | Wipes | Deaths | Reputation
 with Grimtusk, Zulgar and 2 more | ›
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-All | Raids | Dungeons | Only this one
+All | Raids | Dungeons | Only this dungeon
 Bosses | Time | Gold | Deaths | Rep | Drops
 Since Dec 9 | 98 | 9:19:30 | 71g 40s | 10 | 1,830 | 8
-Friday, Dec 18 | 10 | 22:30 | 3g 2s | +40
+Friday, Dec 18
 Blackrock Depths | 10/19 | 22:30 | 3g 2s | +40
 Thursday, Dec 17 | 18 | 1:16:00 | 14g 81s | 2 | +535 | 2
 Scholomance | 12/12 | 43:00 | 8g 96s | 2 | +205 | 1
 Strat Service | 6/6 | 33:00 | 5g 85s | +330 | 1
-Wednesday, Dec 16 | 5 | 39:00 | 10g 73s
+Wednesday, Dec 16
 Dire Maul West | 5/5 | 39:00 | 10g 73s
-Monday, Dec 14 | 4 | 1:06:00 | 7g 50s | 1 | 1
+Monday, Dec 14
 UBRS | 4/4 | 1:06:00 | 7g 50s | 1 | 1
-Sunday, Dec 13 | 7 | 44:00 | 12g 75s | 2
+Sunday, Dec 13
 Dire Maul North | 7/7 | 44:00 | 12g 75s | 2
 Saturday, Dec 12 | 12 | 1:28:00 | 15g 79s | 4 | +585
 Strat Main | 6/7 | 52:00 | 8g 69s | 3 | +260
 Strat Service | 6/6 | 36:00 | 7g 10s | 1 | +325
+Friday, Dec 11 | 18 | 1:29:00 | 6g 80s | +550 | 1
 == history, only that place
 Cleared
 Scholomance | Dec 17, 9:44 PM
@@ -1018,9 +1018,9 @@ PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Grou
 Scholomance  ×
 Bosses | Time | Gold | Deaths | Rep | Drops
 Since Dec 11 | 24 | 1:31:00 | 8g 96s | 2 | 415 | 1
-Thursday, Dec 17 | 12 | 43:00 | 8g 96s | 2 | +205 | 1
+Thursday, Dec 17
 Scholomance | 12/12 | 43:00 | 8g 96s | 2 | +205 | 1
-Friday, Dec 11 | 12 | 48:00 | +210
+Friday, Dec 11
 Scholomance | 12/12 | 48:00 | +210
 == history, the fastest first
 Cleared
@@ -1029,7 +1029,7 @@ Scholomance | Dec 17, 9:44 PM
 Best time | Gold | Wipes | Deaths | Reputation
 with Grimtusk, Zulgar and 2 more | ›
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-All | Raids | Dungeons | Only this one
+All | Raids | Dungeons | Only this dungeon
 Bosses | Time | Gold | Deaths | Rep | Drops
 Since Dec 9 | 98 | 9:19:30 | 71g 40s | 10 | 1,830 | 8
 Strat Service | 6/6 | 33:00 | 5g 85s | +330 | 1
@@ -1050,7 +1050,7 @@ Scholomance | Dec 17, 9:44 PM
 Best time | Gold | Wipes | Deaths | Reputation
 with Grimtusk, Zulgar and 2 more | ›
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-All | Raids | Dungeons | Only this one
+All | Raids | Dungeons | Only this dungeon
 Bosses | Time | Gold | Deaths | Rep | Drops
 Since Dec 9 | 98 | 9:19:30 | 71g 40s | 10 | 1,830 | 8
 Dire Maul North | 7/7 | 44:00 | 12g 75s | 2
@@ -1111,10 +1111,13 @@ Scarlet
 Dire Maul | Strat Service | Monastery | Zul'Farrak | Maraudon
 Seal of Ascension | Lower Blackrock Spire
 Seal of Ascension | Dustwallow Marsh
-Who else is on it | 3 more
-Velka Stormhoof | has it | Invite | Whisper
-Hexla Shadowbrew | same step | Invite | Whisper
-Zulgar Plainstrider | 1 step ahead | Invite | Whisper
+Who else is on it
+Velka Stormhoof | has it | Whisper | Invite
+Hexla Shadowbrew | same step | Whisper | Invite
+Zulgar Plainstrider | 1 step ahead | Whisper | Invite
+Grimtusk Ironjaw | 2 steps ahead | Whisper | Invite
+Kazgar Skullsplitter | has it
+Mortis Graves | same step
 == attune 3
 Scholomance
 3 of 8 steps
@@ -1135,10 +1138,11 @@ Mold Rhymes With... | Tanaris
 Fire Plume Forged | Un'Goro Crater
 Araj's Scarab | Western Plaguelands
 The Key to Scholomance | Western Plaguelands
-Who else is on it | 3 more
-Grimtusk Ironjaw | has it | Invite | Whisper
-Velka Stormhoof | has it | Invite | Whisper
-Zulgar Plainstrider | 1 step ahead | Invite | Whisper
+Who else is on it | 2 more
+Grimtusk Ironjaw | has it | Whisper | Invite
+Velka Stormhoof | has it | Whisper | Invite
+Zulgar Plainstrider | 1 step ahead | Whisper | Invite
+Hexla Shadowbrew | 3 steps ahead | Whisper | Invite
 == attune 4
 Blackrock Depths
 You have it
@@ -1153,10 +1157,11 @@ Scarlet
 Dire Maul | Strat Service | Monastery | Zul'Farrak | Maraudon
 Dark Iron Legacy | Blackrock Depths
 Dark Iron Legacy | Blackrock Depths
-Who else is on it | 1 more
-Hexla Shadowbrew | 2 of 2 | Invite | Whisper
-Zulgar Plainstrider | 1 of 2 | Invite | Whisper
-Grimtusk Ironjaw | has it | Invite | Whisper
+Who else is on it
+Hexla Shadowbrew | 2 of 2 | Whisper | Invite
+Zulgar Plainstrider | 1 of 2 | Whisper | Invite
+Grimtusk Ironjaw | has it | Whisper | Invite
+Velka Stormhoof | has it | Whisper | Invite
 == attune 5
 City of Dalaran
 You have it
@@ -1173,8 +1178,8 @@ Key to the City | Dalaran
 Dalaran Patrols | Alterac Mountains
 Blood in the Streets | Dalaran
 Who else is on it
-Grimtusk Ironjaw | 4 of 4 | Invite | Whisper
-Velka Stormhoof | 4 of 4 | Invite | Whisper
+Grimtusk Ironjaw | 4 of 4 | Whisper | Invite
+Velka Stormhoof | 4 of 4 | Whisper | Invite
 == attune 9
 Zul'Farrak
 1 of 2 steps
@@ -1219,7 +1224,7 @@ Mortis Graves | 55 | 1 | Yesterday
 Kazgar Skullsplitter | 54 | 2 | 1 | 3 days ago
 Hexla Shadowbrew | 52 | 1 | Online
 == people, Kazgar
-Kazgar
+Kazgar | 1 Legendary
 Item level 54 | Damage
 8 clears | with you
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
@@ -1234,7 +1239,7 @@ Hexla Shadowbrew | 52 | 1 | Online
 == gear, damage
 61 | item level
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-Tank | Damage | Next upgrade
+Tank | Damage | Next upgrade from
 Head | Eye of Rend | Upper Blackrock Spire
 Neck | Pendant of Celerity | Upper Blackrock Spire
 Shoulders | Truestrike Shoulders | Upper Blackrock Spire
@@ -1317,6 +1322,7 @@ Stratholme Main Gate | 68
 Stratholme Service Gate | 68
 Dire Maul West | 29
 Dire Maul North | 23
+Lower Blackrock Spire | 46
 == nothing yet, level 60, Horde, history
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Your dungeon and raid runs will show up here
@@ -1371,8 +1377,6 @@ No one here yet
 Your guild, communities and friends who run KinetixPVPForever
 show up here once you've both been online.
 == nothing yet, level 60, Horde, groups
-Odoba
-60
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Now | Past groups | Players
 I'm up for | I play
@@ -1384,7 +1388,7 @@ Your guild, communities and friends show up here
 as soon as they say what they're up for.
 == nothing yet, level 60, Horde, gear
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-Tank | Damage | Next upgrade
+Tank | Damage | Next upgrade from
 Head | Eye of Rend | Upper Blackrock Spire
 Neck | Pendant of Celerity | Upper Blackrock Spire
 Shoulders | Truestrike Shoulders | Upper Blackrock Spire
@@ -1402,9 +1406,8 @@ Ranged | Deep Jungle Rifle | Shaper's Terrace
 == nothing yet, level 60, Horde, run:797
 Scholomance
 Not cleared yet
-58–60
-Levels
-Skeleton Key | 0 of 8 steps
+58–60 | Skeleton Key
+Levels | 0 of 8 steps
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it
 Bosses | For you
@@ -1421,6 +1424,7 @@ Lorekeeper Polkelt
 The Ravenian
 Lord Alexei Barov
 Lady Illucia Barov
+Darkmaster Gandling | +5
 Run it with
 No one you know is up for it right now
 == nothing yet, level 27, Horde, summary
@@ -1485,8 +1489,6 @@ No one here yet
 Your guild, communities and friends who run KinetixPVPForever
 show up here once you've both been online.
 == nothing yet, level 27, Horde, groups
-Odoba
-27
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Now | Past groups | Players
 I'm up for | I play
@@ -1496,7 +1498,7 @@ Your guild, communities and friends show up here
 as soon as they say what they're up for.
 == nothing yet, level 27, Horde, gear
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-Tank | Damage | Next upgrade
+Tank | Damage | Next upgrade from
 Neck | Snake Eye Kaleidoscope | Wailing Caverns
 Shoulders | Executioner Mantle | Stormwind Stockades
 Cloak | Drape of Shifting Energy | City of Dalaran
@@ -1512,9 +1514,8 @@ Ranged | Gravespike Repeater | City of Dalaran
 == nothing yet, level 27, Horde, run:797
 Scholomance
 Not cleared yet
-58–60
-Levels
-Skeleton Key | 0 of 8 steps
+58–60 | Skeleton Key
+Levels | 0 of 8 steps
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back
 Bosses | For you
@@ -1531,6 +1532,7 @@ Lorekeeper Polkelt
 The Ravenian
 Lord Alexei Barov
 Lady Illucia Barov
+Darkmaster Gandling | +5
 Run it with
 No one you know is up for it right now
 == nothing yet, level 9, Horde, summary
@@ -1551,6 +1553,7 @@ City of Dalaran | from level 28
 Gnomeregan | from level 29
 Razorfen Kraul | from level 29
 Scarlet Graveyard | from level 30
+Scarlet Library | from level 33
 == nothing yet, level 9, Horde, history
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Your dungeon and raid runs will show up here
@@ -1595,8 +1598,6 @@ No one here yet
 Your guild, communities and friends who run KinetixPVPForever
 show up here once you've both been online.
 == nothing yet, level 9, Horde, groups
-Odoba
-9
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Now | Past groups | Players
 I'm up for | I play
@@ -1611,9 +1612,8 @@ Nothing better from dungeons and raids at your level.
 == nothing yet, level 9, Horde, run:797
 Scholomance
 Not cleared yet
-58–60
-Levels
-Skeleton Key | 0 of 8 steps
+58–60 | Skeleton Key
+Levels | 0 of 8 steps
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back
 Bosses | For you
@@ -1630,6 +1630,7 @@ Lorekeeper Polkelt
 The Ravenian
 Lord Alexei Barov
 Lady Illucia Barov
+Darkmaster Gandling | +5
 Run it with
 No one you know is up for it right now
 == nothing yet, level 41, Alliance, summary
@@ -1692,8 +1693,6 @@ No one here yet
 Your guild, communities and friends who run KinetixPVPForever
 show up here once you've both been online.
 == nothing yet, level 41, Alliance, groups
-Odoba
-41
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Now | Past groups | Players
 I'm up for | I play
@@ -1703,7 +1702,7 @@ Your guild, communities and friends show up here
 as soon as they say what they're up for.
 == nothing yet, level 41, Alliance, gear
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-Tank | Damage | Next upgrade
+Tank | Damage | Next upgrade from
 Head | Raging Berserker's Helm | Scarlet Armory
 Neck | Ghostshard Talisman | Scarlet Graveyard
 Shoulders | Flintrock Shoulders | Scarlet Monastery
@@ -1720,9 +1719,8 @@ Ranged | Monolithic Bow | Uldaman
 == nothing yet, level 41, Alliance, run:797
 Scholomance
 Not cleared yet
-58–60
-Levels
-Skeleton Key | 0 of 8 steps
+58–60 | Skeleton Key
+Levels | 0 of 8 steps
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back
 Bosses | For you
@@ -1739,15 +1737,15 @@ Lorekeeper Polkelt
 The Ravenian
 Lord Alexei Barov
 Lady Illucia Barov
+Darkmaster Gandling | +5
 Run it with
 No one you know is up for it right now
 == the first look, summary
 Odoba
 Item level 62
+86 bosses | 86 cleared
 60
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-86 | 143
-Cleared | Deaths
 Raids | Cleared | Upgrades
 The Barrow Deeps | 35
 Hyjal Summit | 70
@@ -1759,10 +1757,12 @@ Scholomance | 17 | 51
 Blackrock Depths | 14 | 86
 Lower Blackrock Spire | 9 | 46
 Upper Blackrock Spire | 6 | 40
+Zul'Farrak | 5
+Dire Maul North | 4 | 23
 > Mount | The mount your character is shown with.
-> Item level | The average of everything you wear.
-> Dungeons and raids cleared | By the game's own count.
-> Deaths inside | By the game's own count.
+> Item level | The average of everything you wear. | Click: your gear
+> Bosses killed | The last bosses by the game's own count, the others by this log. | Click: your career
+> Dungeons and raids cleared | By the game's own count. | Click: your career
 > Cleared | How often you killed the last boss.
 > Upgrades | Pieces from there that beat what you wear.
 > The Barrow Deeps | Level: 60 | Players: 10
@@ -1852,9 +1852,8 @@ Raid bosses | 3 | 6 | 12 | 18 | 23
 == the first look, run:811
 Blackrock Depths
 14 | clears
-52–60
-Levels
-Shadowforge Key | 0 of 2 steps
+52–60 | Shadowforge Key
+Levels | 0 of 2 steps
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it
 Bosses | For you
@@ -1871,6 +1870,7 @@ General Angerforge
 Golem Lord Argelmach
 Hurley Blackbreath
 Phalanx
+Ribbly Screwspigot
 Run it with
 No one you know is up for it right now
 > Blackrock Depths | Cleared: 14 | By the game's own count. | Levels: 52–60
@@ -1922,12 +1922,12 @@ No one you know is up for it right now
 > Bloodfist |   | Blackrock Depths: Phalanx | Click: try it on
 > Fists of Phalanx |   | Blackrock Depths: Phalanx | Click: try it on
 > Golem Fitted Pauldrons |   | Blackrock Depths: Phalanx | Click: try it on
+> Ribbly Screwspigot
 == the first look, run:797
 Scholomance
 17 | clears
-58–60
-Levels
-Skeleton Key | 0 of 8 steps
+58–60 | Skeleton Key
+Levels | 0 of 8 steps
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it
 Bosses | For you
@@ -1944,6 +1944,7 @@ Lorekeeper Polkelt
 The Ravenian
 Lord Alexei Barov
 Lady Illucia Barov
+Darkmaster Gandling | +5
 Run it with
 No one you know is up for it right now
 > Scholomance | Cleared: 17 | By the game's own count. | Levels: 58–60
@@ -1985,12 +1986,16 @@ No one you know is up for it right now
 > The Ravenian
 > Lord Alexei Barov
 > Lady Illucia Barov
+> Darkmaster Gandling | Tombstone Breastplate: Upgrade | Shadowcraft Cap: Upgrade | Vigorsteel Vambraces: Upgrade | Coif of Elements: Upgrade | Beaststalker's Cap: Upgrade | Wildheart Cowl: Upgrade | Lightforge Helm: Upgrade | Helm of Valor: Upgrade | Silent Fang: Main hand
+> Tombstone Breastplate |   | Scholomance: Darkmaster Gandling | Click: try it on
+> Shadowcraft Cap |   | Scholomance: Darkmaster Gandling | Click: try it on
+> Vigorsteel Vambraces |   | Scholomance: Darkmaster Gandling | Click: try it on
+> Coif of Elements |   | Scholomance: Darkmaster Gandling | Click: try it on
 == the first look, run:1603
 Stratholme Service Gate
 31 | clears
-58–60
-Levels
-Key to the City | Not yet
+58–60 | Key to the City
+Levels | Not yet
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it
 Bosses | For you
@@ -2007,6 +2012,7 @@ Quest: Aurius' Reckoning
 Quest: Ramstein
 Quest: Houses of the Holy
 Quest: The Active Agent
+Quest: The Great Ezra Grimm
 Run it with
 No one you know is up for it right now
 > Stratholme Service Gate | Cleared: 31 | By the game's own count. | Levels: 58–60
@@ -2061,3 +2067,5 @@ No one you know is up for it right now
 > Band of the Penitent |   | Stratholme: Quest: Houses of the Holy
 > Quest: The Active Agent | Seal of the Dawn: Upgrade
 > Seal of the Dawn |   | Stratholme: Quest: The Active Agent
+> Quest: The Great Ezra Grimm | Smokey's Lighter: Upgrade
+> Smokey's Lighter |   | Stratholme: Quest: The Great Ezra Grimm

@@ -22,7 +22,7 @@ local HALF, APART, LINE = 52, 4, 14                 -- how wide the plate of a h
                                                     -- to the thin line after it, and from that to the first word
 local FIRST, LAST = Look.SIDE + 2 * HALF + APART + 2 * LINE, 976    -- where the first one begins and the last one ends
 local CROSS = 1006                                  -- the middle of the cross
-local COUNTED = { pad = 18 }                        -- the room for how many groups there are, a part of their word
+local COUNTED = { pad = 22 }                        -- the room for how many groups there are, a part of their word
 local BEFORE = 28                                   -- from the last word to the plate
 local MOST = 40                                     -- the words are no further apart than that
 local STAYS = { summary = true, settings = true }   -- the pages that always stand there

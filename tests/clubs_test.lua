@@ -286,7 +286,7 @@ do
     same(Plain(Read.Groups(odoba)):find("Kazgar", 1, true) ~= nil, true, "and he stands on the page Groups")
     net.where(p.arena, "Gorm Madeup", WARSONG)
     Pass(net, 1)
-    same(Plain(Read.Groups(odoba)):match("[^\n]+$"), "Gorm | In Warsong, In battle",
+    same(Plain(Read.Groups(odoba)):match("[^\n]+$"), "Gorm | In Warsong",
         "Gorm, who plays without the addon, in a battleground: last in the list, as one of the guild would be")
     local tone, hex, colored = odoba.ns.Share.Tone({ class = "WARRIOR" }), {}, nil
     same(tone ~= odoba.ns.Look.CREAM, true, "a warrior has a color of his own in the made-up game")

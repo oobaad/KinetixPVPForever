@@ -67,46 +67,45 @@ local function In(w, page) return w.ns[page].Parts().page.shown end
 do
     local w = Open("week", "bg:489", {})
     -- Its four games won gave 1,075 honor, the eight lost 855; what he died is known of four of them alone.
-    same(Read.Field(w), "Warsong Gulch 4–8, 33% won\nHonor Points Minutes | Win 269 100 12 | Loss 107 25 12\nKills a "
-        .. "game 11.1\nDeaths a game 4.5", "its games and what one gives")
-    same(Read.Rewards(w), "Rewards | Kelm Hargunth, Mor'shan Base Camp\nHonored: 19510~, 19534~\nRevered: 19550~, "
-        .. "19542~, 19558~\nExalted: 19578~, 22651~\n0 marks, 3 give 100 honor: 272579, 272478, 272481",
-        "its rewards for a warrior, none within reach as the game tells no reputation")
+    same(Read.Field(w), "Warsong Gulch 4–8, 33% won\nKills a game 11.1\nDeaths a game 4.5", "its games, and how he does in one")
+    same(Read.Rewards(w), "Rewards | Kelm Hargunth, Mor'shan Base Camp\nWin: 269 honor, 100 rank points, 12 min\nLoss: "
+        .. "107 honor, 25 rank points, 12 min\nHonored: 19510~, 19534~\nRevered: 19550~, 19542~, 19558~\nExalted: "
+        .. "19578~, 22651~\n0 marks, 3 give 100 honor: 272579, 272478, 272481",
+        "what a game gives; its rewards for a warrior, none within reach as the game tells no reputation")
     same(Read.Crews(w), "Play it with\nNobody you share with right now.", "and nobody to play it with")
     same(Stands(w, "Warsong Gulch"), "", "nothing cut")
     shape.Add("Warsong Gulch, a week", w)
     check(In(w, "Field") and not In(w, "Summary"), "in the place of the Summary")
     same(Read.Tabs(w), "Summary", "the Summary's still")
 
-    -- Its reputation, on the stage and with each line of the rewards what is still to come to that; with what a win gave him
-    -- of it how many wins that is.
+    -- Its reputation: with each line of the rewards what is still to come to that, with the next one how far it is; and with
+    -- what a win gave him of it how many wins that is.
     w.game.reputation = { [889] = { 2950, 5, 0, 6000 } }
     Again(w)
-    same(Read.Field(w):match("^[^\n]+"), "Warsong Gulch 4–8, 33% won, Friendly 2,950 / 6,000", "how its side thinks of him")
-    same(Tip(w, Parts(w).standing), "Faction 889 | Friendly: 3,050 to Honored", "and what is left of that")
-    same(Read.Rewards(w), "Rewards | Kelm Hargunth, Mor'shan Base Camp\nHonored, 3,050 to go: 19510~, 19534~\nRevered, "
-        .. "15,050 to go: 19550~, 19542~, 19558~\nExalted, 36,050 to go: 19578~, 22651~\n0 marks, 3 give 100 honor: "
-        .. "272579, 272478, 272481", "how far each standing is")
-    same(Tip(w, Line(w, "Honored")), "Faction 889 | To go: 3,050", "under the pointer")
+    local function Pieces() return (Read.Rewards(w):gsub("\nWin:[^\n]+\nLoss:[^\n]+", "")) end
+    same(Pieces(), "Rewards | Kelm Hargunth, Mor'shan Base Camp\nHonored, 3,050 to go 2,950 / 6,000: 19510~, 19534~\n"
+        .. "Revered, 15,050 to go: 19550~, 19542~, 19558~\nExalted, 36,050 to go: 19578~, 22651~\n0 marks, 3 give 100 "
+        .. "honor: 272579, 272478, 272481", "how far each standing is, the next one with its bar")
+    same(Tip(w, Line(w, "Honored")), "Faction 889 | Friendly: 2,950 / 6,000 | To go: 3,050", "under the pointer: how its side thinks of him")
     for _, entry in ipairs(Char(w).log) do
         if entry.key == "bg:489" then entry.rep = entry.result == "won" and 35 or 5 end
     end
     w.game.items = { [20558] = 30 }
     Again(w)
-    same(Read.Field(w), "Warsong Gulch 4–8, 33% won, Friendly 2,950 / 6,000\nHonor Points Rep Minutes | Win 269 100 35 "
-        .. "12 | Loss 107 25 5 12\nKills a game 11.1\nDeaths a game 4.5", "with what a game gives of it")
-    same(Read.Rewards(w), "Rewards | Kelm Hargunth, Mor'shan Base Camp\nHonored, 3,050 to go, 88 wins: 19510~, 19534~\n"
+    same(Read.Rewards(w), "Rewards | Kelm Hargunth, Mor'shan Base Camp\nWin: 269 honor, 100 rank points, 35 rep, 12 min\n"
+        .. "Loss: 107 honor, 25 rank points, 5 rep, 12 min\nHonored, 3,050 to go, 88 wins 2,950 / 6,000: 19510~, 19534~\n"
         .. "Revered, 15,050 to go, 430 wins: 19550~, 19542~, 19558~\nExalted, 36,050 to go, 1,030 wins: 19578~, 22651~\n30 "
-        .. "marks, 10 turn-ins, 1,000 honor: 272579!, 272478!, 272481", "how many wins each is away; thirty marks")
-    same(Tip(w, Line(w, "Honored")) .. "\n" .. Tip(w, Line(w, "30 marks")), "Faction 889 | To go: 3,050 | Wins: 88, +35 "
-        .. "each\nMarks of Honor | 30 in your bags and the bank. | 3 of them can be turned in for 100 honor.", "under the pointer")
+        .. "marks, 10 turn-ins, 1,000 honor: 272579!, 272478!, 272481", "what a game gives of it, how many wins each is away; thirty marks")
+    same(Tip(w, Line(w, "Honored")) .. "\n" .. Tip(w, Line(w, "30 marks")), "Faction 889 | Friendly: 2,950 / 6,000 | To "
+        .. "go: 3,050 | Wins: 88, +35 each\nMarks of Honor | 30 in your bags and the bank. | 3 of them can be turned in for "
+        .. "100 honor.", "under the pointer")
     same(Stands(w, "with its reputation"), "", "nothing cut")
     shape.Add("Warsong Gulch, his reputation", w)
 
     -- What is under the pointer on the stage.
     local parts = Parts(w)
     same(Tip(w, parts.over), "Warsong Gulch | Levels: 10–60 | Largest group: 10", "on its name")
-    same(Tip(w, parts.gives.won.over) .. "\n" .. Tip(w, parts.gives.lost.over), "Win | Average honor: 269 | Rank Points "
+    same(Tip(w, Line(w, "Win")) .. "\n" .. Tip(w, Line(w, "Loss")), "Win | Average honor: 269 | Rank Points "
         .. "this week: 100 | Faction 889: +35 | Games: 4\nLoss | Average honor: 107 | Rank Points this week: 25 | Faction "
         .. "889: +5 | Games: 8", "on what a game gives")
     same(Tells(w, "Kills a game", "Deaths a game"), "Kills a game | Games: 12 | Your best: 18, Dec 18\nDeaths a game | "
@@ -117,15 +116,13 @@ do
     -- Honored, and the last there is.
     w.game.reputation = { [889] = { 11999, 6, 0, 12000 } }
     Again(w)
-    same(Read.Rewards(w), "Rewards | Kelm Hargunth, Mor'shan Base Camp\nHonored (reached): 19510!, 19534!\nRevered, 1 "
-        .. "to go, 1 win: 19550~, 19542~, 19558~\nExalted, 21,001 to go, 601 wins: 19578~, 22651~\n30 marks, 10 turn-ins, "
+    same(Pieces(), "Rewards | Kelm Hargunth, Mor'shan Base Camp\nHonored (reached): 19510!, 19534!\nRevered, 1 to go, 1 "
+        .. "win 11,999 / 12,000: 19550~, 19542~, 19558~\nExalted, 21,001 to go, 601 wins: 19578~, 22651~\n30 marks, 10 turn-ins, "
         .. "1,000 honor: 272579!, 272478!, 272481", "one reached, his level's pieces there to be had")
     same(Stands(w, "one reached"), "", "nothing cut")
     w.game.reputation = { [889] = { 42999, 8, 42000, 42000 } }
     Again(w)
-    same(Read.Field(w):match("^[^\n]+") .. " / " .. Tip(w, Parts(w).standing), "Warsong Gulch 4–8, 33% won, Exalted / "
-        .. "Faction 889 | Exalted", "the last there is")
-    same(Read.Rewards(w), "Rewards | Kelm Hargunth, Mor'shan Base Camp\nHonored (reached): 19510!, 19534!\nRevered "
+    same(Pieces(), "Rewards | Kelm Hargunth, Mor'shan Base Camp\nHonored (reached): 19510!, 19534!\nRevered "
         .. "(reached): 19550!, 19542!, 19558!\nExalted (reached): 19578!, 22651!\n30 marks, 10 turn-ins, 1,000 honor: "
         .. "272579!, 272478!, 272481", "all of them")
     same(Stands(w, "all of them"), "", "nothing cut")
@@ -155,7 +152,7 @@ do
     end
     same(Wears(), "1:19550", "on him")
     check(worn.place == "bg:489", "where he stands")
-    same(Read.Rewards(w):match("Revered[^\n]+"), "Revered, 11,500 to go: 19550*, 19542~, 19558~", "and in light")
+    same(Read.Rewards(w):match("Revered[^\n]+"), "Revered, 11,500 to go 500 / 12,000: 19550*, 19542~, 19558~", "and in light")
     check(Tip(w, Piece(w, 19550)):find(w.ns.W.OFF_TIP, 1, true) ~= nil, "a click takes it off again")
     Click(w, Piece(w, 19558), "a bow")
     same(Wears(), "1:19558", "another place's with it")
@@ -172,9 +169,10 @@ end
 -- The plate that leads back, and the one to all its games in the History; another page, or the window closed, leaves it.
 do
     local w = Open("week", "bg:30", {})
-    same(Read.Field(w), "Alterac Valley 4–8, 33% won\nHonor Points Minutes | Win 279 0 25 | Loss 210 0 24\nKills a game "
-        .. "14.4\nDeaths a game 7.0", "Alterac Valley's own")
-    same(Tip(w, Parts(w).gives.won.over), "Win | Average honor: 279 | Alterac Valley gives no Rank Points | Games: 4", "no Rank Points, and why")
+    same(Read.Field(w) .. "\n" .. Read.Rewards(w):match("\n(Win:.-Loss:[^\n]+)"), "Alterac Valley 4–8, 33% won\nKills a "
+        .. "game 14.4\nDeaths a game 7.0\nWin: 279 honor, 0 rank points, 25 min\nLoss: 210 honor, 0 rank points, 24 min",
+        "Alterac Valley's own")
+    same(Tip(w, Line(w, "Win")), "Win | Average honor: 279 | Alterac Valley gives no Rank Points | Games: 4", "no Rank Points, and why")
     local plate, past = Parts(w).plate, Parts(w).past
     same(Read.Button(plate) .. ": " .. Tip(w, plate), "Back: Click: back to Summary", "what it does")
     same(Read.Button(past) .. ": " .. Tip(w, past), "History: History | Every game in Alterac Valley.", "and the other one")
@@ -188,8 +186,8 @@ do
     Click(w, TabOf(w, "summary"), "Summary")
     check(In(w, "Summary"), "the Summary")
     w.ns.Field.Open("bg:529")
-    same(Read.Field(w), "Arathi Basin 0–1, 0% won\nHonor Points Minutes | Loss 212 25 18\nKills a game 28.0\nDeaths a "
-        .. "game 8.0", "one game, and nothing of one won")
+    same(Read.Field(w) .. "\n" .. Read.Rewards(w):match("\n([^\n]+)"), "Arathi Basin 0–1, 0% won\nKills a game 28.0\n"
+        .. "Deaths a game 8.0\nLoss: 212 honor, 25 rank points, 18 min", "one game, and nothing of one won")
     w.ns.Toggle()
     w.ns.Toggle()
     check(In(w, "Summary") and not In(w, "Field"), "also after the window was closed")
@@ -225,8 +223,10 @@ do
         end
         Char(w).names["bg:489"] = "Warsong Gulch"
     end)
-    same(Read.Field(w), "Warsong Gulch 4–2, 67% won\nHonor Points Minutes | Win 401 100 14 | Loss 50 25 5\nKills a game "
-        .. "7.1\nDeaths a game 2.8\nDamage a game 25,001\nHealing a game 450\nAverage wait 2 min\nBest win streak 4\n"
+    local function Gives() return Read.Rewards(w):match("\n(Win:.-Loss:[^\n]+)") end
+    same(Gives(), "Win: 401 honor, 100 rank points, 14 min\nLoss: 50 honor, 25 rank points, 5 min", "what each gave")
+    same(Read.Field(w), "Warsong Gulch 4–2, 67% won\nKills a game 7.1\nDeaths a game 2.8\nDamage a game 25,001\n"
+        .. "Healing a game 450\nAverage wait 2 min\nBest win streak 4\n"
         .. "Queued alone 2–2\nQueued in a group 2–0", "of the right games")
     same(Tells(w, "Kills a game", "Deaths a game", "Damage a game", "Healing a game", "Average wait", "Best win streak", "Queued alone",
         "Queued in a group"), "Kills a game | Games: 7 | Your best: 21, Dec 18\nDeaths a game | Games: 5\nDamage a game "
@@ -242,7 +242,8 @@ do
     log[#log + 1] = { key = "bg:489", at = w.server - 60, till = w.server - 60, day = w.ns.Game.DayOf(w.server), games = 1, result = "won",
         honor = 999, kills = 1, score = { 3, 1 }, seconds = 480, damage = 20124, healing = 2 }
     Again(w)
-    same(Read.Field(w):match("^(.-) | Loss"), "Warsong Gulch 5–2, 71% won\nHonor Points Minutes | Win 600 100 12", "a game more")
+    same(Read.Field(w):match("^[^\n]+") .. " / " .. Gives():match("^[^\n]+"), "Warsong Gulch 5–2, 71% won / Win: 600 honor, "
+        .. "100 rank points, 12 min", "a game more")
 end
 
 -- Words where there is nothing to show; what was left early alone, and one won.
@@ -262,8 +263,9 @@ do
     same(Read.Field(w), "Alterac Valley, 1 left early", "left early, and nothing else")
     same(Stands(w, "left early"), "", "nothing cut")
     Put("won", 5, { kills = 20, honor = 300 })
-    same(Read.Field(w) .. " / " .. Tip(w, Parts(w).over), "Alterac Valley 1–0, 100% won\nHonor Points | Win 300 0\n"
-        .. "Kills a game 20.0 / Alterac Valley | Left early: 1 | Rank Points: None | Levels: 51–60 | Largest group: 5",
+    same(Read.Rewards(w):match("\n([^\n]+)"), "Win: 300 honor, 0 rank points", "what it gave")
+    same(Read.Field(w) .. " / " .. Tip(w, Parts(w).over), "Alterac Valley 1–0, 100% won\nKills a game 20.0 / "
+        .. "Alterac Valley | Left early: 1 | Rank Points: None | Levels: 51–60 | Largest group: 5",
         "one won, the one left early under the pointer")
     same(Stands(w, "one won"), "", "nothing cut")
 end
@@ -522,13 +524,13 @@ end
 
 do
     local w = Open("week", "quest", {})
-    same(Read.Field(w), "Week 8, Kill 25 players in the Battle Ring, Opens Dec 22\nHonor 300 | Rank Points 1,000\nSo "
-        .. "far: Weeks done 7 of 10 | Honor 2,100 | Rank Points 4,500 | Legacy Points 2 of 3", "the week he is at")
+    same(Read.Field(w), "Week 8, Kill 25 players in the Battle Ring\nWeeks done 7 of 10 | Honor 2,100 | Rank Points 4,500 "
+        .. "| Legacy Points 2 of 3", "the week he is at, and what they gave him so far")
     same(Read.Weeks(w), "1 Win 10 duels: 300 500 done\n2 Complete 3 Warsong Gulch battles: 300 500 done\n3 Kill 25 "
         .. "players in Warsong Gulch: 300 500 done\n4 Complete 3 Arathi Basin battles: 300 750 done\n5 Kill 25 players in "
         .. "Arathi Basin: 300 750 done\n6 Complete 3 Darkspear Islands battles: 300 750 done\n7 Kill 25 players in "
         .. "Darkspear Islands: 300 750 done\n8 Kill 25 players in the Battle Ring: 300 1,000 Opens Dec 22*\n9 Kill 200 "
-        .. "players in Alterac Valley: - - Opens Dec 29\n10 Win in each battleground: - - Opens Jan 5\nMarks to turn in: 0 "
+        .. "players in Alterac Valley: - - Opens Dec 29\n10 Win in each battleground: - - Opens Jan 5\nMarks: 0 "
         .. "(100 honor), 0 (100 honor), 0 (75 honor), 0 (100 honor), 3 of each (500 honor)", "all ten, the marks, and those there are once")
     same(Stands(w, "the quests"), "", "nothing cut")
     shape.Add("the quests, a week", w)
@@ -540,22 +542,22 @@ do
         .. "game's own files and may still change; what it gives isn't known yet.\nWeek 10 | Win in each battleground | "
         .. "Legacy Point: 1 | What it asks comes from the game's own files and may still change; what it gives isn't known "
         .. "yet.", "weeks under the pointer")
-    same(Tells(w, "Honor", "Rank Points", "Weeks done", "Legacy Points"), "Honor | You get it as you turn the week in.\n"
+    same(Tells(w, "Honor", "Rank Points", "Weeks done", "Legacy Points"), "Honor | By what each week gives.\n"
         .. "Rank Points | They raise your rank.\nWeeks done | By what each week gives.\nLegacy Points | Weeks 4, 7 and 10 "
         .. "give one each.", "the figures under the pointer")
     -- A click puts one on the stage.
     local many = #w.sounds
     Click(w, Parts(w).weeks[4], "the fourth")
-    same(#w.sounds .. " " .. Read.Field(w), many + 1 .. " Week 4, Complete 3 Arathi Basin battles, Done, 100%\nHonor 300 | Rank Points 750 | "
-        .. "Legacy Point 1\nSo far: Weeks done 7 of 10 | Honor 2,100 | Rank Points 4,500 | Legacy Points 2 of 3", "that one, done")
+    same(#w.sounds .. " " .. Read.Field(w), many + 1 .. " Week 4, Complete 3 Arathi Basin battles\nWeeks done 7 of 10 | Honor "
+        .. "2,100 | Rank Points 4,500 | Legacy Points 2 of 3", "that one, done")
     same(Stands(w, "one that is done"), "", "nothing cut")
     Click(w, Parts(w).weeks[9], "the ninth")
-    same(Read.Field(w), "Week 9, Kill 200 players in Alterac Valley, Opens Dec 29\nSo far: Weeks done 7 of 10 | Honor "
+    same(Read.Field(w), "Week 9, Kill 200 players in Alterac Valley\nWeeks done 7 of 10 | Honor "
         .. "2,100 | Rank Points 4,500 | Legacy Points 2 of 3", "one of which nobody knows yet what it gives")
     same(Stands(w, "one still to come"), "", "nothing cut")
     Click(w, TabOf(w, "summary"), "Summary")
     w.ns.Field.Open("quest")
-    same(Read.Field(w):match("^[^\n]+"), "Week 8, Kill 25 players in the Battle Ring, Opens Dec 22", "begun anew at the one he is at")
+    same(Read.Field(w):match("^[^\n]+"), "Week 8, Kill 25 players in the Battle Ring", "begun anew at the one he is at")
 end
 
 -- From the first week on: to be had, in his log, to be handed in, done; the next ones after that.
@@ -572,26 +574,26 @@ do
         .. "After week 5\n7 Kill 25 players in Darkspear Islands: 300 750 After week 6\n8 Kill 25 players in the Battle "
         .. "Ring: 300 1,000 Opens Dec 22\n9 Kill 200 players in Alterac Valley: - - Opens Dec 29\n10 Win in each "
         .. "battleground: - - Opens Jan 5", "nothing done yet")
-    same(Read.Field(w), "Week 1, Win 10 duels, Not accepted\nHonor 300 | Rank Points 500", "the first on the stage")
+    same(Read.Field(w), "Week 1, Win 10 duels, Wizzik Dustfizz, Gadgetzan", "the first on the stage, and who gives it")
     same(Tip(w, Parts(w).weeks[1]), "Week 1 | Win 10 duels | Honor: 300 | Rank Points: 500 | From: Wizzik Dustfizz, "
         .. "Gadgetzan", "from whom")
     w.game.taken = { [96912] = { 4, 10 } }
     w.fire("QUEST_LOG_UPDATE")
     w.pass(2)
     same(First(2) .. "\n" .. Read.Field(w), "1 Win 10 duels: 300 500 4 of 10*\n2 Complete 3 Warsong Gulch battles: 300 "
-        .. "500 After week 1\nWeek 1, Win 10 duels, 4 of 10, 40%\nHonor 300 | Rank Points 500", "in his log")
+        .. "500 After week 1\nWeek 1, Win 10 duels, 4 of 10, 40%", "in his log")
     w.game.taken[96912] = { 10, 10, true }
     w.fire("QUEST_LOG_UPDATE")
     w.pass(2)
     same(First(2) .. "\n" .. Read.Field(w), "1 Win 10 duels: 300 500 Turn in*\n2 Complete 3 Warsong Gulch battles: 300 "
-        .. "500 After week 1\nWeek 1, Win 10 duels, Turn in, 100%\nHonor 300 | Rank Points 500", "to be handed in")
+        .. "500 After week 1\nWeek 1, Win 10 duels, Turn in, 100%", "to be handed in")
     w.game.taken = {}
     w.handIn(96912)
     w.honor(300)
     w.pass(5)
     same(First(2) .. "\n" .. Read.Field(w), "1 Win 10 duels: 300 500 done\n2 Complete 3 Warsong Gulch battles: 300 500 "
-        .. "Not accepted*\nWeek 2, Complete 3 Warsong Gulch battles, Not accepted\nHonor 300 | Rank Points 500\nSo far: "
-        .. "Weeks done 1 of 10 | Honor 300 | Rank Points 500", "done, and the next one to be had")
+        .. "Not accepted*\nWeek 2, Complete 3 Warsong Gulch battles, Wizzik Dustfizz, Gadgetzan\nWeeks done 1 of 10 | Honor "
+        .. "300 | Rank Points 500", "done, and the next one to be had")
     same(Stands(w, "the second"), "", "nothing cut")
     -- One below the level the weeks ask for.
     w.game.level = 45
@@ -604,8 +606,8 @@ do
     local all = {}
     for id = 96912, 96921 do all[id] = true end
     local w = Open("empty", "quest", { finished = all })
-    same(Read.Field(w), "Week 10, Win in each battleground, Done, 100%\nLegacy Point 1\nSo far: Weeks done 10 of 10 | "
-        .. "Honor 2,400 | Rank Points 5,500 | Legacy Points 3 of 3", "all ten done")
+    same(Read.Field(w), "Week 10, Win in each battleground\nWeeks done 10 of 10 | Honor 2,400 | Rank Points 5,500 | Legacy "
+        .. "Points 3 of 3", "all ten done")
     same(Read.Weeks(w):match("\n(10 [^\n]+)"), "10 Win in each battleground: - - done*", "the last")
     same(Stands(w, "all ten done"), "", "nothing cut")
     shape.Add("the quests, all done", w)
@@ -622,7 +624,7 @@ end
 -- The marks: so many of each, and what they can be turned in for now; three of each of the four are one thing more.
 do
     local w = Open("empty", "quest", { items = { [20558] = 30, [20559] = 26, [20560] = 2, [274895] = 4 } })
-    same(Read.Weeks(w):match("Marks to turn in[^\n]+"), "Marks to turn in: 30 1,000 honor, 26 800 honor, 2 (75 honor), "
+    same(Read.Weeks(w):match("Marks[^\n]+"), "Marks: 30 1,000 honor, 26 800 honor, 2 (75 honor), "
         .. "4 100 honor, 3 of each (500 honor)", "too few of Alterac's")
     local tips = {}
     for i, cell in ipairs(Parts(w).cells) do tips[i] = Tip(w, cell) end
@@ -635,11 +637,11 @@ do
         .. "500 honor.", "under the pointer")
     w.game.items[20560] = 7
     Again(w)
-    same(Read.Weeks(w):match("Marks to turn in[^\n]+"), "Marks to turn in: 30 1,000 honor, 26 800 honor, 7 150 honor, 4 "
+    same(Read.Weeks(w):match("Marks[^\n]+"), "Marks: 30 1,000 honor, 26 800 honor, 7 150 honor, 4 "
         .. "100 honor, 3 of each 500 honor", "three of each at last")
     w.game.level = 50
     Again(w)
-    same(Read.Weeks(w):match("Marks to turn in[^\n]+"), "Marks to turn in: 30 500 honor, 26 400 honor, 7 (nothing), 4 "
+    same(Read.Weeks(w):match("Marks[^\n]+"), "Marks: 30 500 honor, 26 400 honor, 7 (nothing), 4 "
         .. "50 honor, 3 of each (500 honor)", "one of level 50, whom Alterac Valley does not take")
     same(Stands(w, "his marks"), "", "nothing cut")
 end

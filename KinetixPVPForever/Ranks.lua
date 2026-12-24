@@ -3,9 +3,10 @@ local _, ns = ...
 -- The page Ranks. Along its top the insignia of the ranks he has come past, his own in a light; under them a row for each of
 -- those to come, the next one the largest: its insignia with the number, its title, the Rank Points still to go and the
 -- fewest wins those take, the bar of how far he is into it, or the day it opens where this week stops before it, and what it
--- lets him buy. A click on any of them picks it, the next one is picked by itself: then he stands on the stage in all that
--- the ranks up to it unlock, and at his feet are its title and what it lets him buy, with what that takes. Under the pointer
--- a rank tells what it unlocks, the Rank Points it takes, and when he reached it, or when it opens and the season ends.
+-- lets him buy; where the others are small, those figures stand in columns with a head each. A click on any of them picks
+-- it, the next one is picked by itself: then he stands on the stage in all that the ranks up to it unlock, and at his feet
+-- are its title and what it lets him buy, with what that takes. Under the pointer a rank tells what it unlocks, the Rank
+-- Points it takes, and when he reached it, or when it opens and the season ends.
 
 local Ranks = {}
 ns.Ranks = Ranks
@@ -19,10 +20,13 @@ local SIGNS, NUMBERS, SIGN, OWN, PLACE = 92, 119, 34, 38, 58
 local TOP, ALONE, HIGH, LESS, GAP, NEAR, LEAST = 144, 72, 136, 108, 8, 4, 3
 local TALL, TWO = 88, 60                            -- so high a row is as in the picture; so high, and it has two lines
 local MIDDLE, WORDS, LINE = 52, 116, 64             -- the middle of a row's insignia; where its words begin, a small one's
-local COUNT, GO = 54, 372                           -- where a small one's number ends, and what is still to go
+-- In a small one: where its number ends, and the right ends of its columns; the room for the heads of those.
+local COUNT, COLUMNS, HEADS = 54, { left = 253, wins = 293, opens = 347 }, 18
+local TITLES = { left = { W.TO_GO, W.TO_GO_TIP }, wins = { W.WINS, W.WINS_TIP }, opens = { W.OPENS, W.OPENS_TIP } }
 local BAR, THICK = 190, 21                          -- the bar's size
 local FACE, FEW, IN = 44, 22, 20                    -- the pictures of what it unlocks, how far apart; how far from its end
 local SMALLER, CLOSE = 36, 9                        -- the same where there are more than two
+local LITTLE, TIGHT = 32, 4                         -- the same in a small row
 -- On the stage: the middle of the title, the top of the first piece and from one to the next, how large its picture is, and
 -- how far beside that its name begins; how far under the last one a line may follow.
 local TITLE, PIECES, STEP, ICON, NAME, UNDER = 444, 476, 46, 40, 14, 29
@@ -30,7 +34,7 @@ local LIT = { 1, 0.67, 0.3 }
 local INTO = { onehand = "MAINHANDSLOT", twohand = "MAINHANDSLOT" }
 local LEFT, RIGHT, UNSEEN = 17, "SECONDARYHANDSLOT", { neck = true, trinket = true, ranged = true, offhand = true }
 local page, title, note, shelf
-local signs, rows = {}, {}
+local signs, rows, heads = {}, {}, {}
 local picked, shown                                 -- the rank picked, by its number, nil: none so far; and the one seen
 
 ------------------------------------------------------------------ under the pointer
@@ -212,6 +216,8 @@ local function Row(i)
     row.name, row.go, row.opens = Look.Write(row, Look.BIG, Look.CREAM), Look.Write(row, Look.PLAIN, Look.CREAM),
         Look.Write(row, Look.PLAIN, Look.COLD)
     row.faces, row.words, row.many = {}, {}, Look.Write(row, Look.SMALL, Look.COLD)
+    row.figures = { left = Look.Write(row, Look.PLAIN, Look.CREAM), wins = Look.Write(row, Look.PLAIN, Look.PALE),
+        opens = Look.Write(row, Look.SMALL, Look.COLD) }
     Look.Tip(row, function() return Tell(row.its) end)
     row:RegisterForClicks("LeftButtonUp")
     ns.Script(row, "OnClick", function() Pick(row.its.rank) end)
@@ -223,8 +229,8 @@ end
 local function Faces(row, its, high)
     local list, many = Unlocks(its.rank)
     local large = high >= TALL
-    local size = large and (#list > 2 and SMALLER or FACE) or math.min(SMALLER, high - 6)
-    local apart = size == FACE and FEW or large and CLOSE or 6
+    local size = large and (#list > 2 and SMALLER or FACE) or math.min(LITTLE, high - 6)
+    local apart = size == FACE and FEW or large and CLOSE or TIGHT
     local from, up = WIDE - (large and IN or 8) - #list * (size + apart) + apart, high / 2 - size / 2 - (large and 8 or 0)
     local wear = large and not many
     for i = 1, math.max(#list, #row.faces) do
@@ -292,21 +298,32 @@ local function Put(row, its, y, high)
 
     local from = Faces(row, its, high)
     local share, figures = Into(its)
-    local x, room = two and WORDS or LINE, 0
+    local x = two and WORDS or LINE
+    local room = from - 12 - x
+    -- What is still to go stands in a small row in columns, else in words; of one he has, the day he reached it on.
+    local small = not two and its.left ~= nil
+    local cells = { left = small and ns.Thousands(its.left), wins = small and its.wins and ns.Thousands(its.wins),
+        opens = small and its.opens and Totals.DateShort(its.opens) }
+    for key, text in pairs(row.figures) do
+        text:SetShown(cells[key] ~= nil and cells[key] ~= false)
+        if cells[key] then Look.Say(text, cells[key], "RIGHT", COLUMNS[key], middle) end
+    end
     local go = its.left and (its.wins and W.GO_WINS:format(ns.Thousands(its.left), Totals.WinsWord(its.wins))
         or W.TO_GO_ALONE:format(ns.Thousands(its.left))) or its.day and W.REACHED_ON:format(Totals.Date(its.day))
         or its.reached and W.REACHED or nil
-    local opens = its.opens and W.OPENS_AT:format(Totals.Date(its.opens)) or nil
+    if small then go = nil end
     row.go:SetShown(go ~= nil)
     row.go.size = two and Look.PLAIN or Look.SMALL
     Look.Tone(row.go, two and Look.CREAM or Look.COLD)
-    if not two then
-        if go then room = Look.Say(row.go, go, "RIGHT", math.min(GO, from - 12), middle) + 10 end
-        room = math.min(GO, from - 12) - room - x
-    else
-        room = from - 12 - x
+    if two then
         if go then Look.Say(row.go, go, "LEFT", x, large and middle or middle + 12, room, 11) end
+    elseif small then
+        room = COLUMNS.left - Look.Long(row.figures.left) - 10 - x
+    elseif go then
+        local right = math.min(COLUMNS.opens, from - 12)
+        room = right - Look.Say(row.go, go, "RIGHT", right, middle) - 10 - x
     end
+    local opens = its.opens and W.OPENS_AT:format(Totals.Date(its.opens)) or nil
     row.name.size = large and Look.BIG or two and Look.LARGE or Look.PLAIN
     Look.Tone(row.name, lit and Look.GOLD or Look.CREAM)
     Look.Say(row.name, its.name, "LEFT", x, large and middle - 34 * math.min(1, high / 120) or two and middle - 11 or middle,
@@ -327,6 +344,10 @@ end
 function Ranks.Make(window)
     page = ns.Stage.Page(window)
     title, note = Look.Write(page.caption, Look.GREAT, Look.GOLD), Look.Write(page.caption, Look.SMALL, Look.COLD)
+    for _, key in ipairs({ "left", "wins", "opens" }) do
+        heads[key] = Look.Write(page, Look.SMALL, Look.COLD)
+        heads[key].over = Look.Over(page, function() return TITLES[key] end)
+    end
     shelf = Ranks.Shelf(page.caption)
 end
 
@@ -342,15 +363,30 @@ function Ranks.Draw()
     local top, many = first > 1 and TOP or ALONE, Game.LAST - first + 1
     local room, large = Look.FOOT - top, many > 6 and LESS or HIGH
     local gap, each = GAP, math.min(HIGH, (room + GAP) / many - GAP)
+    local small = false
     if many > LEAST then
         each = (room - large) / (many - 1) - gap
-        if each < TWO then gap, each = NEAR, each + GAP - NEAR end
+        small = each < TWO
+        if small then gap, each = NEAR, (room - large - HEADS) / (many - 1) - NEAR end
     end
-    local y = top
+    -- The heads of the small ones' columns are over the first of those after the next one; of a column all of them leave
+    -- empty there is none.
+    local y, line, has = top, nil, {}
     for rank = first, Game.LAST do
-        local high = many > LEAST and rank == next and large or each
-        Put(rows[rank - first + 1] or Row(rank - first + 1), ranks[rank], y, high)
+        local its, high = ranks[rank], many > LEAST and rank == next and large or each
+        if small and rank == next + 1 then line, y = y + (HEADS - gap) / 2, y + HEADS end
+        for key in pairs(COLUMNS) do has[key] = has[key] or line ~= nil and its[key] ~= nil end
+        Put(rows[rank - first + 1] or Row(rank - first + 1), its, y, high)
         y = y + high + gap
+    end
+    for key, head in pairs(heads) do
+        head:SetShown(has[key] == true)
+        head.over:SetShown(has[key] == true)
+        if has[key] then
+            local right = Look.LEFT + COLUMNS[key]
+            local long = Look.Say(head, TITLES[key][1], "RIGHT", right, line)
+            head.over.Put(right - long - 4, line - HEADS / 2, long + 8, HEADS)
+        end
     end
     for i = many + 1, #rows do
         rows[i]:Hide()
@@ -370,5 +406,6 @@ function Ranks.Off() picked = nil end
 
 -- Its pieces, for the tests.
 function Ranks.Parts()
-    return { page = page, title = title, note = note, signs = signs, rows = rows, pieces = shelf, shown = shown }
+    return { page = page, title = title, note = note, signs = signs, heads = heads, rows = rows, pieces = shelf,
+        shown = shown }
 end

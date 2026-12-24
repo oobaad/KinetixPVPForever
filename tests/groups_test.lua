@@ -58,6 +58,7 @@ local function Tip(w, piece)
     w.leaveFrame(piece)
     return Plain(table.concat(words, " | "))
 end
+local NARROW = 76                                   -- how wide the button of a row of one line is, where all say Invite
 -- The page comes into view softly, the figure after it: the pictures of a second and a half, in no time of the game's.
 local function Come(w)
     for _ = 1, 30 do
@@ -78,9 +79,10 @@ local function Stands(w, what, cut)
     same(w.ns.Groups.Parts().page.alpha, 1, "the page in full view: " .. what)
     local at = Places(w)
     same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), cut or "", "nothing out of place or cut: " .. what)
-    -- Every row's button is as wide as the next one's, and stands under it, whatever it says; the emblem at its left is that of
-    -- the rank of who leads the group, or of the highest of those inside a battleground.
-    local first
+    -- Every row's button is as wide as the next one's, and stands under it, whatever it says: those of one line may all have a
+    -- narrower one; the emblem at its left is that of the rank of who leads the group, or of the highest of those inside a
+    -- battleground.
+    local first = {}
     for _, row in ipairs(w.ns.Groups and w.ns.Groups.Parts().rows or {}) do
         if row:IsVisible() then
             local rank = 0
@@ -90,10 +92,10 @@ local function Stands(w, what, cut)
             same(Read.Art(row.emblem), rank > 0 and "Icon-" .. rank or "Icon-Horde", row.name.text .. "'s emblem, " .. what)
         end
         if row:IsVisible() and row.chip.shown then
-            local its = ("%g+%g"):format(row.chip.points[1][4], row.chip.width)
-            first = first or its
-            check(its == first and row.chip.width == w.ns.Crews.BUTTON, ("%s's button where the others are, %s: %s, %s"):format(
-                row.name.text, what, its, first))
+            local its, low = ("%g+%g"):format(row.chip.points[1][4], row.chip.width), not row.what.shown
+            first[low] = first[low] or its
+            check(its == first[low] and (row.chip.width == w.ns.Crews.BUTTON or low and row.chip.width == NARROW),
+                ("%s's button where the others are, %s: %s, %s"):format(row.name.text, what, its, first[low]))
         end
     end
 end
@@ -149,6 +151,14 @@ local function Row(w, name)
     end
 end
 local function Tile(w, i) return w.ns.Groups.Parts().tiles[i] end
+-- The headings in the list, with how many stand under one where it says so.
+local function Titles(w)
+    local words = {}
+    for _, title in ipairs(w.ns.Groups.Parts().titles) do
+        if title.name:IsVisible() then words[#words + 1] = title.name.text .. (title.many.shown and " " .. title.many.text or "") end
+    end
+    return table.concat(words, ", ")
+end
 local function Number(w)
     local many = w.env.KinetixPVPForeverMinimapButton.many
     return many.shown and many.many.text or "none"
@@ -220,14 +230,64 @@ local function Fine(net, what)
     same(many, 0, "nothing forbidden, nothing red: " .. what)
 end
 
+------------------------------------------------------------------ on the Summary, how many are up
+
+-- On the picture of each battleground, and of World PVP, stands how many are up for it whom he can get together with, a group
+-- once; under the pointer who they are. None for those who are online alone.
+do
+    local net, odoba, grim, zul, mortis = Guild()
+    local function RowOf(w, short)
+        for _, row in ipairs(w.ns.Summary.Parts().rows) do if row.shown and row.its.short == short then return row end end
+    end
+    local function Numbers(w)
+        w.ns.Page("summary")
+        Come(w)
+        local words, at = {}, Places(w)
+        for _, row in ipairs(w.ns.Summary.Parts().rows) do
+            if row.shown and row.many.shown then
+                words[#words + 1] = row.its.short .. " " .. row.many.many.text
+                local its, over = at.Rect(row.many.dark), at.Rect(row)
+                check(its[1] >= over[1] and its[2] >= over[2] and its[4] <= over[4], "the number on its row: " .. row.its.short)
+                local under = at.Rect(row.name)
+                check(its[3] <= under[1] or its[1] >= under[3], "and clear of the name: " .. row.its.short)
+            end
+        end
+        same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place or cut")
+        return table.concat(words, ", ")
+    end
+    same(Numbers(odoba), "", "nobody up for anything")
+    net.group({ grim, zul })
+    for _, w in ipairs({ grim, zul }) do w.queue(WARSONG, nil, nil, true) end
+    mortis.ns.Queue.Look("bg:489")
+    mortis.ns.Queue.Look("bg:529")
+    Pass(net, SETTLE)
+    same(Numbers(odoba), "Warsong 2, Arathi 1", "two in a queue together, and one who would go")
+    same(Tip(odoba, RowOf(odoba, "Warsong")):match("^(.-) | Levels") or Tip(odoba, RowOf(odoba, "Warsong")),
+        "Warsong Gulch | Grimtusk +1: Queued <1 min | Mortis: Looking for group", "who that is")
+    same(Read.Fields(odoba):match("^[^\n]+"), "Warsong (2 up), Not played", "in its row")
+    odoba.env.KinetixPVPForeverDB.minimal = true
+    same(Numbers(odoba), "Warsong 2, Arathi 1", "in the minimal view behind the name")
+    odoba.env.KinetixPVPForeverDB.minimal = nil
+    -- One of them says he would go out into the world too; the other two leave their queue.
+    mortis.ns.Queue.Look("world")
+    for _, w in ipairs({ grim, zul }) do w.leaves(WARSONG) end
+    Pass(net, SETTLE)
+    same(Numbers(odoba), "Warsong 1, Arathi 1, World PVP 1", "one alone, for three things")
+    net.logout(mortis)
+    Pass(net, 2)
+    same(Numbers(odoba), "", "and he is off")
+    Fine(net, "the numbers on the Summary")
+end
+
 ------------------------------------------------------------------ one enters a queue
 
 do
     local net, odoba, grim, zul, mortis = Guild()
-    same(Page(odoba), "I'm up for: Warsong, Arathi, Alterac, Darkspear, World PVP\nGrimtusk, Orc Rogue | In Orgrimmar, "
-        .. "Online | Invite\nZulgar, Troll Shaman | In Orgrimmar, Online | Invite\nMortis, Undead Mage | In Orgrimmar, "
+    same(Page(odoba), "I'm up for: Warsong, Arathi, Alterac, Darkspear, World PVP\nGrimtusk, Rogue | In Orgrimmar, "
+        .. "Online | Invite\nZulgar, Shaman | In Orgrimmar, Online | Invite\nMortis, Mage | In Orgrimmar, "
         .. "Online | Invite", "no one up for anything: the four, and who is online, the highest rank first")
-    same(Stage(odoba), "Legionnaire Odoba | 1,010 / 1,950 | 940 to Centurion | 1,200 honor | 812 kills | Icon-8", "alone, up for nothing: his rank")
+    same(Stage(odoba), "", "alone, up for nothing, without a game: nothing of himself")
+    same(Titles(odoba), "Online 3", "one heading, and how many they are")
     Stands(odoba, "no one up for anything")
     Drawn("the page Groups, no one up for anything", odoba)
     same(Read.Alert(odoba) .. " " .. Number(odoba), "none none", "no alert, no number at the minimap")
@@ -249,8 +309,9 @@ do
     same(Read.Alert(zul) .. " " .. Number(zul), "none none", "he himself is not alerted")
     shape.Add("the alert of one in a queue", odoba, Card(odoba))
     same(table.concat(Places(odoba, Card(odoba)).wrong, "; "), "", "the alert: nothing out of place")
-    same(Below(odoba), "Zulgar, Troll Shaman | Warsong Gulch, Queued <1 min, 1 of 10 | [Ask to join]\nGrimtusk, Orc "
-        .. "Rogue | In Orgrimmar, Online | Invite\nMortis, Undead Mage | In Orgrimmar, Online | Invite", "and on the page")
+    same(Below(odoba), "Zulgar, Troll Shaman | Warsong Gulch, Queued <1 min, 1 of 10 | [Ask to join]\nGrimtusk, "
+        .. "Rogue | In Orgrimmar, Online | Invite\nMortis, Mage | In Orgrimmar, Online | Invite", "and on the page")
+    same(Titles(odoba), "Who else is up, Online 2", "he has a heading of his own, before the others")
     Stands(odoba, "one in a queue")
     local HIM = "Zulgar | Troll Shaman | Level: 60 | Rank: 1 Scout | Queued | Warsong Gulch: <1 min | "
     same(Tip(odoba, Row(odoba, "Zulgar")), HIM .. "Right-click: whisper or invite", "under the pointer: who, what for, and the menu")
@@ -289,8 +350,8 @@ do
     zul.leaves(WARSONG)
     Pass(net, SETTLE)
     same(Told(zul), "GUILD Q1;;;;;;", "told that he is out")
-    same(Below(odoba), "Grimtusk, Orc Rogue | In Orgrimmar, Online | Invite\nZulgar, Troll Shaman | In Orgrimmar, "
-        .. "Online | Invite\nMortis, Undead Mage | In Orgrimmar, Online | Invite", "off it on the page")
+    same(Below(odoba), "Grimtusk, Rogue | In Orgrimmar, Online | Invite\nZulgar, Shaman | In Orgrimmar, "
+        .. "Online | Invite\nMortis, Mage | In Orgrimmar, Online | Invite", "off it on the page")
     same(Number(odoba), "none", "and no number")
     Pass(net, 60)
     zul.queue(ARATHI)
@@ -305,8 +366,8 @@ do
     -- He goes offline: off the page at once, and the alert with him.
     net.logout(zul)
     Pass(net, 2)
-    same(Read.Alert(odoba) .. " / " .. Below(odoba), "none / Grimtusk, Orc Rogue | In Orgrimmar, Online | Invite\n"
-        .. "Mortis, Undead Mage | In Orgrimmar, Online | Invite", "offline: gone")
+    same(Read.Alert(odoba) .. " / " .. Below(odoba), "none / Grimtusk, Rogue | In Orgrimmar, Online | Invite\n"
+        .. "Mortis, Mage | In Orgrimmar, Online | Invite", "offline: gone")
     Pass(net, PACE)
 
     -- Two queues at once: both named, in the short.
@@ -326,7 +387,7 @@ do
     grim.leaves(DARKSPEAR)
     Pass(net, SETTLE)
     same(Told(grim), "GUILD Q1;60;1;Grimtusk Madeup;;489:at;", "told that he plays")
-    same(Below(odoba), "Mortis, Undead Mage | In Orgrimmar, Online | Invite\nGrimtusk | In Warsong, In battle <1 min",
+    same(Below(odoba), "Mortis, Mage | In Orgrimmar, Online | Invite\nGrimtusk | In Warsong, <1 min",
         "inside: after those he can invite")
     same(Tip(odoba, Row(odoba, "Grimtusk")), "Warsong Gulch | Playing for: <1 min | Who: Grimtusk", "for how long, and who")
     Stands(odoba, "one playing")
@@ -416,12 +477,12 @@ do
         end
         return table.concat(words, ", ")
     end
-    same(Colors(mortis), "gray, gray, gray, gray, gray", "up for none of them: gray")
-    same(Colors(mortis, true), "gray 0.4 light, gray, gray, gray, gray 0.4 light", "under the pointer: those he can click")
+    same(Colors(mortis), "color, gray, gray, gray, color", "up for none of them: in color those he can pick at his level")
+    same(Colors(mortis, true), "color 0.4 light, gray, gray, gray, color 0.4 light", "under the pointer: those he can click")
     zul.ns.Page("groups")
     zul.click(Tile(zul, 1))
-    same(Colors(zul), "color 0.85, gray, gray, gray, gray", "the one he is up for")
-    same(Colors(zul, true), "color 0.85 light, gray 0.4 light, gray 0.4 light, gray 0.4 light, gray 0.4 light", "and he can click each")
+    same(Colors(zul), "color 0.85, color, color, gray, color", "the one he is up for: a bright edge")
+    same(Colors(zul, true), "color 0.85 light, color 0.4 light, color 0.4 light, gray 0.4 light, color 0.4 light", "and he can click each")
     zul.click(Tile(zul, 1))
     Fine(net, "up for one")
 
@@ -469,7 +530,7 @@ do
     Pass(net, SETTLE)
     same(Read.Alert(odoba), "Zulgar +1 | queued for | Warsong Gulch | [Ask to join]", "two of them: one alert, by who leads")
     shape.Add("the alert of a group", odoba, Card(odoba))
-    same(Below(odoba), "Zulgar, with Mortis | Warsong Gulch, Queued <1 min, 2 of 10 | [Ask to join]\nGrimtusk, Orc "
+    same(Below(odoba), "Zulgar, with Mortis | Warsong Gulch, Queued <1 min, 2 of 10 | [Ask to join]\nGrimtusk, "
         .. "Rogue | In Orgrimmar, Online | Invite",
         "one row, how many of how many")
     local lines = {}
@@ -539,8 +600,8 @@ do
     net.group({ mortis })
     net.group({ odoba })
     Pass(net, SETTLE)
-    same(Below(grim), "Odoba, Orc Warrior | In Orgrimmar, Online | Invite\nZulgar, Troll Shaman | In Orgrimmar, Online "
-        .. "| Invite\nMortis, Undead Mage | In Orgrimmar, Online | Invite", "by themselves again")
+    same(Below(grim), "Odoba, Warrior | In Orgrimmar, Online | Invite\nZulgar, Shaman | In Orgrimmar, Online "
+        .. "| Invite\nMortis, Mage | In Orgrimmar, Online | Invite", "by themselves again")
     Fine(net, "groups")
 end
 
@@ -552,7 +613,7 @@ do
     Pass(net, SETTLE)
     same(Told(grim, before[1] + 1), "GUILD Q1;60;2;Grimtusk Madeup;;;", "who leads: how many")
     same(Told(zul, before[2] + 1), "GUILD Q1;60;;Grimtusk Madeup;;;", "the other: whose it is")
-    same(Below(odoba), "Grimtusk, with Zulgar | In Orgrimmar, Group of 2 | Ask to join\nMortis, Undead Mage | In "
+    same(Below(odoba), "Grimtusk, Group of 2 | In Orgrimmar, Online | Ask to join\nMortis, Mage | In "
         .. "Orgrimmar, Online | Invite", "one row")
     same(Tip(odoba, Row(odoba, "Grimtusk").chip), "Grimtusk | Orc Rogue | Level: 60 | Rank: 9 Centurion | With: Zulgar "
         .. "| Where: Orgrimmar | Click: ask to join them", "with whom")
@@ -570,7 +631,7 @@ do
     end
     same(#zul.sent - before[2], 0, "a raid grows: nothing to tell for who does not lead it")
     check(#grim.sent - before[1] <= 30, "and who leads it tells how many")
-    same(Below(odoba), "Grimtusk, with Zulgar, 30 more | In Orgrimmar, Raid of 32 | Ask to join\nMortis, Undead Mage | "
+    same(Below(odoba), "Grimtusk, Raid of 32 | In Orgrimmar, Online | Ask to join\nMortis, Mage | "
         .. "In Orgrimmar, Online | Invite", "a raid: no group for a battleground, nothing to click: last")
     same(Tip(odoba, Row(odoba, "Grimtusk")):match("| (With.*)"), "With: Zulgar, 30 more | Where: Orgrimmar | "
         .. "Right-click: whisper or invite", "and why")
@@ -578,8 +639,8 @@ do
     net.group({ grim })
     net.group({ zul })
     Pass(net, SETTLE)
-    same(Below(odoba), "Grimtusk, Orc Rogue | In Orgrimmar, Online | Invite\nZulgar, Troll Shaman | In Orgrimmar, "
-        .. "Online | Invite\nMortis, Undead Mage | In Orgrimmar, Online | Invite", "each by himself again")
+    same(Below(odoba), "Grimtusk, Rogue | In Orgrimmar, Online | Invite\nZulgar, Shaman | In Orgrimmar, "
+        .. "Online | Invite\nMortis, Mage | In Orgrimmar, Online | Invite", "each by himself again")
     net.group({ zul, mortis })
     Pass(net, SETTLE)
     zul.queue(WARSONG)
@@ -656,7 +717,7 @@ do
     local mortis, zul = net.worlds[4], net.worlds[3]
     net.group({ odoba, mortis })
     Pass(net, SETTLE)
-    same(Below(odoba), "Grimtusk, Orc Rogue | In Orgrimmar, Online | Invite\nZulgar, Troll Shaman | In Orgrimmar, "
+    same(Below(odoba), "Grimtusk, Rogue | In Orgrimmar, Online | Invite\nZulgar, Shaman | In Orgrimmar, "
         .. "Online | Invite", "he leads two: invites")
     odoba.click(Row(odoba, "Zulgar").chip)
     same(table.concat(odoba.invited, ",") .. " " .. Row(odoba, "Zulgar").chip.text.text, "Zulgar Invited", "a click invites")
@@ -1126,8 +1187,8 @@ do
     odoba.game.lockdown = false
     odoba.leaves()
     Pass(net, 100)
-    same(Below(odoba), "Mortis, Undead Mage | Darkspear Islands, Queued 7 min, 1 of 15 | [Ask to join]\nGrimtusk, Orc "
-        .. "Rogue | In Orgrimmar, Online | Invite\nZulgar, Troll Shaman | In Orgrimmar, Online | Invite",
+    same(Below(odoba), "Mortis, Undead Mage | Darkspear Islands, Queued 7 min, 1 of 15 | [Ask to join]\nGrimtusk, "
+        .. "Rogue | In Orgrimmar, Online | Invite\nZulgar, Shaman | In Orgrimmar, Online | Invite",
         "a hundred seconds after his match: who is in a queue, and no one else")
     same(Number(odoba), "1", "and so at the minimap")
     odoba.queue(WARSONG)
@@ -1787,7 +1848,7 @@ do
     Pass(net, SETTLE)
     odoba.fire("GUILD_ROSTER_UPDATE", false)
     Pass(net, 1)
-    same(Below(odoba):match("[^\n]*Zulgar.*"), "Zulgar | In Warsong, In battle <1 min", "he plays")
+    same(Below(odoba):match("[^\n]*Zulgar.*"), "Zulgar | In Warsong, <1 min", "he plays")
     zul.leaves()
     zul.queue(ARATHI)
     Pass(net, SETTLE)
@@ -1797,7 +1858,7 @@ do
     Pass(net, 20)
     odoba.fire("GUILD_ROSTER_UPDATE", false)
     Pass(net, 1)
-    same(Below(odoba):match("[^\n]*Zulgar.*"), "Zulgar | In Warsong, In battle", "the zone, once it is the newer of the two")
+    same(Below(odoba):match("[^\n]*Zulgar.*"), "Zulgar | In Warsong", "the zone, once it is the newer of the two")
     net.zone(zul, nil)
     odoba.fire("GUILD_ROSTER_UPDATE", false)
     Pass(net, 1)
@@ -1814,7 +1875,7 @@ do
     end
     odoba.fire("GUILD_ROSTER_UPDATE", false)
     Pass(net, 1)
-    Has(odoba, "Zulgar, Troll Shaman | In Orgrimmar, Online | Invite", "back: not in the queue he was in before")
+    Has(odoba, "Zulgar, Shaman | In Orgrimmar, Online | Invite", "back: not in the queue he was in before")
     Fine(net, "playing, and queued again")
 end
 
@@ -1840,7 +1901,7 @@ do
     Pass(net, 200)
     same(Himself(again), "I'm up for: Warsong, Arathi, Alterac, Darkspear, World PVP", "two hours: over")
     same(Told(again, from + 1), "GUILD Q1;;;;;;", "and told, once")
-    Has(odoba, "Zulgar, Troll Shaman | In Orgrimmar, Online | Invite", "the others know")
+    Has(odoba, "Zulgar, Shaman | In Orgrimmar, Online | Invite", "the others know")
     same(again.env.KinetixPVPForeverChar.looking, nil, "and nothing is kept of it")
     -- One whose word never came: the others' own clocks end it.
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "Q1;60;1;Grimtusk Madeup;;;489:" .. math.floor(odoba.server) - 7100, "GUILD",
@@ -1848,7 +1909,7 @@ do
     Pass(net, 1)
     Has(odoba, "Grimtusk, Orc Rogue | Warsong Gulch, Looking for group", "nearly two hours")
     Pass(net, 160)
-    Has(odoba, "Grimtusk, Orc Rogue | In Orgrimmar, Online", "over, though nobody said so")
+    Has(odoba, "Grimtusk, Rogue | In Orgrimmar, Online", "over, though nobody said so")
     Fine(net, "two hours")
 end
 
@@ -2140,7 +2201,7 @@ do
     members[#members + 1] = { name = "Skarn Madeup", online = true, class = "HUNTER", level = 60 }
     odoba.fire("GUILD_ROSTER_UPDATE")
     Pass(net, 2)
-    Has(odoba, "Hexla | In Warsong, In battle", "one inside by his zone")
+    Has(odoba, "Hexla | In Warsong", "one inside by his zone")
     same(Tip(odoba, Row(odoba, "Hexla")), "Warsong Gulch | Who: Hexla", "since when is not known")
     Drawn("the page Groups, one inside a battleground", odoba)
     Lacks(odoba, "Skarn", "one without the addon, up for nothing: not listed")
@@ -2187,7 +2248,7 @@ do
     odoba.fire("SOCIAL_QUEUE_UPDATE")
     Pass(net, 1)
     -- One who runs the addon and has not told it yet: the game's word, and no second row for him.
-    Has(odoba, "Grimtusk, Orc Rogue | In Orgrimmar, Online | Invite", "one who is up for nothing")
+    Has(odoba, "Grimtusk, Rogue | In Orgrimmar, Online | Invite", "one who is up for nothing")
     odoba.game.social = { { guid = "Party-5", queue = DARKSPEAR, members = { "Player-1-Grimtusk" } } }
     odoba.fire("SOCIAL_QUEUE_UPDATE")
     Pass(net, 330)
@@ -2196,7 +2257,7 @@ do
     odoba.game.social = {}
     odoba.fire("SOCIAL_QUEUE_UPDATE")
     Pass(net, 5)
-    Has(odoba, "Grimtusk, Orc Rogue | In Orgrimmar, Online | Invite", "out of it again")
+    Has(odoba, "Grimtusk, Rogue | In Orgrimmar, Online | Invite", "out of it again")
     odoba.game.social = { { guid = "Party-5", queue = DARKSPEAR, members = { "Player-1-Grimtusk" } } }
     odoba.fire("SOCIAL_QUEUE_UPDATE")
     Pass(net, 5)
@@ -2242,7 +2303,7 @@ if Older("0.10.0") then
         net.add("Velka", { total = 5000, class = "HUNTER", raceID = 2 }, true, Older("0.10.0"))
     end)
     local velka = net.worlds[5]
-    Has(odoba, "Velka, Orc Hunter | In Orgrimmar, Online | Invite", "one with the version before: online, to invite")
+    Has(odoba, "Velka, Hunter | In Orgrimmar, Online | Invite", "one with the version before: online, to invite")
     zul.queue(WARSONG)
     velka.queue(WARSONG)
     Pass(net, 20)
@@ -2316,10 +2377,30 @@ do
     -- A party of the two with the longest names: in no queue yet, then in one.
     net.group({ long, mate })
     Pass(net, SETTLE)
-    same(Whole(LONG).name.text .. ", " .. Whole(LONG).how.text, LONG .. ", Group of 2", "the longest name, and one more with him")
+    same(Whole(LONG).name.text .. ", " .. Whole(LONG).with.text, LONG .. ", Group of 2", "the longest name, and one more with him")
     same(Read.Art(Whole("Zulgar Bloodeye").emblem), "Icon-9", "one's rank beside his name")
     Stands(odoba, "the longest names, free")
     Drawn("the page Groups, the longest names, free", odoba)
+    -- Wherever they are: the longest names the game has for a zone, a city, a dungeon stand whole beside the longest name.
+    do
+        local members = odoba.game.members
+        for _, area in ipairs({ "Stonetalon Mountains", "Western Plaguelands", "Eastern Plaguelands", "Hillsbrad Foothills",
+            "Stranglethorn Vale", "Redridge Mountains", "Blackrock Mountain", "Silverpine Forest", "Alterac Mountains", "Scarlet Monastery",
+            "The Temple of Atal'Hakkar" }) do
+            for _, its in ipairs(members) do its.area = area end
+            odoba.fire("GUILD_ROSTER_UPDATE", false)
+            odoba.ns.Redraw()
+            -- (A dungeon by the name players have for it.)
+            local short = area == "The Temple of Atal'Hakkar" and "Sunken Temple" or area
+            for _, name in ipairs({ LONG, "Zulgar Bloodeye" }) do
+                same(Whole(name).how.text, "In " .. short, name .. " is there")
+                check(Whole(name).how:IsVisible() and not Whole(name).what.shown, "a row of one line: " .. name)
+            end
+            Stands(odoba, "in " .. area)
+        end
+        for _, its in ipairs(members) do its.area = nil end
+        odoba.fire("GUILD_ROSTER_UPDATE", false)
+    end
     long.queue(WARSONG)
     mate.queue(WARSONG)
     Pass(net, PACE)
@@ -2343,11 +2424,11 @@ do
     for i, name in ipairs(Inside().its.names) do who[i] = name end
     table.sort(who)
     same(table.concat(who, ", ") .. " ", LONG .. ", " .. MATE .. ", Zulgar Madeup ", "inside: all three")
-    same(Read.Plain(Inside().name.text), "Abcdefghijkl, 2 more", "in one line by their first names, and how many more")
+    same(Read.Plain(Inside().name.text), "Abcdefghijkl, Bcdefghijklm, Zulgar", "in one line by their first names")
     Stands(odoba, "the longest names, inside")
     other.queue(WARSONG, "active")
     Pass(net, SETTLE)
-    same(Read.Plain(Inside().name.text), "Abcdefghijkl, 3 more", "one more in there")
+    same(Read.Plain(Inside().name.text), "Abcdefghijkl, Bcdefghijklm, 2 more", "one more in there: as many as there is room for, and how many more")
     same(table.concat(odoba.ns.Crews.Firsts({ "Zulgar Madeup", "Velka Madeup", "Zulgar Bloodeye" }), ", ") .. " ",
         "Zulgar Madeup, Velka, Zulgar Bloodeye ", "but for two who have the same first name")
     -- The friend in this game alone.
@@ -2401,7 +2482,7 @@ do
         local text = case[2]:gsub("%%1?%$?d", tostring(now + case[3]))
         Hear(text)
         odoba.pass(1)
-        same(Below(odoba):match("(Zulgar[^\n]*)"), case[4] or "Zulgar, Troll Shaman | In Orgrimmar, Online | Invite", case[1])
+        same(Below(odoba):match("(Zulgar[^\n]*)"), case[4] or "Zulgar, Shaman | In Orgrimmar, Online | Invite", case[1])
         Hear("Q1;;;;;;")
         odoba.pass(1)
     end
@@ -2459,13 +2540,13 @@ do
     net.zone(zul, WARSONG)
     odoba.fire("GUILD_ROSTER_UPDATE")
     Pass(net, 20)
-    Has(odoba, "Zulgar | In Warsong, In battle", "held back: his zone tells it")
+    Has(odoba, "Zulgar | In Warsong", "held back: his zone tells it")
     zul.leaves()
     zul.game.lockdown = nil
     net.zone(zul, nil)
     odoba.fire("GUILD_ROSTER_UPDATE")
     Pass(net, 20)
-    Has(odoba, "Zulgar, Troll Shaman | In Orgrimmar, Online", "out of it: free again")
+    Has(odoba, "Zulgar, Shaman | In Orgrimmar, Online", "out of it: free again")
     Fine(net, "a slow game")
 end
 do
@@ -2479,7 +2560,7 @@ do
     odoba.ns.Page("groups")
     zul.queue(WARSONG, "active")
     Pass(net, 20)
-    same(Below(odoba), "Zulgar | In Warsong, In battle <1 min", "one playing and nobody else")
+    same(Below(odoba), "Zulgar | In Warsong, <1 min", "one playing and nobody else")
     Fine(net, "one playing alone")
 end
 do
@@ -2522,8 +2603,8 @@ do
     -- Mortis is alone and queued, but of another range of levels; so is Skarn, who leads a group that is up for nothing.
     same(Below(odoba), "Zulgar, Troll Shaman | Alterac Valley, Queued <1 min, 1 of 5 | [Ask to join]\nGrimtusk, Orc "
         .. "Rogue | Arathi Basin, Looking for group, 1 of 15 | [Invite]\nMortis, Undead Mage | Warsong Gulch, Queued <1 "
-        .. "min, 1 of 10\nSkarn, with Velka | In Orgrimmar, Group of 2 | Ask to join\nAshka | In Warsong, In battle <1 "
-        .. "min\nHexla, Kazgar | In Arathi, In battle <1 min",
+        .. "min, 1 of 10\nSkarn, Group of 2 | In Orgrimmar, Online | Ask to join\nAshka | In Warsong, <1 "
+        .. "min\nHexla, Kazgar | In Arathi, <1 min",
         "in the order they matter to him")
     check(Read.Groups(odoba):find("Ashka Madeup | In Warsong", 1, true) ~= nil, "one alone in there by his whole name")
     same(Read.Menu(odoba):match("Groups[^,]*"), "Groups 2", "in the menu: how many he can get together with")
@@ -2537,12 +2618,12 @@ do
     net.group({ velka })
     net.group({ skarn })
     Pass(net, SETTLE)
-    same(Below(odoba):match("Mortis.-\n(.+)\nAshka"), "Skarn, Troll Mage | In Orgrimmar, Online | Invite\n"
-        .. "Velka, Troll Mage | In Orgrimmar, Online | Invite", "of who is online, the highest rank first: each can be invited, at whatever level")
+    same(Below(odoba):match("Mortis.-\n(.+)\nAshka"), "Skarn, Mage | In Orgrimmar, Online | Invite\n"
+        .. "Velka, Mage | In Orgrimmar, Online | Invite", "of who is online, the highest rank first: each can be invited, at whatever level")
     -- More of them inside one than two: still one row.
     for _, w in ipairs({ velka, grim }) do w.queue(ARATHI, "active") end
     Pass(net, SETTLE)
-    same(Below(odoba):match("\n([^\n]+)$"), "Grimtusk, Hexla, 2 more | In Arathi, In battle <1 min", "four inside one: one row")
+    same(Below(odoba):match("\n([^\n]+)$"), "Grimtusk, Hexla, Kazgar, Velka | In Arathi, <1 min", "four inside one: one row")
     Stands(odoba, "four inside one battleground")
     Fine(net, "one of each kind")
 end
@@ -2633,7 +2714,7 @@ do
     Stands(odoba, "himself looking for a group")
     odoba.click(Tile(odoba, 3))
     Pass(net, 1)
-    same(Stage(odoba):match("^[^|]+"), "Legionnaire Odoba ", "up for nothing: his rank again")
+    same(Stage(odoba), "", "up for nothing: himself alone again")
     for i = 1, 4 do odoba.click(Tile(odoba, i)) end
     same(Stage(odoba), "Looking for group | Warsong, Arathi, Alterac, Darkspear, 1 minute", "up for all four: in one line")
     Stands(odoba, "himself up for all four")
@@ -2696,10 +2777,10 @@ end
 -- More rows than the page holds: a turn of the wheel leads to the rest.
 do
     local net, odoba = Guild(function(net)
-        for i = 1, 10 do net.add("Mate" .. string.char(96 + i), { total = 1000, class = "MAGE", race = "Troll", raceID = 8 }) end
+        for i = 1, 14 do net.add("Mate" .. string.char(96 + i), { total = 1000, class = "MAGE", race = "Troll", raceID = 8 }) end
     end)
     local pane = odoba.ns.Groups.Parts().pane
-    check(Row(odoba, "Grimtusk") ~= nil and Row(odoba, "Mortis") == nil, "thirteen of them: the last one is not in view")
+    check(Row(odoba, "Grimtusk") ~= nil and Row(odoba, "Mortis") == nil, "seventeen of them: the last one is not in view")
     Stands(odoba, "more than there is room for")
     for _ = 1, 3 do pane.scroll.scripts.OnMouseWheel(pane.scroll, -1) end
     check(Row(odoba, "Grimtusk") == nil and Row(odoba, "Mortis") ~= nil, "the wheel leads to him")
@@ -2878,11 +2959,12 @@ do
             for _, row in ipairs(parts.rows) do
                 if row.shown then
                     local its, button = row.its, row.chip.shown and row.chip.text.text or nil
-                    local state, what, how, place = its.state, row.what.text, row.how.shown and row.how.text or "", 6
+                    local state, how, place = its.state, row.how.shown and row.how.text or "", 6
+                    local what = row.what.shown and row.what.text or ""
                     if its.leader and state == "online" then
-                        local many = how:match("^Group of (%d+)$")
-                        lines[#lines + 1] = "online " .. Plain(row.name.text) .. (many and " +" .. many - 1 or how ~= "Online" and how or "")
-                            .. (what ~= "In Orgrimmar" and " " .. what or "")
+                        local many = row.with.shown and row.with.text:match("^Group of (%d+)$")
+                        lines[#lines + 1] = "online " .. Plain(row.name.text) .. (many and " +" .. many - 1 or "")
+                            .. (how ~= "In Orgrimmar" and " " .. how or "") .. (what ~= "" and " " .. what or "")
                         place = button and 4 or 5
                     elseif its.leader then
                         -- How long, or that he looks for a group or for more; then how many of how many.
@@ -2906,7 +2988,7 @@ do
                         local names = {}
                         for i, name in ipairs(its.names) do names[i] = Plain(name) end
                         table.sort(names)
-                        lines[#lines + 1] = "plays " .. what:match("^In (.*)$") .. ": " .. table.concat(names, ", ")
+                        lines[#lines + 1] = "plays " .. how:match("^In ([^,]*)") .. ": " .. table.concat(names, ", ")
                     end
                     -- Those he can ask to join, those he can invite, those there is no way with; the same of who is online; then
                     -- who is inside.

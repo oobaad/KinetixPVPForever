@@ -222,6 +222,9 @@ end
 -- The gold he has, whole.
 function Game.Gold() return math.floor((Number((Ask(GetMoney))) or 0) / 10000) end
 
+-- Whether the game shows him letters where others see a color or a coin, by its own setting for that.
+function Game.Letters() return Text(Ask(C_CVar and C_CVar.GetCVar, "colorblindMode")) == "1" end
+
 -- How many battlegrounds were ever played and ever won, by the game's statistics; nil where they have nothing.
 function Game.Battles()
     local played, won = Game.Statistic(PLAYED), Game.Statistic(WON)
@@ -284,12 +287,6 @@ function Game.Name() return Text(Ask(UnitName, "player")) end
 function Game.Body()
     local _, _, race = Ask(UnitRace, "player")
     return Number(race), Number((Ask(UnitSex, "player")))
-end
-
--- Whether the character is a male orc, the one whose boots the window's floor is darkened for.
-function Game.OrcMan()
-    local _, race = Ask(UnitRace, "player")
-    return race == "Orc" and Ask(UnitSex, "player") == 2
 end
 
 -- Whether the game speaks English, in which a battleground's name may be shortened to its first word.

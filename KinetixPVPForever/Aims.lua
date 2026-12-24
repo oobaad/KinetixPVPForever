@@ -100,7 +100,7 @@ function Aims.Of(group, there)
     local listed, most = Aims.Listed(group)
     if listed then return listed, most and W.OF:format(group.many, most) or nil end
     local place = Aims.Place(group, there)
-    return place and W.IN_FIELD:format(place) or nil
+    return place and W.IN_FIELD:format(ns.Dungeons.Brief(place)) or nil
 end
 
 -- The same under the pointer: what it is listed for; and who of it is where, where they are not all in one place. That one

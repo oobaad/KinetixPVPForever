@@ -106,8 +106,8 @@ local function Sums(its_, List, Each)
     local function All()
         local log = List()
         if kept and kept.log == log and kept.many == #log then return kept end
-        kept = { log = log, many = #log, people = {}, groups = {}, of = {}, alone = Tally(), guild = Record(), own = Run(),
-            ours = Run(), streak = {}, run = {}, game = {} }
+        kept = { log = log, many = #log, people = {}, groups = {}, of = {}, alone = Tally(), grouped = Record(),
+            guild = Record(), own = Run(), ours = Run(), streak = {}, run = {}, game = {} }
         Each(function(number, result, key, at, with, guild, alone)
             Go(kept.own, result, at)
             kept.streak[number] = kept.own.now
@@ -124,6 +124,7 @@ local function Sums(its_, List, Each)
                 Count(its, key, result, at)
             end
             if not with then return end
+            Reckon(kept.grouped, result, at)
             local group = Find(with)
             if not group then
                 group = Tally()
@@ -165,9 +166,11 @@ local function Sums(its_, List, Each)
 
     -- The groups he has queued with, the latest first: such a record each, with: who was in it last, but himself; run: how
     -- many games in a row they have won now; first: the number of their first game in the log. The record of the games he
-    -- queued for alone, by battleground too, and of those with the guild; nil where there are none.
+    -- queued for alone, by battleground too, of those with any of them, and of those with the guild; nil where there are
+    -- none.
     function its_.Groups() return All().groups end
     function its_.Alone() return All().alone.games > 0 and All().alone or nil end
+    function its_.Grouped() return All().grouped.games > 0 and All().grouped or nil end
     function its_.Guild() return All().guild.games > 0 and All().guild or nil end
 
     -- The group among those that a list of names is, as far as he has met them; nil for none.

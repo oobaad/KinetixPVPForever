@@ -435,7 +435,7 @@ local function Heads(sets, set)
     roles.Put(words, lit, "LEFT", Look.LEFT, Look.FIRST)
     top = Look.TOP + (words[1] and 6 or -2)
     if words[1] then
-        Look.Say(heads[1], W.NEXT_STEP, "RIGHT", Look.RIGHT - PAD, Look.FIRST - 1)
+        Look.Say(heads[1], W.NEXT_FROM, "RIGHT", Look.RIGHT - PAD, Look.FIRST - 1)
         heads[1]:Show()
         heads[2]:Hide()
     else

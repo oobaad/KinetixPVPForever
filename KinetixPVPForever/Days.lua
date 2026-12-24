@@ -45,7 +45,7 @@ end
 function Days.Make(window)
     page = ns.Stage.Page(window)
     nothing = Look.Write(page, Look.PLAIN, Look.GRAY)
-    Look.Say(nothing, W.NOTHING, "CENTER", (Look.LEFT + Look.RIGHT) / 2, 300)
+    Look.Say(nothing, W.NOTHING_BY.history, "CENTER", (Look.LEFT + Look.RIGHT) / 2, 300)
     list = ns.List(page, function(row)
         Look.Sound("IG_CHARACTER_INFO_TAB")
         picked = row.number

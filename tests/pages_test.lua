@@ -34,7 +34,7 @@ local function TabOf(w, key)
 end
 local function Click(w, piece, what) check(piece and w.click(piece), "a click on " .. what) end
 -- The tooltip's lines, a word and its figure with a colon between; what a click does, which stands last there, as a "+", and
--- what one with Shift does after that as another.
+-- what one with Shift does after that as another; as a ">" that it opens another page.
 local function Tip(w, piece)
     w.enterFrame(piece)
     local words = {}
@@ -43,6 +43,9 @@ local function Tip(w, piece)
             words[#words] = words[#words] .. " +"
             check(i == #w.tooltip.lines or line.text == w.ns.W.SHOW_IT and w.tooltip.lines[i + 1].text == w.ns.W.SAY_IT,
                 "what a click does comes last")
+        elseif line.text == w.ns.W.TO_FIELD or line.text == w.ns.W.TO_RANKS then
+            words[#words] = words[#words] .. " >"
+            check(i == #w.tooltip.lines, "that it opens a page comes last")
         else
             words[#words + 1] = line.right and line.text .. ": " .. line.right or line.text
         end
@@ -103,7 +106,14 @@ do
         end
     end
     same(Tip(w, its.heads[1].over) .. " / " .. Tip(w, its.heads[2].over), "All battlegrounds | Played: 1,237 | Win rate: 58% / "
-        .. "Warsong Gulch | Played: 18 | Win rate: 39%", "a battleground's")
+        .. "Warsong Gulch | Played: 18 | Win rate: 39% >", "a battleground's")
+    -- The head of a battleground's column leads to its page; the one over all of them nowhere.
+    Click(w, its.heads[1].over, "the head over all")
+    same(Read.Tabs(w), "Career", "which leads nowhere")
+    Click(w, its.heads[2].over, "a battleground's head")
+    same(Read.Field(w):match("^[^\n,]+"), "Warsong Gulch 7–11", "its page")
+    w.ns.Page("career")
+    same(Read.Career(w), EACH, "and back on the Career")
     local RECORD = "Record: Played | All battlegrounds: 1,237 | Warsong Gulch: 18 | Arathi Basin: 1,204 | Alterac Valley: 12 | "
         .. "Darkspear Islands: 3 | Every game you didn't win counts as lost."
     Told({ { "Record", RECORD }, { "Won", "Win rate", "Every game you didn't win counts as lost." },
@@ -166,7 +176,7 @@ do
     w = Open("empty", "career", { stats = { [319] = "2" } })
     same(Read.Career(w), "Duels: 2–0", "duels alone")
     w = Open("empty", "career", {})
-    same(Read.Career(w) .. Stands(w, "nothing"), "Nothing recorded yet", "nothing at all")
+    same(Read.Career(w) .. Stands(w, "nothing"), "Your kills, wins and records will add up here", "nothing at all: what will be there")
     -- Not a game of it won.
     same(Read.Career(Open("empty", "career", { stats = { [52] = "2", [105] = "--" } })), Lines("Per game", "Warsong 0–2: Won 0%"),
         "that and no more")
@@ -192,15 +202,26 @@ do
 end
 
 -- The climb to the season's Rank Points: its bars add up to them, one for each game and quest that gave some, each as high
--- as what there was with it, and each leads to its game; with more than there is room for several share one.
+-- as what there was with it, from the rank he had before the first of them up to the next one there is; a line for each rank
+-- on the way, the insignia of that next one at the end. Each bar leads to its game; with more than there is room for several
+-- share one.
 do
     local w = Open("week", "career", {})
     local function Total(many)
         w.game.total = many
         w.ns.Changed()
     end
+    -- The Rank Points of the highest rank he had before the first bar, and those of the next one after his own.
+    local function Ends(first)
+        local Game, low = w.ns.Game, 0
+        for rank = 1, Game.LAST do
+            if Game.RankTotal(rank) <= first.last.total - first.points then low = Game.RankTotal(rank) end
+        end
+        return low, Game.Rank().rank < Game.LAST and Game.RankTotal(Game.Rank().rank + 1) or nil
+    end
     local function Climbs(what, whole)
         local parts, sum, before, top = w.ns.Career.Parts(), 0, nil, nil
+        local low, aim
         for i, bar in ipairs(parts.bars) do
             local its = bar.shown and bar.its
             if its then
@@ -208,13 +229,36 @@ do
                 sum = sum + its.points
                 check(not before or its.last.total == before + its.points, what .. ", no step left out: " .. i)
                 before = its.last.total
+                if not low then low, aim = Ends(its) end
                 top = top or bar.height
-                local high = math.max(1, top * its.last.total / w.ns.Game.Rank().total)
+                local high = math.max(1, top * (its.last.total - low) / ((aim or w.ns.Game.Rank().total) - low))
                 check(math.abs(bar.art.height - high) < 0.01, ("%s, as high as that: %s, %s"):format(what, bar.art.height, high))
             end
         end
         same(before, w.ns.Game.Rank().total, "the last one is where he stands, " .. what)
-        return sum
+        -- A line at each rank over the lowest: as high as a bar that ends there; the next rank's insignia at its own.
+        local at, foot = Places(w), nil
+        for _, bar in ipairs(parts.bars) do if bar.shown then foot = at.Rect(bar)[4] break end end
+        local lines, Game = 0, w.ns.Game
+        for rank = 1, Game.LAST do
+            local points = Game.RankTotal(rank)
+            if points > low and points <= (aim or Game.Rank().total) then
+                lines = lines + 1
+                local step = parts.steps[lines]
+                local middle = step and step.shown and (at.Rect(step)[2] + at.Rect(step)[4]) / 2 or 0
+                local want = foot - top * (points - low) / ((aim or Game.Rank().total) - low)
+                check(math.abs(middle - want) < 0.01, ("%s, the line at rank %d: %s, %s"):format(what, rank, middle, want))
+            end
+        end
+        for i = lines + 1, #parts.steps do check(not parts.steps[i].shown, what .. ", no line of no rank") end
+        same(parts.goal.sign.shown == true, aim ~= nil, "the next rank at its end, " .. what)
+        if aim then
+            local next = Game.Rank().rank + 1
+            same(parts.goal.number.text .. " " .. Read.Art(parts.goal.sign), next .. " Icon-" .. next, "that one's insignia, " .. what)
+            same(Tip(w, parts.goal.over), ("%d %s | To go: %s >"):format(next, Game.RankName(next),
+                w.ns.Thousands(aim - Game.Rank().total)), "and how far it is, " .. what)
+        end
+        return sum, aim
     end
     local function Given()
         local sum, many = 0, 0
@@ -230,6 +274,9 @@ do
     same(Read.Climb(w):match("^(.-) |") .. " " .. Read.Climb(w):match("(%d+) bars"), w.ns.Thousands(sum) .. " Rank Points " .. many,
         "and are one for each")
     same(Stands(w, "the climb"), "", "nothing cut")
+    Click(w, w.ns.Career.Parts().goal.over, "the next rank")
+    same(Read.Tabs(w), "Ranks", "all fourteen of them")
+    w.ns.Page("career")
     same(Tip(w, w.ns.Career.Parts().total.over), "Rank Points | They raise your rank.", "what they are")
     w.game.seasonLeft = 10 * 86400
     same(Tip(w, w.ns.Career.Parts().total.over), "Rank Points | They raise your rank. | Season ends: Monday, December 28", "and until when")
@@ -263,6 +310,11 @@ do
     -- What was before the log is under the first bar.
     Total(sum + 3000)
     same(Climbs("with some before", 3000), sum, "the same bars")
+    -- At the highest there is none to come: the last bar is the highest, and no insignia stands at the end.
+    Total(w.ns.Game.RankTotal(w.ns.Game.LAST))
+    same(select(2, Climbs("at the highest", w.game.total - sum)), nil, "none to come")
+    Total(w.ns.Game.RankTotal(w.ns.Game.LAST) - 1)
+    Climbs("one short of it", w.game.total - sum)
     -- Many more: a bar for several, which still leave nothing out.
     local log = Char(w).log
     for i = 1, 300 do
