@@ -1,0 +1,134 @@
+local _, ns = ...
+
+-- What he tells his guild, communities and friends who run the addon of dungeons and raids, and they him (Telling.lua): what
+-- his gear is worth, what he plays, how far he is with each attunement, and of each raid how many of its bosses he has ever
+-- killed, how many of them are dead for him this week, and until when.
+-- A message: "R1;0;61;TD;14,0,x;838:1:0:0,3052:6:6:461535": 1 in place of the 0, it asks for theirs; his item level; what he
+-- plays (Roles.lua); for each attunement, by its place in Keys.lua, how many of its steps are done, "x" where he has it;
+-- for each raid he has killed something in its number and those three, the last in hours since 1970; and after that a figure
+-- for each challenge of dungeons and raids, in their order (Trials.lua).
+-- What one told is kept with all else there is of him (char.people): pve = { level, plays, keys: { [place] = steps, or true
+-- }, raids: { [key] = { killed, dead, reset (when) } }, feats: { [a challenge's key] = a figure } }.
+
+local Delve = {}
+ns.Delve = Delve
+local Game, Share, Roles, Keys = ns.Game, ns.Share, ns.Roles, ns.Keys
+local Dungeons, Count, Locks = ns.Dungeons, ns.Count, ns.Locks
+
+local FORM = "1"
+local FROM = "2.0.0"                    -- the first version that hears them
+local HOUR = 3600
+local MOST = 300                        -- no item level is higher, nor any number of steps or bosses
+local HIGHEST = 9999999                 -- nor any other figure
+local FAR = 1e6                         -- nor any hour later
+
+------------------------------------------------------------------ his own
+
+-- Of a raid: how many of its bosses he has ever killed, as far as the log and the game's lists know.
+function Delve.Fell(its)
+    local sum, dead, fell, many = Count.Of(its.key), Locks.Dead(its.key) or ns.EMPTY, {}, 0
+    for place, boss in ipairs(its.bosses) do
+        if dead[place] or sum and sum.kills[place] or boss.last and Count.Cleared(its.key) > 0 then
+            fell[place], many = true, many + (boss.extra and 0 or 1)
+        end
+    end
+    return fell, many
+end
+function Delve.Killed(its) return (select(2, Delve.Fell(its))) end
+
+-- All of it, as one of the others has it.
+function Delve.Mine()
+    local mine = { level = Game.GearLevel(), plays = (Roles.Mine()), keys = {}, raids = {} }
+    for place, its in ipairs(Keys.LIST) do
+        local sum = Keys.State(its)
+        mine.keys[place] = sum.had or sum.done > 0 and sum.done or nil
+    end
+    for _, its in ipairs(Dungeons.LIST) do
+        local lock, killed = its.raid and Locks.Of(its.key), its.raid and Delve.Killed(its) or 0
+        if killed > 0 then
+            mine.raids[its.key] = { killed = killed, dead = lock and lock.dead or 0, reset = lock and lock.reset or nil }
+        end
+    end
+    return mine
+end
+
+------------------------------------------------------------------ told to others
+
+local function Words(asks)
+    local mine, keys, raids = Delve.Mine(), {}, {}
+    for place in ipairs(Keys.LIST) do
+        local far = mine.keys[place]
+        keys[place] = far == true and "x" or far and ("%d"):format(far) or ""
+    end
+    for _, its in ipairs(Dungeons.LIST) do
+        local raid = mine.raids[its.key]
+        if raid then
+            raids[#raids + 1] = ("%d:%d"):format(its.number, raid.killed)
+                .. (raid.reset and (":%d:%d"):format(raid.dead, math.floor(raid.reset / HOUR + 0.5)) or "")
+        end
+    end
+    local words = { "R" .. FORM, asks and "1" or "0", mine.level or "", mine.plays,
+        (table.concat(keys, ","):gsub(",+$", "")), table.concat(raids, ",") }
+    for _, feat in ipairs(ns.Feats.Trials()) do
+        local figure = ns.Feats.Figure(feat.key)
+        words[#words + 1] = figure > 0 and ("%d"):format(figure) or ""
+    end
+    return (table.concat(words, ";"):gsub(";+$", ""))
+end
+local telling = ns.Telling({ from = FROM, Words = Words, Has = function(its) return its.pve end })
+
+Share.Hear("R", function(name, text, how, to)
+    local asks, rest = text:match("^R" .. FORM .. ";([01])(.*)$")
+    local its = asks and ns.char and ns.char.people[name]
+    if not its then return end
+    local fields = {}
+    for word in rest:gmatch(";([^;]*)") do fields[#fields + 1] = word end
+    local pve = { level = ns.Bound(fields[1], MOST), plays = Roles.Sorted(fields[2] or ""), keys = {}, raids = {} }
+    local place = 0
+    for word in ((fields[3] or "") .. ","):gmatch("([^,]*),") do
+        place = place + 1
+        if Keys.LIST[place] then pve.keys[place] = word == "x" or ns.Bound(word, MOST) end
+    end
+    for raid in (fields[4] or ""):gmatch("[^,]+") do
+        local number, killed, week = raid:match("^(%d+):(%d+)(.*)$")
+        local dead, reset = (week or ""):match("^:(%d+):(%d+)$")
+        local key = number and Dungeons.Key(number)
+        killed, dead, reset = ns.Bound(killed, MOST), ns.Bound(dead or 0, MOST), ns.Bound(reset or 0, FAR)
+        if key and killed and dead and reset and (Dungeons.Get(key) or ns.EMPTY).raid then
+            pve.raids[key] = { killed = killed, dead = dead, reset = reset > 0 and reset * HOUR or nil }
+        end
+    end
+    pve.feats = {}
+    for i, feat in ipairs(ns.Feats.Trials()) do pve.feats[feat.key] = ns.Bound(fields[4 + i], HIGHEST) end
+    its.pve = pve
+    if asks == "1" then telling.Answer(name, how, to) end
+    Share.Later()
+end)
+
+-- Something of it may have changed: it is looked at anew a while later, once.
+local WAIT = 3
+local waiting = false
+function Delve.Anew()
+    if waiting then return end
+    waiting = true
+    ns.After(WAIT, function()
+        waiting = false
+        if ns.char and ns.Record.Calm() then telling.Tell() end
+    end)
+end
+ns.OnChange(Delve.Anew)
+ns.On({ "PLAYER_EQUIPMENT_CHANGED", "QUEST_TURNED_IN", "BAG_UPDATE_DELAYED" },
+    function() if ns.char then Delve.Anew() end end)
+
+------------------------------------------------------------------ for the pages
+
+-- What is known of one: his own of the player himself; nil where he has told nothing.
+function Delve.Of(name)
+    if name == Share.Me() then return Delve.Mine() end
+    return (ns.char.people[name] or ns.EMPTY).pve
+end
+-- How many of a raid's bosses are dead for one this week; 0 where none is, or the week is over.
+function Delve.Dead(pve, key)
+    local raid = pve and pve.raids[key]
+    return raid and raid.reset and raid.reset > Game.Time() and raid.dead or 0
+end

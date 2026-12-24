@@ -1,0 +1,8 @@
+<Bindings>
+	<Binding name="KINETIXPVPFOREVER_TOGGLE" category="KinetixPVPForever">
+		KinetixPVPForever_Toggle()
+	</Binding>
+	<Binding name="KINETIXPVPFOREVER_HELP" category="KinetixPVPForever">
+		KinetixPVPForever_Help()
+	</Binding>
+</Bindings>

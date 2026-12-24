@@ -1,0 +1,579 @@
+WARRIOR | reach | Charge | #showtooltip Charge / /startattack / /cast [stance:3] Defensive Stance / /cast Charge
+WARRIOR | reach | Intercept | #showtooltip Intercept / /startattack / /cast [nostance:3] Berserker Stance / /cast Intercept
+WARRIOR | reach | Charge focus (Advanced) | #showtooltip Charge / /cast [stance:3] Defensive Stance / /cast [@focus,harm,nodead][] Charge
+WARRIOR | reach | Intercept focus (Advanced) | #showtooltip Intercept / /cast [nostance:3] Berserker Stance / /cast [@focus,harm,nodead][] Intercept
+WARRIOR | reach | Charge/Intercept (Advanced) | #showtooltip [combat] Intercept; Charge / /startattack / /cast [nocombat,stance:3] Defensive Stance / /cast [combat,nostance:3] Berserker Stance / /cast [combat] Intercept; Charge
+WARRIOR | reach | Charge + slow (Advanced) | #showtooltip [combat] Hamstring; Charge / /startattack / /cast [nocombat,stance:3] Defensive Stance / /cast [combat,stance:2] Battle Stance / /cast [combat] Hamstring; Charge
+WARRIOR | reach | Intercept + slow (Advanced) | #showtooltip Intercept / /startattack / /cast [nostance:3] Berserker Stance / /cast Intercept / /cast Hamstring
+WARRIOR | stop | Kick | #showtooltip [worn:Shields] Shield Bash; Pummel / /stopcasting / /cast [worn:Shields,stance:3] Defensive Stance; [noworn:Shields,nostance:3] Berserker Stance / /cast [worn:Shields] Shield Bash; Pummel
+WARRIOR | stop | Kick focus (Advanced) | #showtooltip Pummel / /cast [worn:Shields,stance:3] Defensive Stance; [noworn:Shields,nostance:3] Berserker Stance / /cast [@focus,harm,nodead,worn:Shields][worn:Shields] Shield Bash; [@focus,harm,nodead][] Pummel
+WARRIOR | stop | Kick mouseover (Advanced) | #showtooltip Pummel / /cast [worn:Shields,stance:3] Defensive Stance; [noworn:Shields,nostance:3] Berserker Stance / /cast [@mouseover,harm,nodead,worn:Shields][worn:Shields] Shield Bash; [@mouseover,harm,nodead][] Pummel
+WARRIOR | stop | Shield Bash | #showtooltip Shield Bash / /equipslot [noworn:Shields] 16 Premier High Warlord's Cleaver / /equipslot [noworn:Shields] 17 Premier High Warlord's Shield Wall / /cast [stance:3] Defensive Stance / /cast Shield Bash
+WARRIOR | stop | Hamstring | #showtooltip Hamstring / /startattack / /cast [stance:2] Battle Stance / /cast Hamstring
+WARRIOR | stop | Slow mouseover (Advanced) | #showtooltip Hamstring / /startattack / /cast [stance:2] Battle Stance / /cast [@mouseover,harm,nodead][] Hamstring
+WARRIOR | stop | Disarm | #showtooltip Disarm / /cast [nostance:2] Defensive Stance / /cast Disarm
+WARRIOR | stop | Disarm focus (Advanced) | #showtooltip Disarm / /cast [nostance:2] Defensive Stance / /cast [@focus,harm,nodead][] Disarm
+WARRIOR | stop | Intimidate | #showtooltip Intimidating Shout / /stopattack / /cast Intimidating Shout
+WARRIOR | stop | Intimidate focus (Advanced) | #showtooltip Intimidating Shout / /stopattack / /cast [@focus,harm,nodead][] Intimidating Shout
+WARRIOR | stop | Concussion Blow | #showtooltip Concussion Blow / /cast [@mouseover,harm,nodead][] Concussion Blow
+WARRIOR | stop | Thunder Clap | #showtooltip Thunder Clap / /startattack / /cast [stance:3] Battle Stance / /cast Thunder Clap
+WARRIOR | stop | Throw (Advanced) | #showtooltip Throw / /cast [@mouseover,harm,nodead][] Throw
+WARRIOR | hit | Mortal Strike | #showtooltip Mortal Strike / /startattack / /cast Mortal Strike
+WARRIOR | hit | MS mouseover (Advanced) | #showtooltip Mortal Strike / /startattack / /cast [@mouseover,harm,nodead][] Mortal Strike
+WARRIOR | hit | Bloodthirst | #showtooltip Bloodthirst / /startattack / /cast Bloodthirst
+WARRIOR | hit | Shield Slam | #showtooltip Shield Slam / /startattack / /equipslot [noworn:Shields] 16 Premier High Warlord's Cleaver / /equipslot [noworn:Shields] 17 Premier High Warlord's Shield Wall / /cast Shield Slam
+WARRIOR | hit | Overpower | #showtooltip Overpower / /startattack / /cast [nostance:1] Battle Stance / /cast Overpower
+WARRIOR | hit | Execute | #showtooltip Execute / /startattack / /cast [stance:2] Berserker Stance / /cast Execute
+WARRIOR | hit | Whirlwind | #showtooltip Whirlwind / /startattack / /cast [nostance:3] Berserker Stance / /cast Whirlwind
+WARRIOR | hit | Spearing Strike | #showtooltip Spearing Strike / /startattack / /cast [nostance:1] Battle Stance / /cast Spearing Strike
+WARRIOR | hit | Sweeping Strikes | #showtooltip Sweeping Strikes / /startattack / /cast [nostance:1] Battle Stance / /cast Sweeping Strikes
+WARRIOR | hit | Sweep+Whirlwind (Advanced) | #showtooltip Whirlwind / /startattack / /cast [stance:1] Sweeping Strikes / /cast [nostance:3] Berserker Stance / /cast Whirlwind
+WARRIOR | hit | Slam | #showtooltip Slam / /startattack / /cast Slam
+WARRIOR | hit | Heroic Strike | #showtooltip Heroic Strike / /startattack / /cast Heroic Strike
+WARRIOR | hit | Cleave | #showtooltip Cleave / /startattack / /cast Cleave
+WARRIOR | hit | Sunder Armor | #showtooltip Sunder Armor / /startattack / /cast Sunder Armor
+WARRIOR | hit | Victory Rush | #showtooltip Victory Rush / /startattack / /cast Victory Rush
+WARRIOR | hit | Reckless Swings | #showtooltip Reckless Swings / /startattack / /cast Reckless Swings
+WARRIOR | hit | Rend | #showtooltip Rend / /startattack / /cast [stance:3] Battle Stance / /cast Rend
+WARRIOR | hit | Rend mouseover (Advanced) | #showtooltip Rend / /startattack / /cast [stance:3] Battle Stance / /cast [@mouseover,harm,nodead][] Rend
+WARRIOR | hit | Mocking Blow | #showtooltip Mocking Blow / /startattack / /cast [nostance:1] Battle Stance / /cast Mocking Blow
+WARRIOR | hit | Revenge | #showtooltip Revenge / /startattack / /cast [nostance:2] Defensive Stance / /cast Revenge
+WARRIOR | hit | Burst (Advanced) | #showtooltip Death Wish / /cast Bloodrage / /cast Blood Fury / /use 14 / /cast Death Wish
+WARRIOR | hit | Recklessness | #showtooltip Recklessness / /cast [nostance:3] Berserker Stance / /cast Recklessness
+WARRIOR | hit | Rage + Shout (Advanced) | #showtooltip Battle Shout / /cast Bloodrage / /cast Battle Shout
+WARRIOR | hit | Cancel Heroic (Advanced) | /stopcasting
+WARRIOR | live | Berserker Rage | #showtooltip Berserker Rage / /cast [nostance:3] Berserker Stance / /cast Berserker Rage
+WARRIOR | live | Shield Wall | #showtooltip Shield Wall / /equipslot [noworn:Shields] 16 Premier High Warlord's Cleaver / /equipslot [noworn:Shields] 17 Premier High Warlord's Shield Wall / /cast [nostance:2] Defensive Stance / /cast Shield Wall
+WARRIOR | live | Last Stand+Wall (Advanced) | #showtooltip Shield Wall / /cast Last Stand / /equipslot [noworn:Shields] 16 Premier High Warlord's Cleaver / /equipslot [noworn:Shields] 17 Premier High Warlord's Shield Wall / /cast [nostance:2] Defensive Stance / /cast Shield Wall
+WARRIOR | live | Last Stand+Stone (Advanced) | #showtooltip Last Stand / /cast Last Stand / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone
+WARRIOR | live | Shield Block | #showtooltip Shield Block / /equipslot [noworn:Shields] 16 Premier High Warlord's Cleaver / /equipslot [noworn:Shields] 17 Premier High Warlord's Shield Wall / /cast [nostance:2] Defensive Stance / /cast Shield Block
+WARRIOR | live | Retaliation | #showtooltip Retaliation / /cast [nostance:1] Battle Stance / /cast Retaliation
+WARRIOR | items | Rage potion (Advanced) | #showtooltip Mighty Rage Potion / /cast Bloodrage / /use Mighty Rage Potion
+WARRIOR | other | Battle Stance (Advanced) | #showtooltip Battle Stance / /cast Battle Stance / /equip [worn:Shields] Premier High Warlord's Greatsword
+WARRIOR | other | Defensive Stance (Advanced) | #showtooltip Defensive Stance / /equipslot [noworn:Shields] 16 Premier High Warlord's Cleaver / /equipslot [noworn:Shields] 17 Premier High Warlord's Shield Wall / /cast Defensive Stance
+WARRIOR | other | Berserker Stance (Advanced) | #showtooltip Berserker Stance / /cast Berserker Stance / /equip [worn:Shields] Premier High Warlord's Greatsword
+WARRIOR | other | Shield swap | #showtooltip Premier High Warlord's Shield Wall / /stopcasting / /equipslot [noworn:Shields] 16 Premier High Warlord's Cleaver; 16 Premier High Warlord's Greatsword / /equipslot [noworn:Shields] 17 Premier High Warlord's Shield Wall
+WARRIOR | other | Cancel BoP (Advanced) | /cancelaura Blessing of Protection / /startattack
+WARRIOR | live | Insignia | #showtooltip / /use Greater Insignia of the Horde
+WARRIOR | live | Bandage self | #showtooltip / /use [@player] Heavy Runecloth Bandage
+WARRIOR | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /startattack / /use 14 / /cast Blood Fury
+WARRIOR | live | Shatter Curse | #showtooltip Shatter Curse / /stopcasting / /cast Shatter Curse
+WARRIOR | items | Healthstone | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone
+WARRIOR | items | Healing potion | #showtooltip / /use Major Healing Draught
+WARRIOR | items | Stone + potion (Advanced) | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone / /use Major Healing Draught
+WARRIOR | items | Free Action (Advanced) | #showtooltip / /use Free Action Potion
+WARRIOR | items | Living Action (Advanced) | #showtooltip / /use Living Action Potion
+WARRIOR | items | Invulnerability (Advanced) | #showtooltip / /use Limited Invulnerability Potion
+WARRIOR | items | Restorative (Advanced) | #showtooltip / /use Restorative Potion
+WARRIOR | items | Swiftness (Advanced) | #showtooltip / /use Swiftness Potion
+WARRIOR | items | Grenade (Advanced) | #showtooltip / /use [@cursor] Thorium Grenade
+WARRIOR | items | Sapper Charge (Advanced) | #showtooltip / /use Goblin Sapper Charge
+WARRIOR | items | Net-o-Matic (Advanced) | #showtooltip / /use Gnomish Net-o-Matic Projector
+WARRIOR | items | Top trinket (Advanced) | #showtooltip 13 / /use 13
+WARRIOR | items | Bottom trinket (Advanced) | #showtooltip 14 / /use 14
+WARRIOR | aim | Nearest player | /targetenemyplayer
+WARRIOR | aim | Set focus (Advanced) | /focus [@mouseover,harm,nodead][]
+WARRIOR | aim | Clear focus (Advanced) | /clearfocus
+WARRIOR | aim | Assist (Advanced) | /assist [@mouseover,help,nodead][]
+WARRIOR | aim | Assist focus (Advanced) | /assist focus
+WARRIOR | aim | Skull mark (Advanced) | /tm [@mouseover,exists,nodead][] !8
+WARRIOR | other | Mount | #showtooltip Black Wolf / /cancelform / /cancelform / /cast [nomounted] Black Wolf / /dismount [mounted]
+WARRIOR | other | Drop the flag (Advanced) | /cancelaura Silverwing Flag / /cancelaura Warsong Flag
+WARRIOR, no /startattack | reach | Charge | #showtooltip Charge / /cast [stance:3] Defensive Stance / /cast Charge
+WARRIOR, no /startattack | reach | Intercept | #showtooltip Intercept / /cast [nostance:3] Berserker Stance / /cast Intercept
+WARRIOR, no /startattack | reach | Charge/Intercept (Advanced) | #showtooltip [combat] Intercept; Charge / /cast [nocombat,stance:3] Defensive Stance / /cast [combat,nostance:3] Berserker Stance / /cast [combat] Intercept; Charge
+WARRIOR, no /startattack | reach | Charge + slow (Advanced) | #showtooltip [combat] Hamstring; Charge / /cast [nocombat,stance:3] Defensive Stance / /cast [combat,stance:2] Battle Stance / /cast [combat] Hamstring; Charge
+WARRIOR, no /startattack | reach | Intercept + slow (Advanced) | #showtooltip Intercept / /cast [nostance:3] Berserker Stance / /cast Intercept / /cast Hamstring
+WARRIOR, no /startattack | stop | Hamstring | #showtooltip Hamstring / /cast [stance:2] Battle Stance / /cast Hamstring
+WARRIOR, no /startattack | stop | Slow mouseover (Advanced) | #showtooltip Hamstring / /cast [stance:2] Battle Stance / /cast [@mouseover,harm,nodead][] Hamstring
+WARRIOR, no /startattack | stop | Thunder Clap | #showtooltip Thunder Clap / /cast [stance:3] Battle Stance / /cast Thunder Clap
+WARRIOR, no /startattack | hit | MS mouseover (Advanced) | #showtooltip Mortal Strike / /cast [@mouseover,harm,nodead][] Mortal Strike
+WARRIOR, no /startattack | hit | Shield Slam | #showtooltip Shield Slam / /equipslot [noworn:Shields] 16 Premier High Warlord's Cleaver / /equipslot [noworn:Shields] 17 Premier High Warlord's Shield Wall / /cast Shield Slam
+WARRIOR, no /startattack | hit | Overpower | #showtooltip Overpower / /cast [nostance:1] Battle Stance / /cast Overpower
+WARRIOR, no /startattack | hit | Execute | #showtooltip Execute / /cast [stance:2] Berserker Stance / /cast Execute
+WARRIOR, no /startattack | hit | Whirlwind | #showtooltip Whirlwind / /cast [nostance:3] Berserker Stance / /cast Whirlwind
+WARRIOR, no /startattack | hit | Spearing Strike | #showtooltip Spearing Strike / /cast [nostance:1] Battle Stance / /cast Spearing Strike
+WARRIOR, no /startattack | hit | Sweeping Strikes | #showtooltip Sweeping Strikes / /cast [nostance:1] Battle Stance / /cast Sweeping Strikes
+WARRIOR, no /startattack | hit | Sweep+Whirlwind (Advanced) | #showtooltip Whirlwind / /cast [stance:1] Sweeping Strikes / /cast [nostance:3] Berserker Stance / /cast Whirlwind
+WARRIOR, no /startattack | hit | Rend | #showtooltip Rend / /cast [stance:3] Battle Stance / /cast Rend
+WARRIOR, no /startattack | hit | Rend mouseover (Advanced) | #showtooltip Rend / /cast [stance:3] Battle Stance / /cast [@mouseover,harm,nodead][] Rend
+WARRIOR, no /startattack | hit | Mocking Blow | #showtooltip Mocking Blow / /cast [nostance:1] Battle Stance / /cast Mocking Blow
+WARRIOR, no /startattack | hit | Revenge | #showtooltip Revenge / /cast [nostance:2] Defensive Stance / /cast Revenge
+WARRIOR, no /startattack | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /use 14 / /cast Blood Fury
+ROGUE | stop | Kick | #showtooltip Kick / /startattack [nostealth] / /cast Kick
+ROGUE | stop | Kick focus (Advanced) | #showtooltip Kick / /cast [@focus,harm,nodead][] Kick
+ROGUE | stop | Kick mouseover (Advanced) | #showtooltip Kick / /startattack [nostealth] / /cast [@mouseover,harm,nodead][] Kick
+ROGUE | stop | Cheap/Kidney (Advanced) | #showtooltip [stealth] Cheap Shot; Kidney Shot / /cast [stealth] Cheap Shot; Kidney Shot
+ROGUE | stop | Cheap focus (Advanced) | #showtooltip Cheap Shot / /cast [@focus,harm,nodead][] Cheap Shot
+ROGUE | stop | Kidney focus (Advanced) | #showtooltip Kidney Shot / /cast [@focus,harm,nodead][] Kidney Shot
+ROGUE | stop | Gouge | #showtooltip Gouge / /stopattack / /cast Gouge
+ROGUE | stop | Gouge focus (Advanced) | #showtooltip Gouge / /cast [@focus,harm,nodead][] Gouge
+ROGUE | stop | Blind | #showtooltip Blind / /cast [@mouseover,harm,nodead][] Blind
+ROGUE | stop | Blind focus (Advanced) | #showtooltip Blind / /cast [@focus,harm,nodead][] Blind
+ROGUE | stop | Sap | #showtooltip Sap / /cast [@mouseover,harm,nodead][] Sap
+ROGUE | stop | Sap focus (Advanced) | #showtooltip Sap / /cast [@focus,harm,nodead][] Sap
+ROGUE | stop | Sap nearest (Advanced) | #showtooltip Sap / /stopattack / /targetenemyplayer [noharm][dead] / /cast Sap
+ROGUE | stop | Distract | #showtooltip Distract / /cast [@cursor] Distract
+ROGUE | stop | Ranged focus (Advanced) | #showtooltip Throw / /cast [@focus,harm,nodead][] Throw
+ROGUE | hit | Sinister Strike | #showtooltip Sinister Strike / /startattack [nostealth] / /cast Sinister Strike
+ROGUE | hit | Backstab | #showtooltip Backstab / /startattack [nostealth] / /cast Backstab
+ROGUE | hit | Hemorrhage | #showtooltip Hemorrhage / /startattack [nostealth] / /cast Hemorrhage
+ROGUE | hit | Mutilate | #showtooltip Mutilate / /startattack [nostealth] / /cast Mutilate
+ROGUE | hit | Eviscerate | #showtooltip Eviscerate / /startattack [nostealth] / /cast Eviscerate
+ROGUE | hit | Rupture | #showtooltip Rupture / /startattack [nostealth] / /cast Rupture
+ROGUE | hit | Ghostly Strike | #showtooltip Ghostly Strike / /startattack [nostealth] / /cast Ghostly Strike
+ROGUE | hit | Riposte | #showtooltip Riposte / /startattack [nostealth] / /cast Riposte
+ROGUE | hit | Shank | #showtooltip Shank / /startattack [nostealth] / /cast Shank
+ROGUE | hit | Death Mark | #showtooltip Death Mark / /startattack [nostealth] / /cast Death Mark
+ROGUE | hit | Riposte+Strike (Advanced) | #showtooltip Riposte / /startattack [nostealth] / /cast Riposte / /cast Sinister Strike
+ROGUE | hit | Opener (Advanced) | #showtooltip [stealth] Cheap Shot; Sinister Strike / /cast [stealth] Cheap Shot; Sinister Strike / /startattack [nostealth]
+ROGUE | hit | Ambush/Backstab (Advanced) | #showtooltip [stealth] Ambush; Backstab / /cast [stealth] Ambush; Backstab / /startattack [nostealth]
+ROGUE | hit | Premed + Cheap (Advanced) | #showtooltip Cheap Shot / /cast Premeditation / /cast Cheap Shot
+ROGUE | hit | Premed + Ambush (Advanced) | #showtooltip Ambush / /cast Premeditation / /cast Ambush
+ROGUE | hit | Vanish + Cheap (Advanced) | #showtooltip Vanish / /stopattack / /cast Vanish / /cast Premeditation / /cast Cheap Shot
+ROGUE | hit | Cold Blood (Advanced) | #showtooltip Eviscerate / /startattack [nostealth] / /cast Cold Blood / /cast Eviscerate
+ROGUE | hit | Cold + Ambush (Advanced) | #showtooltip Ambush / /cast Cold Blood / /cast Ambush
+ROGUE | hit | Burst (Advanced) | #showtooltip Adrenaline Rush / /startattack [nostealth] / /cast Blood Fury / /use 14 / /cast Blade Flurry / /cast Adrenaline Rush
+ROGUE | live | Stealth | #showtooltip Stealth / /dismount / /stopattack / /cast [nostealth,nocombat] Stealth
+ROGUE | live | Stealth/Sap (Advanced) | #showtooltip [stealth] Sap; Stealth / /cast [stealth] Sap; [nocombat] Stealth
+ROGUE | live | Stealth/Vanish (Advanced) | #showtooltip [combat] Vanish; Stealth / /stopattack / /cast [combat] Vanish; [nostealth] Stealth
+ROGUE | live | Vanish | #showtooltip Vanish / /stopattack / /cast Vanish
+ROGUE | live | Vanish + Sprint (Advanced) | #showtooltip Vanish / /stopattack / /cast Vanish / /cast Sprint
+ROGUE | live | Trinket + Vanish (Advanced) | #showtooltip Vanish / /stopattack / /use Greater Insignia of the Horde / /cast Vanish
+ROGUE | live | Evasion + Sprint (Advanced) | #showtooltip Evasion / /cast Evasion / /cast Sprint
+ROGUE | items | Thistle Tea | #showtooltip / /use Thistle Tea
+ROGUE | items | Crippling Poison | #showtooltip Crippling Poison II / /use Crippling Poison II / /use [button:2] 17; 16
+ROGUE | items | Wound Poison | #showtooltip Wound Poison IV / /use Wound Poison IV / /use [button:2] 17; 16
+ROGUE | items | Mind-numbing | #showtooltip Mind-numbing Poison III / /use Mind-numbing Poison III / /use [button:2] 17; 16
+ROGUE | other | Cancel BoP (Advanced) | /cancelaura Blessing of Protection / /startattack
+ROGUE | live | Insignia | #showtooltip / /use Greater Insignia of the Horde
+ROGUE | live | Bandage self | #showtooltip / /use [@player] Heavy Runecloth Bandage
+ROGUE | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /startattack [nostealth] / /use 14 / /cast Blood Fury
+ROGUE | live | Shatter Curse | #showtooltip Shatter Curse / /stopcasting / /cast Shatter Curse
+ROGUE | items | Healthstone | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone
+ROGUE | items | Healing potion | #showtooltip / /use Major Healing Draught
+ROGUE | items | Stone + potion (Advanced) | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone / /use Major Healing Draught
+ROGUE | items | Free Action (Advanced) | #showtooltip / /use Free Action Potion
+ROGUE | items | Living Action (Advanced) | #showtooltip / /use Living Action Potion
+ROGUE | items | Invulnerability (Advanced) | #showtooltip / /use Limited Invulnerability Potion
+ROGUE | items | Restorative (Advanced) | #showtooltip / /use Restorative Potion
+ROGUE | items | Swiftness (Advanced) | #showtooltip / /use Swiftness Potion
+ROGUE | items | Grenade (Advanced) | #showtooltip / /use [@cursor] Thorium Grenade
+ROGUE | items | Sapper Charge (Advanced) | #showtooltip / /use Goblin Sapper Charge
+ROGUE | items | Net-o-Matic (Advanced) | #showtooltip / /use Gnomish Net-o-Matic Projector
+ROGUE | items | Top trinket (Advanced) | #showtooltip 13 / /use 13
+ROGUE | items | Bottom trinket (Advanced) | #showtooltip 14 / /use 14
+ROGUE | aim | Nearest player | /targetenemyplayer
+ROGUE | aim | Set focus (Advanced) | /focus [@mouseover,harm,nodead][]
+ROGUE | aim | Clear focus (Advanced) | /clearfocus
+ROGUE | aim | Assist (Advanced) | /assist [@mouseover,help,nodead][]
+ROGUE | aim | Assist focus (Advanced) | /assist focus
+ROGUE | aim | Skull mark (Advanced) | /tm [@mouseover,exists,nodead][] !8
+ROGUE | other | Mount | #showtooltip Black Wolf / /cancelform / /cancelform / /cast [nomounted] Black Wolf / /dismount [mounted]
+ROGUE | other | Drop the flag (Advanced) | /cancelaura Silverwing Flag / /cancelaura Warsong Flag
+ROGUE, no /startattack | stop | Kick mouseover (Advanced) | #showtooltip Kick / /cast [@mouseover,harm,nodead][] Kick
+ROGUE, no /startattack | hit | Riposte+Strike (Advanced) | #showtooltip Riposte / /cast Riposte / /cast Sinister Strike
+ROGUE, no /startattack | hit | Opener (Advanced) | #showtooltip [stealth] Cheap Shot; Sinister Strike / /cast [stealth] Cheap Shot; Sinister Strike
+ROGUE, no /startattack | hit | Ambush/Backstab (Advanced) | #showtooltip [stealth] Ambush; Backstab / /cast [stealth] Ambush; Backstab
+ROGUE, no /startattack | hit | Cold Blood (Advanced) | #showtooltip Eviscerate / /cast Cold Blood / /cast Eviscerate
+ROGUE, no /startattack | hit | Burst (Advanced) | #showtooltip Adrenaline Rush / /cast Blood Fury / /use 14 / /cast Blade Flurry / /cast Adrenaline Rush
+ROGUE, no /startattack | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /use 14 / /cast Blood Fury
+HUNTER | stop | Concussive Shot | #showtooltip Concussive Shot / /cast [@mouseover,harm,nodead][] Concussive Shot
+HUNTER | stop | Concussive focus (Advanced) | #showtooltip Concussive Shot / /cast [@focus,harm,nodead][] Concussive Shot
+HUNTER | stop | Wing Clip | #showtooltip Wing Clip / /startattack / /cast Wing Clip
+HUNTER | stop | Scatter Shot | #showtooltip Scatter Shot / /stopattack / /petfollow / /cast [@mouseover,harm,nodead][] Scatter Shot
+HUNTER | stop | Scatter focus (Advanced) | #showtooltip Scatter Shot / /stopattack / /petfollow / /cast [@focus,harm,nodead][] Scatter Shot
+HUNTER | stop | Freezing Trap | #showtooltip Freezing Trap / /stopattack / /petfollow / /cast Freezing Trap
+HUNTER | stop | Scatter + Trap (Advanced) | #showtooltip / /stopattack / /petfollow / /castsequence reset=8 Scatter Shot, Freezing Trap
+HUNTER | stop | Viper Sting | #showtooltip Viper Sting / /cast [@mouseover,harm,nodead][] Viper Sting
+HUNTER | stop | Viper focus (Advanced) | #showtooltip Viper Sting / /cast [@focus,harm,nodead][] Viper Sting
+HUNTER | stop | Scare Beast | #showtooltip Scare Beast / /cast [@mouseover,harm,nodead][] Scare Beast
+HUNTER | stop | Scare focus (Advanced) | #showtooltip Scare Beast / /cast [@focus,harm,nodead][] Scare Beast
+HUNTER | stop | Intimidation | #showtooltip Intimidation / /petattack [@mouseover,harm,nodead][] / /cast Intimidation
+HUNTER | stop | Flare | #showtooltip Flare / /cast [@cursor] Flare
+HUNTER | hit | Auto Shot | #showtooltip Auto Shot / /targetenemyplayer [noexists][help] / /cast !Auto Shot
+HUNTER | hit | Aimed Shot | #showtooltip Aimed Shot / /cast Aimed Shot / /cast !Auto Shot
+HUNTER | hit | Multi-Shot | #showtooltip Multi-Shot / /cast Multi-Shot / /cast !Auto Shot
+HUNTER | hit | Arcane Shot | #showtooltip Arcane Shot / /cast Arcane Shot / /cast !Auto Shot
+HUNTER | hit | Serpent Sting | #showtooltip Serpent Sting / /cast Serpent Sting / /cast !Auto Shot
+HUNTER | hit | Arcane Shot 1 (Advanced) | #showtooltip Arcane Shot / /cast [@mouseover,harm,nodead][] Arcane Shot(Rank 1)
+HUNTER | hit | Raptor Strike | #showtooltip Raptor Strike / /startattack / /cast Raptor Strike
+HUNTER | hit | Mongoose Bite | #showtooltip Mongoose Bite / /startattack / /cast Mongoose Bite
+HUNTER | hit | Counterattack | #showtooltip Counterattack / /startattack / /cast Counterattack
+HUNTER | hit | Strider Kick | #showtooltip Strider Kick / /startattack / /cast Strider Kick
+HUNTER | hit | Melee (Advanced) | #showtooltip Mongoose Bite / /startattack / /cast Raptor Strike / /cast Counterattack / /cast Mongoose Bite
+HUNTER | hit | Burst (Advanced) | #showtooltip Rapid Fire / /cast Blood Fury / /use 14 / /cast Bestial Wrath / /cast Rapid Fire
+HUNTER | hit | Bestial Wrath | #showtooltip Bestial Wrath / /petattack / /cast Bestial Wrath
+HUNTER | hit | Hunter's Mark | #showtooltip Hunter's Mark / /cast [@mouseover,harm,nodead][] Hunter's Mark
+HUNTER | hit | Volley | #showtooltip Volley / /cast [nochanneling:Volley,@cursor] Volley
+HUNTER | hit | Pet attack | /petattack [@mouseover,harm,nodead][]
+HUNTER | hit | Pet dash (Advanced) | #showtooltip Dash / /petattack [@mouseover,harm,nodead][] / /cast Dash / /cast Dive
+HUNTER | hit | Pet back | /petfollow
+HUNTER | live | Pet guard (Advanced) | /petstay / /petdefensive
+HUNTER | live | Mend Pet | #showtooltip [@pet,dead] Revive Pet; [nopet] Call Pet; Mend Pet / /cast [@pet,dead] Revive Pet; [nopet] Call Pet; Mend Pet
+HUNTER | live | Feign Death | #showtooltip Feign Death / /petfollow / /stopattack / /stopcasting / /cast [combat] Feign Death
+HUNTER | live | Deter + Monkey (Advanced) | #showtooltip Deterrence / /cast Deterrence / /cast !Aspect of the Monkey
+HUNTER | live | Cheetah/Hawk (Advanced) | #showtooltip [combat] Aspect of the Hawk; Aspect of the Cheetah / /cast [combat] !Aspect of the Hawk; !Aspect of the Cheetah
+HUNTER | other | Eagle Eye | #showtooltip Eagle Eye / /cast [nochanneling:Eagle Eye,@cursor] Eagle Eye
+HUNTER | other | Call/Dismiss (Advanced) | #showtooltip [pet] Dismiss Pet; Call Pet / /cast [pet] Dismiss Pet; Call Pet
+HUNTER | other | Cancel BoP (Advanced) | /cancelaura Blessing of Protection / /startattack
+HUNTER | live | Insignia | #showtooltip / /use Greater Insignia of the Horde
+HUNTER | live | Bandage self | #showtooltip / /use [@player] Heavy Runecloth Bandage
+HUNTER | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /startattack / /use 14 / /cast Blood Fury
+HUNTER | live | Shatter Curse | #showtooltip Shatter Curse / /stopcasting / /cast Shatter Curse
+HUNTER | items | Healthstone | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone
+HUNTER | items | Healing potion | #showtooltip / /use Major Healing Draught
+HUNTER | items | Stone + potion (Advanced) | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone / /use Major Healing Draught
+HUNTER | items | Free Action (Advanced) | #showtooltip / /use Free Action Potion
+HUNTER | items | Living Action (Advanced) | #showtooltip / /use Living Action Potion
+HUNTER | items | Invulnerability (Advanced) | #showtooltip / /use Limited Invulnerability Potion
+HUNTER | items | Restorative (Advanced) | #showtooltip / /use Restorative Potion
+HUNTER | items | Swiftness (Advanced) | #showtooltip / /use Swiftness Potion
+HUNTER | items | Grenade (Advanced) | #showtooltip / /use [@cursor] Thorium Grenade
+HUNTER | items | Sapper Charge (Advanced) | #showtooltip / /use Goblin Sapper Charge
+HUNTER | items | Net-o-Matic (Advanced) | #showtooltip / /use Gnomish Net-o-Matic Projector
+HUNTER | items | Top trinket (Advanced) | #showtooltip 13 / /use 13
+HUNTER | items | Bottom trinket (Advanced) | #showtooltip 14 / /use 14
+HUNTER | aim | Nearest player | /targetenemyplayer
+HUNTER | aim | Set focus (Advanced) | /focus [@mouseover,harm,nodead][]
+HUNTER | aim | Clear focus (Advanced) | /clearfocus
+HUNTER | aim | Assist (Advanced) | /assist [@mouseover,help,nodead][]
+HUNTER | aim | Assist focus (Advanced) | /assist focus
+HUNTER | aim | Skull mark (Advanced) | /tm [@mouseover,exists,nodead][] !8
+HUNTER | other | Mount | #showtooltip Black Wolf / /cancelform / /cancelform / /cast [nomounted] Black Wolf / /dismount [mounted]
+HUNTER | other | Drop the flag (Advanced) | /cancelaura Silverwing Flag / /cancelaura Warsong Flag
+HUNTER, no /startattack | hit | Melee (Advanced) | #showtooltip Mongoose Bite / /cast Raptor Strike / /cast Counterattack / /cast Mongoose Bite
+HUNTER, no /startattack | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /use 14 / /cast Blood Fury
+MAGE | stop | Counterspell | #showtooltip Counterspell / /cancelaura Ice Block / /stopcasting / /cast Counterspell
+MAGE | stop | Counter focus (Advanced) | #showtooltip Counterspell / /cancelaura Ice Block / /stopcasting / /cast [@focus,harm,nodead][] Counterspell
+MAGE | stop | Sheep | #showtooltip Polymorph / /cast [@mouseover,harm,nodead][] Polymorph
+MAGE | stop | Sheep focus (Advanced) | #showtooltip Polymorph / /cast [@focus,harm,nodead][] Polymorph
+MAGE | stop | Sheep by rank (Advanced) | #showtooltip Polymorph / /castsequence reset=15/target Polymorph(Rank 1), Polymorph(Rank 2), Polymorph(Rank 3), Polymorph(Rank 4)
+MAGE | stop | Instant Sheep (Advanced) | #showtooltip Polymorph / /stopcasting / /cast Presence of Mind / /cast [@mouseover,harm,nodead][] Polymorph
+MAGE | stop | Frost Nova | #showtooltip Frost Nova / /stopcasting / /cast Frost Nova
+MAGE | stop | Cone of Cold (Advanced) | #showtooltip Cone of Cold / /stopcasting / /cast Cone of Cold
+MAGE | stop | Frostbolt 1 (Advanced) | #showtooltip Frostbolt / /cast [@mouseover,harm,nodead][] Frostbolt(Rank 1)
+MAGE | stop | Blizzard 1 (Advanced) | #showtooltip Blizzard / /cast [@cursor] Blizzard(Rank 1)
+MAGE | hit | Burst (Advanced) | #showtooltip Pyroblast / /stopcasting / /cast Blood Fury / /use 14 / /cast Arcane Power / /cast Presence of Mind / /cast Pyroblast
+MAGE | hit | Instant Pyro (Advanced) | #showtooltip Pyroblast / /stopcasting / /cast Presence of Mind / /cast Pyroblast
+MAGE | hit | Fire Blast | #showtooltip Fire Blast / /cast [@mouseover,harm,nodead][] Fire Blast
+MAGE | hit | Ice Lance | #showtooltip Ice Lance / /cast [@mouseover,harm,nodead][] Ice Lance
+MAGE | hit | Arcane Missiles | #showtooltip Arcane Missiles / /cast [nochanneling:Arcane Missiles] Arcane Missiles
+MAGE | hit | Blizzard | #showtooltip Blizzard / /cast [@cursor] Blizzard
+MAGE | hit | Flamestrike | #showtooltip Flamestrike / /cast [@cursor] Flamestrike
+MAGE | team | Decurse | #showtooltip Remove Lesser Curse / /cast [@mouseover,help,nodead][help,nodead][@player] Remove Lesser Curse
+MAGE | live | Blink | #showtooltip Blink / /stopcasting / /cast Blink
+MAGE | live | Ice Block | #showtooltip Ice Block / /stopcasting / /cast Ice Block
+MAGE | live | Leave Ice Block | /cancelaura Ice Block
+MAGE | live | Second Block (Advanced) | #showtooltip Ice Block / /stopcasting / /cast Cold Snap / /cast Ice Block
+MAGE | live | Ice Barrier (Advanced) | #showtooltip Ice Barrier / /stopcasting / /cast Ice Barrier
+MAGE | live | Drop Mana Shield (Advanced) | /cancelaura Mana Shield
+MAGE | live | Mana gem | #showtooltip / /use Mana Ruby / /use Mana Citrine / /use Mana Jade / /use Mana Agate
+MAGE | live | Insignia | #showtooltip / /use Greater Insignia of the Horde
+MAGE | live | Bandage self | #showtooltip / /use [@player] Heavy Runecloth Bandage
+MAGE | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /use 14 / /cast Blood Fury
+MAGE | live | Shatter Curse | #showtooltip Shatter Curse / /stopcasting / /cast Shatter Curse
+MAGE | items | Healthstone | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone
+MAGE | items | Healing potion | #showtooltip / /use Major Healing Draught
+MAGE | items | Stone + potion (Advanced) | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone / /use Major Healing Draught
+MAGE | items | Free Action (Advanced) | #showtooltip / /use Free Action Potion
+MAGE | items | Living Action (Advanced) | #showtooltip / /use Living Action Potion
+MAGE | items | Invulnerability (Advanced) | #showtooltip / /use Limited Invulnerability Potion
+MAGE | items | Restorative (Advanced) | #showtooltip / /use Restorative Potion
+MAGE | items | Swiftness (Advanced) | #showtooltip / /use Swiftness Potion
+MAGE | items | Grenade (Advanced) | #showtooltip / /use [@cursor] Thorium Grenade
+MAGE | items | Sapper Charge (Advanced) | #showtooltip / /use Goblin Sapper Charge
+MAGE | items | Net-o-Matic (Advanced) | #showtooltip / /use Gnomish Net-o-Matic Projector
+MAGE | items | Top trinket (Advanced) | #showtooltip 13 / /use 13
+MAGE | items | Bottom trinket (Advanced) | #showtooltip 14 / /use 14
+MAGE | aim | Nearest player | /targetenemyplayer
+MAGE | aim | Set focus (Advanced) | /focus [@mouseover,harm,nodead][]
+MAGE | aim | Clear focus (Advanced) | /clearfocus
+MAGE | aim | Assist (Advanced) | /assist [@mouseover,help,nodead][]
+MAGE | aim | Assist focus (Advanced) | /assist focus
+MAGE | aim | Skull mark (Advanced) | /tm [@mouseover,exists,nodead][] !8
+MAGE | other | Mount | #showtooltip Black Wolf / /cancelform / /cancelform / /cast [nomounted] Black Wolf / /dismount [mounted]
+MAGE | other | Drop the flag (Advanced) | /cancelaura Silverwing Flag / /cancelaura Warsong Flag
+WARLOCK | stop | Fear | #showtooltip Fear / /cast [@mouseover,harm,nodead][] Fear
+WARLOCK | stop | Fear focus (Advanced) | #showtooltip Fear / /cast [@focus,harm,nodead][] Fear
+WARLOCK | stop | Death Coil | #showtooltip Death Coil / /stopcasting / /cast [@mouseover,harm,nodead][] Death Coil
+WARLOCK | stop | Coil focus (Advanced) | #showtooltip Death Coil / /stopcasting / /cast [@focus,harm,nodead][] Death Coil
+WARLOCK | stop | Spell Lock | #showtooltip Spell Lock / /cast [@focus,harm,nodead][] Spell Lock
+WARLOCK | stop | Seduce | #showtooltip Seduction / /petfollow / /cast [@focus,harm,nodead][] Seduction
+WARLOCK | stop | Banish | #showtooltip Banish / /cast [@mouseover,harm,nodead][] Banish
+WARLOCK | stop | Banish focus (Advanced) | #showtooltip Banish / /cast [@focus,harm,nodead][] Banish
+WARLOCK | stop | Tongues | #showtooltip Curse of Tongues / /cast [@mouseover,harm,nodead][] Curse of Tongues
+WARLOCK | stop | Tongues focus (Advanced) | #showtooltip Curse of Tongues / /cast [@focus,harm,nodead][] Curse of Tongues
+WARLOCK | stop | Exhaustion (Advanced) | #showtooltip Curse of Exhaustion / /cast Amplify Curse / /cast [@mouseover,harm,nodead][] Curse of Exhaustion
+WARLOCK | stop | Rain of Fire 1 (Advanced) | #showtooltip Rain of Fire / /cast [@cursor] Rain of Fire(Rank 1)
+WARLOCK | hit | Corruption | #showtooltip Corruption / /cast [@mouseover,harm,nodead][] Corruption
+WARLOCK | hit | Bane of Agony | #showtooltip Bane of Agony / /cast [@mouseover,harm,nodead][] Bane of Agony
+WARLOCK | hit | Amplify Agony (Advanced) | #showtooltip Bane of Agony / /cast Amplify Curse / /cast [@mouseover,harm,nodead][] Bane of Agony
+WARLOCK | hit | Siphon Life | #showtooltip Siphon Life / /cast [@mouseover,harm,nodead][] Siphon Life
+WARLOCK | hit | Havoc focus (Advanced) | #showtooltip Bane of Havoc / /cast [@focus,harm,nodead][] Bane of Havoc
+WARLOCK | hit | Shadowburn | #showtooltip Shadowburn / /cast [@mouseover,harm,nodead][] Shadowburn
+WARLOCK | hit | Drain Life | #showtooltip Drain Life / /cast [nochanneling:Drain Life] Drain Life
+WARLOCK | hit | Drain Mana | #showtooltip Drain Mana / /cast [nochanneling:Drain Mana] Drain Mana
+WARLOCK | hit | Rain of Fire | #showtooltip Rain of Fire / /cast [@cursor] Rain of Fire
+WARLOCK | hit | Pet attack | /petattack [@mouseover,harm,nodead][]
+WARLOCK | hit | Pet back | /petfollow
+WARLOCK | team | Devour Magic | #showtooltip Devour Magic / /cast [@mouseover,exists,nodead][exists,nodead][@player] Devour Magic
+WARLOCK | team | Soulstone | #showtooltip / /use [@mouseover,help,nodead][help,nodead][@player] Major Soulstone
+WARLOCK | live | Devour self (Advanced) | #showtooltip Devour Magic / /cast [@player] Devour Magic
+WARLOCK | live | Sacrifice | #showtooltip Sacrifice / /stopcasting / /cast Sacrifice
+WARLOCK | live | Quick Voidwalker (Advanced) | #showtooltip Summon Voidwalker / /cast Fel Domination / /cast Summon Voidwalker
+WARLOCK | live | Quick Felhunter (Advanced) | #showtooltip Summon Felhunter / /cast Fel Domination / /cast Summon Felhunter
+WARLOCK | live | Shadow Ward (Advanced) | #showtooltip Shadow Ward / /stopcasting / /cast Shadow Ward
+WARLOCK | live | Insignia | #showtooltip / /use Greater Insignia of the Horde
+WARLOCK | live | Bandage self | #showtooltip / /use [@player] Heavy Runecloth Bandage
+WARLOCK | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /use 14 / /cast Blood Fury
+WARLOCK | live | Shatter Curse | #showtooltip Shatter Curse / /stopcasting / /cast Shatter Curse
+WARLOCK | items | Healthstone | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone
+WARLOCK | items | Healing potion | #showtooltip / /use Major Healing Draught
+WARLOCK | items | Stone + potion (Advanced) | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone / /use Major Healing Draught
+WARLOCK | items | Free Action (Advanced) | #showtooltip / /use Free Action Potion
+WARLOCK | items | Living Action (Advanced) | #showtooltip / /use Living Action Potion
+WARLOCK | items | Invulnerability (Advanced) | #showtooltip / /use Limited Invulnerability Potion
+WARLOCK | items | Restorative (Advanced) | #showtooltip / /use Restorative Potion
+WARLOCK | items | Swiftness (Advanced) | #showtooltip / /use Swiftness Potion
+WARLOCK | items | Grenade (Advanced) | #showtooltip / /use [@cursor] Thorium Grenade
+WARLOCK | items | Sapper Charge (Advanced) | #showtooltip / /use Goblin Sapper Charge
+WARLOCK | items | Net-o-Matic (Advanced) | #showtooltip / /use Gnomish Net-o-Matic Projector
+WARLOCK | items | Top trinket (Advanced) | #showtooltip 13 / /use 13
+WARLOCK | items | Bottom trinket (Advanced) | #showtooltip 14 / /use 14
+WARLOCK | aim | Nearest player | /targetenemyplayer
+WARLOCK | aim | Set focus (Advanced) | /focus [@mouseover,harm,nodead][]
+WARLOCK | aim | Clear focus (Advanced) | /clearfocus
+WARLOCK | aim | Assist (Advanced) | /assist [@mouseover,help,nodead][]
+WARLOCK | aim | Assist focus (Advanced) | /assist focus
+WARLOCK | aim | Skull mark (Advanced) | /tm [@mouseover,exists,nodead][] !8
+WARLOCK | other | Mount | #showtooltip Black Wolf / /cancelform / /cancelform / /cast [nomounted] Black Wolf / /dismount [mounted]
+WARLOCK | other | Drop the flag (Advanced) | /cancelaura Silverwing Flag / /cancelaura Warsong Flag
+PRIEST | stop | Silence | #showtooltip Silence / /stopcasting / /cast [@mouseover,harm,nodead][] Silence
+PRIEST | stop | Silence focus (Advanced) | #showtooltip Silence / /stopcasting / /cast [@focus,harm,nodead][] Silence
+PRIEST | stop | Psychic Scream | #showtooltip Psychic Scream / /stopcasting / /cast Psychic Scream
+PRIEST | stop | Mana Burn | #showtooltip Mana Burn / /cast [@mouseover,harm,nodead][] Mana Burn
+PRIEST | stop | Mana Burn focus (Advanced) | #showtooltip Mana Burn / /cast [@focus,harm,nodead][] Mana Burn
+PRIEST | stop | MC focus (Advanced) | #showtooltip Mind Control / /cast [@focus,harm,nodead][] Mind Control
+PRIEST | hit | Shadow W: Death | #showtooltip Shadow Word: Death / /cast [@mouseover,harm,nodead][] Shadow Word: Death
+PRIEST | hit | Shadow W: Pain | #showtooltip Shadow Word: Pain / /cast [@mouseover,harm,nodead][] Shadow Word: Pain
+PRIEST | hit | Mind Flay | #showtooltip Mind Flay / /cast [nochanneling:Mind Flay] Mind Flay
+PRIEST | hit | Free Plague (Advanced) | #showtooltip Devouring Plague / /stopcasting / /cast Inner Focus / /cast Devouring Plague
+PRIEST | team | Dispel | #showtooltip Dispel Magic / /cast [@mouseover,exists,nodead][exists,nodead][@player] Dispel Magic
+PRIEST | team | Shield | #showtooltip Power Word: Shield / /cast [@mouseover,help,nodead][help,nodead][@player] Power Word: Shield
+PRIEST | team | Flash Heal | #showtooltip Flash Heal / /cast [@mouseover,help,nodead][help,nodead][@player] Flash Heal
+PRIEST | team | Renew | #showtooltip Renew / /cast [@mouseover,help,nodead][help,nodead][@player] Renew
+PRIEST | team | Greater Heal | #showtooltip Greater Heal / /cast [@mouseover,help,nodead][help,nodead][@player] Greater Heal
+PRIEST | team | Free Heal (Advanced) | #showtooltip Greater Heal / /cast Inner Focus / /cast [@mouseover,help,nodead][help,nodead][@player] Greater Heal
+PRIEST | team | Penance | #showtooltip Penance / /cast [nochanneling:Penance,@mouseover,exists,nodead][nochanneling:Penance,exists,nodead][nochanneling:Penance,@player] Penance
+PRIEST | team | Mending | #showtooltip Prayer of Mending / /cast [@mouseover,help,nodead][help,nodead][@player] Prayer of Mending
+PRIEST | team | Power Infusion | #showtooltip Power Infusion / /cast [@mouseover,help,nodead][help,nodead][@player] Power Infusion
+PRIEST | team | Fear Ward | #showtooltip Fear Ward / /stopcasting / /cast [@mouseover,help,nodead][help,nodead][@player] Fear Ward
+PRIEST | team | Abolish Disease | #showtooltip Abolish Disease / /cast [@mouseover,help,nodead][help,nodead][@player] Abolish Disease
+PRIEST | live | Shield self (Advanced) | #showtooltip Power Word: Shield / /stopcasting / /cast [@player] Power Word: Shield
+PRIEST | live | Dispel self (Advanced) | #showtooltip Dispel Magic / /cast [@player] Dispel Magic
+PRIEST | live | Death vs Sheep (Advanced) | #showtooltip Shadow Word: Death / /cancelaura Power Word: Shield / /stopcasting / /cast Shadow Word: Death(Rank 1)
+PRIEST | live | Desperate Prayer | #showtooltip Desperate Prayer / /stopcasting / /cast Desperate Prayer
+PRIEST | live | Shadow to heal (Advanced) | #showtooltip Flash Heal / /cancelform / /cast [@mouseover,help,nodead][help,nodead][@player] Flash Heal
+PRIEST | live | Shadowform | #showtooltip Shadowform / /cast [noform] Shadowform
+PRIEST | live | Insignia | #showtooltip / /use Greater Insignia of the Horde
+PRIEST | live | Bandage self | #showtooltip / /use [@player] Heavy Runecloth Bandage
+PRIEST | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /use 14 / /cast Blood Fury
+PRIEST | live | Shatter Curse | #showtooltip Shatter Curse / /stopcasting / /cast Shatter Curse
+PRIEST | items | Healthstone | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone
+PRIEST | items | Healing potion | #showtooltip / /use Major Healing Draught
+PRIEST | items | Stone + potion (Advanced) | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone / /use Major Healing Draught
+PRIEST | items | Free Action (Advanced) | #showtooltip / /use Free Action Potion
+PRIEST | items | Living Action (Advanced) | #showtooltip / /use Living Action Potion
+PRIEST | items | Invulnerability (Advanced) | #showtooltip / /use Limited Invulnerability Potion
+PRIEST | items | Restorative (Advanced) | #showtooltip / /use Restorative Potion
+PRIEST | items | Swiftness (Advanced) | #showtooltip / /use Swiftness Potion
+PRIEST | items | Grenade (Advanced) | #showtooltip / /use [@cursor] Thorium Grenade
+PRIEST | items | Sapper Charge (Advanced) | #showtooltip / /use Goblin Sapper Charge
+PRIEST | items | Net-o-Matic (Advanced) | #showtooltip / /use Gnomish Net-o-Matic Projector
+PRIEST | items | Top trinket (Advanced) | #showtooltip 13 / /use 13
+PRIEST | items | Bottom trinket (Advanced) | #showtooltip 14 / /use 14
+PRIEST | aim | Nearest player | /targetenemyplayer
+PRIEST | aim | Set focus (Advanced) | /focus [@mouseover,harm,nodead][]
+PRIEST | aim | Clear focus (Advanced) | /clearfocus
+PRIEST | aim | Assist (Advanced) | /assist [@mouseover,help,nodead][]
+PRIEST | aim | Assist focus (Advanced) | /assist focus
+PRIEST | aim | Skull mark (Advanced) | /tm [@mouseover,exists,nodead][] !8
+PRIEST | other | Mount | #showtooltip Black Wolf / /cancelform / /cancelform / /cast [nomounted] Black Wolf / /dismount [mounted]
+PRIEST | other | Drop the flag (Advanced) | /cancelaura Silverwing Flag / /cancelaura Warsong Flag
+DRUID | reach | Feral Charge | #showtooltip Feral Charge / /cast [noform:1/3] Dire Bear Form / /cast Feral Charge
+DRUID | reach | Charge focus (Advanced) | #showtooltip Feral Charge / /cast [noform:1/3] Dire Bear Form / /cast [@focus,harm,nodead][] Feral Charge
+DRUID | reach | Dash | #showtooltip Dash / /cast [noform:3] Cat Form / /cast Dash
+DRUID | reach | Travel | #showtooltip [swimming] Aquatic Form; [indoors] Cat Form; Travel Form / /cast [swimming] Aquatic Form; [indoors] Cat Form; Travel Form
+DRUID | stop | Bash | #showtooltip Bash / /cast [noform:1] Dire Bear Form / /cast Bash
+DRUID | stop | Bash focus (Advanced) | #showtooltip Bash / /cast [noform:1] Dire Bear Form / /cast [@focus,harm,nodead][] Bash
+DRUID | stop | Roots | #showtooltip Entangling Roots / /cast [@mouseover,harm,nodead][] Entangling Roots
+DRUID | stop | Roots focus (Advanced) | #showtooltip Entangling Roots / /cast [@focus,harm,nodead][] Entangling Roots
+DRUID | stop | Hibernate | #showtooltip Hibernate / /cast [@mouseover,harm,nodead][] Hibernate
+DRUID | stop | Hibernate focus (Advanced) | #showtooltip Hibernate / /cast [@focus,harm,nodead][] Hibernate
+DRUID | stop | Faerie Fire | #showtooltip Faerie Fire / /cast [@mouseover,harm,nodead][] Faerie Fire
+DRUID | stop | Moonfire 1 (Advanced) | #showtooltip Moonfire / /cast [@mouseover,harm,nodead][] Moonfire(Rank 1)
+DRUID | hit | Shred | #showtooltip Shred / /startattack [nostealth] / /cast Shred
+DRUID | hit | Claw | #showtooltip Claw / /startattack [nostealth] / /cast Claw
+DRUID | hit | Rake | #showtooltip Rake / /startattack [nostealth] / /cast Rake
+DRUID | hit | Ferocious Bite | #showtooltip Ferocious Bite / /startattack [nostealth] / /cast Ferocious Bite
+DRUID | hit | Rip | #showtooltip Rip / /startattack [nostealth] / /cast Rip
+DRUID | hit | Maul | #showtooltip Maul / /startattack [nostealth] / /cast Maul
+DRUID | hit | Swipe | #showtooltip Swipe / /startattack [nostealth] / /cast Swipe
+DRUID | hit | Lacerate | #showtooltip Lacerate / /startattack [nostealth] / /cast Lacerate
+DRUID | hit | Primal Bite | #showtooltip Primal Bite / /startattack [nostealth] / /cast Primal Bite
+DRUID | hit | Opener (Advanced) | #showtooltip [stealth] Pounce; Shred / /cast [stealth] Pounce; Shred / /startattack [nostealth]
+DRUID | hit | Hurricane | #showtooltip Hurricane / /cast [@cursor] Hurricane
+DRUID | hit | Shifting Power | #showtooltip Shifting Power / /cast [noform:3] Cat Form / /cast Shifting Power
+DRUID | team | Instant Heal (Advanced) | #showtooltip Healing Touch / /stopcasting / /cancelform / /cast Nature's Swiftness / /cast [@mouseover,help,nodead][help,nodead][@player] Healing Touch
+DRUID | team | Rejuvenation | #showtooltip Rejuvenation / /cancelform / /cast [@mouseover,help,nodead][help,nodead][@player] Rejuvenation
+DRUID | team | Regrowth | #showtooltip Regrowth / /cancelform / /cast [@mouseover,help,nodead][help,nodead][@player] Regrowth
+DRUID | team | Swiftmend | #showtooltip Swiftmend / /cancelform / /cast [@mouseover,help,nodead][help,nodead][@player] Swiftmend
+DRUID | team | Innervate | #showtooltip Innervate / /cancelform / /cast [@mouseover,help,nodead][help,nodead][@player] Innervate
+DRUID | team | Abolish Poison | #showtooltip Abolish Poison / /cancelform / /cast [@mouseover,help,nodead][help,nodead][@player] Abolish Poison
+DRUID | team | Remove Curse | #showtooltip Remove Curse / /cancelform / /cast [@mouseover,help,nodead][help,nodead][@player] Remove Curse
+DRUID | team | Rebirth | #showtooltip Rebirth / /cancelform / /cast [@mouseover,help,dead][help,dead] Rebirth
+DRUID | live | Break snares | /cast [form:1] !Dire Bear Form; [form:2] !Aquatic Form; [form:3] !Cat Form; [form:4] !Travel Form
+DRUID | live | Leave form | /cancelform
+DRUID | live | Stay a bear (Advanced) | #showtooltip Dire Bear Form / /cast [noform:1] Dire Bear Form
+DRUID | live | Prowl | #showtooltip Prowl / /cast [noform:3] Cat Form; [nostealth] Prowl
+DRUID | live | Frenzied Regen | #showtooltip Frenzied Regeneration / /cast [noform:1] Dire Bear Form / /cast Frenzied Regeneration
+DRUID | other | Cancel BoP (Advanced) | /cancelaura Blessing of Protection / /startattack
+DRUID | live | Insignia | #showtooltip / /use Greater Insignia of the Horde
+DRUID | live | Bandage self | #showtooltip / /use [@player] Heavy Runecloth Bandage
+DRUID | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /startattack [nostealth] / /use 14 / /cast Blood Fury
+DRUID | live | Shatter Curse | #showtooltip Shatter Curse / /stopcasting / /cast Shatter Curse
+DRUID | items | Healthstone | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone
+DRUID | items | Healing potion | #showtooltip / /use Major Healing Draught
+DRUID | items | Stone + potion (Advanced) | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone / /use Major Healing Draught
+DRUID | items | Free Action (Advanced) | #showtooltip / /use Free Action Potion
+DRUID | items | Living Action (Advanced) | #showtooltip / /use Living Action Potion
+DRUID | items | Invulnerability (Advanced) | #showtooltip / /use Limited Invulnerability Potion
+DRUID | items | Restorative (Advanced) | #showtooltip / /use Restorative Potion
+DRUID | items | Swiftness (Advanced) | #showtooltip / /use Swiftness Potion
+DRUID | items | Grenade (Advanced) | #showtooltip / /use [@cursor] Thorium Grenade
+DRUID | items | Sapper Charge (Advanced) | #showtooltip / /use Goblin Sapper Charge
+DRUID | items | Net-o-Matic (Advanced) | #showtooltip / /use Gnomish Net-o-Matic Projector
+DRUID | items | Top trinket (Advanced) | #showtooltip 13 / /use 13
+DRUID | items | Bottom trinket (Advanced) | #showtooltip 14 / /use 14
+DRUID | aim | Nearest player | /targetenemyplayer
+DRUID | aim | Set focus (Advanced) | /focus [@mouseover,harm,nodead][]
+DRUID | aim | Clear focus (Advanced) | /clearfocus
+DRUID | aim | Assist (Advanced) | /assist [@mouseover,help,nodead][]
+DRUID | aim | Assist focus (Advanced) | /assist focus
+DRUID | aim | Skull mark (Advanced) | /tm [@mouseover,exists,nodead][] !8
+DRUID | other | Mount | #showtooltip Black Wolf / /cancelform / /cancelform / /cast [nomounted] Black Wolf / /dismount [mounted]
+DRUID | other | Drop the flag (Advanced) | /cancelaura Silverwing Flag / /cancelaura Warsong Flag
+DRUID, no /startattack | hit | Opener (Advanced) | #showtooltip [stealth] Pounce; Shred / /cast [stealth] Pounce; Shred
+DRUID, no /startattack | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /use 14 / /cast Blood Fury
+PALADIN | stop | Hammer | #showtooltip Hammer of Justice / /stopcasting / /cast Hammer of Justice
+PALADIN | stop | Hammer focus (Advanced) | #showtooltip Hammer of Justice / /stopcasting / /cast [@focus,harm,nodead][] Hammer of Justice
+PALADIN | stop | Hammer + Judge (Advanced) | #showtooltip Hammer of Justice / /startattack / /stopcasting / /cast Hammer of Justice / /cast Judgement
+PALADIN | stop | Repentance | #showtooltip Repentance / /stopcasting / /cast [@mouseover,harm,nodead][] Repentance
+PALADIN | stop | Repentance focus (Advanced) | #showtooltip Repentance / /stopcasting / /cast [@focus,harm,nodead][] Repentance
+PALADIN | stop | Consecration 1 (Advanced) | #showtooltip Consecration / /cast Consecration(Rank 1)
+PALADIN | hit | Judgement | #showtooltip Judgement / /startattack / /cast Judgement
+PALADIN | hit | Judge focus (Advanced) | #showtooltip Judgement / /cast [@focus,harm,nodead][] Judgement
+PALADIN | hit | Judge + Strike (Advanced) | #showtooltip Holy Strike / /startattack / /cast Judgement / /cast Holy Strike
+PALADIN | hit | Holy Strike | #showtooltip Holy Strike / /startattack / /cast Holy Strike
+PALADIN | hit | Righteous Hammer | #showtooltip Hammer of the Righteous / /startattack / /cast Hammer of the Righteous
+PALADIN | hit | Swift Judgement | #showtooltip Swift Judgement / /startattack / /cast Swift Judgement
+PALADIN | hit | Holy Shock | #showtooltip Holy Shock / /cast [@mouseover,exists,nodead][exists,nodead][@player] Holy Shock
+PALADIN | team | Freedom | #showtooltip Blessing of Freedom / /cast [@mouseover,help,nodead][help,nodead][@player] Blessing of Freedom
+PALADIN | team | Protection | #showtooltip Blessing of Protection / /cast [@mouseover,help,nodead][help,nodead][@player] Blessing of Protection
+PALADIN | team | Sacrifice | #showtooltip Blessing of Sacrifice / /cast [@mouseover,help,nodead][help,nodead] Blessing of Sacrifice
+PALADIN | team | Cleanse | #showtooltip Cleanse / /cast [@mouseover,help,nodead][help,nodead][@player] Cleanse
+PALADIN | team | Flash of Light | #showtooltip Flash of Light / /cast [@mouseover,help,nodead][help,nodead][@player] Flash of Light
+PALADIN | team | Holy Light | #showtooltip Holy Light / /cast [@mouseover,help,nodead][help,nodead][@player] Holy Light
+PALADIN | team | Divine Favor (Advanced) | #showtooltip Holy Light / /cast Divine Favor / /cast [@mouseover,help,nodead][help,nodead][@player] Holy Light
+PALADIN | team | Light's Vigil | #showtooltip Light's Vigil / /cast [@mouseover,help,nodead][help,nodead][@player] Light's Vigil
+PALADIN | team | Lay on Hands | #showtooltip Lay on Hands / /stopcasting / /cast [@mouseover,help,nodead][help,nodead][@player] Lay on Hands
+PALADIN | live | Freedom self (Advanced) | #showtooltip Blessing of Freedom / /cast [@player] Blessing of Freedom
+PALADIN | live | Cleanse self (Advanced) | #showtooltip Cleanse / /cast [@player] Cleanse
+PALADIN | live | Shock self (Advanced) | #showtooltip Holy Shock / /stopcasting / /cast Divine Favor / /cast [@player] Holy Shock
+PALADIN | live | Divine Shield | #showtooltip Divine Shield / /stopcasting / /cast Divine Shield
+PALADIN | live | Drop bubble | /cancelaura Divine Shield / /cancelaura Divine Protection / /cancelaura Blessing of Protection
+PALADIN | live | Bulwark | #showtooltip Templar's Bulwark / /stopcasting / /cast Templar's Bulwark
+PALADIN | other | Shield swap | #showtooltip Premier High Warlord's Shield Wall / /stopcasting / /equipslot [noworn:Shields] 16 Premier High Warlord's Cleaver; 16 Premier High Warlord's Greatsword / /equipslot [noworn:Shields] 17 Premier High Warlord's Shield Wall
+PALADIN | live | Insignia | #showtooltip / /use Greater Insignia of the Horde
+PALADIN | live | Bandage self | #showtooltip / /use [@player] Heavy Runecloth Bandage
+PALADIN | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /startattack / /use 14 / /cast Blood Fury
+PALADIN | live | Shatter Curse | #showtooltip Shatter Curse / /stopcasting / /cast Shatter Curse
+PALADIN | items | Healthstone | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone
+PALADIN | items | Healing potion | #showtooltip / /use Major Healing Draught
+PALADIN | items | Stone + potion (Advanced) | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone / /use Major Healing Draught
+PALADIN | items | Free Action (Advanced) | #showtooltip / /use Free Action Potion
+PALADIN | items | Living Action (Advanced) | #showtooltip / /use Living Action Potion
+PALADIN | items | Invulnerability (Advanced) | #showtooltip / /use Limited Invulnerability Potion
+PALADIN | items | Restorative (Advanced) | #showtooltip / /use Restorative Potion
+PALADIN | items | Swiftness (Advanced) | #showtooltip / /use Swiftness Potion
+PALADIN | items | Grenade (Advanced) | #showtooltip / /use [@cursor] Thorium Grenade
+PALADIN | items | Sapper Charge (Advanced) | #showtooltip / /use Goblin Sapper Charge
+PALADIN | items | Net-o-Matic (Advanced) | #showtooltip / /use Gnomish Net-o-Matic Projector
+PALADIN | items | Top trinket (Advanced) | #showtooltip 13 / /use 13
+PALADIN | items | Bottom trinket (Advanced) | #showtooltip 14 / /use 14
+PALADIN | aim | Nearest player | /targetenemyplayer
+PALADIN | aim | Set focus (Advanced) | /focus [@mouseover,harm,nodead][]
+PALADIN | aim | Clear focus (Advanced) | /clearfocus
+PALADIN | aim | Assist (Advanced) | /assist [@mouseover,help,nodead][]
+PALADIN | aim | Assist focus (Advanced) | /assist focus
+PALADIN | aim | Skull mark (Advanced) | /tm [@mouseover,exists,nodead][] !8
+PALADIN | other | Mount | #showtooltip Black Wolf / /cancelform / /cancelform / /cast [nomounted] Black Wolf / /dismount [mounted]
+PALADIN | other | Drop the flag (Advanced) | /cancelaura Silverwing Flag / /cancelaura Warsong Flag
+PALADIN, no /startattack | stop | Hammer + Judge (Advanced) | #showtooltip Hammer of Justice / /stopcasting / /cast Hammer of Justice / /cast Judgement
+PALADIN, no /startattack | hit | Judge + Strike (Advanced) | #showtooltip Holy Strike / /cast Judgement / /cast Holy Strike
+PALADIN, no /startattack | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /use 14 / /cast Blood Fury
+SHAMAN | reach | Ghost Wolf | #showtooltip Ghost Wolf / /cast [noform] Ghost Wolf
+SHAMAN | stop | Earth Shock | #showtooltip Earth Shock / /startattack / /stopcasting / /cast [@mouseover,harm,nodead][] Earth Shock
+SHAMAN | stop | Shock focus (Advanced) | #showtooltip Earth Shock / /stopcasting / /cast [@focus,harm,nodead][] Earth Shock
+SHAMAN | stop | Shock rank 1 (Advanced) | #showtooltip Earth Shock / /stopcasting / /cast Earth Shock(Rank 1)
+SHAMAN | stop | Frost Shock | #showtooltip Frost Shock / /startattack / /cast [@mouseover,harm,nodead][] Frost Shock
+SHAMAN | stop | Frost focus (Advanced) | #showtooltip Frost Shock / /cast [@focus,harm,nodead][] Frost Shock
+SHAMAN | stop | Purge | #showtooltip Purge / /cast [@mouseover,harm,nodead][] Purge
+SHAMAN | stop | Purge focus (Advanced) | #showtooltip Purge / /cast [@focus,harm,nodead][] Purge
+SHAMAN | stop | Grounding | #showtooltip Grounding Totem / /stopcasting / /cast Grounding Totem
+SHAMAN | stop | Earthbind (Advanced) | #showtooltip Earthbind Totem / /stopcasting / /cast Earthbind Totem
+SHAMAN | hit | Stormstrike | #showtooltip Stormstrike / /startattack / /cast Stormstrike
+SHAMAN | hit | Flame Shock | #showtooltip Flame Shock / /startattack / /cast Flame Shock
+SHAMAN | hit | Mastery + Chain (Advanced) | #showtooltip Chain Lightning / /cast Blood Fury / /use 14 / /cast Lightning Mastery / /cast Chain Lightning
+SHAMAN | hit | Instant Chain (Advanced) | #showtooltip Chain Lightning / /stopcasting / /cast Nature's Swiftness / /cast Chain Lightning
+SHAMAN | hit | Burst (Advanced) | #showtooltip Rage of the Farseer / /startattack / /cast Blood Fury / /use 14 / /cast Rage of the Farseer
+SHAMAN | team | Instant Heal (Advanced) | #showtooltip Healing Wave / /stopcasting / /cast Nature's Swiftness / /cast [@mouseover,help,nodead][help,nodead][@player] Healing Wave
+SHAMAN | team | Quick Heal | #showtooltip Lesser Healing Wave / /cast [@mouseover,help,nodead][help,nodead][@player] Lesser Healing Wave
+SHAMAN | team | Chain Heal | #showtooltip Chain Heal / /cast [@mouseover,help,nodead][help,nodead][@player] Chain Heal
+SHAMAN | team | Riptide | #showtooltip Riptide / /cast [@mouseover,help,nodead][help,nodead][@player] Riptide
+SHAMAN | team | Cure Poison | #showtooltip Cure Poison / /cast [@mouseover,help,nodead][help,nodead][@player] Cure Poison
+SHAMAN | team | Cure Disease | #showtooltip Cure Disease / /cast [@mouseover,help,nodead][help,nodead][@player] Cure Disease
+SHAMAN | live | Tremor | #showtooltip Tremor Totem / /stopcasting / /cast Tremor Totem
+SHAMAN | live | Poison Totem (Advanced) | #showtooltip Poison Cleansing Totem / /stopcasting / /cast Poison Cleansing Totem
+SHAMAN | other | Shield swap | #showtooltip Premier High Warlord's Shield Wall / /stopcasting / /equipslot [noworn:Shields] 16 Premier High Warlord's Cleaver; 16 Premier High Warlord's Greatsword / /equipslot [noworn:Shields] 17 Premier High Warlord's Shield Wall
+SHAMAN | other | Cancel BoP (Advanced) | /cancelaura Blessing of Protection / /startattack
+SHAMAN | live | Insignia | #showtooltip / /use Greater Insignia of the Horde
+SHAMAN | live | Bandage self | #showtooltip / /use [@player] Heavy Runecloth Bandage
+SHAMAN | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /startattack / /use 14 / /cast Blood Fury
+SHAMAN | live | Shatter Curse | #showtooltip Shatter Curse / /stopcasting / /cast Shatter Curse
+SHAMAN | items | Healthstone | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone
+SHAMAN | items | Healing potion | #showtooltip / /use Major Healing Draught
+SHAMAN | items | Stone + potion (Advanced) | #showtooltip / /use Major Healthstone / /use Greater Healthstone / /use Healthstone / /use Lesser Healthstone / /use Minor Healthstone / /use Major Healing Draught
+SHAMAN | items | Free Action (Advanced) | #showtooltip / /use Free Action Potion
+SHAMAN | items | Living Action (Advanced) | #showtooltip / /use Living Action Potion
+SHAMAN | items | Invulnerability (Advanced) | #showtooltip / /use Limited Invulnerability Potion
+SHAMAN | items | Restorative (Advanced) | #showtooltip / /use Restorative Potion
+SHAMAN | items | Swiftness (Advanced) | #showtooltip / /use Swiftness Potion
+SHAMAN | items | Grenade (Advanced) | #showtooltip / /use [@cursor] Thorium Grenade
+SHAMAN | items | Sapper Charge (Advanced) | #showtooltip / /use Goblin Sapper Charge
+SHAMAN | items | Net-o-Matic (Advanced) | #showtooltip / /use Gnomish Net-o-Matic Projector
+SHAMAN | items | Top trinket (Advanced) | #showtooltip 13 / /use 13
+SHAMAN | items | Bottom trinket (Advanced) | #showtooltip 14 / /use 14
+SHAMAN | aim | Nearest player | /targetenemyplayer
+SHAMAN | aim | Set focus (Advanced) | /focus [@mouseover,harm,nodead][]
+SHAMAN | aim | Clear focus (Advanced) | /clearfocus
+SHAMAN | aim | Assist (Advanced) | /assist [@mouseover,help,nodead][]
+SHAMAN | aim | Assist focus (Advanced) | /assist focus
+SHAMAN | aim | Skull mark (Advanced) | /tm [@mouseover,exists,nodead][] !8
+SHAMAN | other | Mount | #showtooltip Black Wolf / /cancelform / /cancelform / /cast [nomounted] Black Wolf / /dismount [mounted]
+SHAMAN | other | Drop the flag (Advanced) | /cancelaura Silverwing Flag / /cancelaura Warsong Flag
+SHAMAN, no /startattack | stop | Earth Shock | #showtooltip Earth Shock / /stopcasting / /cast [@mouseover,harm,nodead][] Earth Shock
+SHAMAN, no /startattack | stop | Frost Shock | #showtooltip Frost Shock / /cast [@mouseover,harm,nodead][] Frost Shock
+SHAMAN, no /startattack | hit | Burst (Advanced) | #showtooltip Rage of the Farseer / /cast Blood Fury / /use 14 / /cast Rage of the Farseer
+SHAMAN, no /startattack | hit | Racial + trinket (Advanced) | #showtooltip Blood Fury / /use 14 / /cast Blood Fury

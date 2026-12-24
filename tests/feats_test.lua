@@ -1,0 +1,601 @@
+-- KinetixPVPForever's challenges: what counts for each of them, when a step is reached and who is told of that (Feats.lua,
+-- News.lua, FightCards.lua), how far everyone else is, and when that is told and asked for; and the page that has all of it
+-- (Challenges.lua). One made-up game, or several, each a player with the addon (company.lua). Every name in it is made up.
+-- usage (from the project's folder): lua tests/feats_test.lua KinetixPVPForever [stop|write|-] [random plays: 12]
+--   [other ones: 1, 2, ...]
+local C = dofile("tests/company.lua")("pvp feats")
+local World, Places, Read, Plain, check, same = C.World, C.Places, C.Read, C.Plain, C.check, C.same
+local Pass, Come, Tip, Fine, Guild, Played = C.Pass, C.Come, C.Tip, C.Fine, C.Guild, C.Played
+local shape = dofile("tests/shape.lua")()
+
+local DAY, HOUR = 86400, 3600
+local WARSONG, ARATHI, ALTERAC, DARKSPEAR = 489, 529, 30, 2997
+
+------------------------------------------------------------------ what the tests do and look at
+
+local function Open(w)
+    w.ns.Page("challenges")
+    Come(w)
+end
+local function List(w) return Plain(Read.Challenges(w)) end
+local function Stage(w)
+    Come(w)
+    return Plain(Read.Challenge(w))
+end
+-- The line of one challenge in the list, by what it is called there.
+local function Line(w, name)
+    for line in List(w):gmatch("[^\n]+") do
+        if line:sub(1, #name + 2) == name .. ", " then return line:sub(#name + 3) end
+    end
+    return "no such line"
+end
+-- How far he is with it, by its key.
+local function Figure(w, key)
+    for _, its in ipairs(w.ns.Feats.All()) do
+        if its.feat.key == key then return its.figure end
+    end
+end
+-- One of them put on the stage, as a click elsewhere does; its row.
+local function Pick(w, key)
+    w.ns.Challenges.Find(key)
+    w.ns.Redraw()
+    Come(w)
+    for _, row in ipairs(w.ns.Challenges.Parts().rows) do
+        if row:IsVisible() and row.its.feat.key == key then return row end
+    end
+end
+local function Stands(w, what)
+    Come(w)
+    local at = Places(w)
+    same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place or cut: " .. what)
+end
+-- The game hands its statistics out as words.
+local function Stats(list)
+    for id, figure in pairs(list) do list[id] = tostring(figure) end
+    return list
+end
+local function Alone(game)
+    game = game or {}
+    Stats(game.stats or {})
+    game.level, game.total, game.class = game.level or 60, game.total or 11210, game.class or "WARRIOR"
+    local w = World(C.addonDir, { game = game }).load().ready()
+    w.pass(5)
+    return w
+end
+-- A day's entry out in the world: so many kills there.
+local function Out(w, key, kills, ago)
+    w.ns.char.log[#w.ns.char.log + 1] = { key = key, at = math.floor(w.server) - (ago or HOUR), day = 20000, kills = kills }
+end
+local function Dueled(w, result, class, ago)
+    w.ns.char.duels[#w.ns.char.duels + 1] = { at = math.floor(w.server) - (ago or HOUR), day = 20000, result = result,
+        key = "zone:1446", class = class }
+end
+-- What the made-up game's statistics have from now on, by their numbers, and he is told.
+local function Counts(w, list)
+    for id, figure in pairs(list) do w.game.stats[id] = tostring(figure) end
+    w.fire("CRITERIA_UPDATE")
+end
+-- What goes out from there on that is about a challenge: "GUILD T, WHISPER Zulgar T, GUILD E1;c;12;3".
+local function Told(w, from)
+    local list = {}
+    for i = from, #w.sent do
+        local its = w.sent[i]
+        local kind = its.text:sub(1, 1)
+        if kind == "T" or kind == "E" then
+            list[#list + 1] = its.how .. (its.to and " " .. Plain(tostring(its.to)) or "") .. " " .. (kind == "E" and its.text
+                or its.text:sub(1, 4))
+        end
+    end
+    return table.concat(list, ", ")
+end
+local function Card(w) return Plain(Read.Alert(w)) end
+
+------------------------------------------------------------------ the page of one who begins
+
+do
+    local w = Alone()
+    Open(w)
+    same(List(w), "[All], Battlegrounds, World PVP, Duels, Together, Season\n== Battlegrounds\nWin streak, 0 of 5: 0 of "
+        .. "5*\nBattlegrounds won, 0 of 25: 0 of 5\nWarsong Gulch, 0 of 10: 0 of 5\nArathi Basin, 0 of 10: 0 of 5\nAlterac "
+        .. "Valley, 0 of 10: 0 of 5\nDarkspear Islands, 0 of 10: 0 of 5\nFlags captured, 0 of 5: 0 of 5\nBases and towers "
+        .. "taken, 0 of 25: 0 of 5\nDefended, 0 of 25: 0 of 5\nKilling blows, 0 of 100: 0 of 5\nHonorable kills, 812 of "
+        .. "1,000: 0 of 5\nKilling blows in one game, 0 of 10: 0 of 5\nWins without dying, 0 of 1: 0 of 5\n== World PVP\n"
+        .. "World kills, 0 of 50: 0 of 5\nZones with a kill, 0 of 3: 0 of 5\nGurubashi Arena kills, 0 of 10: 0 of 5\nArena "
+        .. "chests, 0 of 1: 0 of 5\nCalls answered, 0 of 1: 0 of 5\n== Duels\nDuels won, 0 of 10: 0 of 5\nDuel streak, 0 "
+        .. "of 3: 0 of 5\nClasses beaten, 0 of 3: 0 of 4\n== Together\nGuild win streak, 0 of 5: 0 of 5\nPlayers won with, "
+        .. "0 of 5: 0 of 5\nGuild wins, 0 of 5: 0 of 5\n== Season\nField of Honor, 0 of 1: 0 of 4\nRank, 8 of 10: 2 of 5\n"
+        .. "Exalted, 0 of 1: 0 of 4", "everything there is, by kind; nobody else to look at")
+    same(Stage(w), "Win streak 0 | Battlegrounds won in a row. | 5 to go 5 |   10 |   15 |   25 |   50", "the first of them on the stage")
+    Stands(w, "one who begins")
+    shape.Add("one who begins", w)
+    same(Tip(w, w.ns.Challenges.Parts().rows[1]), "Win streak | Battlegrounds won in a row. | Next step: 5 | To go: 5 | "
+        .. "Counted since December 17.", "under the pointer: the log alone counts it, so since when")
+    same(Tip(w, Pick(w, "kills")), "Honorable kills | Every one you ever had. | Next step: 1,000 | To go: 188 | Odoba: "
+        .. "812", "the game counts that itself")
+    same(Tip(w, Pick(w, "bg:30")):match("^[^|]+| [^|]+"), "Alterac Valley | Games won in Alterac Valley. ", "one of a battleground")
+    -- Every one of them picked; its row in view, and he stands where it is.
+    local PLACE = { world = "world", duel = "world", season = "quest" }
+    for _, its in ipairs(w.ns.Feats.All()) do
+        local feat = its.feat
+        local row = Pick(w, feat.key)
+        check(row ~= nil and row.lit == true, feat.key .. ": in view and lit")
+        same(tostring(w.ns.Challenges.Stage().place), tostring(feat.key:match("^bg:%d+$") or PLACE[feat.kind]), feat.key .. ": where he stands")
+        Stands(w, feat.key)
+    end
+    -- One kind of them by the words at the top; the first of it on the stage, the list from its top.
+    local KINDS = { "bg", "world", "duel", "with", "season" }
+    for i, kind in ipairs(KINDS) do
+        w.click(w.ns.Challenges.Parts().switch.choices[i + 1])
+        Come(w)
+        local list = w.ns.Challenges.Parts().list
+        local wrong = list[1] ~= w.ns.Challenges.Parts().shown and "another on the stage" or ""
+        for _, its in ipairs(list) do
+            if its.title or its.feat.kind ~= kind then wrong = wrong .. " one of another kind" end
+        end
+        same(#list .. wrong, ({ 13, 5, 3, 3, 3 })[i] .. "", "of the kind " .. kind .. " alone, with no heading over them")
+        Stands(w, "the kind " .. kind)
+    end
+    same(Tip(w, w.ns.Challenges.Parts().switch.choices[5]), "Together | With your guild, communities and friends", "what a kind is")
+    w.click(w.ns.Challenges.Parts().rows[2])
+    Come(w)
+    same(w.ns.Challenges.Parts().shown.feat.key, "rank", "a click puts it on the stage")
+    -- The window closed and opened: all of them again, from the top.
+    w.ns.Toggle()
+    w.ns.Toggle()
+    Open(w)
+    same(List(w):match("^[^\n]+") .. " " .. w.ns.Challenges.Parts().shown.feat.key .. " " .. w.ns.Challenges.Parts().pane.offset,
+        "[All], Battlegrounds, World PVP, Duels, Together, Season run 0", "opened again")
+    same(#w.errors + #w.blocked, 0, "nothing red, nothing forbidden")
+end
+
+------------------------------------------------------------------ what counts
+
+do
+    -- By the game's own counts, where it keeps one.
+    local w = Alone({ stats = { [840] = "1,312", [105] = 40, [52] = 90, [51] = 400, [55] = 700, [49] = 9, [53] = 30, [64176] = 25, [64179] = 26,
+        [395] = 20, [64352] = 6, [64348] = 400, [64350] = 70, [394] = 31, [586] = 11, [64349] = 40, [64351] = 9, [393] = 2, [1487] = "2,600",
+        [588] = "4,813", [381] = 260, [319] = 57, [320] = 40 } })
+    Open(w)
+    local function Of(list)
+        local words = {}
+        for i, key in ipairs(list) do words[i] = key .. " " .. Figure(w, key) end
+        return table.concat(words, ", ")
+    end
+    same(Of({ "won", "bg:489", "bg:529", "bg:30", "bg:2997", "flags", "bases", "held", "blows", "kills", "world", "duels" }),
+        "won 1312, bg:489 40, bg:529 400, bg:30 9, bg:2997 25, flags 26, bases 501, held 62, blows 2600, kills 4813, world 260, duels 57",
+        "what the game counts; flags and bases of several battlegrounds together")
+    same(Line(w, "Battlegrounds won"), "1,312: 5 of 5 done", "every step reached: all there is")
+    same(Tip(w, Pick(w, "won")), "Battlegrounds won | All of them together. | Every step reached | Odoba: 1,312", "said so")
+    same(Line(w, "Bases and towers taken"), "501 of 1,000: 4 of 5", "how far to the next one")
+    same(Stage(w), "Battlegrounds won 1,312 | All of them together. | Reached 25* | Reached 100* | Reached 250* | Reached 500* | Reached 1,000*",
+        "reached before anybody looked: no day")
+    Stands(w, "every step reached")
+    local cells = w.ns.Challenges.Parts().steps.cells
+    same(Tip(w, cells[3]), "250 battlegrounds won | Reached before the log began", "a step under the pointer")
+    -- The log has more than the game tells of: that counts.
+    for _ = 1, 45 do Played(w, 30 * HOUR, WARSONG, "won", "", nil) end
+    Out(w, "zone:1446", 300)
+    w.ns.Changed()
+    w.pass(2)
+    same(Of({ "bg:489", "world", "won" }), "bg:489 45, world 300, won 1312", "whichever is more")
+
+    -- What the log alone knows. Games won in a row and with the guild; no loss, no draw, no leaving between them.
+    w = Alone()
+    local function Game(ago, field, result, more)
+        Played(w, ago, field, result, more and more.names or "")
+        local entry = w.ns.char.log[#w.ns.char.log]
+        for key, value in pairs(more or {}) do if key ~= "names" then entry[key] = value end end
+    end
+    Game(90 * HOUR, WARSONG, "won", { blows = 12, deaths = 0 })
+    Game(80 * HOUR, WARSONG, "won", { blows = 3, deaths = 2 })
+    Game(70 * HOUR, ARATHI, "won", { deaths = 0, names = "Velka Skarn", guild = true })
+    Game(60 * HOUR, ARATHI, "lost", { blows = 17, deaths = 0 })
+    Game(50 * HOUR, ALTERAC, "won", { names = "Velka Drozz", guild = true })
+    Game(40 * HOUR, DARKSPEAR, "left", { names = "Hexla" })
+    Game(30 * HOUR, DARKSPEAR, "won", { names = "Hexla", deaths = 1 })
+    Game(20 * HOUR, DARKSPEAR, "lost", { names = "Moktar" })
+    -- Kills outside: three zones, the same one on two days, a dungeon and the arena, which are no zones.
+    Out(w, "zone:1446", 4, 95 * HOUR)
+    Out(w, "zone:1446", 2, 45 * HOUR)
+    Out(w, "zone:1452", 1)
+    Out(w, "zone:1434", 9)
+    Out(w, "zone:1424", nil)
+    Out(w, "arena", 7)
+    Out(w, "inst:230", 1)
+    for _, its in ipairs({ { "won", "MAGE" }, { "won", "MAGE" }, { "won", "ROGUE" }, { "lost", "PRIEST" }, { "won" }, { "won", "PRIEST" } }) do
+        Dueled(w, its[1], its[2])
+    end
+    w.ns.char.wild.helped, w.ns.char.wild.chests = 6, 2
+    w.ns.Changed()
+    w.pass(2)
+    Open(w)
+    same(Of({ "run", "ours", "won", "bg:489", "bg:529", "bg:30", "bg:2997", "best", "alive", "world", "zones", "arena", "chests", "helped", "duels",
+        "streak", "classes", "mates", "guild" }), "run 3, ours 2, won 5, bg:489 2, bg:529 1, bg:30 1, bg:2997 1, best 17, alive 2, world 24, "
+        .. "zones 3, arena 7, chests 2, helped 6, duels 5, streak 3, classes 3, mates 4, guild 2", "all of it by the log")
+    -- Of a streak how long it is right now, where that is less.
+    Pick(w, "run")
+    same(Stage(w), "Win streak 3, 0 right now | Battlegrounds won in a row. | 2 to go 5 |   10 |   15 |   25 |   50", "none right now")
+    Pick(w, "ours")
+    same(Stage(w):match("^[^|]+"), "Guild win streak 2 ", "it goes on: nothing more to say")
+    Pick(w, "streak")
+    same(Stage(w):match("^[^|]+"), "Duel streak 3, 2 right now ", "less right now")
+    Stands(w, "a streak right now")
+
+    -- The season's: weeks done, the highest rank, those he is Exalted with.
+    local REP = { [889] = { 42100, 8, 42000, 42999 }, [510] = { 22000, 7, 21000, 42000 }, [729] = { 42500, 8, 42000, 42999 },
+        [2798] = { 100, 4, 0, 3000 } }
+    w = Alone({ total = 21800, reputation = REP, finished = { [96912] = true, [96913] = true, [96914] = true } })
+    same(Of({ "weeks", "rank", "exalted" }), "weeks 3, rank 13, exalted 2", "weeks, rank, Exalted")
+    Open(w)
+    same(Line(w, "Rank") .. " / " .. Line(w, "Field of Honor") .. " / " .. Line(w, "Exalted"),
+        "13 of 14: 4 of 5 / 3 of 4: 1 of 4 / 2 of 3: 2 of 4", "in the list")
+    Pick(w, "rank")
+    cells = w.ns.Challenges.Parts().steps.cells
+    same(Tip(w, cells[5]), "14 High Warlord | To go: 1", "a rank by its name")
+    -- A lower rank in the next season takes nothing away.
+    w.ns.char.told.ranks["1"] = 14
+    w.ns.Changed()
+    w.pass(2)
+    same(Figure(w, "rank"), 14, "the highest of any season")
+    same(#w.errors + #w.blocked, 0, "nothing red, nothing forbidden")
+end
+
+------------------------------------------------------------------ steps reached
+
+do
+    local net, odoba, grim, zul, mortis = Guild()
+    same(Card(odoba) .. Card(grim), "nonenone", "what there was before is no news")
+    same(odoba.ns.char.feats.rank.step .. " " .. tostring(odoba.ns.char.feats.rank[1]) .. " " .. odoba.ns.char.feats.kills.step, "2 nil 0",
+        "how many steps he had, not when")
+    local function Reach(list, seconds)
+        local from, said = #odoba.sent + 1, #odoba.told
+        Counts(odoba, list)
+        Pass(net, seconds or 4)
+        local lines = {}
+        for i = said + 1, #odoba.told do lines[#lines + 1] = odoba.told[i][1] end
+        return Told(odoba, from) .. (lines[1] and " / " .. table.concat(lines, " / ") or "")
+    end
+    -- The first two steps: a card for himself, his new figures for the others; nobody else is told by a card.
+    same(Reach({ [588] = 1004 }), "GUILD T1;0", "the first step: the figures alone")
+    same(Card(odoba), "1,000 honorable kills | Challenge | Step 1 of 5", "his own card")
+    same(Card(grim), "none", "none for the others")
+    same(odoba.ns.char.feats.kills.step .. " " .. tostring(math.abs(odoba.ns.char.feats.kills[1] - odoba.server) < 10), "1 true", "and when")
+    -- A click on the card: the page, with that challenge.
+    odoba.click(odoba.ns.Call.Parts().frame)
+    Come(odoba)
+    same(Read.Tabs(odoba) .. " " .. odoba.ns.Challenges.Parts().shown.feat.key, "Challenges kills", "a click on it opens that challenge")
+    same(Stage(odoba):match("| ([^|]+) | 3,996"), "Dec 17 1,000*", "with the day it was reached")
+    -- From the third on the others hear of it; two at once are one card, the last of them.
+    Pass(net, 70)
+    same(Reach({ [588] = 10001 }), "GUILD E1;c;12;3, GUILD T1;0", "the third: told")
+    same(Card(odoba), "10,000 honorable kills | Challenge | Step 3 of 5", "his own card")
+    check(Card(grim):find("^Odoba | ") ~= nil and Card(grim):find("10,000 honorable kills", 1, true) ~= nil, "a card for the others: " .. Card(grim))
+    Pass(net, 70)
+    -- The last one: a line in the guild's chat too, once.
+    same(Reach({ [588] = 50000 }), "GUILD E1;c;12;5, GUILD T1;0 / Challenge done: 50,000 honorable kills!", "the last: in the guild's chat too")
+    Pass(net, 70)
+    same(Reach({ [588] = 50300 }), "", "nothing any more; what he has goes out in a while")
+    Pass(net, 310)
+    same(grim.ns.char.people["Odoba Madeup"].feats.kills, 50300, "and is known then")
+    -- What the others hear in other words already is told by none of it: a rank, a reputation, games won in a row.
+    local from = #odoba.sent + 1
+    for i = 1, 5 do Played(odoba, i * 60, WARSONG, "won", "") end
+    odoba.ns.Changed()
+    Pass(net, 6)
+    same(Told(odoba, from):gsub("E1;s[^,]*", "a run"), "GUILD T1;0", "five won in a row: no step by its own word")
+    -- Where he posts nothing in the guild's chat, or shares nothing.
+    Pass(net, 70)
+    odoba.ns.db.post = false
+    same(Reach({ [1487] = 5000 }), "GUILD E1;c;11;5, GUILD T1;0", "no line where he wants none")
+    odoba.ns.db.post = nil
+    Pass(net, 70)
+    odoba.ns.Share.Switch(false)
+    Pass(net, 5)
+    same(Reach({ [319] = 250 }), " / Challenge done: 250 duels won!", "who shares nothing tells it by his own line alone")
+    same(Card(odoba), "250 duels won | Challenge | Step 5 of 5", "and has his card")
+    -- Another one's: a card only where he wants those.
+    Pass(net, 70)
+    grim.ns.db.news = false
+    local before = Card(grim)
+    zul.ns.News.Out("c;14;3")
+    Pass(net, 3)
+    same(before .. " " .. Card(grim), "none none", "no cards of others where he wants none")
+    check(Card(mortis):find("Zulgar", 1, true) ~= nil, "another has it: " .. Card(mortis))
+    for _, words in ipairs({ "c;99;1", "c;12;9", "c;12", "c;12;3;4", "c;0;1" }) do
+        Pass(net, 70)
+        zul.ns.News.Out(words)
+        Pass(net, 3)
+        same(Card(mortis), "none", "what can not be is no news: " .. words)
+    end
+    Fine(net, "steps reached")
+end
+
+-- Reached while he was away, as the game counts on whatever addon runs: told after the next login. Before the game's own
+-- counts are there nothing is looked at, or all of them would be news.
+do
+    local w = Alone({ stats = { [588] = 900 } })
+    w = w.again({ stats = { [588] = "1,200", [1197] = "none yet" } }, 3600).ready()
+    w.pass(30)
+    same(tostring(w.ns.Game.Counted()) .. " " .. w.ns.char.feats.kills.step .. " " .. Card(w), "false 0 none", "the counts are not there yet")
+    Counts(w, { [1197] = "4,812" })
+    w.pass(3)
+    same(w.ns.char.feats.kills.step .. " " .. Card(w), "1 1,000 honorable kills | Challenge | Step 1 of 5", "now they are")
+    same(#w.errors + #w.blocked, 0, "nothing red, nothing forbidden")
+end
+
+------------------------------------------------------------------ how far the others are
+
+do
+    local STATS = { Odoba = Stats({ [588] = 4000, [319] = 12, [381] = 90 }), Grimtusk = Stats({ [588] = 9000 }),
+        Zulgar = Stats({ [319] = 70, [840] = 260 }) }
+    local net = C.Network()
+    local odoba = net.add("Odoba", { total = 11210, level = 60, class = "WARRIOR", raceID = 2, stats = STATS.Odoba })
+    local grim = net.add("Grimtusk", { total = 12500, level = 60, class = "ROGUE", raceID = 2, stats = STATS.Grimtusk })
+    local zul = net.add("Zulgar", { total = 1500, level = 60, class = "SHAMAN", raceID = 8, stats = STATS.Zulgar })
+    local dir = dofile("tests/older.lua")("1.1.0")
+    local old = dir and net.add("Mortis", { total = 6000, level = 60, kills = 33, class = "MAGE", raceID = 5 }, nil, dir)
+    for _, w in ipairs({ odoba, grim, old }) do net.login(w) end
+    Pass(net, 60)
+    -- Each knows of the other just what that one has himself.
+    local function Knows(w, other)
+        local feats, wrong = (w.ns.char.people[other.full] or {}).feats, {}
+        if not feats then return "nothing" end
+        for _, its in ipairs(other.ns.Feats.All()) do
+            if (feats[its.feat.key] or 0) ~= its.figure then wrong[#wrong + 1] = its.feat.key end
+        end
+        return wrong[1] and table.concat(wrong, ", ") or "all"
+    end
+    same(Knows(odoba, grim) .. " " .. Knows(grim, odoba), "all all", "each has the other's figures")
+    if old then
+        same(tostring(odoba.ns.char.people["Mortis Madeup"].feats) .. " " .. #old.errors, "nil 0",
+            "one of an older version tells none, and takes none amiss")
+        same(Told(odoba, 1):find("Mortis", 1, true), nil, "and is told none: " .. Told(odoba, 1))
+    end
+    -- One comes later: he says it to all himself, and has it from each once.
+    local from = #odoba.sent + 1
+    net.login(zul)
+    Pass(net, 60)
+    same(Knows(zul, odoba) .. " " .. Knows(odoba, zul) .. " " .. Told(odoba, from), "all all WHISPER Zulgar T1;0", "one who comes later is told once")
+    same(Told(zul, 1), "GUILD T1;0", "and tells all of them at once")
+    -- He comes back with nothing changed: he is told nothing twice.
+    from = #odoba.sent + 1
+    zul.ns.Share.Hello(true)
+    Pass(net, 60)
+    same(Told(odoba, from), "", "the same is not told twice")
+    -- What changes goes out once in five minutes at most, whatever comes.
+    from = #odoba.sent + 1
+    for i = 1, 8 do
+        Counts(odoba, { [588] = 4000 + i })
+        Pass(net, 20)
+    end
+    Pass(net, 310)
+    same(Told(odoba, from), "GUILD T1;0, GUILD T1;0", "kill after kill over eight minutes: told twice")
+    check(odoba.sent[#odoba.sent].at - odoba.sent[#odoba.sent - 1].at >= 300, "five minutes from one to the next")
+    same(Knows(grim, odoba), "all", "all of it")
+    -- One of whom nothing came is asked, once; he answers.
+    grim.ns.char.people["Odoba Madeup"].feats = nil
+    grim.ns.Feats.Parts().telling.Parts().asked["Odoba Madeup"] = nil
+    from = #grim.sent + 1
+    odoba.ns.Share.Hello(false)
+    Pass(net, 15)
+    same(Told(grim, from), "", "not at once")
+    Pass(net, 15)
+    same(Told(grim, from) .. " " .. Knows(grim, odoba), "WHISPER Odoba T1;1 all", "asked, and answered")
+    local answers = #odoba.sent + 1
+    for _ = 1, 5 do
+        grim.ns.Share.Send("WHISPER", "Odoba Madeup", grim.ns.Feats.Parts().Words(true))
+        Pass(net, 3)
+    end
+    Pass(net, 20)
+    same(Told(odoba, answers), "", "who asks again and again is answered once a minute at most")
+
+    -- What can not be is taken as not told; what there is besides is read all the same.
+    local its = odoba.ns.char.people["Grimtusk Madeup"]
+    local function Reads(text)
+        odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", text, "GUILD", "Grimtusk Madeup")
+        return ("%s %s %s %s"):format(its.at and its.at.week .. ":" .. its.at.have .. "/" .. its.at.need or "none", tostring(its.feats.run),
+            tostring(its.feats.ours), tostring(its.feats.won))
+    end
+    for text, want in pairs({ ["T1;0;8;12;25;3;4;5"] = "8:12/25 3 4 5", ["T1;0;11;1;25;3"] = "none 3 nil nil", ["T1;0;0;1;25;3"] = "none 3 nil nil",
+        ["T1;0;3;;25"] = "3:0/25 nil nil nil", ["T1;0;3;2"] = "none nil nil nil", ["T1;0;;;;-3;4.5;x"] = "none nil nil nil",
+        ["T1;0;;;;99999999;7"] = "none nil 7 nil", ["T1;0"] = "none nil nil nil",
+        ["T1;0;1;2;3" .. (";4"):rep(80)] = "1:2/3 4 4 4" }) do
+        same(Reads(text), want, "read: " .. text:sub(1, 40))
+    end
+    Reads("T1;0;8;12;25;3;4;5")
+    for _, text in ipairs({ "T2;0;1;1;1;9", "T1;2;1;1;1;9", "T1", "T", "T10;1;1;1;9" }) do
+        same(Reads(text), "8:12/25 3 4 5", "not of this form: " .. text)
+    end
+    odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "T1;0;1;1;1;9", "GUILD", "Nobody Madeup")
+    same(odoba.ns.char.people["Nobody Madeup"], nil, "of whom there is no card there are no figures")
+    Fine(net, "how far the others are")
+
+    -- Who is at the same week, and online; who can be grouped up with first.
+    local list = odoba.ns.Feats.AtWeek(8)
+    same(#list .. " " .. Plain(list[1].name) .. " " .. list[1].have .. "/" .. list[1].need .. " " .. #odoba.ns.Feats.AtWeek(7), "1 Grimtusk 12/25 0",
+        "one at that week, none at another")
+    net.logout(grim)
+    Pass(net, 5)
+    same(#odoba.ns.Feats.AtWeek(8), 0, "gone: not there any more")
+end
+
+------------------------------------------------------------------ everyone on the page
+
+do
+    local net, odoba, grim, zul, mortis = Guild(function(_, w) w.game.stats[588] = "4,000" end)
+    local NAMES = { "Kazgar Madeup", "Kazgar Ironjaw", "Velka Shadowmoonvalley", "Borgul Madeup", "Ashka Madeup", "Hexla Madeup" }
+    for i, name in ipairs(NAMES) do
+        odoba.game.members[#odoba.game.members + 1] = { name = name, class = "MAGE", online = true, level = 60, guid = "Player-7-F" .. i }
+    end
+    odoba.fire("GUILD_ROSTER_UPDATE")
+    Pass(net, 2)
+    Open(odoba)
+    same(Line(odoba, "Honorable kills"), "4,000 of 5,000: 1 of 5 | Odoba 4,000", "he has the most of them")
+    same(Line(odoba, "Win streak"), "0 of 5: 0 of 5*", "nobody has any: nobody is named")
+    Pick(odoba, "kills")
+    same(Stage(odoba):match("How.*"), "How everyone is doing: 1. Odoba 4,000, 2. Grimtusk 812, 3. Mortis 812, 4. Zulgar 812",
+        "the most first, then by name")
+    for i, name in ipairs(NAMES) do
+        odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", ("C1;2;MAGE;8;11000;%d;;1.2.0;0;2"):format(3000 + 500 * i), "GUILD", name)
+    end
+    odoba.pass(2)
+    Come(odoba)
+    same(Line(odoba, "Honorable kills"), "4,000 of 5,000: 1 of 5 | Hexla 6,000*", "another has more")
+    same(Read.Challenge(odoba):match("How.*"), "How everyone is doing: 1. Hexla Madeup 6,000, 2. Ashka Madeup 5,500, 3. Borgul Madeup 5,000, "
+        .. "4. Velka Shadowmoonvalley 4,500, 5. Odoba Madeup 4,000, 6. Kazgar Ironjaw 4,000, 4 more",
+        "six of ten, he before another with as many; how many more there are")
+    Stands(odoba, "ten of them")
+    shape.Add("everyone with one of them", odoba)
+    local tip = Tip(odoba, Pick(odoba, "kills"))
+    same(tip, "Honorable kills | Every one you ever had. | Next step: 5,000 | To go: 1,000 | Hexla: 6,000 | Ashka: 5,500 | Borgul: 5,000 | "
+        .. "Velka Shadowmoonvalley: 4,500 | Odoba: 4,000", "the first five under the pointer")
+    same(Tip(odoba, odoba.ns.Challenges.Parts().people[4]), "Velka Shadowmoonvalley | Honorable kills: 4,500", "one by his whole name")
+    -- One who asks to be forgotten is in it no longer.
+    odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "F1", "GUILD", "Hexla Madeup")
+    odoba.pass(2)
+    Come(odoba)
+    same(Line(odoba, "Honorable kills"), "4,000 of 5,000: 1 of 5 | Ashka 5,500*", "who asked to be forgotten is gone")
+    -- In the minimal view nobody stands there, and all of it begins under the menu.
+    odoba.ns.db.minimal = true
+    odoba.ns.Redraw()
+    same(Stage(odoba):match("^[^|]+"), "Honorable kills 4,000 ", "the same words in the minimal view")
+    Stands(odoba, "the minimal view")
+    shape.Add("in the minimal view", odoba)
+    for _, its in ipairs(odoba.ns.Feats.All()) do
+        Pick(odoba, its.feat.key)
+        Stands(odoba, "the minimal view: " .. its.feat.key)
+    end
+    odoba.ns.db.minimal = nil
+    Fine(net, "everyone on the page")
+    same(#grim.errors + #zul.errors + #mortis.errors, 0, "nor with the others")
+end
+
+------------------------------------------------------------------ random play
+
+-- Four play on with and without each other, kill and duel out in the world; what the page says of each of them is what comes
+-- of what they did, reckoned here by itself.
+do
+    math.randomseed(20261224 + (tonumber(arg[4]) or 0))
+    local FIELDS = { WARSONG, ARATHI, ALTERAC, DARKSPEAR }
+    local WON = { [WARSONG] = 105, [ARATHI] = 51, [ALTERAC] = 49, [DARKSPEAR] = 64176 }
+    local PLAYED = { [WARSONG] = 52, [ARATHI] = 55, [ALTERAC] = 53, [DARKSPEAR] = 64179 }
+    local SUMS = { flags = { 395, 64352 }, bases = { 64348, 64350, 394 }, held = { 586, 64349, 64351, 393 }, blows = { 1487 }, kills = { 588 } }
+    local ZONES, CLASSES = { 1446, 1452, 1434, 1424 }, { "MAGE", "ROGUE", "PRIEST", "WARRIOR", "HUNTER" }
+    local MATES = { "Velka", "Skarn", "Drozz", "Hexla", "Moktar", "Brugg" }
+    local function Life(w)
+        local its = { run = 0, ours = 0, won = 0, best = 0, alive = 0, guild = 0, streak = 0 }
+        for _, field in ipairs(FIELDS) do its["bg:" .. field] = 0 end
+        local row, own, luck, mates = 0, 0, 0.35 + 0.6 * math.random(), {}
+        local at = 30 * DAY
+        for _ = 1, math.random(0, 50) do
+            at = at - math.random(HOUR, 10 * HOUR)
+            if at < HOUR then break end
+            local field, roll = FIELDS[math.random(4)], math.random()
+            local result = roll < luck and "won" or roll > 0.97 and "left" or roll > 0.94 and "draw" or "lost"
+            local names = {}
+            for _, name in ipairs(MATES) do if math.random() < 0.2 then names[#names + 1] = name end end
+            local ours, blows, deaths = #names > 1 and math.random() < 0.5, math.random(0, 45), math.random(0, 5)
+            Played(w, at, field, result, table.concat(names, " "))
+            local entry = w.ns.char.log[#w.ns.char.log]
+            entry.blows, entry.deaths, entry.guild = blows, deaths, ours or nil
+            row = result == "won" and row + 1 or 0
+            if ours then own = result == "won" and own + 1 or 0 end
+            its.run, its.ours, its.best = math.max(its.run, row), math.max(its.ours, own), math.max(its.best, blows)
+            if result == "won" then
+                its.won, its["bg:" .. field] = its.won + 1, its["bg:" .. field] + 1
+                its.alive, its.guild = its.alive + (deaths == 0 and 1 or 0), its.guild + (ours and 1 or 0)
+                for _, name in ipairs(names) do mates[name] = true end
+            end
+        end
+        local kills, zones, arena, classes, duels, now = 0, {}, 0, {}, 0, 0
+        for _ = 1, math.random(0, 12) do
+            local n, map = math.random(0, 9), ZONES[math.random(4)]
+            local inside = math.random() < 0.2
+            Out(w, inside and "arena" or "zone:" .. map, n)
+            kills = kills + n
+            if inside then arena = arena + n elseif n > 0 then zones[map] = true end
+        end
+        for _ = 1, math.random(0, 14) do
+            local won, class = math.random() < luck, math.random() < 0.9 and CLASSES[math.random(5)] or nil
+            Dueled(w, won and "won" or "lost", class)
+            now = won and now + 1 or 0
+            its.streak, duels = math.max(its.streak, now), duels + (won and 1 or 0)
+            if won and class then classes[class] = true end
+        end
+        -- What the game counts: all of it from the first day on, so at least as much; or it does not tell.
+        local stats = {}
+        local function Counted(id, least, more)
+            local figure = least + (math.random() < 0.7 and math.random(0, more) or 0)
+            stats[id] = figure
+            return figure
+        end
+        if math.random() < 0.8 then
+            its.won = Counted(840, its.won, 900)
+            for _, field in ipairs(FIELDS) do
+                its["bg:" .. field] = Counted(WON[field], its["bg:" .. field], 200)
+                stats[PLAYED[field]] = its["bg:" .. field] + math.random(1, 50)
+            end
+            kills, duels = Counted(381, kills, 3000), Counted(319, duels, 200)
+        end
+        for key, numbers in pairs(SUMS) do
+            its[key] = 0
+            for _, id in ipairs(numbers) do its[key] = its[key] + Counted(id, 0, key == "kills" and 30000 or 400) end
+        end
+        w.ns.char.wild.helped = math.random(0, 12)
+        its.world, its.arena, its.duels, its.helped, its.chests = kills, arena, duels, w.ns.char.wild.helped, 0
+        its.zones, its.classes, its.mates, its.weeks, its.exalted = 0, 0, 0, 0, 0
+        for _ in pairs(zones) do its.zones = its.zones + 1 end
+        for _ in pairs(classes) do its.classes = its.classes + 1 end
+        for _ in pairs(mates) do its.mates = its.mates + 1 end
+        its.rank, its.kills = w.ns.Game.Rank().rank, math.max(its.kills, w.ns.Game.Kills())
+        Counts(w, stats)
+        w.ns.Changed()
+        return its
+    end
+    local function Random()
+        local net, odoba = Guild()
+        local want = {}
+        for _, w in ipairs(net.worlds) do want[w.full] = Life(w) end
+        Pass(net, 320)
+        Open(odoba)
+        local kinds = {}
+        for _, its in ipairs(odoba.ns.Challenges.Parts().list) do
+            if its.feat then
+                local key, list, got = its.feat.key, {}, {}
+                for name, figures in pairs(want) do
+                    if figures[key] > 0 then list[#list + 1] = { name = name, figure = figures[key] } end
+                end
+                table.sort(list, function(a, b)
+                    if a.figure ~= b.figure then return a.figure > b.figure end
+                    if (a.name == odoba.full) ~= (b.name == odoba.full) then return a.name == odoba.full end
+                    return a.name < b.name
+                end)
+                for i, one in ipairs(list) do list[i] = Plain(one.name) .. " " .. one.figure end
+                for i, one in ipairs(its.best) do got[i] = Plain(one.name) .. " " .. one.figure end
+                same(table.concat(got, ", "), table.concat(list, ", "), "random play: " .. key)
+                local steps = 0
+                for _, step in ipairs(its.feat.steps) do steps = steps + (want[odoba.full][key] >= step and 1 or 0) end
+                same(its.figure .. " " .. its.reached, want[odoba.full][key] .. " " .. steps, "random play: his own " .. key)
+                kinds[#kinds + 1] = key
+            end
+        end
+        same(#kinds, 27, "random play: every one of them")
+        for _ = 1, 6 do
+            local key = kinds[math.random(#kinds)]
+            Pick(odoba, key)
+            local at = Places(odoba)
+            if at.wrong[1] or at.cut[1] then
+                same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "random play: out of place: " .. key)
+                return false
+            end
+        end
+        Fine(net, "random play")
+        return C.Failed() == 0
+    end
+    for _ = 1, tonumber(arg[3]) or 12 do
+        if not Random() then break end
+    end
+end
+
+shape.Compare(same, "tests/feats_shape.txt", arg[2] == "write")
+C.Done()

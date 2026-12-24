@@ -1,0 +1,55 @@
+-- How long the abilities in the macros are cast, in thousandths of a second, those that are, as the client's own
+-- tables have them.
+return {
+    [16] = 3000,  -- Fear (NYI)
+    [116] = 1500,  -- Frostbolt
+    [118] = 1500,  -- Polymorph
+    [172] = 2000,  -- Corruption
+    [331] = 1500,  -- Healing Wave
+    [339] = 1500,  -- Entangling Roots
+    [421] = 2500,  -- Chain Lightning
+    [605] = 3000,  -- Mind Control
+    [635] = 2500,  -- Holy Light
+    [688] = 10000,  -- Summon Imp
+    [691] = 10000,  -- Summon Felhunter
+    [693] = 3000,  -- Create Soulstone
+    [697] = 10000,  -- Summon Voidwalker
+    [698] = 5000,  -- Ritual of Summoning
+    [710] = 1500,  -- Banish
+    [712] = 10000,  -- Summon Succubus
+    [759] = 3000,  -- Conjure Mana Agate
+    [982] = 10000,  -- Revive Pet
+    [1064] = 2500,  -- Chain Heal
+    [1098] = 3000,  -- Subjugate Demon
+    [1464] = 1500,  -- Slam
+    [1513] = 1500,  -- Scare Beast
+    [2006] = 10000,  -- Resurrection
+    [2008] = 10000,  -- Ancestral Spirit
+    [2060] = 3000,  -- Greater Heal
+    [2061] = 1500,  -- Flash Heal
+    [2120] = 3000,  -- Flamestrike
+    [2637] = 1500,  -- Hibernate
+    [2641] = 5000,  -- Dismiss Pet
+    [2645] = 3000,  -- Ghost Wolf
+    [2878] = 1500,  -- Turn Undead
+    [5185] = 1500,  -- Healing Touch
+    [5484] = 2000,  -- Howl of Terror
+    [5782] = 1500,  -- Fear
+    [6358] = 1500,  -- Seduction
+    [7328] = 10000,  -- Redemption
+    [8004] = 1500,  -- Lesser Healing Wave
+    [8129] = 3000,  -- Mana Burn
+    [8936] = 2000,  -- Regrowth
+    [9484] = 1500,  -- Shackle Undead
+    [11366] = 6000,  -- Pyroblast
+    [19434] = 2000,  -- Aimed Shot
+    [19750] = 1500,  -- Flash of Light
+    [20484] = 2000,  -- Rebirth
+    [20549] = 500,  -- War Stomp
+    [24275] = 1000,  -- Hammer of Wrath
+    [408120] = 3000,  -- Wild Growth
+    [437138] = 10000,  -- Revive
+    [1259686] = 500,  -- Skysight
+    [1259705] = 500,  -- Read Leyline
+    [1310911] = 1500,  -- Light's Vigil
+}

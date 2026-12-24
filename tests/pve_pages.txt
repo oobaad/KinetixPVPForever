@@ -1,0 +1,2114 @@
+-- Every word on the pages of KinetixPVPForever's PVE half, line by line, and under the pointer (>), as read and judged.
+-- Written anew by: lua tests/pve_test.lua KinetixPVPForever write
+== summary
+Odoba
+Item level 61
+60
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+143 | 236 | 143
+Cleared | Bosses | Deaths
+Raids | Cleared | Best time | Upgrades
+The Barrow Deeps | 35
+6 of 9, resets Tuesday
+Hyjal Summit | 70
+Onyxia's Lair | 1 | 10
+Attunement: 14 of 15 steps
+Dungeons
+Upper Blackrock Spire | 6 | 1:06:00 | 39
+Scholomance | 17 | 43:00 | 51
+Stratholme Main Gate | 1 | 52:00 | 68
+Stratholme Service Gate | 31 | 33:00 | 68
+Dire Maul West | 1 | 39:00 | 29
+> Mount | The mount your character is shown with.
+> Item level | The average of everything you wear.
+> Every raid and dungeon: what you cleared, and how fast.
+> Every run, day by day.
+> The keys and attunements, step by step.
+> Your totals in dungeons and raids.
+> What there is to reach in PVE, and who of your guild and friends is ahead.
+> Your guild, communities and friends: their gear, raids and attunements.
+> Who's up for a dungeon or a raid right now.
+> Your gear, and the next PVE upgrade for every slot.
+> PVE macros for your class. Drag them onto your bars.
+> The game's PVE settings, your profiles, and this addon's options.
+> PVP | Battlegrounds, World PVP, duels and ranks.
+> PVE | Dungeons, raids and attunements.
+> Dungeons and raids cleared | By the game's own count.
+> Bosses killed | The last bosses by the game's own count, the others by this log. | Since December 9
+> Deaths inside | By the game's own count.
+> Cleared | How often you killed the last boss.
+> Best time | From going in to the last boss, with at least half of the other bosses killed.
+> Upgrades | Pieces from there that beat what you wear.
+> The Barrow Deeps | Level: 60 | Players: 10 | Runs: 1 | Last there: Tuesday, December 15 | Resets: Tuesday, 10:21 PM | Chillhowl: Dead | Khalith the Dreadspinner: Dead | Amethrax: Dead | Ravus and Darlissa: Dead | Elder Tangleclaw: Dead | Well of Sorrow: Dead | Del'lynar Songwood: Alive | Sonya Darkhallow: Alive | Umbrinoth: Alive
+> Hyjal Summit | Level: 60 | Players: 20
+> Onyxia's Lair | Level: 60 | Players: 40
+> Upper Blackrock Spire | Levels: 59–60 | Players: 10 | Runs: 1 | Last there: Monday, December 14
+> Scholomance | Levels: 58–60 | Runs: 2 | Average time: 45:30 | Last there: Yesterday
+> Stratholme Main Gate | Levels: 58–60 | Runs: 1 | Last there: Saturday, December 12
+> Stratholme Service Gate | Levels: 58–60 | Runs: 3 | Average time: 36:40 | Last there: Yesterday
+> Dire Maul West | Levels: 56–60 | Runs: 1 | Last there: Wednesday, December 16
+> Dire Maul North | Levels: 56–60 | Runs: 1 | Last there: Sunday, December 13
+> Lower Blackrock Spire | Levels: 55–60 | Runs: 1 | Last there: Thursday, December 10
+> Dire Maul East | Levels: 54–60
+> Blackrock Depths | Levels: 52–60 | Runs: 2 | Last there: Today
+> Sunken Temple | Levels: 50–60
+> Maraudon | Levels: 46–55
+> Zul'Farrak | Levels: 44–54
+> Uldaman | Levels: 41–51
+> Scarlet Cathedral | Levels: 38–46
+> Razorfen Downs | Levels: 37–46
+> Scarlet Armory | Levels: 36–44
+> Scarlet Library | Levels: 33–41
+> Scarlet Graveyard | Levels: 30–38
+> Gnomeregan | Levels: 29–38
+> Razorfen Kraul | Levels: 29–38
+> City of Dalaran | Levels: 28–35
+> Excavation Site: Wetlands | Levels: 26–33
+> Blackfathom Deeps | Levels: 24–32
+> Stormwind Stockades | Levels: 24–32
+> Shadowfang Keep | Levels: 20–30
+> The Deadmines | Levels: 17–26
+> Wailing Caverns | Levels: 15–24
+> Ruins of Lordaeron | Levels: 15–22
+> Hall of Thanes | Levels: 13–20
+> Ragefire Chasm | Levels: 13–18
+== history
+10 of 19 bosses
+Blackrock Depths | Dec 18, 11:22 AM
+22:30 | 40
+Time | Reputation
+with Grimtusk, Zulgar and 2 more | ›
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+All | Raids | Dungeons | Only this one
+Bosses | Time | Deaths | Rep | Drops
+Since Dec 9 | 104 | 11 h 59 min | 16 | 1,830 | 8
+Friday, Dec 18 | 10 | 23 min | +40
+Blackrock Depths | 10/19 | 22:30 | +40
+Thursday, Dec 17 | 18 | 1 h 19 min | 2 | +535 | 2
+Scholomance | 12/12 | 43:00 | 2 | +205 | 1
+Strat Service | 6/6 | 33:00 | +330 | 1
+Wednesday, Dec 16 | 5 | 41 min
+Dire Maul West | 5/5 | 39:00
+Tuesday, Dec 15 | 6 | 2 h 23 min | 6
+The Barrow Deeps | 6/9 | 2:22:30 | 6
+Monday, Dec 14 | 4 | 1 h 8 min | 1 | 1
+Upper Blackrock Spire | 4/4 | 1:06:00 | 1 | 1
+Sunday, Dec 13 | 7 | 46 min | 2
+Dire Maul North | 7/7 | 44:00 | 2
+> Bosses | High Interrogator Gerstahn: 2:17 | Lord Roccor: 4:10 | Houndmaster Grebmar: 6:03 | Ring of Law: 8:46 | Pyromancer Loregrain: 10:39 | Lord Incendius: 12:32 | Warder Stilgiss: 14:25 | Fineous Darkvire: 17:08 | Bael'Gar: 19:01 | General Angerforge: 21:00
+> Blackrock Depths | Click: its page
+> Time | Time inside: 23 min | Best time: 1:14:00
+> Reputation | Faction 59: +40
+> With | Grimtusk Ironjaw | Zulgar Plainstrider | Mortis Graves | Kazgar Skullsplitter | Click: their group, to invite them again
+> Every run, day by day.
+> Your evenings in raids.
+> Your dungeon runs.
+> Only this one | Show just the runs through Blackrock Depths.
+> Bosses | How many you killed. Green: the last one too, so it's cleared. | Click: highest first
+> Time | From going in to the last boss, or to when you left. | Click: fastest first
+> Deaths | How often you died. | Click: highest first
+> Reputation | What it gave with every faction together. | Click: highest first
+> Drops | Rare and epic pieces you got. | Click: highest first
+> Friday, December 18 | Runs: 1 | Time inside: 23 min
+> Blackrock Depths | 10 of 19 bosses | When: 11:00 AM to 11:22 AM | With: Grimtusk, Zulgar and 2 more | Click: show it
+> Thursday, December 17 | Runs: 2 | Cleared: 2 | Time inside: 1 h 19 min | Wipes: 1
+> Scholomance | Cleared | When: 9:00 PM to 9:44 PM | With: Grimtusk, Zulgar and 2 more | Click: show it
+> Stratholme Service Gate | Cleared | When: 8:00 PM to 8:34 PM | With: Velka, Zulgar and 2 more | Click: show it
+> Wednesday, December 16 | Runs: 1 | Cleared: 1 | Time inside: 41 min
+> Dire Maul West | Cleared | When: 7:00 PM to 7:40 PM | With: Grimtusk, Zulgar and 2 more | Click: show it
+> Tuesday, December 15 | Runs: 1 | Time inside: 2 h 23 min | Wipes: 7
+> The Barrow Deeps | 6 of 9 bosses | When: 8:00 PM to 10:22 PM | With: Grimtusk, Velka and 4 more | Click: show it
+> Monday, December 14 | Runs: 1 | Cleared: 1 | Time inside: 1 h 8 min | Wipes: 1
+> Upper Blackrock Spire | Cleared | When: 8:00 PM to 9:07 PM | With: Grimtusk, Velka and 4 more | Click: show it
+> Sunday, December 13 | Runs: 1 | Cleared: 1 | Time inside: 46 min
+> Dire Maul North | Cleared | When: 8:00 PM to 8:45 PM | With: Grimtusk, Zulgar and 2 more | Click: show it
+> Saturday, December 12 | Runs: 2 | Cleared: 2 | Time inside: 1 h 31 min | Wipes: 2
+== attune
+Onyxia's Lair
+14 of 15 steps
+Drakefire Amulet
+Lets you into Onyxia's Lair.
+Everyone in the group needs it.
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+14/15 | 3/8
+Onyxia | UBRS | Scholomance | BRD | Dalaran
+1/2
+Scarlet
+Dire Maul | Strat Service | Monastery | Zul'Farrak | Maraudon
+The Testament of Rexxar | Western Plaguelands
+Oculus Illusions | Blackrock Spire
+Emberstrife | Dustwallow Marsh
+The Test of Skulls, Scryer | Winterspring
+The Test of Skulls, Somnus | Swamp of Sorrows
+The Test of Skulls, Chronalis | Tanaris
+The Test of Skulls, Axtroz | Wetlands
+Ascension... | Desolace
+Blood of the Black Dragon Champion | Upper Blackrock Spire
+Who else is on it | 3 more
+Grimtusk Ironjaw | same step | Invite | Whisper
+Zulgar Plainstrider | 2 steps behind | Invite | Whisper
+Hexla Shadowbrew | 11 steps behind | Invite | Whisper
+> Drakefire Amulet
+> Onyxia's Lair | Drakefire Amulet | 14 of 15 steps
+> Upper Blackrock Spire | Seal of Ascension | 0 of 2 steps | Click: its steps
+> Scholomance | Skeleton Key | 3 of 8 steps | Click: its steps
+> Blackrock Depths | Shadowforge Key | You have it | Click: its steps
+> City of Dalaran | Dalaran Sewer Key | You have it | Click: its steps
+> Dire Maul | Crescent Key | Click: its steps
+> Stratholme Service Gate | Key to the City | Click: its steps
+> Scarlet Monastery | The Scarlet Key | You have it | Click: its steps
+> Zul'Farrak | Mallet of Zul'Farrak | 1 of 2 steps | Click: its steps
+> Maraudon | Scepter of Celebras | You have it | Click: its steps
+> The Testament of Rexxar | Where: Western Plaguelands | Done
+> Oculus Illusions | Where: Blackrock Spire | Done
+> Emberstrife | Where: Dustwallow Marsh | Done
+> The Test of Skulls, Scryer | Where: Winterspring | Done
+> The Test of Skulls, Somnus | Where: Swamp of Sorrows | Done
+> The Test of Skulls, Chronalis | Where: Tanaris | Done
+> The Test of Skulls, Axtroz | Where: Wetlands | Done
+> Ascension... | Where: Desolace | Done
+> Blood of the Black Dragon Champion | Where: Upper Blackrock Spire | In your quest log | Click: its page
+> Who else is on it | Velka Stormhoof: attuned | Mortis Graves: 5 steps behind | Kazgar Skullsplitter: 8 steps behind
+> Grimtusk Ironjaw | Undead Priest | Item level: 58 | Plays: healer | Together: 7 clears | Last run: Today, 11:22 AM
+> Grimtusk Ironjaw | Click: invite them to your group
+> Grimtusk Ironjaw | Click: write to them
+> Zulgar Plainstrider | Troll Rogue | Item level: 57 | Plays: damage | Together: 11 clears | Last run: Today, 11:22 AM
+> Zulgar Plainstrider | Click: invite them to your group
+> Zulgar Plainstrider | Click: write to them
+> Hexla Shadowbrew | Troll Warlock | Item level: 52 | Plays: damage | Together: 5 clears | Last run: Tuesday, December 15
+> Hexla Shadowbrew | Click: invite them to your group
+> Hexla Shadowbrew | Click: write to them
+== career
+Your best
+33:00 | 16 | 2
+Fastest clear | Bosses in one run | Items in one run
+2 | 2
+Cleared in a day | Deathless streak
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+7 | of 23 raid bosses killed
+The Barrow Deeps | 6 of 9
+Hyjal Summit
+Onyxia's Lair | All
+Per run | Total | All | Dungeons | Raids
+Entered | 173 | 171 | 2
+Cleared | 143 | 142 | 1
+Bosses killed | 236 | 229 | 7
+Wipes | 12 | 5 | 7
+Deaths | 143 | 129 | 14
+Time inside | 11 h 59 min | 9 h 36 min | 2 h 23 min
+Rare and epic items | 8 | 8
+Runs as tank | 13 | 12 | 1
+> Mount | The mount your character is shown with.
+> Stratholme Service Gate | Thursday, December 17 | From going in to the last boss. | Click: that run
+> Blackrock Depths | Wednesday, December 9 | The most you killed without starting over. | Click: that run
+> Dire Maul North | Sunday, December 13 | Rare and epic pieces you got. | Click: that run
+> Stratholme Service Gate | Friday, December 11 | Dungeons and raids together. | Click: that run
+> Stratholme Service Gate | Friday, December 11 | Cleared one after another without dying. | Click: that run
+> The Barrow Deeps | Chillhowl: Once | Khalith the Dreadspinner: Once | Amethrax: Once | Ravus and Darlissa: Once | Elder Tangleclaw: Once | Well of Sorrow: Once | Del'lynar Songwood: Not yet | Sonya Darkhallow: Not yet | Umbrinoth: Not yet | Click: its page
+> Hyjal Summit | Bandalar: Not yet | Ancient of Decay: Not yet | Time-Lost Battalion: Not yet | Sylvestris Dusksong: Not yet | Old Gloomlurker: Not yet | Gharalis the Abyssal: Not yet | Kathris the Haunted: Not yet | Anara Chillwind: Not yet | Elder Minderel: Not yet | Tracker Stillwind: Not yet | Council of Thorns: Not yet | Nythus the Dreambound: Not yet | The Wild King: Not yet | Click: its page
+> Onyxia's Lair | Onyxia: Once | Click: its page
+> Per run | Your average in one run.
+> Total | Everything you did in dungeons and raids.
+> Entered | How often you went into a new one.
+> Cleared | The last boss killed.
+> Bosses killed: Per run | All: 8.0 | Dungeons: 8.2 | Raids: 6.0 | Every boss you were there for.
+> Wipes: Per run | All: 0.9 | Dungeons: 0.4 | Raids: 7.0 | Boss fights that were lost. | Since December 9
+> Deaths: Per run | All: 1.2 | Dungeons: 0.8 | Raids: 6.0 | Yours alone.
+> Time inside: Per run | All: 55 min | Dungeons: 48 min | Raids: 2 h 23 min | From going in to leaving. | Since December 9
+> Rare and epic items: Per run | All: 0.6 | Dungeons: 0.7 | Those you got yourself. | Since December 9
+> Runs as tank | What your role was in the group. | Since December 9
+== challenges
+Dungeons cleared | 142
+The last boss killed, in any dungeon.
+10 | 50 | 100 | 250 | 500
+Reached | Reached | Reached | 108 to go |  
+How everyone is doing | 1 more
+1. Velka Stormhoof | 216 | 4. Zulgar Plainstrider | 116
+2. Odoba Madeup | 142 | 5. Mortis Graves | 83
+3. Grimtusk Ironjaw | 133 | 6. Kazgar Skullsplitter | 66
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+All | Dungeons | Raids | Together | Character
+Dungeons
+Dungeons cleared | Velka Stormhoof
+142 of 250 | 216
+Different dungeons | Velka Stormhoof
+24 of 30 | 27
+Level 60 dungeons | Odoba Madeup
+8 of 9 | 8
+Cleared without dying | Velka Stormhoof
+5 of 10 | 26
+Full clears | Velka Stormhoof
+9 of 10 | 21
+Dungeons in a day | Velka Stormhoof
+2 of 3 | 9
+Raids
+Raid bosses killed | Velka Stormhoof
+7 of 25 | 81
+Different raid bosses | Velka Stormhoof
+7 of 12 | 31
+Raids cleared | Velka Stormhoof
+1 of 3 | 10
+> 10 dungeons cleared | Reached before the log began
+> 50 dungeons cleared | Reached before the log began
+> 100 dungeons cleared | Reached before the log began
+> 250 dungeons cleared | To go: 108
+> 500 dungeons cleared | To go: 358
+> Velka Stormhoof | Dungeons cleared: 216
+> Zulgar Plainstrider | Dungeons cleared: 116
+> Odoba Madeup | Dungeons cleared: 142
+> Mortis Graves | Dungeons cleared: 83
+> Grimtusk Ironjaw | Dungeons cleared: 133
+> Kazgar Skullsplitter | Dungeons cleared: 66
+> All | Every challenge
+> Dungeons | Every dungeon, at any level
+> Raids | Everything about raids
+> Together | With your guild, communities and friends
+> Character | Attunements, gear and reputations
+> Dungeons cleared | The last boss killed, in any dungeon. | Next step: 250 | To go: 108 | Velka Stormhoof: 216 | Odoba Madeup: 142 | Grimtusk Ironjaw: 133 | Zulgar Plainstrider: 116 | Mortis Graves: 83
+> Different dungeons | Every wing counts by itself. | Next step: 30 | To go: 6 | Velka Stormhoof: 27 | Odoba Madeup: 24 | Grimtusk Ironjaw: 17 | Zulgar Plainstrider: 15 | Mortis Graves: 10
+> Level 60 dungeons | Blackrock Depths and Spire, Dire Maul, Scholomance and Stratholme. | Next step: 9 | To go: 1 | Odoba Madeup: 8 | Velka Stormhoof: 8 | Grimtusk Ironjaw: 5 | Zulgar Plainstrider: 4 | Mortis Graves: 3
+> Cleared without dying | Dungeons cleared without a single death of yours. | Next step: 10 | To go: 5 | Velka Stormhoof: 26 | Grimtusk Ironjaw: 16 | Zulgar Plainstrider: 14 | Mortis Graves: 10 | Kazgar Skullsplitter: 8 | Counted since December 18.
+> Full clears | Every boss of a dungeon killed in one run. | Next step: 10 | To go: 1 | Velka Stormhoof: 21 | Grimtusk Ironjaw: 13 | Zulgar Plainstrider: 11 | Odoba Madeup: 9 | Mortis Graves: 8 | Counted since December 18.
+> Dungeons in a day | The most you cleared in one day. | Next step: 3 | To go: 1 | Velka Stormhoof: 9 | Grimtusk Ironjaw: 5 | Zulgar Plainstrider: 5 | Mortis Graves: 3 | Odoba Madeup: 2 | Counted since December 18.
+> Raid bosses killed | Every kill counts. | Next step: 25 | To go: 18 | Velka Stormhoof: 81 | Grimtusk Ironjaw: 50 | Zulgar Plainstrider: 43 | Mortis Graves: 31 | Kazgar Skullsplitter: 25 | Counted since December 18.
+> Different raid bosses | How many of them you killed at least once. | Next step: 12 | To go: 5 | Velka Stormhoof: 31 | Grimtusk Ironjaw: 19 | Zulgar Plainstrider: 16 | Mortis Graves: 12 | Kazgar Skullsplitter: 9 | Counted since December 18.
+> Raids cleared | The last boss killed, in any raid. | Next step: 3 | To go: 2 | Velka Stormhoof: 10 | Grimtusk Ironjaw: 6 | Zulgar Plainstrider: 5 | Mortis Graves: 4 | Kazgar Skullsplitter: 3
+== people
+Invite | Whisper
+Velka
+Item level 63 | Healer or damage
+5 clears | with you
+60 | 1 of 1 | 8 of 9
+Onyxia | Barrow Deeps
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Item level | Raid bosses | Attuned
+Velka Stormhoof | 63 | 9 | 4 | Online
+Odoba Madeup | 61 | 7 | 4 | You
+Grimtusk Ironjaw | 58 | 6 | 3 | Online
+Zulgar Plainstrider | 57 | Online
+Mortis Graves | 55 | Yesterday
+Kazgar Skullsplitter | 54 | 2 | 3 days ago
+Hexla Shadowbrew | 52 | Online
+> Velka Stormhoof | Click: invite them to your group
+> Velka Stormhoof | Click: write to them
+> Head
+> Hands
+> Neck
+> Waist
+> Shoulders
+> Legs
+> Cloak
+> Feet
+> Chest
+> Ring
+> Wrist
+> Main hand
+> Trinket
+> Off hand
+> Ranged
+> Velka Stormhoof | Tauren Shaman | Guild | Level: 60 | Item level: 63 | Plays: healer or damage | Onyxia's Lair: 1 of 1 | The Barrow Deeps: 8 of 9 | Attunements: Onyxia, UBRS, Scholomance, BRD | Together: 5 clears
+> Item level | The average of everything you wear.
+> Healer or damage | What they say they play.
+> Together | Dungeons and raids you cleared together | Last run: Yesterday, 8:34 PM
+> Onyxia's Lair | Bosses killed: 1 of 1 | Click: its page
+> The Barrow Deeps | Bosses killed: 8 of 9 | Click: its page
+> Item level | The average of everything they wear.
+> Raid bosses | How many different ones they ever killed. | Click: sort by it
+> Attuned | How many attunements and keys they have. | Click: sort by it
+> Velka Stormhoof | Tauren Shaman | Guild | Level: 60 | Item level: 63 | Plays: healer or damage | Onyxia's Lair: 1 of 1 | The Barrow Deeps: 8 of 9 | Attunements: Onyxia, UBRS, Scholomance, BRD | Together: 5 clears | Right-click: whisper or invite
+> Odoba Madeup | Orc Warrior | Level: 60 | Item level: 61 | Plays: tank | Onyxia's Lair: 1 of 1 | The Barrow Deeps: 6 of 9 | Attunements: BRD, Dalaran, Scarlet Monastery, Maraudon
+> Grimtusk Ironjaw | Undead Priest | Guild | Level: 60 | Item level: 58 | Plays: healer | The Barrow Deeps: 6 of 9 | Attunements: Scholomance, BRD, Dire Maul | Together: 7 clears | Right-click: whisper or invite
+> Zulgar Plainstrider | Troll Rogue | Guild | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Right-click: whisper or invite
+> Mortis Graves | Undead Mage | Guild | Item level: 55 | Plays: damage | Together: 10 clears | Last seen: Yesterday, 12:45 PM
+> Kazgar Skullsplitter | Orc Hunter | Guild | Item level: 54 | Plays: damage | Attunements: UBRS, Scholomance | Together: 8 clears | Last seen: Tuesday, December 15
+> Hexla Shadowbrew | Troll Warlock | Guild | Level: 60 | Item level: 52 | Plays: damage | Together: 5 clears | Right-click: whisper or invite
+== groups
+Odoba
+Item level 61
+60
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Now | Past groups | Players
+I'm up for | I play
+Barrow Deeps | Hyjal | Onyxia | UBRS | Scholomance
+Strat Main | Strat Service | DM West | DM North | LBRS
+DM East | BRD | Sunken Temple
+Velka Stormhoof | In Orgrimmar
+Invite
+Shaman, item level 63 | Online
+Grimtusk Ironjaw | In Orgrimmar
+Invite
+Priest, item level 58 | Online
+Zulgar Plainstrider | In Orgrimmar
+Invite
+Rogue, item level 57 | Online
+Hexla Shadowbrew | In Orgrimmar
+Invite
+Warlock, item level 52 | Online
+> Mount | The mount your character is shown with.
+> Item level | The average of everything you wear.
+> Now | Who's up for a dungeon or raid, and who's online
+> Past groups | The groups you did dungeons and raids with
+> Players | Everyone you did a dungeon or raid with
+> Tank | Click: not my role any more | Your guild, communities and friends see it next to your name.
+> Damage | Click: one of my roles | Your guild, communities and friends see it next to your name.
+> I'm up for | Click one to show your guild, communities and friends you're up for it. It ends once your group is full or has killed a boss.
+> The Barrow Deeps | Level: 60 | Players: 10 | Runs: 1 | Last there: Tuesday, December 15 | Resets: Tuesday, 10:21 PM | Chillhowl: Dead | Khalith the Dreadspinner: Dead | Amethrax: Dead | Ravus and Darlissa: Dead | Elder Tangleclaw: Dead | Well of Sorrow: Dead | Del'lynar Songwood: Alive | Sonya Darkhallow: Alive | Umbrinoth: Alive | Click: show your guild, communities and friends you're up for it
+> Hyjal Summit | Level: 60 | Players: 20 | Click: show your guild, communities and friends you're up for it
+> Onyxia's Lair | Level: 60 | Players: 40 | Click: show your guild, communities and friends you're up for it
+> Upper Blackrock Spire | Levels: 59–60 | Players: 10 | Runs: 1 | Last there: Monday, December 14 | Click: show your guild, communities and friends you're up for it
+> Scholomance | Levels: 58–60 | Runs: 2 | Average time: 45:30 | Last there: Yesterday | Click: show your guild, communities and friends you're up for it
+> Stratholme Main Gate | Levels: 58–60 | Runs: 1 | Last there: Saturday, December 12 | Click: show your guild, communities and friends you're up for it
+> Stratholme Service Gate | Levels: 58–60 | Runs: 3 | Average time: 36:40 | Last there: Yesterday | Click: show your guild, communities and friends you're up for it
+> Dire Maul West | Levels: 56–60 | Runs: 1 | Last there: Wednesday, December 16 | Click: show your guild, communities and friends you're up for it
+> Dire Maul North | Levels: 56–60 | Runs: 1 | Last there: Sunday, December 13 | Click: show your guild, communities and friends you're up for it
+> Lower Blackrock Spire | Levels: 55–60 | Runs: 1 | Last there: Thursday, December 10 | Click: show your guild, communities and friends you're up for it
+> Dire Maul East | Levels: 54–60 | Click: show your guild, communities and friends you're up for it
+> Blackrock Depths | Levels: 52–60 | Runs: 2 | Last there: Today | Click: show your guild, communities and friends you're up for it
+> Sunken Temple | Levels: 50–60 | Click: show your guild, communities and friends you're up for it
+> Velka Stormhoof | Tauren Shaman | Level: 60 | Item level: 63 | Plays: healer or damage | Together: 5 clears | Where: Orgrimmar | Right-click: whisper or invite
+> Velka Stormhoof | Tauren Shaman | Level: 60 | Item level: 63 | Plays: healer or damage | Together: 5 clears | Where: Orgrimmar | Click: invite them to your group
+> Grimtusk Ironjaw | Undead Priest | Level: 60 | Item level: 58 | Plays: healer | Together: 7 clears | Where: Orgrimmar | Right-click: whisper or invite
+> Grimtusk Ironjaw | Undead Priest | Level: 60 | Item level: 58 | Plays: healer | Together: 7 clears | Where: Orgrimmar | Click: invite them to your group
+> Zulgar Plainstrider | Troll Rogue | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Where: Orgrimmar | Right-click: whisper or invite
+> Zulgar Plainstrider | Troll Rogue | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Where: Orgrimmar | Click: invite them to your group
+> Hexla Shadowbrew | Troll Warlock | Level: 60 | Item level: 52 | Plays: damage | Together: 5 clears | Where: Orgrimmar | Right-click: whisper or invite
+> Hexla Shadowbrew | Troll Warlock | Level: 60 | Item level: 52 | Plays: damage | Together: 5 clears | Where: Orgrimmar | Click: invite them to your group
+== gear
+61 | item level
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Tank | Damage | Next upgrade
+Head | Eye of Rend | Upper Blackrock Spire
+Neck | Pendant of Celerity | Upper Blackrock Spire
+Shoulders | Truestrike Shoulders | Upper Blackrock Spire
+Cloak | Howler's Furs | Booty Bay
+Chest | Savage Gladiator Chain | Blackrock Depths
+Wrist | Vambraces of the Sadist | Stratholme
+Hands | Death Grips | Stratholme
+Waist | Brigam Girdle | Upper Blackrock Spire
+Legs | Legplates of Glory | Blacksmithing
+Feet | Bloodmail Boots | Scholomance
+Ring | Tracker's Signet of Ferocity | The Watchers, Honored
+Trinket | Hand of Justice | Blackrock Depths
+Two-hand | Treant's Bane | Dire Maul North
+Ranged | Deep Jungle Rifle | Shaper's Terrace
+> Head | Click: every upgrade for this slot
+> Hands | Click: every upgrade for this slot
+> Neck | Click: every upgrade for this slot
+> Waist | Click: every upgrade for this slot
+> Shoulders | Click: every upgrade for this slot
+> Legs | Click: every upgrade for this slot
+> Cloak | Click: every upgrade for this slot
+> Feet | Click: every upgrade for this slot
+> Chest | Click: every upgrade for this slot
+> Ring | Click: every upgrade for this slot
+> Wrist | Click: every upgrade for this slot
+> Main hand | Click: every upgrade for this slot
+> Trinket | Click: every upgrade for this slot
+> Off hand | Click: every upgrade for this slot
+> Ranged | Click: every upgrade for this slot
+> Mount | The mount your character is shown with.
+> Item level: 61 | With the best in your bags: 62 | The average of everything you wear.
+> Tank | Upgrades by stamina, armor and defense.
+> Damage | Upgrades by weapon damage, strength, hit and crit.
+> Eye of Rend |   | Upper Blackrock Spire: Warchief Rend Blackhand | Click: see it on you, and every upgrade for this slot
+> Pendant of Celerity |   | Upper Blackrock Spire: Lord Valthalak | Click: see it on you, and every upgrade for this slot
+> Truestrike Shoulders |   | Upper Blackrock Spire: Pyroguard Emberseer | Click: see it on you, and every upgrade for this slot
+> Howler's Furs |   | Booty Bay: Pix Xizzix, 75 Reals | Click: see it on you, and every upgrade for this slot
+> Savage Gladiator Chain |   | Blackrock Depths: Gorosh the Dervish | Click: see it on you, and every upgrade for this slot
+> Vambraces of the Sadist |   | Stratholme: Timmy the Cruel | Click: see it on you, and every upgrade for this slot
+> Death Grips |   | Stratholme: Magistrate Barthilas | Click: see it on you, and every upgrade for this slot
+> Brigam Girdle |   | Upper Blackrock Spire: General Drakkisath | Click: see it on you, and every upgrade for this slot
+> Legplates of Glory |   | Blacksmithing: Crafted | Click: see it on you, and every upgrade for this slot
+> Bloodmail Boots |   | Scholomance: Trash drop | Click: see it on you, and every upgrade for this slot
+> Tracker's Signet of Ferocity |   | The Watchers, Honored: Nelanna Keeneye | Click: see it on you, and every upgrade for this slot
+> Hand of Justice |   | Blackrock Depths: Emperor Dagran Thaurissan | Click: see it on you, and every upgrade for this slot
+> Treant's Bane |   | Dire Maul North: Gordok Tribute | Click: see it on you, and every upgrade for this slot
+> Deep Jungle Rifle |   | Shaper's Terrace: Thunderhoof | Click: see it on you, and every upgrade for this slot
+== macros
+Charge
+Drag it onto your bars
+Leaves Berserker Stance, then Charge and auto attack.
+#showtooltip Charge
+/startattack
+/cast [stance:3] Defensive Stance
+/cast Charge
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Basic | Advanced | Search
+Gap closer
+Charge | Intercept
+Threat
+Taunt | Thunder Clap | Mocking Blow
+Offensive | /startattack
+Mortal Strike | Bloodthirst | Shield Slam
+Overpower | Execute | Whirlwind
+Spearing Strike | Sweeping Strikes | Slam
+Heroic Strike | Cleave | Sunder Armor
+Victory Rush | Reckless Swings | Rend
+Revenge | Recklessness
+Defensive
+Berserker Rage | Shield Wall | Shield Block
+Retaliation | Bandage self | Shatter Curse
+Crowd control
+Kick | Shield Bash | Hamstring
+Disarm | Intimidate | Concussion Blow
+Other
+Healthstone | Healing potion | Focus the tank
+Assist focus
+> Mount | The mount your character is shown with.
+> Charge | Drag it onto your bars
+> Charge | #showtooltip Charge | /startattack | /cast [stance:3] Defensive Stance | /cast Charge
+> Basic | One macro for each of your abilities, and the essentials.
+> Advanced | Focus and mouseover macros, and several abilities on one key.
+> Search all macros | By name, or by what an ability does: stun, slow, heal.
+> Gap closer | Gets you to your target.
+> Charge | Leaves Berserker Stance, then Charge and auto attack. | Drag it onto your bars
+> Intercept | Goes to Berserker Stance, then Intercept and auto attack. | Drag it onto your bars
+> Threat | Taunts, and what makes enemies let go of you.
+> Taunt | Goes to Defensive Stance, then Taunt on your mouseover, else your target. | Drag it onto your bars
+> Thunder Clap | Leaves Berserker Stance, then Thunder Clap and auto attack. | Drag it onto your bars
+> Mocking Blow | Goes to Battle Stance, then Mocking Blow and auto attack. | Drag it onto your bars
+> /startattack | Every damaging ability also starts your auto attack, even when the ability itself can't go off.
+> Offensive | Deals damage.
+> Mortal Strike | Mortal Strike and auto attack. | Drag it onto your bars
+> Bloodthirst | Bloodthirst and auto attack. | Drag it onto your bars
+> Shield Slam | Shield Slam and auto attack. | Drag it onto your bars
+> Overpower | Goes to Battle Stance, then Overpower and auto attack. | Drag it onto your bars
+> Execute | Leaves Defensive Stance, then Execute and auto attack. | Drag it onto your bars
+> Whirlwind | Goes to Berserker Stance, then Whirlwind and auto attack. | Drag it onto your bars
+> Spearing Strike | Goes to Battle Stance, then Spearing Strike and auto attack. | Drag it onto your bars
+> Sweeping Strikes | Goes to Battle Stance, then Sweeping Strikes and auto attack. | Drag it onto your bars
+> Slam | Slam and auto attack. | Drag it onto your bars
+> Heroic Strike | Heroic Strike and auto attack. | Drag it onto your bars
+> Cleave | Cleave and auto attack. | Drag it onto your bars
+> Sunder Armor | Sunder Armor and auto attack. | Drag it onto your bars
+> Victory Rush | Victory Rush and auto attack. | Drag it onto your bars
+> Reckless Swings | Reckless Swings and auto attack. | Drag it onto your bars
+> Rend | Leaves Berserker Stance, then Rend and auto attack. | Drag it onto your bars
+> Revenge | Goes to Defensive Stance, then Revenge and auto attack. | Drag it onto your bars
+> Recklessness | Goes to Berserker Stance, then Recklessness. | Drag it onto your bars
+> Defensive | Keeps you alive.
+> Berserker Rage | Goes to Berserker Stance, then Berserker Rage. | Drag it onto your bars
+> Shield Wall | Goes to Defensive Stance, then Shield Wall. | Drag it onto your bars
+> Shield Block | Goes to Defensive Stance, then Shield Block. | Drag it onto your bars
+> Retaliation | Goes to Battle Stance, then Retaliation. | Drag it onto your bars
+> Bandage self | Uses Heavy Runecloth Bandage on yourself. | Drag it onto your bars
+> Shatter Curse | Stops your cast, then Shatter Curse. | Drag it onto your bars
+> Crowd control | Stuns, slows, fears and interrupts.
+> Kick | Stops your cast, goes to the right stance, then Shield Bash with a shield, else Pummel. | Drag it onto your bars
+> Shield Bash | Leaves Berserker Stance, then Shield Bash. | Drag it onto your bars
+> Hamstring | Leaves Defensive Stance, then Hamstring and auto attack. | Drag it onto your bars
+> Disarm | Goes to Defensive Stance, then Disarm. | Drag it onto your bars
+> Intimidate | Stops your attack, then Intimidating Shout. | Drag it onto your bars
+> Concussion Blow | Concussion Blow on your mouseover, else your target. | Drag it onto your bars
+> Other | Everything else.
+> Healthstone | Uses the best healthstone you carry. | Drag it onto your bars
+> Healing potion | Uses Major Healing Draught. | Drag it onto your bars
+> Focus the tank | Sets your focus: your mouseover, else your target. | Drag it onto your bars
+> Assist focus | Takes the target of your focus. | Drag it onto your bars
+== settings
+Always show
+Nameplates over every enemy in sight, not only in combat.
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Game | Profile | PVE | PVP | + | Addon
+Enemy nameplates | Alerts | On screen
+Always show | Loss of control | Minimal view
+Threat colors | Low health flash | Minimap button
+Cast bars | Swing timer | Result card
+Flash when targeted | Damage meter | Guild alerts
+Targeting | Controls | Sharing
+Target of target | Cast on key down | My progress
+Sticky targeting | Lock action bars | Post in guild chat
+Mouseover cast | Cooldown numbers | Post guild wins
+Raid frames | Projected textures | Result emote
+Incoming heals | Auto loot | Group alerts
+Aggro highlight | Camera | Dungeons
+Dispellable only | Max distance | Raids
+Class colors | Never adjust | Sound
+Power bars
+Main tank and assist
+Window size
+90% | 100% | 115%
+Turn all on | Version 2.0.0 | Report a problem
+> Mount | The mount your character is shown with.
+== run:3052
+The Barrow Deeps
+Not cleared yet | 6 of 9 this week | resets Tuesday
+1 | 7 | 6 | Dec 15
+Runs | Wipes | Deaths | Last there
+60 | 10
+Level | Players
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back | I'm up for it | History
+Bosses | Killed | Wipes | For you
+Chillhowl | 1
+Khalith the Dreadspinner | 1
+Amethrax | 1
+Ravus and Darlissa | 1
+Elder Tangleclaw | 1
+Well of Sorrow | 1 | 7
+Del'lynar Songwood
+Sonya Darkhallow
+Umbrinoth
+Other drops
+Trash drop
+Run it with
+No one you know is up for it right now
+> The Barrow Deeps | Level: 60 | Players: 10 | Runs: 1 | Last there: Tuesday, December 15 | Resets: Tuesday, 10:21 PM | Chillhowl: Dead | Khalith the Dreadspinner: Dead | Amethrax: Dead | Ravus and Darlissa: Dead | Elder Tangleclaw: Dead | Well of Sorrow: Dead | Del'lynar Songwood: Alive | Sonya Darkhallow: Alive | Umbrinoth: Alive
+> Resets | Tuesday, 10:21 PM
+> Runs | Since December 9
+> Deaths | In The Barrow Deeps
+> Last there | Tuesday, December 15
+> Click: back to Summary
+> I'm up for it | Click: show your guild, communities and friends you're up for it
+> History | Every run in The Barrow Deeps.
+> Killed | How often you were there when it died.
+> Wipes | Fights with it that were lost.
+> For you | What it drops for your class and role. In color: better than what you wear. Click one to try it on.
+> Chillhowl | Dead this week | Killed: 1 | Last killed: Tuesday, December 15 |   | Eskhandar's Pelt: Upgrade | Deepscar Knucklebreaker: Upgrade | Crystalstring Hornbow: Upgrade | Winterhide Cinch: Upgrade
+> Eskhandar's Pelt |   | Barrow Deeps: Chillhowl | Click: try it on
+> Deepscar Knucklebreaker |   | Barrow Deeps: Chillhowl | Click: try it on
+> Crystalstring Hornbow |   | Barrow Deeps: Chillhowl | Click: try it on
+> Winterhide Cinch |   | Barrow Deeps: Chillhowl | Click: try it on
+> Khalith the Dreadspinner | Dead this week | Killed: 1 | Last killed: Tuesday, December 15 |   | Twin Fang Mantle: Upgrade | Scarletfang Vest: Upgrade | The Hanging Thread: Upgrade | Mask of the Dreadmother: Upgrade
+> Twin Fang Mantle |   | Barrow Deeps: Khalith the Dreadspinner | Click: try it on
+> Scarletfang Vest |   | Barrow Deeps: Khalith the Dreadspinner | Click: try it on
+> The Hanging Thread |   | Barrow Deeps: Khalith the Dreadspinner
+> Mask of the Dreadmother |   | Barrow Deeps: Khalith the Dreadspinner | Click: try it on
+> Amethrax | Dead this week | Killed: 1 | Last killed: Tuesday, December 15 |   | Gemcutter's Grips: Upgrade | Pulsewalker Boots: Upgrade | Strataspike: Upgrade
+> Gemcutter's Grips |   | Barrow Deeps: Amethrax | Click: try it on
+> Pulsewalker Boots |   | Barrow Deeps: Amethrax | Click: try it on
+> Strataspike |   | Barrow Deeps: Amethrax | Click: try it on
+> Ravus and Darlissa | Dead this week | Killed: 1 | Last killed: Tuesday, December 15 |   | Lover's Guile: Upgrade | Locket of Forbidden Love: Upgrade | Gauntlets of Glory: Upgrade | Handguards of Glory: Upgrade
+> Lover's Guile |   | Barrow Deeps: Ravus and Darlissa | Click: try it on
+> Locket of Forbidden Love |   | Barrow Deeps: Ravus and Darlissa
+> Gauntlets of Glory |   | Barrow Deeps: Ravus and Darlissa | Token: Corrupted Gloves | Traded by: Loren Ravenlock | Click: try it on
+> Handguards of Glory |   | Barrow Deeps: Ravus and Darlissa | Token: Corrupted Gloves | Traded by: Loren Ravenlock | Click: try it on
+> Elder Tangleclaw | Dead this week | Killed: 1 | Last killed: Tuesday, December 15 |   | Blackmaw Chopper: Upgrade | Greatbear Legguards: Upgrade | Omenfur Pelt: Upgrade | Warbelt of the Wildlord: Upgrade
+> Blackmaw Chopper |   | Barrow Deeps: Elder Tangleclaw | Click: try it on
+> Greatbear Legguards |   | Barrow Deeps: Elder Tangleclaw | Click: try it on
+> Omenfur Pelt |   | Barrow Deeps: Elder Tangleclaw | Click: try it on
+> Warbelt of the Wildlord |   | Barrow Deeps: Elder Tangleclaw | Click: try it on
+> Well of Sorrow | Dead this week | Killed: 1 | Wipes: 7 | Closest wipe: 11% left | Last killed: Tuesday, December 15 |   | Stillwater Striders: Upgrade | Riptide Pendant: Upgrade
+> Stillwater Striders |   | Barrow Deeps: Well of Sorrow | Click: try it on
+> Riptide Pendant |   | Barrow Deeps: Well of Sorrow
+> Del'lynar Songwood | Alive this week
+> Sonya Darkhallow | Alive this week |   | Legplates of Glory: Upgrade | Buriza-Do Kyanon: Upgrade | Nightwarden Bindings: Upgrade | Hunter's Trophy: Upgrade | Legguards of Glory: Upgrade
+> Legplates of Glory |   | Barrow Deeps: Sonya Darkhallow | Token: Corrupted Leggings | Traded by: Loren Ravenlock | Click: try it on
+> Buriza-Do Kyanon |   | Barrow Deeps: Sonya Darkhallow | Click: try it on
+> Nightwarden Bindings |   | Barrow Deeps: Sonya Darkhallow | Click: try it on
+> Hunter's Trophy |   | Barrow Deeps: Sonya Darkhallow
+> Legguards of Glory |   | Barrow Deeps: Sonya Darkhallow | Token: Corrupted Leggings | Traded by: Loren Ravenlock | Click: try it on
+> Umbrinoth | Alive this week |   | Drazhuul, Harvester of Empires: Upgrade | Mooncrusher Handguards: Upgrade | Darklash Girdle: Upgrade | Left Tusk of Umbrinoth: Upgrade
+> Drazhuul, Harvester of Empires |   | Barrow Deeps: Umbrinoth | Click: try it on
+> Mooncrusher Handguards |   | Barrow Deeps: Umbrinoth | Click: try it on
+> Darklash Girdle |   | Barrow Deeps: Umbrinoth | Click: try it on
+> Left Tusk of Umbrinoth |   | Barrow Deeps: Umbrinoth
+> Other drops | Pauldrons of Shattered Summits: Upgrade | Destructive Bindings: Upgrade | Hood of Fractured Halls: Upgrade
+> Pauldrons of Shattered Summits |   | Barrow Deeps:   | Click: try it on
+> Destructive Bindings |   | Barrow Deeps:   | Click: try it on
+> Hood of Fractured Halls |   | Barrow Deeps:   | Click: try it on
+> Trash drop | Ancient Verdict: Upgrade | Ring of Feral Hunger: Upgrade
+> Ancient Verdict |   | Barrow Deeps: Trash drop | Click: try it on
+> Ring of Feral Hunger |   | Barrow Deeps: Trash drop
+== run:797
+Scholomance
+17 | clears | Honored | 400 / 12,000
+43:00 | 45:30 | 2 | 1
+Best time | Average time | Runs | Wipes
+2 | Dec 17 | 58–60
+Deaths | Last there | Levels
+Skeleton Key | 3 of 8 steps
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back | I'm up for it | History
+Bosses | Killed | Wipes | For you
+Kirtonos the Herald | +2
+Jandice Barov | 2
+Rattlegore | 2
+Marduk Blackpool | 2
+Vectus | 2
+Ras Frostwhisper | 2 | +2
+Kormok
+Instructor Malicia | 2
+Doctor Theolen Krastinov | 2
+Lorekeeper Polkelt | 2
+The Ravenian | 2
+Run it with
+Zulgar Plainstrider | 2 clears with you
+Invite
+Rogue, item level 57 | Online
+Grimtusk Ironjaw | 1 clear with you
+Invite
+Priest, item level 58 | Online
+> Scholomance | Cleared: 17 | By the game's own count. | Levels: 58–60 | Runs: 2 | Average time: 45:30 | Last there: Yesterday
+> Faction 529 | Honored: 11,600 to Revered
+> Best time | From going in to the last boss, with at least half of the other bosses killed. | When: Yesterday | Click: that run
+> Average time | of 2 runs
+> Runs | Since December 9
+> Deaths | In Scholomance
+> Last there | Yesterday
+> Skeleton Key | Opens the door to Scholomance. | One in the group is enough. | Click: its steps
+> Click: back to Summary
+> I'm up for it | Click: show your guild, communities and friends you're up for it
+> History | Every run in Scholomance.
+> Killed | How often you were there when it died.
+> Wipes | Fights with it that were lost.
+> For you | What it drops for your class and role. In color: better than what you wear. Click one to try it on.
+> Kirtonos the Herald | Not there every time |   | Gargoyle Slashers: Upgrade | Stoneform Shoulders: Upgrade | Windreaver Greaves: Upgrade | Gravestone War Axe: Upgrade | Frightalon: Upgrade | Boots of Valor: Upgrade
+> Gargoyle Slashers |   | Scholomance: Kirtonos the Herald | Click: try it on
+> Stoneform Shoulders |   | Scholomance: Kirtonos the Herald | Click: try it on
+> Windreaver Greaves |   | Scholomance: Kirtonos the Herald | Click: try it on
+> Gravestone War Axe |   | Scholomance: Kirtonos the Herald | Click: try it on
+> Jandice Barov | Killed: 2 | Last killed: Yesterday |   | Phantasmal Cloak: Upgrade | Barovian Family Sword: Upgrade | Wraithplate Leggings: Upgrade
+> Phantasmal Cloak |   | Scholomance: Jandice Barov | Click: try it on
+> Barovian Family Sword |   | Scholomance: Jandice Barov | Click: try it on
+> Wraithplate Leggings |   | Scholomance: Jandice Barov | Click: try it on
+> Rattlegore | Killed: 2 | Last killed: Yesterday |   | Shadowcraft Boots: Upgrade | Frightskull Shaft: Upgrade | Corpselight Greaves: Upgrade | Bone Ring Helm: Upgrade | Bone Golem Shoulders: Upgrade
+> Shadowcraft Boots |   | Scholomance: Rattlegore | Click: try it on
+> Frightskull Shaft |   | Scholomance: Rattlegore | Click: try it on
+> Corpselight Greaves |   | Scholomance: Rattlegore | Click: try it on
+> Bone Ring Helm |   | Scholomance: Rattlegore | Click: try it on
+> Bone Golem Shoulders |   | Scholomance: Rattlegore | Click: try it on
+> Marduk Blackpool | Killed: 2 | Last killed: Yesterday |   | Death Knight Sabatons: Upgrade | The Black Helm: Upgrade | Ebon Hilt of Marduk: Main hand
+> Death Knight Sabatons |   | Scholomance: Marduk Blackpool | Click: try it on
+> The Black Helm |   | Scholomance: Marduk Blackpool | Click: try it on
+> Ebon Hilt of Marduk |   | Scholomance: Marduk Blackpool | Click: try it on
+> Vectus | Killed: 2 | Last killed: Yesterday
+> Ras Frostwhisper | Killed: 2 | Last killed: Yesterday |   | Death's Clutch: Upgrade | Bonechill Hammer: Upgrade | Frostbite Girdle: Upgrade | Boneclenched Gauntlets: Upgrade | Shadowy Mail Greaves: Upgrade | Iceblade Hacker: Main hand
+> Death's Clutch |   | Scholomance: Ras Frostwhisper | Click: try it on
+> Bonechill Hammer |   | Scholomance: Ras Frostwhisper | Click: try it on
+> Frostbite Girdle |   | Scholomance: Ras Frostwhisper | Click: try it on
+> Boneclenched Gauntlets |   | Scholomance: Ras Frostwhisper | Click: try it on
+> Kormok | Not there every time |   | Band of the Steadfast Hero: Upgrade | Blade of Necromancy: Main hand
+> Band of the Steadfast Hero |   | Scholomance: Kormok
+> Blade of Necromancy |   | Scholomance: Kormok | Click: try it on
+> Instructor Malicia | Killed: 2 | Last killed: Yesterday
+> Doctor Theolen Krastinov | Killed: 2 | Last killed: Yesterday
+> Lorekeeper Polkelt | Killed: 2 | Last killed: Yesterday
+> The Ravenian | Killed: 2 | Last killed: Yesterday
+> Zulgar Plainstrider | Troll Rogue | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Where: Orgrimmar | Right-click: whisper or invite
+> Zulgar Plainstrider | Troll Rogue | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Where: Orgrimmar | Click: invite them to your group
+> Grimtusk Ironjaw | Undead Priest | Level: 60 | Item level: 58 | Plays: healer | Together: 7 clears | Where: Orgrimmar | Right-click: whisper or invite
+> Grimtusk Ironjaw | Undead Priest | Level: 60 | Item level: 58 | Plays: healer | Together: 7 clears | Where: Orgrimmar | Click: invite them to your group
+== run:811
+Blackrock Depths
+14 | clears
+1:14:00 | 2 | 1 | 2
+Best time | Runs | Wipes | Deaths
+Dec 18 | 52–60
+Last there | Levels
+Shadowforge Key | You have it
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back | I'm up for it | History
+Bosses | Killed | Wipes | For you
+High Interrogator Gerstahn | 2
+Lord Roccor | 2
+Houndmaster Grebmar | 2
+Ring of Law | 2 | +14
+Pyromancer Loregrain | 2
+Lord Incendius | 2
+Warder Stilgiss | 2
+Fineous Darkvire | 2
+Bael'Gar | 2
+General Angerforge | 2
+Golem Lord Argelmach | 1
+Run it with
+Grimtusk Ironjaw | 1 clear with you
+Invite
+Priest, item level 58 | Online
+Zulgar Plainstrider | 1 clear with you
+Invite
+Rogue, item level 57 | Online
+> Blackrock Depths | Cleared: 14 | By the game's own count. | Levels: 52–60 | Runs: 2 | Last there: Today
+> Best time | From going in to the last boss, with at least half of the other bosses killed. | When: Wednesday, December 9 | Click: that run
+> Runs | Since December 9
+> Deaths | In Blackrock Depths
+> Last there | Today
+> Shadowforge Key | Opens the locked doors and gates inside. | One in the group is enough. | Click: its steps
+> Click: back to Summary
+> I'm up for it | Click: show your guild, communities and friends you're up for it
+> History | Every run in Blackrock Depths.
+> Killed | How often you were there when it died.
+> Wipes | Fights with it that were lost.
+> For you | What it drops for your class and role. In color: better than what you wear. Click one to try it on.
+> High Interrogator Gerstahn | Killed: 2 | Last killed: Today |   | Blackveil Cape: Upgrade
+> Blackveil Cape |   | Blackrock Depths: High Interrogator Gerstahn | Click: try it on
+> Lord Roccor | Killed: 2 | Last killed: Today |   | Earthslag Shoulders: Upgrade
+> Earthslag Shoulders |   | Blackrock Depths: Lord Roccor | Click: try it on
+> Houndmaster Grebmar | Killed: 2 | Last killed: Today |   | Fleetfoot Greaves: Upgrade | Houndmaster's Bow: Upgrade | Houndmaster's Rifle: Upgrade
+> Fleetfoot Greaves |   | Blackrock Depths: Houndmaster Grebmar | Click: try it on
+> Houndmaster's Bow |   | Blackrock Depths: Houndmaster Grebmar | Click: try it on
+> Houndmaster's Rifle |   | Blackrock Depths: Houndmaster Grebmar | Click: try it on
+> Ring of Law | Killed: 2 | Last killed: Today |   | Savage Gladiator Greaves: Upgrade | Girdle of Beastial Fury: Upgrade | Savage Gladiator Chain: Upgrade | Savage Gladiator Shoulders: Upgrade | Shadefiend Boots: Upgrade | Carapace of Anub'shiah: Upgrade | Rubicund Armguards: Upgrade | Splinthide Shoulders: Upgrade | Savage Gladiator Grips: Upgrade | Stonewall Girdle: Upgrade | Dregmetal Spaulders: Upgrade | Entrenching Boots: Upgrade | Spiderfang Carapace: Upgrade | Hookfang Shanker: Upgrade | Savage Gladiator Helm: Upgrade | Savage Gladiator Leggings: Upgrade | Cyclopean Band: Upgrade | Grizzle's Skinner: Main hand
+> Savage Gladiator Greaves |   | Blackrock Depths: Anub'shiah | Click: try it on
+> Girdle of Beastial Fury |   | Blackrock Depths: Eviscerator | Click: try it on
+> Savage Gladiator Chain |   | Blackrock Depths: Gorosh the Dervish | Click: try it on
+> Savage Gladiator Shoulders |   | Blackrock Depths: Grizzle | Click: try it on
+> Pyromancer Loregrain | Killed: 2 | Last killed: Today |   | Searingscale Leggings: Upgrade
+> Searingscale Leggings |   | Blackrock Depths: Pyromancer Loregrain | Click: try it on
+> Lord Incendius | Killed: 2 | Last killed: Today |   | Cinderhide Armsplints: Upgrade | Pyremail Wristguards: Upgrade | Emberplate Armguards: Upgrade
+> Cinderhide Armsplints |   | Blackrock Depths: Lord Incendius | Click: try it on
+> Pyremail Wristguards |   | Blackrock Depths: Lord Incendius | Click: try it on
+> Emberplate Armguards |   | Blackrock Depths: Lord Incendius | Click: try it on
+> Warder Stilgiss | Killed: 2 | Last killed: Today |   | Dark Warder's Pauldrons: Upgrade | Verek's Collar: Upgrade | Verek's Leash: Upgrade
+> Dark Warder's Pauldrons |   | Blackrock Depths: Warder Stilgiss | Click: try it on
+> Verek's Collar |   | Blackrock Depths: Verek
+> Verek's Leash |   | Blackrock Depths: Verek | Click: try it on
+> Fineous Darkvire | Killed: 2 | Last killed: Today |   | Foreman's Head Protector: Upgrade
+> Foreman's Head Protector |   | Blackrock Depths: Fineous Darkvire | Click: try it on
+> Bael'Gar | Killed: 2 | Last killed: Today |   | Lavacrest Leggings: Upgrade | Force of Magma: Upgrade | Rubidium Hammer: Main hand
+> Lavacrest Leggings |   | Blackrock Depths: Bael'Gar | Click: try it on
+> Force of Magma |   | Blackrock Depths: Bael'Gar | Click: try it on
+> Rubidium Hammer |   | Blackrock Depths: Bael'Gar | Click: try it on
+> General Angerforge | Killed: 2 | Last killed: Today |   | Angerforge's Battle Axe: Upgrade | Royal Decorated Armor: Upgrade | Warstrife Leggings: Upgrade | Lord General's Sword: Main hand
+> Angerforge's Battle Axe |   | Blackrock Depths: General Angerforge | Click: try it on
+> Royal Decorated Armor |   | Blackrock Depths: General Angerforge | Click: try it on
+> Warstrife Leggings |   | Blackrock Depths: General Angerforge | Click: try it on
+> Lord General's Sword |   | Blackrock Depths: General Angerforge | Click: try it on
+> Golem Lord Argelmach | Killed: 1 | Last killed: Wednesday, December 9 |   | Naglering: Upgrade
+> Naglering |   | Blackrock Depths: Golem Lord Argelmach
+> Grimtusk Ironjaw | Undead Priest | Level: 60 | Item level: 58 | Plays: healer | Together: 7 clears | Where: Orgrimmar | Right-click: whisper or invite
+> Grimtusk Ironjaw | Undead Priest | Level: 60 | Item level: 58 | Plays: healer | Together: 7 clears | Where: Orgrimmar | Click: invite them to your group
+> Zulgar Plainstrider | Troll Rogue | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Where: Orgrimmar | Right-click: whisper or invite
+> Zulgar Plainstrider | Troll Rogue | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Where: Orgrimmar | Click: invite them to your group
+== run:838
+Onyxia's Lair
+1 | clear
+60 | 40
+Level | Players
+Drakefire Amulet | 14 of 15 steps
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back | I'm up for it
+Bosses | For you
+Onyxia | +7
+Quest: For All To See
+Run it with
+No one you know is up for it right now
+> Onyxia's Lair | Cleared: 1 | By the game's own count. | Level: 60 | Players: 40
+> Drakefire Amulet | Lets you into Onyxia's Lair. | Everyone in the group needs it. | Click: its steps
+> Click: back to Summary
+> I'm up for it | Click: show your guild, communities and friends you're up for it
+> For you | What it drops for your class and role. In color: better than what you wear. Click one to try it on.
+> Onyxia | Eskhandar's Collar: Upgrade | Bracers of Royal Authority: Upgrade | Regent's Veil: Upgrade | Prestor's Stride: Upgrade | Helm of Glory: Upgrade | Deathbringer: Upgrade | Vis'kag the Bloodletter: Upgrade | Ring of Binding: Upgrade | Dragonslayer's Javelin: Upgrade | Greathelm of Glory: Upgrade | Deceit: Main hand
+> Eskhandar's Collar |   | Onyxia's Lair: Onyxia
+> Bracers of Royal Authority |   | Onyxia's Lair: Onyxia | Click: try it on
+> Regent's Veil |   | Onyxia's Lair: Onyxia | Click: try it on
+> Prestor's Stride |   | Onyxia's Lair: Onyxia | Click: try it on
+> Quest: For All To See | Onyxia Tooth Pendant: Neck
+> Onyxia Tooth Pendant |   | Onyxia's Lair: Quest: For All To See
+== run:815
+Dire Maul North
+4 | clears
+44:00 | 1 | Dec 13 | 56–60
+Best time | Runs | Last there | Levels
+Crescent Key | Not yet
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back | I'm up for it | History
+Bosses | Killed | For you
+Guard Mol'dar | 1
+Stomper Kreeg | 1
+Guard Fengus | 1
+Guard Slip'kik | 1
+Captain Kromcrush | 1
+Cho'Rush the Observer | 1
+King Gordok | 1
+Gordok Tribute | +2
+Trash drop | +4
+Quest: Unfinished Gordok Business
+Run it with
+Grimtusk Ironjaw | 1 clear with you
+Invite
+Priest, item level 58 | Online
+Hexla Shadowbrew | 1 clear with you
+Invite
+Warlock, item level 52 | Online
+Zulgar Plainstrider | 1 clear with you
+Invite
+Rogue, item level 57 | Online
+> Dire Maul North | Cleared: 4 | By the game's own count. | Levels: 56–60 | Runs: 1 | Last there: Sunday, December 13
+> Best time | From going in to the last boss, with at least half of the other bosses killed. | When: Sunday, December 13 | Click: that run
+> Runs | Since December 9
+> Last there | Sunday, December 13
+> Crescent Key | Opens the doors to the west and north wings. | One in the group is enough. | Click: its steps
+> Click: back to Summary
+> I'm up for it | Click: show your guild, communities and friends you're up for it
+> History | Every run in Dire Maul North.
+> Killed | How often you were there when it died.
+> For you | What it drops for your class and role. In color: better than what you wear. Click one to try it on.
+> Guard Mol'dar | Killed: 1 | Last killed: Sunday, December 13
+> Stomper Kreeg | Killed: 1 | Last killed: Sunday, December 13
+> Guard Fengus | Killed: 1 | Last killed: Sunday, December 13
+> Guard Slip'kik | Killed: 1 | Last killed: Sunday, December 13
+> Captain Kromcrush | Killed: 1 | Last killed: Sunday, December 13 |   | Mugger's Belt: Upgrade | Monstrous Glaive: Upgrade | Kromcrush's Chestplate: Upgrade
+> Mugger's Belt |   | Dire Maul North: Captain Kromcrush | Click: try it on
+> Monstrous Glaive |   | Dire Maul North: Captain Kromcrush | Click: try it on
+> Kromcrush's Chestplate |   | Dire Maul North: Captain Kromcrush | Click: try it on
+> Cho'Rush the Observer | Killed: 1 | Last killed: Sunday, December 13 |   | Cho'Rush's Blade: Upgrade
+> Cho'Rush's Blade |   | Dire Maul North: Cho'Rush the Observer | Click: try it on
+> King Gordok | Killed: 1 | Last killed: Sunday, December 13 |   | Band of the Ogre King: Upgrade | Leggings of Destruction: Upgrade | Barbarous Blade: Upgrade | Grimy Metal Boots: Upgrade
+> Band of the Ogre King |   | Dire Maul North: King Gordok
+> Leggings of Destruction |   | Dire Maul North: King Gordok | Click: try it on
+> Barbarous Blade |   | Dire Maul North: King Gordok | Click: try it on
+> Grimy Metal Boots |   | Dire Maul North: King Gordok | Click: try it on
+> Gordok Tribute | Counterattack Lodestone: Upgrade | Treant's Bane: Upgrade | Redoubt Cloak: Upgrade | Tarnished Elven Ring: Upgrade | Elemental Plate Girdle: Upgrade | Unyielding Maul: Upgrade
+> Counterattack Lodestone |   | Dire Maul North: Mizzle the Crafty
+> Treant's Bane |   | Dire Maul North: Gordok Tribute | Click: try it on
+> Redoubt Cloak |   | Dire Maul North: Mizzle the Crafty | Click: try it on
+> Tarnished Elven Ring |   | Dire Maul North: Mizzle the Crafty
+> Trash drop | Ogre Forged Hauberk: Upgrade | Marksman Bands: Upgrade | Unbridled Leggings: Upgrade | Stonebark Gauntlets: Upgrade | Bulky Iron Spaulders: Upgrade | Hedgecutter: Upgrade | Gordok Bracers of Power: Upgrade | Eidolon Talisman: Neck
+> Ogre Forged Hauberk |   | Dire Maul: Trash drop | Click: try it on
+> Marksman Bands |   | Dire Maul: Trash drop | Click: try it on
+> Unbridled Leggings |   | Dire Maul: Trash drop | Click: try it on
+> Stonebark Gauntlets |   | Dire Maul: Trash drop | Click: try it on
+> Quest: Unfinished Gordok Business | Gordok's Handguards: Upgrade | Gordok's Gloves: Upgrade
+> Gordok's Handguards |   | Dire Maul North: Quest: Unfinished Gordok Business | Click: try it on
+> Gordok's Gloves |   | Dire Maul North: Quest: Unfinished Gordok Business | Click: try it on
+> Grimtusk Ironjaw | Undead Priest | Level: 60 | Item level: 58 | Plays: healer | Together: 7 clears | Where: Orgrimmar | Right-click: whisper or invite
+> Grimtusk Ironjaw | Undead Priest | Level: 60 | Item level: 58 | Plays: healer | Together: 7 clears | Where: Orgrimmar | Click: invite them to your group
+> Hexla Shadowbrew | Troll Warlock | Level: 60 | Item level: 52 | Plays: damage | Together: 5 clears | Where: Orgrimmar | Right-click: whisper or invite
+> Hexla Shadowbrew | Troll Warlock | Level: 60 | Item level: 52 | Plays: damage | Together: 5 clears | Where: Orgrimmar | Click: invite them to your group
+> Zulgar Plainstrider | Troll Rogue | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Where: Orgrimmar | Right-click: whisper or invite
+> Zulgar Plainstrider | Troll Rogue | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Where: Orgrimmar | Click: invite them to your group
+== run:828
+Scarlet Cathedral
+11 | clears
+38–46
+Levels
+The Scarlet Key | You have it
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back | I'm up for it
+Bosses | For you
+High Inquisitor Fairbanks
+High Inquisitor Whitemane
+Trash drop | +11
+Quest: Into The Scarlet Monastery
+Run it with
+No one you know is up for it right now
+> Scarlet Cathedral | Cleared: 11 | By the game's own count. | Levels: 38–46
+> The Scarlet Key | Opens the Armory and the Cathedral. | One in the group is enough. | Click: its steps
+> Click: back to Summary
+> I'm up for it | Click: show your guild, communities and friends you're up for it
+> For you | What it drops for your class and role. In color: better than what you wear. Click one to try it on.
+> High Inquisitor Fairbanks | Not there every time |   | Branded Leather Bracers: Upgrade | Dusty Mail Boots: Upgrade
+> Branded Leather Bracers |   | Scarlet Cathedral: High Inquisitor Fairbanks | Click: try it on
+> Dusty Mail Boots |   | Scarlet Cathedral: High Inquisitor Fairbanks | Click: try it on
+> High Inquisitor Whitemane | Mograine's Might: Upgrade | Gauntlets of Divinity: Upgrade | Scarlet Leggings: Upgrade
+> Mograine's Might |   | Scarlet Cathedral: Scarlet Commander Mograine | Click: try it on
+> Gauntlets of Divinity |   | Scarlet Cathedral: Scarlet Commander Mograine | Click: try it on
+> Scarlet Leggings |   | Scarlet Cathedral: Scarlet Commander Mograine | Click: try it on
+> Trash drop | Mark of Kern: Upgrade | Sliverblade: Upgrade | Watchman Pauldrons: Upgrade | Chesterfall Musket: Upgrade | Cobalt Crusher: Upgrade | Fight Club: Upgrade | Bloodspiller: Upgrade | Harbinger Boots: Upgrade | Flintrock Shoulders: Upgrade | Ruthless Shiv: Upgrade | Archon Chestpiece: Upgrade | Warchief Kilt: Upgrade | Headsplitter: Upgrade | Dreamslayer: Main hand | Steelclaw Reaver: Main hand
+> Mark of Kern |   | Scarlet Monastery: Trash drop
+> Sliverblade |   | Scarlet Monastery: Trash drop | Click: try it on
+> Watchman Pauldrons |   | Scarlet Monastery: Trash drop | Click: try it on
+> Chesterfall Musket |   | Scarlet Monastery: Trash drop | Click: try it on
+> Quest: Into The Scarlet Monastery | Sword of Omen: Upgrade | Dragon's Blood Necklace: Upgrade
+> Sword of Omen |   | Scarlet Monastery: Quest: Into The Scarlet Monastery | Click: try it on
+> Dragon's Blood Necklace |   | Scarlet Monastery: Quest: Into The Scarlet Monastery
+== run:798
+Ragefire Chasm
+6 | clears
+13–18
+Levels
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back | I'm up for it
+Bosses | For you
+Oggleflint
+Taragaman the Hungerer
+Jergosh the Invoker
+Bazzalan
+Quest: Hidden Enemies
+Quest: The Power to Destroy...
+Quest: Returning the Lost Satchel
+Run it with
+No one you know is up for it right now
+> Ragefire Chasm | Cleared: 6 | By the game's own count. | Levels: 13–18
+> Click: back to Summary
+> I'm up for it | Click: show your guild, communities and friends you're up for it
+> For you | What it drops for your class and role. In color: better than what you wear. Click one to try it on.
+> Oggleflint | Bone Knuckles: Main hand | Barbaric Crossbow: Ranged
+> Bone Knuckles |   | Ragefire Chasm: Oggleflint | Click: try it on
+> Barbaric Crossbow |   | Ragefire Chasm: Oggleflint | Click: try it on
+> Taragaman the Hungerer | Subterranean Cape: Upgrade | Cursed Felblade: Main hand
+> Subterranean Cape |   | Ragefire Chasm: Taragaman the Hungerer | Click: try it on
+> Cursed Felblade |   | Ragefire Chasm: Taragaman the Hungerer | Click: try it on
+> Jergosh the Invoker | Cavedweller Bracers: Upgrade | Chanting Blade: Upgrade
+> Cavedweller Bracers |   | Ragefire Chasm: Jergosh the Invoker | Click: try it on
+> Chanting Blade |   | Ragefire Chasm: Jergosh the Invoker | Click: try it on
+> Bazzalan | Satyrskin Cloak: Upgrade | Chasm Walkers: Upgrade
+> Satyrskin Cloak |   | Ragefire Chasm: Bazzalan | Click: try it on
+> Chasm Walkers |   | Ragefire Chasm: Bazzalan | Click: try it on
+> Quest: Hidden Enemies | Kris of Orgrimmar: Upgrade | Staff of Orgrimmar: Upgrade | Hammer of Orgrimmar: Main hand
+> Kris of Orgrimmar |   | Ragefire Chasm: Quest: Hidden Enemies | Click: try it on
+> Staff of Orgrimmar |   | Ragefire Chasm: Quest: Hidden Enemies | Click: try it on
+> Hammer of Orgrimmar |   | Ragefire Chasm: Quest: Hidden Enemies | Click: try it on
+> Quest: The Power to Destroy... | Gargoyle Leggings: Upgrade
+> Gargoyle Leggings |   | Ragefire Chasm: Quest: The Power to Destroy... | Click: try it on
+> Quest: Returning the Lost Satchel | Savannah Bracers: Upgrade
+> Savannah Bracers |   | Ragefire Chasm: Quest: Returning the Lost Satchel | Click: try it on
+== history, raids
+6 of 9 bosses
+The Barrow Deeps | Dec 15, 10:22 PM
+2:22:30 | 7 | 6
+Time | Wipes | Deaths
+with Grimtusk, Velka and 4 more | ›
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+All | Raids | Dungeons
+Bosses | Time | Deaths
+Since Dec 15 | 6 | 2 h 23 min | 6
+Tuesday, Dec 15 | 6 | 2 h 23 min | 6
+The Barrow Deeps | 6/9 | 2:22:30 | 6
+== history, dungeons, the second picked
+Cleared
+Scholomance | Dec 17, 9:44 PM
+43:00 | 1 | 2 | 205
+Best time | Wipes | Deaths | Reputation
+with Grimtusk, Zulgar and 2 more | ›
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+All | Raids | Dungeons | Only this one
+Bosses | Time | Deaths | Rep | Drops
+Since Dec 9 | 98 | 9 h 36 min | 10 | 1,830 | 8
+Friday, Dec 18 | 10 | 23 min | +40
+Blackrock Depths | 10/19 | 22:30 | +40
+Thursday, Dec 17 | 18 | 1 h 19 min | 2 | +535 | 2
+Scholomance | 12/12 | 43:00 | 2 | +205 | 1
+Strat Service | 6/6 | 33:00 | +330 | 1
+Wednesday, Dec 16 | 5 | 41 min
+Dire Maul West | 5/5 | 39:00
+Monday, Dec 14 | 4 | 1 h 8 min | 1 | 1
+Upper Blackrock Spire | 4/4 | 1:06:00 | 1 | 1
+Sunday, Dec 13 | 7 | 46 min | 2
+Dire Maul North | 7/7 | 44:00 | 2
+Saturday, Dec 12 | 12 | 1 h 31 min | 4 | +585
+Stratholme Main Gate | 6/7 | 52:00 | 3 | +260
+Strat Service | 6/6 | 36:00 | 1 | +325
+== history, only that place
+Cleared
+Scholomance | Dec 17, 9:44 PM
+43:00 | 1 | 2 | 205
+Best time | Wipes | Deaths | Reputation
+with Grimtusk, Zulgar and 2 more | ›
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Scholomance  ×
+Bosses | Time | Deaths | Rep | Drops
+Since Dec 11 | 24 | 1 h 34 min | 2 | 415 | 1
+Thursday, Dec 17 | 12 | 45 min | 2 | +205 | 1
+Scholomance | 12/12 | 43:00 | 2 | +205 | 1
+Friday, Dec 11 | 12 | 50 min | +210
+Scholomance | 12/12 | 48:00 | +210
+== history, the fastest first
+Cleared
+Scholomance | Dec 17, 9:44 PM
+43:00 | 1 | 2 | 205
+Best time | Wipes | Deaths | Reputation
+with Grimtusk, Zulgar and 2 more | ›
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+All | Raids | Dungeons | Only this one
+Bosses | Time | Deaths | Rep | Drops
+Since Dec 9 | 98 | 9 h 36 min | 10 | 1,830 | 8
+Strat Service | Dec 17 | 6/6 | 33:00 | +330 | 1
+Strat Service | Dec 12 | 6/6 | 36:00 | 1 | +325
+DM West | Dec 16 | 5/5 | 39:00
+Strat Service | Dec 11 | 6/6 | 41:00 | +340 | 1
+Scholomance | Dec 17 | 12/12 | 43:00 | 2 | +205 | 1
+DM North | Dec 13 | 7/7 | 44:00 | 2
+Scholomance | Dec 11 | 12/12 | 48:00 | +210
+Strat Main | Dec 12 | 6/7 | 52:00 | 3 | +260
+LBRS | Dec 10 | 8/8 | 1:01:00 | 1 | 1
+UBRS | Dec 14 | 4/4 | 1:06:00 | 1 | 1
+BRD | Dec 9 | 16/19 | 1:14:00 | 2 | +120 | 1
+== history, the most drops first
+Cleared
+Scholomance | Dec 17, 9:44 PM
+43:00 | 1 | 2 | 205
+Best time | Wipes | Deaths | Reputation
+with Grimtusk, Zulgar and 2 more | ›
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+All | Raids | Dungeons | Only this one
+Bosses | Time | Deaths | Rep | Drops
+Since Dec 9 | 98 | 9 h 36 min | 10 | 1,830 | 8
+DM North | Dec 13 | 7/7 | 44:00 | 2
+Scholomance | Dec 17 | 12/12 | 43:00 | 2 | +205 | 1
+Strat Service | Dec 17 | 6/6 | 33:00 | +330 | 1
+UBRS | Dec 14 | 4/4 | 1:06:00 | 1 | 1
+Strat Service | Dec 11 | 6/6 | 41:00 | +340 | 1
+LBRS | Dec 10 | 8/8 | 1:01:00 | 1 | 1
+BRD | Dec 9 | 16/19 | 1:14:00 | 2 | +120 | 1
+== career, per run
+Your best
+33:00 | 16 | 2
+Fastest clear | Bosses in one run | Items in one run
+2 | 2
+Cleared in a day | Deathless streak
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+7 | of 23 raid bosses killed
+The Barrow Deeps | 6 of 9
+Hyjal Summit
+Onyxia's Lair | All
+Per run | Total | All | Dungeons | Raids
+Bosses killed | 8.0 | 8.2 | 6.0
+Wipes | 0.9 | 0.4 | 7.0
+Deaths | 1.2 | 0.8 | 6.0
+Time inside | 55 min | 48 min | 2 h 23 min
+Rare and epic items | 0.6 | 0.7
+== challenges, one picked
+Different raid bosses | 7
+How many of them you killed at least once.
+3 | 6 | 12 | 18 | 23
+Reached | Reached | 5 to go |   |  
+How everyone is doing | 1 more
+1. Velka Stormhoof | 31 | 4. Mortis Graves | 12
+2. Grimtusk Ironjaw | 19 | 5. Kazgar Skullsplitter | 9
+3. Zulgar Plainstrider | 16 | 6. Odoba Madeup | 7
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+All | Dungeons | Raids | Together | Character
+Cleared without dying | Velka Stormhoof
+5 of 10 | 26
+Full clears | Velka Stormhoof
+9 of 10 | 21
+Dungeons in a day | Velka Stormhoof
+2 of 3 | 9
+Raids
+Raid bosses killed | Velka Stormhoof
+7 of 25 | 81
+Different raid bosses | Velka Stormhoof
+7 of 12 | 31
+Raids cleared | Velka Stormhoof
+1 of 3 | 10
+Together
+Guild runs | Velka Stormhoof
+0 of 5 | 46
+Players cleared with | Velka Stormhoof
+6 of 10 | 81
+Character
+Attunements and keys | Velka Stormhoof
+== attune 2
+Upper Blackrock Spire
+0 of 2 steps
+Seal of Ascension
+Opens the door to Upper Blackrock Spire.
+One in the group is enough.
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+14/15 | 3/8
+Onyxia | UBRS | Scholomance | BRD | Dalaran
+1/2
+Scarlet
+Dire Maul | Strat Service | Monastery | Zul'Farrak | Maraudon
+Seal of Ascension | Lower Blackrock Spire
+Seal of Ascension | Dustwallow Marsh
+Who else is on it | 3 more
+Velka Stormhoof | has it | Invite | Whisper
+Hexla Shadowbrew | same step | Invite | Whisper
+Zulgar Plainstrider | 1 step ahead | Invite | Whisper
+== attune 3
+Scholomance
+3 of 8 steps
+Skeleton Key
+Opens the door to Scholomance.
+One in the group is enough.
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+14/15 | 3/8
+Onyxia | UBRS | Scholomance | BRD | Dalaran
+1/2
+Scarlet
+Dire Maul | Strat Service | Monastery | Zul'Farrak | Maraudon
+Scarlet Diversions | Western Plaguelands
+All Along the Watchtowers | Western Plaguelands
+Scholomance | Western Plaguelands
+Skeletal Fragments | 9 / 15 | Western Plaguelands
+Mold Rhymes With... | Tanaris
+Fire Plume Forged | Un'Goro Crater
+Araj's Scarab | Western Plaguelands
+The Key to Scholomance | Western Plaguelands
+Who else is on it | 3 more
+Grimtusk Ironjaw | has it | Invite | Whisper
+Velka Stormhoof | has it | Invite | Whisper
+Zulgar Plainstrider | 1 step ahead | Invite | Whisper
+== attune 4
+Blackrock Depths
+You have it
+Shadowforge Key
+Opens the locked doors and gates inside.
+One in the group is enough.
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+14/15 | 3/8
+Onyxia | UBRS | Scholomance | BRD | Dalaran
+1/2
+Scarlet
+Dire Maul | Strat Service | Monastery | Zul'Farrak | Maraudon
+Dark Iron Legacy | Blackrock Depths
+Dark Iron Legacy | Blackrock Depths
+Who else is on it | 1 more
+Hexla Shadowbrew | 2 of 2 | Invite | Whisper
+Zulgar Plainstrider | 1 of 2 | Invite | Whisper
+Grimtusk Ironjaw | has it | Invite | Whisper
+== attune 5
+City of Dalaran
+You have it
+Dalaran Sewer Key
+A way into Dalaran through the sewers.
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+14/15 | 3/8
+Onyxia | UBRS | Scholomance | BRD | Dalaran
+1/2
+Scarlet
+Dire Maul | Strat Service | Monastery | Zul'Farrak | Maraudon
+Prison Break In | Alterac Mountains
+Key to the City | Dalaran
+Dalaran Patrols | Alterac Mountains
+Blood in the Streets | Dalaran
+Who else is on it
+Grimtusk Ironjaw | 4 of 4 | Invite | Whisper
+Velka Stormhoof | 4 of 4 | Invite | Whisper
+== attune 9
+Zul'Farrak
+1 of 2 steps
+Mallet of Zul'Farrak
+Calls Gahz'rilla at the gong.
+One in the group is enough.
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+14/15 | 3/8
+Onyxia | UBRS | Scholomance | BRD | Dalaran
+1/2
+Scarlet
+Dire Maul | Strat Service | Monastery | Zul'Farrak | Maraudon
+Sacred Mallet, from Qiaga the Keeper at the Altar of Zul | The Hinterlands
+Made from it at the top of Jintha'Alor | The Hinterlands
+== attune 10
+Maraudon
+You have it
+Scepter of Celebras
+Opens a portal to the inner part.
+One in the group is enough.
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+14/15 | 3/8
+Onyxia | UBRS | Scholomance | BRD | Dalaran
+1/2
+Scarlet
+Dire Maul | Strat Service | Monastery | Zul'Farrak | Maraudon
+Legends of Maraudon | Maraudon
+The Scepter of Celebras | Maraudon
+== people, Odoba
+Odoba
+Item level 61 | Tank
+1 of 1 | 6 of 9
+Onyxia | Barrow Deeps
+60
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Item level | Raid bosses | Attuned
+Velka Stormhoof | 63 | 9 | 4 | Online
+Odoba Madeup | 61 | 7 | 4 | You
+Grimtusk Ironjaw | 58 | 6 | 3 | Online
+Zulgar Plainstrider | 57 | Online
+Mortis Graves | 55 | Yesterday
+Kazgar Skullsplitter | 54 | 2 | 3 days ago
+Hexla Shadowbrew | 52 | Online
+== people, Kazgar
+Kazgar
+Item level 54 | Damage
+8 clears | with you
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Item level | Raid bosses | Attuned
+Velka Stormhoof | 63 | 9 | 4 | Online
+Odoba Madeup | 61 | 7 | 4 | You
+Grimtusk Ironjaw | 58 | 6 | 3 | Online
+Zulgar Plainstrider | 57 | Online
+Mortis Graves | 55 | Yesterday
+Kazgar Skullsplitter | 54 | 2 | 3 days ago
+Hexla Shadowbrew | 52 | Online
+== gear, damage
+61 | item level
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Tank | Damage | Next upgrade
+Head | Eye of Rend | Upper Blackrock Spire
+Neck | Pendant of Celerity | Upper Blackrock Spire
+Shoulders | Truestrike Shoulders | Upper Blackrock Spire
+Cloak | Howler's Furs | Booty Bay
+Chest | Savage Gladiator Chain | Blackrock Depths
+Wrist | Vambraces of the Sadist | Stratholme
+Hands | Death Grips | Stratholme
+Waist | Brigam Girdle | Upper Blackrock Spire
+Legs | Legplates of Glory | Blacksmithing
+Feet | Bloodmail Boots | Scholomance
+Ring | Tracker's Signet of Ferocity | The Watchers, Honored
+Trinket | Hand of Justice | Blackrock Depths
+Two-hand | Treant's Bane | Dire Maul North
+Ranged | Deep Jungle Rifle | Shaper's Terrace
+== gear, chest
+61 | item level
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back | Chest
+Truesilver Breastplate | Blacksmithing
++12 Stamina | +519 Armor | Crafted
+Demon Forged Breastplate | Blacksmithing
++12 Stamina | +597 Armor | Crafted
+Basaltscale Armor | Blackrock Depths
++8 Strength | +10 Stamina | +313 Armor | Quest: The Rise of the Machines
+Atal'ai Breastplate | Sunken Temple
++22 Attack Power | +311 Armor | Trash drop
+Splintsteel Armor | Blackrock Depths
++9 Strength | +14 Stamina | +288 Armor | Quest: Ribbly Screwspigot
+Relentless Chain | Maraudon
++11 Stamina | +20 Attack Power | +268 Armor | Quest: Twisted Evils
+Shining Silver Breastplate | Blacksmithing
++14 Strength | +6 Stamina | +214 Armor | Crafted
+Plate of the Shaman King | Lower Blackrock Spire
++12 Strength | +15 Stamina | +627 Armor | Highlord Omokk
+Traphook Jerkin | Lower Blackrock Spire
+== macros, advanced
+Charge/Intercept
+Drag it onto your bars
+Goes to the right stance, then Intercept in combat, else
+Charge, and auto attack.
+#showtooltip [combat] Intercept; Charge
+/startattack
+/cast [nocombat,stance:3] Defensive Stance
+...
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Basic | Advanced | Search
+Gap closer
+Charge/Intercept
+Threat
+Taunt focus | Sunder mouseover | Charge + Defense
+Offensive | /startattack
+Sweep+Whirlwind | Rend mouseover | Burst
+Rage + Shout | Cancel Heroic | Racial + trinket
+Defensive
+Last Stand+Stone
+Crowd control
+Kick focus | Kick mouseover | Slow mouseover
+Support
+Bandage friend
+Items
+Rage potion | Stone + potion | Free Action
+Invulnerability | Restorative | Grenade
+Sapper Charge | Top trinket | Bottom trinket
+Targeting
+Set focus | Clear focus | Assist
+Nearest enemy
+== nothing yet, level 60, Horde, summary
+Odoba
+60
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Raids | Upgrades
+The Barrow Deeps | 35
+Hyjal Summit | 70
+Onyxia's Lair | 10
+Attunement: 0 of 15 steps
+Dungeons
+Upper Blackrock Spire | 40
+Scholomance | 51
+Stratholme Main Gate | 68
+Stratholme Service Gate | 68
+Dire Maul West | 29
+Dire Maul North | 23
+== nothing yet, level 60, Horde, history
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Your dungeon and raid runs will show up here
+== nothing yet, level 60, Horde, attune
+Onyxia's Lair
+0 of 15 steps
+Drakefire Amulet
+Lets you into Onyxia's Lair.
+Everyone in the group needs it.
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Onyxia | UBRS | Scholomance | BRD | Dalaran
+Scarlet
+Dire Maul | Strat Service | Monastery | Zul'Farrak | Maraudon
+Quest | Badlands
+Quest | Lower Blackrock Spire
+Quest | Orgrimmar
+Quest | Upper Blackrock Spire
+Quest | Orgrimmar
+Quest | Desolace
+Quest | Western Plaguelands
+Quest | Blackrock Spire
+Quest | Dustwallow Marsh
+Quest | Winterspring
+Quest | Swamp of Sorrows
+Quest | Tanaris
+Quest | Wetlands
+== nothing yet, level 60, Horde, career
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Raids
+The Barrow Deeps
+Hyjal Summit
+Onyxia's Lair
+== nothing yet, level 60, Horde, challenges
+Dungeons cleared | 0
+The last boss killed, in any dungeon.
+10 | 50 | 100 | 250 | 500
+10 to go |   |   |   |  
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+All | Dungeons | Raids | Together | Character
+Dungeons
+Dungeons cleared
+0 of 10
+Different dungeons
+0 of 5
+Level 60 dungeons
+0 of 1
+Cleared without dying
+0 of 1
+Full clears
+0 of 1
+Dungeons in a day
+0 of 2
+Raids
+Raid bosses killed
+0 of 5
+Different raid bosses
+0 of 3
+Raids cleared
+0 of 1
+== nothing yet, level 60, Horde, people
+Odoba
+60
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+No one here yet
+Your guild, communities and friends who run KinetixPVPForever
+show up here once you've both been online.
+== nothing yet, level 60, Horde, groups
+Odoba
+60
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Now | Past groups | Players
+I'm up for | I play
+Barrow Deeps | Hyjal | Onyxia | UBRS | Scholomance
+Strat Main | Strat Service | DM West | DM North | LBRS
+DM East | BRD | Sunken Temple
+No one is up for a dungeon or raid right now
+Your guild, communities and friends show up here
+as soon as they say what they're up for.
+== nothing yet, level 60, Horde, gear
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Tank | Damage | Next upgrade
+Head | Eye of Rend | Upper Blackrock Spire
+Neck | Pendant of Celerity | Upper Blackrock Spire
+Shoulders | Truestrike Shoulders | Upper Blackrock Spire
+Cloak | Howler's Furs | Booty Bay
+Chest | Savage Gladiator Chain | Blackrock Depths
+Wrist | Vambraces of the Sadist | Stratholme
+Hands | Death Grips | Stratholme
+Waist | Omokk's Girth Restrainer | Lower Blackrock Spire
+Legs | Legplates of Glory | Blacksmithing
+Feet | Bloodmail Boots | Scholomance
+Ring | Tracker's Signet of Ferocity | The Watchers, Honored
+Trinket | Hand of Justice | Blackrock Depths
+Two-hand | Treant's Bane | Dire Maul North
+Ranged | Deep Jungle Rifle | Shaper's Terrace
+== nothing yet, level 60, Horde, run:797
+Scholomance
+Not cleared yet
+58–60
+Levels
+Skeleton Key | 0 of 8 steps
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back | I'm up for it
+Bosses | For you
+Kirtonos the Herald | +2
+Jandice Barov
+Rattlegore
+Marduk Blackpool
+Vectus
+Ras Frostwhisper | +2
+Kormok
+Instructor Malicia
+Doctor Theolen Krastinov
+Lorekeeper Polkelt
+The Ravenian
+Lord Alexei Barov
+Lady Illucia Barov
+Run it with
+No one you know is up for it right now
+== nothing yet, level 27, Horde, summary
+Odoba
+27
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Dungeons | Upgrades
+Excavation Site: Wetlands | 6
+Blackfathom Deeps | 18
+Stormwind Stockades | 12
+Shadowfang Keep | 19
+Lower levels
+The Deadmines | 22
+Wailing Caverns | 21
+Ruins of Lordaeron | 13
+Hall of Thanes
+Ragefire Chasm
+Higher levels
+City of Dalaran | from level 28
+Gnomeregan | from level 29
+== nothing yet, level 27, Horde, history
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Your dungeon and raid runs will show up here
+== nothing yet, level 27, Horde, attune
+City of Dalaran
+0 of 4 steps
+Dalaran Sewer Key
+A way into Dalaran through the sewers.
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Onyxia | UBRS | Scholomance | BRD | Dalaran
+Scarlet
+Dire Maul | Strat Service | Monastery | Zul'Farrak | Maraudon
+Quest | Alterac Mountains
+Quest | Dalaran
+Quest | Alterac Mountains
+Quest | Dalaran
+== nothing yet, level 27, Horde, career
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Raids
+The Barrow Deeps
+Hyjal Summit
+Onyxia's Lair
+== nothing yet, level 27, Horde, challenges
+Dungeons cleared | 0
+The last boss killed, in any dungeon.
+10 | 50 | 100 | 250 | 500
+10 to go |   |   |   |  
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+All | Dungeons | Raids | Together | Character
+Dungeons
+Dungeons cleared
+0 of 10
+Different dungeons
+0 of 5
+Level 60 dungeons
+0 of 1
+Cleared without dying
+0 of 1
+Full clears
+0 of 1
+Dungeons in a day
+0 of 2
+Raids
+Raid bosses killed
+0 of 5
+Different raid bosses
+0 of 3
+Raids cleared
+0 of 1
+== nothing yet, level 27, Horde, people
+Odoba
+27
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+No one here yet
+Your guild, communities and friends who run KinetixPVPForever
+show up here once you've both been online.
+== nothing yet, level 27, Horde, groups
+Odoba
+27
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Now | Past groups | Players
+I'm up for | I play
+Excavation Site | Blackfathom | Stockades | Shadowfang
+No one is up for a dungeon or raid right now
+Your guild, communities and friends show up here
+as soon as they say what they're up for.
+== nothing yet, level 27, Horde, gear
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Tank | Damage | Next upgrade
+Neck | Snake Eye Kaleidoscope | Wailing Caverns
+Shoulders | Executioner Mantle | Stormwind Stockades
+Cloak | Drape of Shifting Energy | City of Dalaran
+Chest | Shining Silver Breastplate | Blacksmithing
+Wrist | Thicket Bindings | Excavation Site: Wetlands
+Hands | Algae Fists | Blackfathom Deeps
+Waist | Saltscale Girdle | Excavation Site: Wetlands
+Legs | Worgpelt Leggings | Shadowfang Keep
+Feet | Raptorclaw Greaves | Excavation Site: Wetlands
+Ring | Silverlaine's Family Seal | Shadowfang Keep
+Two-hand | Strike of the Hydra | Blackfathom Deeps
+Ranged | Gravespike Repeater | City of Dalaran
+== nothing yet, level 27, Horde, run:797
+Scholomance
+Not cleared yet
+58–60
+Levels
+Skeleton Key | 0 of 8 steps
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back
+Bosses | For you
+Kirtonos the Herald | +2
+Jandice Barov
+Rattlegore
+Marduk Blackpool
+Vectus
+Ras Frostwhisper | +2
+Kormok
+Instructor Malicia
+Doctor Theolen Krastinov
+Lorekeeper Polkelt
+The Ravenian
+Lord Alexei Barov
+Lady Illucia Barov
+Run it with
+No one you know is up for it right now
+== nothing yet, level 9, Horde, summary
+Odoba
+9
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Higher levels
+Hall of Thanes | from level 13
+Ragefire Chasm | from level 13
+Wailing Caverns | from level 15
+Ruins of Lordaeron | from level 15
+The Deadmines | from level 17
+Shadowfang Keep | from level 20
+Blackfathom Deeps | from level 24
+Stormwind Stockades | from level 24
+Excavation Site: Wetlands | from level 26
+City of Dalaran | from level 28
+Gnomeregan | from level 29
+Razorfen Kraul | from level 29
+Scarlet Graveyard | from level 30
+== nothing yet, level 9, Horde, history
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Your dungeon and raid runs will show up here
+== nothing yet, level 9, Horde, attune
+City of Dalaran
+0 of 4 steps
+Dalaran Sewer Key
+A way into Dalaran through the sewers.
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Onyxia | UBRS | Scholomance | BRD | Dalaran
+Scarlet
+Dire Maul | Strat Service | Monastery | Zul'Farrak | Maraudon
+Quest | Alterac Mountains
+Quest | Dalaran
+Quest | Alterac Mountains
+Quest | Dalaran
+== nothing yet, level 9, Horde, career
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Raids
+The Barrow Deeps
+Hyjal Summit
+Onyxia's Lair
+== nothing yet, level 9, Horde, challenges
+Dungeons cleared | 0
+The last boss killed, in any dungeon.
+10 | 50 | 100 | 250 | 500
+10 to go |   |   |   |  
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+All | Dungeons | Raids | Together | Character
+Dungeons
+Dungeons cleared
+0 of 10
+Different dungeons
+0 of 5
+Level 60 dungeons
+0 of 1
+Cleared without dying
+0 of 1
+Full clears
+0 of 1
+Dungeons in a day
+0 of 2
+Raids
+Raid bosses killed
+0 of 5
+Different raid bosses
+0 of 3
+Raids cleared
+0 of 1
+== nothing yet, level 9, Horde, people
+Odoba
+9
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+No one here yet
+Your guild, communities and friends who run KinetixPVPForever
+show up here once you've both been online.
+== nothing yet, level 9, Horde, groups
+Odoba
+9
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Now | Past groups | Players
+I'm up for | I play
+The first dungeons are for level 13 and up.
+No one is up for a dungeon or raid right now
+Your guild, communities and friends show up here
+as soon as they say what they're up for.
+== nothing yet, level 9, Horde, gear
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Tank | Damage
+Nothing better from dungeons and raids at your level.
+== nothing yet, level 9, Horde, run:797
+Scholomance
+Not cleared yet
+58–60
+Levels
+Skeleton Key | 0 of 8 steps
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back
+Bosses | For you
+Kirtonos the Herald | +2
+Jandice Barov
+Rattlegore
+Marduk Blackpool
+Vectus
+Ras Frostwhisper | +2
+Kormok
+Instructor Malicia
+Doctor Theolen Krastinov
+Lorekeeper Polkelt
+The Ravenian
+Lord Alexei Barov
+Lady Illucia Barov
+Run it with
+No one you know is up for it right now
+== nothing yet, level 41, Alliance, summary
+Odoba
+41
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Dungeons | Upgrades
+Uldaman | 26
+Scarlet Cathedral | 18
+Razorfen Downs | 17
+Scarlet Armory | 16
+Scarlet Library | 17
+Lower levels
+Scarlet Graveyard | 22
+Gnomeregan | 15
+Razorfen Kraul | 16
+City of Dalaran
+Excavation Site: Wetlands
+Blackfathom Deeps
+Stormwind Stockades
+== nothing yet, level 41, Alliance, history
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Your dungeon and raid runs will show up here
+== nothing yet, level 41, Alliance, attune
+Scarlet Monastery
+Not yet
+The Scarlet Key
+Opens the Armory and the Cathedral.
+One in the group is enough.
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Onyxia | UBRS | Scholomance | BRD | Dire Maul
+Scarlet
+Strat Service | Monastery | Zul'Farrak | Maraudon
+In Arcanist Doan's strongbox | Scarlet Library
+== nothing yet, level 41, Alliance, career
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Raids
+The Barrow Deeps
+Hyjal Summit
+Onyxia's Lair
+== nothing yet, level 41, Alliance, challenges
+Dungeons cleared | 0
+The last boss killed, in any dungeon.
+10 | 50 | 100 | 250 | 500
+10 to go |   |   |   |  
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+All | Dungeons | Raids | Together | Character
+Dungeons
+Dungeons cleared
+0 of 10
+Different dungeons
+0 of 5
+Level 60 dungeons
+0 of 1
+Cleared without dying
+0 of 1
+Full clears
+0 of 1
+Dungeons in a day
+0 of 2
+Raids
+Raid bosses killed
+0 of 5
+Different raid bosses
+0 of 3
+Raids cleared
+0 of 1
+== nothing yet, level 41, Alliance, people
+Odoba
+41
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+No one here yet
+Your guild, communities and friends who run KinetixPVPForever
+show up here once you've both been online.
+== nothing yet, level 41, Alliance, groups
+Odoba
+41
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Now | Past groups | Players
+I'm up for | I play
+Uldaman | SM Cathedral | Downs | SM Armory | SM Library
+No one is up for a dungeon or raid right now
+Your guild, communities and friends show up here
+as soon as they say what they're up for.
+== nothing yet, level 41, Alliance, gear
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Tank | Damage | Next upgrade
+Head | Raging Berserker's Helm | Scarlet Armory
+Neck | Ghostshard Talisman | Scarlet Graveyard
+Shoulders | Flintrock Shoulders | Scarlet Monastery
+Cloak | Silky Spider Cape | Razorfen Downs
+Chest | Quillward Harness | Razorfen Downs
+Wrist | Branded Leather Bracers | Scarlet Cathedral
+Hands | Dragonscale Gauntlets | Leatherworking
+Waist | Boar Champion's Belt | Razorfen Downs
+Legs | Scarlet Leggings | Scarlet Cathedral
+Feet | Worn Running Boots | Uldaman
+Ring | Mark of Kern | Scarlet Monastery
+Two-hand | Mograine's Might | Scarlet Cathedral
+Ranged | Monolithic Bow | Uldaman
+== nothing yet, level 41, Alliance, run:797
+Scholomance
+Not cleared yet
+58–60
+Levels
+Skeleton Key | 0 of 8 steps
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back
+Bosses | For you
+Kirtonos the Herald | +2
+Jandice Barov
+Rattlegore
+Marduk Blackpool
+Vectus
+Ras Frostwhisper | +2
+Kormok
+Instructor Malicia
+Doctor Theolen Krastinov
+Lorekeeper Polkelt
+The Ravenian
+Lord Alexei Barov
+Lady Illucia Barov
+Run it with
+No one you know is up for it right now
+== the first look, summary
+Odoba
+Item level 62
+60
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+86 | 143
+Cleared | Deaths
+Raids | Cleared | Upgrades
+The Barrow Deeps | 35
+Hyjal Summit | 70
+Onyxia's Lair | 10
+Attunement: 0 of 15 steps
+Dungeons
+Upper Blackrock Spire | 6 | 40
+Scholomance | 17 | 51
+Stratholme Main Gate | 68
+Stratholme Service Gate | 31 | 68
+Dire Maul West | 29
+> Mount | The mount your character is shown with.
+> Item level | The average of everything you wear.
+> Dungeons and raids cleared | By the game's own count.
+> Deaths inside | By the game's own count.
+> Cleared | How often you killed the last boss.
+> Upgrades | Pieces from there that beat what you wear.
+> The Barrow Deeps | Level: 60 | Players: 10
+> Hyjal Summit | Level: 60 | Players: 20
+> Onyxia's Lair | Level: 60 | Players: 40
+> Upper Blackrock Spire | Levels: 59–60 | Players: 10
+> Scholomance | Levels: 58–60
+> Stratholme Main Gate | Levels: 58–60
+> Stratholme Service Gate | Levels: 58–60
+> Dire Maul West | Levels: 56–60
+> Dire Maul North | Levels: 56–60
+> Lower Blackrock Spire | Levels: 55–60
+> Dire Maul East | Levels: 54–60
+> Blackrock Depths | Levels: 52–60
+> Sunken Temple | Levels: 50–60
+> Maraudon | Levels: 46–55
+> Zul'Farrak | Levels: 44–54
+> Uldaman | Levels: 41–51
+> Scarlet Cathedral | Levels: 38–46
+> Razorfen Downs | Levels: 37–46
+> Scarlet Armory | Levels: 36–44
+> Scarlet Library | Levels: 33–41
+> Scarlet Graveyard | Levels: 30–38
+> Gnomeregan | Levels: 29–38
+> Razorfen Kraul | Levels: 29–38
+> City of Dalaran | Levels: 28–35
+> Excavation Site: Wetlands | Levels: 26–33
+> Blackfathom Deeps | Levels: 24–32
+> Stormwind Stockades | Levels: 24–32
+> Shadowfang Keep | Levels: 20–30
+> The Deadmines | Levels: 17–26
+> Wailing Caverns | Levels: 15–24
+> Ruins of Lordaeron | Levels: 15–22
+> Hall of Thanes | Levels: 13–20
+> Ragefire Chasm | Levels: 13–18
+== the first look, history
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Your dungeon and raid runs will show up here
+> Mount | The mount your character is shown with.
+== the first look, career
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Raids
+The Barrow Deeps
+Hyjal Summit
+Onyxia's Lair
+All | Dungeons | Raids
+Entered | 173 | 171 | 2
+Cleared | 86 | 86
+Deaths | 143 | 129 | 14
+> Mount | The mount your character is shown with.
+> The Barrow Deeps | Chillhowl: Not yet | Khalith the Dreadspinner: Not yet | Amethrax: Not yet | Ravus and Darlissa: Not yet | Elder Tangleclaw: Not yet | Well of Sorrow: Not yet | Del'lynar Songwood: Not yet | Sonya Darkhallow: Not yet | Umbrinoth: Not yet | Click: its page
+> Hyjal Summit | Bandalar: Not yet | Ancient of Decay: Not yet | Time-Lost Battalion: Not yet | Sylvestris Dusksong: Not yet | Old Gloomlurker: Not yet | Gharalis the Abyssal: Not yet | Kathris the Haunted: Not yet | Anara Chillwind: Not yet | Elder Minderel: Not yet | Tracker Stillwind: Not yet | Council of Thorns: Not yet | Nythus the Dreambound: Not yet | The Wild King: Not yet | Click: its page
+> Onyxia's Lair | Onyxia: Not yet | Click: its page
+> Entered | How often you went into a new one.
+> Cleared | The last boss killed.
+> Deaths: Per run | Yours alone.
+== the first look, challenges
+Dungeons cleared | 86
+The last boss killed, in any dungeon.
+10 | 50 | 100 | 250 | 500
+Reached | Reached | 14 to go |   |  
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+All | Dungeons | Raids | Together | Character
+Dungeons
+Dungeons cleared
+86 of 100
+Different dungeons
+7 of 10
+Level 60 dungeons
+6 of 7
+Cleared without dying
+0 of 1
+Full clears
+0 of 1
+Dungeons in a day
+0 of 2
+Raids
+Raid bosses killed
+0 of 5
+Different raid bosses
+0 of 3
+Raids cleared
+0 of 1
+> 10 dungeons cleared | Reached before the log began
+> 50 dungeons cleared | Reached before the log began
+> 100 dungeons cleared | To go: 14
+> 250 dungeons cleared | To go: 164
+> 500 dungeons cleared | To go: 414
+> All | Every challenge
+> Dungeons | Every dungeon, at any level
+> Raids | Everything about raids
+> Together | With your guild, communities and friends
+> Character | Attunements, gear and reputations
+> Dungeons cleared | The last boss killed, in any dungeon. | Next step: 100 | To go: 14 | Odoba Madeup: 86
+> Different dungeons | Every wing counts by itself. | Next step: 10 | To go: 3 | Odoba Madeup: 7
+> Level 60 dungeons | Blackrock Depths and Spire, Dire Maul, Scholomance and Stratholme. | Next step: 7 | To go: 1 | Odoba Madeup: 6
+> Cleared without dying | Dungeons cleared without a single death of yours. | Next step: 1 | To go: 1 | Counted since December 17.
+> Full clears | Every boss of a dungeon killed in one run. | Next step: 1 | To go: 1 | Counted since December 17.
+> Dungeons in a day | The most you cleared in one day. | Next step: 2 | To go: 2 | Counted since December 17.
+> Raid bosses killed | Every kill counts. | Next step: 5 | To go: 5 | Counted since December 17.
+> Different raid bosses | How many of them you killed at least once. | Next step: 3 | To go: 3 | Counted since December 17.
+> Raids cleared | The last boss killed, in any raid. | Next step: 1 | To go: 1
+== the first look, run:811
+Blackrock Depths
+14 | clears
+52–60
+Levels
+Shadowforge Key | 0 of 2 steps
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back | I'm up for it
+Bosses | For you
+High Interrogator Gerstahn
+Lord Roccor
+Houndmaster Grebmar
+Ring of Law | +14
+Pyromancer Loregrain
+Lord Incendius
+Warder Stilgiss
+Fineous Darkvire
+Bael'Gar
+General Angerforge
+Golem Lord Argelmach
+Hurley Blackbreath
+Phalanx
+Run it with
+No one you know is up for it right now
+> Blackrock Depths | Cleared: 14 | By the game's own count. | Levels: 52–60
+> Shadowforge Key | Opens the locked doors and gates inside. | One in the group is enough. | Click: its steps
+> Click: back to Summary
+> I'm up for it | Click: show your guild, communities and friends you're up for it
+> For you | What it drops for your class and role. In color: better than what you wear. Click one to try it on.
+> High Interrogator Gerstahn | Blackveil Cape: Upgrade
+> Blackveil Cape |   | Blackrock Depths: High Interrogator Gerstahn | Click: try it on
+> Lord Roccor | Earthslag Shoulders: Upgrade
+> Earthslag Shoulders |   | Blackrock Depths: Lord Roccor | Click: try it on
+> Houndmaster Grebmar | Fleetfoot Greaves: Upgrade | Houndmaster's Bow: Upgrade | Houndmaster's Rifle: Upgrade
+> Fleetfoot Greaves |   | Blackrock Depths: Houndmaster Grebmar | Click: try it on
+> Houndmaster's Bow |   | Blackrock Depths: Houndmaster Grebmar | Click: try it on
+> Houndmaster's Rifle |   | Blackrock Depths: Houndmaster Grebmar | Click: try it on
+> Ring of Law | Savage Gladiator Greaves: Upgrade | Girdle of Beastial Fury: Upgrade | Savage Gladiator Chain: Upgrade | Savage Gladiator Shoulders: Upgrade | Shadefiend Boots: Upgrade | Carapace of Anub'shiah: Upgrade | Rubicund Armguards: Upgrade | Splinthide Shoulders: Upgrade | Savage Gladiator Grips: Upgrade | Stonewall Girdle: Upgrade | Dregmetal Spaulders: Upgrade | Entrenching Boots: Upgrade | Spiderfang Carapace: Upgrade | Hookfang Shanker: Upgrade | Savage Gladiator Helm: Upgrade | Savage Gladiator Leggings: Upgrade | Cyclopean Band: Upgrade | Grizzle's Skinner: Main hand
+> Savage Gladiator Greaves |   | Blackrock Depths: Anub'shiah | Click: try it on
+> Girdle of Beastial Fury |   | Blackrock Depths: Eviscerator | Click: try it on
+> Savage Gladiator Chain |   | Blackrock Depths: Gorosh the Dervish | Click: try it on
+> Savage Gladiator Shoulders |   | Blackrock Depths: Grizzle | Click: try it on
+> Pyromancer Loregrain | Searingscale Leggings: Upgrade
+> Searingscale Leggings |   | Blackrock Depths: Pyromancer Loregrain | Click: try it on
+> Lord Incendius | Cinderhide Armsplints: Upgrade | Pyremail Wristguards: Upgrade | Emberplate Armguards: Upgrade
+> Cinderhide Armsplints |   | Blackrock Depths: Lord Incendius | Click: try it on
+> Pyremail Wristguards |   | Blackrock Depths: Lord Incendius | Click: try it on
+> Emberplate Armguards |   | Blackrock Depths: Lord Incendius | Click: try it on
+> Warder Stilgiss | Dark Warder's Pauldrons: Upgrade | Verek's Collar: Upgrade | Verek's Leash: Upgrade
+> Dark Warder's Pauldrons |   | Blackrock Depths: Warder Stilgiss | Click: try it on
+> Verek's Collar |   | Blackrock Depths: Verek
+> Verek's Leash |   | Blackrock Depths: Verek | Click: try it on
+> Fineous Darkvire | Foreman's Head Protector: Upgrade
+> Foreman's Head Protector |   | Blackrock Depths: Fineous Darkvire | Click: try it on
+> Bael'Gar | Lavacrest Leggings: Upgrade | Force of Magma: Upgrade | Rubidium Hammer: Main hand
+> Lavacrest Leggings |   | Blackrock Depths: Bael'Gar | Click: try it on
+> Force of Magma |   | Blackrock Depths: Bael'Gar | Click: try it on
+> Rubidium Hammer |   | Blackrock Depths: Bael'Gar | Click: try it on
+> General Angerforge | Angerforge's Battle Axe: Upgrade | Royal Decorated Armor: Upgrade | Warstrife Leggings: Upgrade | Lord General's Sword: Main hand
+> Angerforge's Battle Axe |   | Blackrock Depths: General Angerforge | Click: try it on
+> Royal Decorated Armor |   | Blackrock Depths: General Angerforge | Click: try it on
+> Warstrife Leggings |   | Blackrock Depths: General Angerforge | Click: try it on
+> Lord General's Sword |   | Blackrock Depths: General Angerforge | Click: try it on
+> Golem Lord Argelmach | Naglering: Upgrade
+> Naglering |   | Blackrock Depths: Golem Lord Argelmach
+> Hurley Blackbreath | Ragefury Eyepatch: Upgrade | Coal Miner Boots: Upgrade | Hurley's Tankard: Main hand
+> Ragefury Eyepatch |   | Blackrock Depths: Hurley Blackbreath | Click: try it on
+> Coal Miner Boots |   | Blackrock Depths: Hurley Blackbreath | Click: try it on
+> Hurley's Tankard |   | Blackrock Depths: Hurley Blackbreath | Click: try it on
+> Phalanx | Bloodfist: Upgrade | Fists of Phalanx: Upgrade | Golem Fitted Pauldrons: Upgrade
+> Bloodfist |   | Blackrock Depths: Phalanx | Click: try it on
+> Fists of Phalanx |   | Blackrock Depths: Phalanx | Click: try it on
+> Golem Fitted Pauldrons |   | Blackrock Depths: Phalanx | Click: try it on
+== the first look, run:797
+Scholomance
+17 | clears
+58–60
+Levels
+Skeleton Key | 0 of 8 steps
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back | I'm up for it
+Bosses | For you
+Kirtonos the Herald | +2
+Jandice Barov
+Rattlegore
+Marduk Blackpool
+Vectus
+Ras Frostwhisper | +2
+Kormok
+Instructor Malicia
+Doctor Theolen Krastinov
+Lorekeeper Polkelt
+The Ravenian
+Lord Alexei Barov
+Lady Illucia Barov
+Run it with
+No one you know is up for it right now
+> Scholomance | Cleared: 17 | By the game's own count. | Levels: 58–60
+> Skeleton Key | Opens the door to Scholomance. | One in the group is enough. | Click: its steps
+> Click: back to Summary
+> I'm up for it | Click: show your guild, communities and friends you're up for it
+> For you | What it drops for your class and role. In color: better than what you wear. Click one to try it on.
+> Kirtonos the Herald | Not there every time |   | Gargoyle Slashers: Upgrade | Stoneform Shoulders: Upgrade | Windreaver Greaves: Upgrade | Gravestone War Axe: Upgrade | Frightalon: Upgrade | Boots of Valor: Upgrade
+> Gargoyle Slashers |   | Scholomance: Kirtonos the Herald | Click: try it on
+> Stoneform Shoulders |   | Scholomance: Kirtonos the Herald | Click: try it on
+> Windreaver Greaves |   | Scholomance: Kirtonos the Herald | Click: try it on
+> Gravestone War Axe |   | Scholomance: Kirtonos the Herald | Click: try it on
+> Jandice Barov | Phantasmal Cloak: Upgrade | Barovian Family Sword: Upgrade | Wraithplate Leggings: Upgrade
+> Phantasmal Cloak |   | Scholomance: Jandice Barov | Click: try it on
+> Barovian Family Sword |   | Scholomance: Jandice Barov | Click: try it on
+> Wraithplate Leggings |   | Scholomance: Jandice Barov | Click: try it on
+> Rattlegore | Shadowcraft Boots: Upgrade | Frightskull Shaft: Upgrade | Corpselight Greaves: Upgrade | Bone Ring Helm: Upgrade | Bone Golem Shoulders: Upgrade
+> Shadowcraft Boots |   | Scholomance: Rattlegore | Click: try it on
+> Frightskull Shaft |   | Scholomance: Rattlegore | Click: try it on
+> Corpselight Greaves |   | Scholomance: Rattlegore | Click: try it on
+> Bone Ring Helm |   | Scholomance: Rattlegore | Click: try it on
+> Bone Golem Shoulders |   | Scholomance: Rattlegore | Click: try it on
+> Marduk Blackpool | Death Knight Sabatons: Upgrade | The Black Helm: Upgrade | Ebon Hilt of Marduk: Main hand
+> Death Knight Sabatons |   | Scholomance: Marduk Blackpool | Click: try it on
+> The Black Helm |   | Scholomance: Marduk Blackpool | Click: try it on
+> Ebon Hilt of Marduk |   | Scholomance: Marduk Blackpool | Click: try it on
+> Vectus
+> Ras Frostwhisper | Death's Clutch: Upgrade | Bonechill Hammer: Upgrade | Frostbite Girdle: Upgrade | Boneclenched Gauntlets: Upgrade | Shadowy Mail Greaves: Upgrade | Iceblade Hacker: Main hand
+> Death's Clutch |   | Scholomance: Ras Frostwhisper | Click: try it on
+> Bonechill Hammer |   | Scholomance: Ras Frostwhisper | Click: try it on
+> Frostbite Girdle |   | Scholomance: Ras Frostwhisper | Click: try it on
+> Boneclenched Gauntlets |   | Scholomance: Ras Frostwhisper | Click: try it on
+> Kormok | Not there every time |   | Band of the Steadfast Hero: Upgrade | Blade of Necromancy: Main hand
+> Band of the Steadfast Hero |   | Scholomance: Kormok
+> Blade of Necromancy |   | Scholomance: Kormok | Click: try it on
+> Instructor Malicia
+> Doctor Theolen Krastinov
+> Lorekeeper Polkelt
+> The Ravenian
+> Lord Alexei Barov
+> Lady Illucia Barov
+== the first look, run:1603
+Stratholme Service Gate
+31 | clears
+58–60
+Levels
+Key to the City | Not yet
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Back | I'm up for it
+Bosses | For you
+Baroness Anastari
+Nerub'enkan
+Maleki the Pallid
+Black Guard Swordsmith
+Stonespine
+Magistrate Barthilas
+Ramstein the Gorger
+Baron Rivendare | +7
+Trash drop | +4
+Quest: Aurius' Reckoning
+Quest: Ramstein
+Quest: Houses of the Holy
+Quest: The Active Agent
+Run it with
+No one you know is up for it right now
+> Stratholme Service Gate | Cleared: 31 | By the game's own count. | Levels: 58–60
+> Key to the City | Opens the service gate. | One in the group is enough. | Click: its steps
+> Click: back to Summary
+> I'm up for it | Click: show your guild, communities and friends you're up for it
+> For you | What it drops for your class and role. In color: better than what you wear. Click one to try it on.
+> Baroness Anastari | Chillhide Bracers: Upgrade | Windshrieker Pauldrons: Upgrade | Banshee's Touch: Upgrade | Screeching Bow: Upgrade
+> Chillhide Bracers |   | Stratholme: Baroness Anastari | Click: try it on
+> Windshrieker Pauldrons |   | Stratholme: Baroness Anastari | Click: try it on
+> Banshee's Touch |   | Stratholme: Baroness Anastari | Click: try it on
+> Screeching Bow |   | Stratholme: Baroness Anastari | Click: try it on
+> Nerub'enkan | Carapace Spine Crossbow: Upgrade | Crypt Stalker Leggings: Upgrade | Darkspinner Claws: Upgrade | Acid-etched Pauldrons: Upgrade | Beaststalker's Boots: Upgrade
+> Carapace Spine Crossbow |   | Stratholme: Nerub'enkan | Click: try it on
+> Crypt Stalker Leggings |   | Stratholme: Nerub'enkan | Click: try it on
+> Darkspinner Claws |   | Stratholme: Nerub'enkan | Click: try it on
+> Acid-etched Pauldrons |   | Stratholme: Nerub'enkan | Click: try it on
+> Beaststalker's Boots |   | Stratholme: Nerub'enkan | Click: try it on
+> Maleki the Pallid | Bone Slicing Hatchet: Upgrade | Flamescarred Girdle: Upgrade | Lavawalker Greaves: Upgrade | Pale Moon Cloak: Upgrade
+> Bone Slicing Hatchet |   | Stratholme: Maleki the Pallid | Click: try it on
+> Flamescarred Girdle |   | Stratholme: Maleki the Pallid | Click: try it on
+> Lavawalker Greaves |   | Stratholme: Maleki the Pallid | Click: try it on
+> Pale Moon Cloak |   | Stratholme: Maleki the Pallid | Click: try it on
+> Black Guard Swordsmith | Not there every time
+> Stonespine | Not there every time |   | Stoneskin Gargoyle Cape: Upgrade | Gargoyle Shredder Talons: Upgrade
+> Stoneskin Gargoyle Cape |   | Stratholme: Stonespine | Click: try it on
+> Gargoyle Shredder Talons |   | Stratholme: Stonespine | Click: try it on
+> Magistrate Barthilas | Peacemaker: Upgrade | Death Grips: Upgrade | Magistrate's Cuffs: Upgrade
+> Peacemaker |   | Stratholme: Magistrate Barthilas | Click: try it on
+> Death Grips |   | Stratholme: Magistrate Barthilas | Click: try it on
+> Magistrate's Cuffs |   | Stratholme: Magistrate Barthilas | Click: try it on
+> Ramstein the Gorger | Ramstein's Lightning Bolts: Upgrade | Slavedriver's Cane: Upgrade | Band of Flesh: Upgrade | Gauntlets of Valor: Upgrade
+> Ramstein's Lightning Bolts |   | Stratholme: Ramstein the Gorger
+> Slavedriver's Cane |   | Stratholme: Ramstein the Gorger | Click: try it on
+> Band of Flesh |   | Stratholme: Ramstein the Gorger
+> Gauntlets of Valor |   | Stratholme: Ramstein the Gorger | Click: try it on
+> Baron Rivendare | Cape of the Black Baron: Upgrade | Runeblade of Baron Rivendare: Upgrade | Legplates of Valor: Upgrade | Gauntlets of Deftness: Upgrade | Skullforge Reaver: Upgrade | Bonescraper: Upgrade | Beaststalker's Pants: Upgrade | Shadowcraft Pants: Upgrade | Wildheart Kilt: Upgrade | Lightforge Legplates: Upgrade | Scepter of the Unholy: Main hand
+> Cape of the Black Baron |   | Stratholme: Baron Rivendare | Click: try it on
+> Runeblade of Baron Rivendare |   | Stratholme: Baron Rivendare | Click: try it on
+> Legplates of Valor |   | Stratholme: Baron Rivendare | Click: try it on
+> Gauntlets of Deftness |   | Stratholme: Baron Rivendare | Click: try it on
+> Trash drop | Beaststalker's Bindings: Upgrade | Plaguehound Leggings: Upgrade | Stratholme Militia Shoulderguard: Upgrade | Wildheart Bracers: Upgrade | Lightforge Belt: Upgrade | Belt of Valor: Upgrade | Plaguebat Fur Gloves: Upgrade | Ezra's Seal of Authenticity: Upgrade
+> Beaststalker's Bindings |   | Stratholme: Trash drop | Click: try it on
+> Plaguehound Leggings |   | Stratholme: Trash drop | Click: try it on
+> Stratholme Militia Shoulderguard |   | Stratholme: Trash drop | Click: try it on
+> Wildheart Bracers |   | Stratholme: Trash drop | Click: try it on
+> Quest: Aurius' Reckoning | Will of the Martyr: Upgrade
+> Will of the Martyr |   | Stratholme: Quest: Aurius' Reckoning
+> Quest: Ramstein | Elemental Circle: Ring
+> Elemental Circle |   | Stratholme: Quest: Ramstein
+> Quest: Houses of the Holy | Band of the Penitent: Upgrade
+> Band of the Penitent |   | Stratholme: Quest: Houses of the Holy
+> Quest: The Active Agent | Seal of the Dawn: Upgrade
+> Seal of the Dawn |   | Stratholme: Quest: The Active Agent

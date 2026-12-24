@@ -1,0 +1,87 @@
+local _, ns = ...
+
+-- The places one wears things in, at both sides of him on the stage as in the game's own character window: the player's on
+-- the page Gear, another's on the page of the guild (People.lua).
+
+local Doll = {}
+ns.Doll = Doll
+local Kit, Look = ns.Kit, ns.Look
+
+-- The game's number for each place and its word for it, and the window's own; the left column, then the right one.
+local LEFT = { { 1, "HEADSLOT", "head" }, { 2, "NECKSLOT", "neck" }, { 3, "SHOULDERSLOT", "shoulders" },
+    { 15, "BACKSLOT", "cloak" }, { 5, "CHESTSLOT", "chest" }, { 9, "WRISTSLOT", "wrist" }, { 16, "MAINHANDSLOT", "main" },
+    { 17, "SECONDARYHANDSLOT", "off" }, { 18, "RANGEDSLOT", "ranged" } }
+local RIGHT = { { 10, "HANDSSLOT", "hands" }, { 6, "WAISTSLOT", "waist" }, { 7, "LEGSSLOT", "legs" },
+    { 8, "FEETSLOT", "feet" }, { 11, "FINGER0SLOT", "ring" }, { 12, "FINGER1SLOT", "ring" },
+    { 13, "TRINKET0SLOT", "trinket" }, { 14, "TRINKET1SLOT", "trinket" } }
+-- Where the columns stand, the first square's top and the last one's foot, from one to the next at the most, and how large
+-- one is. The place under the right column is the mount's button's (Stable.lua). In the minimal view, with nobody between
+-- them: where the columns stand then, and how far beside a square the name of what is in it begins and ends.
+local COLUMNS, TOP, FOOT, STEP, SIZE = { { 26, LEFT }, { 418, RIGHT } }, 72, 400, 42, 34
+local NAMED, BESIDE, UNTIL = { 32, 254 }, 10, 214
+
+-- What a place is called in the window ("head"), by the game's number for it; and the first place for such a thing.
+function Doll.Kind(slot)
+    for _, column in ipairs(COLUMNS) do
+        for _, its in ipairs(column[2]) do
+            if its[1] == slot then return its[3] end
+        end
+    end
+end
+function Doll.Slot(kind)
+    if kind == "relic" then kind = "ranged" end
+    for _, column in ipairs(COLUMNS) do
+        for _, its in ipairs(column[2]) do
+            if its[3] == kind then return its[1] end
+        end
+    end
+end
+
+-- Put(Its): what is in each place: Its(slot) gives { id, and what else its square shows (ns.Piece) }, without an id for one
+-- that is empty, nil for one that is not shown: then the others of its column stand further apart. Tip(square) gives a
+-- square's tooltip, Click(square) hears of a click; each has its slot, and the window's word for that place.
+function Doll.Make(parent, Tip, Click)
+    local doll = { squares = {} }
+    for _, column in ipairs(COLUMNS) do
+        for _, its in ipairs(column[2]) do
+            local square = ns.Piece(parent, Tip, Click)
+            square.slot, square.word, square.place = its[1], its[2], its[3]
+            square.name = Look.Write(parent, Look.SMALL, Look.CREAM)
+            doll.squares[its[1]] = square
+        end
+    end
+    function doll.Put(Its)
+        local bare = ns.Minimal()
+        for side, column in ipairs(COLUMNS) do
+            local shown = {}
+            for _, place in ipairs(column[2]) do
+                local square, its = doll.squares[place[1]], Its(place[1])
+                square.its = its
+                square:SetShown(its ~= nil)
+                square.name:SetShown(bare and its ~= nil)
+                if its then shown[#shown + 1] = square end
+            end
+            local step = math.min(STEP, (FOOT - SIZE - TOP) / math.max(1, #shown - 1))
+            for i, square in ipairs(shown) do
+                local its, x, y = square.its, bare and NAMED[side] or column[1], TOP + (i - 1) * step
+                its.tone, its.dim = its.tone or its.id and ns.Tone(its.id), its.id == nil
+                square.Put(its.id and Kit.ItemIcon(its.id) or not its.id and Kit.Empty(square.word) or nil, x, y, SIZE, its)
+                if bare then
+                    Look.Tone(square.name, its.id and ns.Tone(its.id) or Look.GRAY)
+                    -- By its short name; without the title it begins with where that is too long.
+                    local function Say(words)
+                        local _, cut = Look.Say(square.name, words, "LEFT", x + SIZE + BESIDE, y + SIZE / 2,
+                            UNTIL - SIZE - BESIDE, 11)
+                        return cut
+                    end
+                    if not its.id then
+                        Say(ns.W.PLACES[square.place] or "")
+                    elseif Say(Kit.Short(its.id)) then
+                        Say(Kit.Bare(its.id))
+                    end
+                end
+            end
+        end
+    end
+    return doll
+end

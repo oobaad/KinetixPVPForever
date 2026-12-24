@@ -1,0 +1,784 @@
+-- What KinetixPVPForever says of battlegrounds won: a guild win in the guild's chat, one line for the whole group, and so many
+-- won in a row; the card that tells the others of the latter, and its button "Grats"; and what is offered where the game lets
+-- no addon write in the guild's chat. Of a battleground lost nothing is ever said. What his character does as it is over; how
+-- many he has won in a row on the card after the game; and who queued with him, on the stage of the page History. Several
+-- made-up games, each a player with the addon (company.lua). Every name in it is made up.
+-- usage (from the project's folder): lua tests/wins_test.lua KinetixPVPForever [stop|-] [random plays: 12] [other ones]
+local C = dofile("tests/company.lua")("pvp wins")
+local check, same, Pass, Read, Card, Tip, Fine = C.check, C.same, C.Pass, C.Read, C.Card, C.Tip, C.Fine
+local OLD = dofile("tests/older.lua")("1.0.0")
+local WARSONG, ARATHI = "Warsong Gulch", "Arathi Basin"
+
+local function Alert(w) return C.Plain(Read.Alert(w)) end
+-- The words at the foot of the card after a game; "none" without it.
+local function Foot(w)
+    local words = Read.Card(w)
+    if words == "" then return "none" end
+    return C.Plain(words:match(" to Knight[^|]*| (.*)$") or words:match(" to [%u][^|]*| (.*)$") or "")
+end
+-- What was said in the guild's chat since it was asked last, and whispered: "Grimtusk: Won ...". A new rank's line only where
+-- it is asked for (ranks): they come to one now and then as they play.
+local marks = {}
+local function Said(net, ranks)
+    local list = {}
+    for _, w in ipairs(net.worlds) do
+        for i = (marks[w] or 0) + 1, #w.told do
+            local its = w.told[i]
+            if ranks or not its[1]:find("^Reached") then
+                list[#list + 1] = ("%s%s: %s"):format(w.short, its[2] == "WHISPER" and " to " .. its[3] or "", its[1])
+            end
+        end
+        marks[w] = #w.told
+    end
+    return C.Plain(table.concat(list, " / "))
+end
+-- The score as the next match of these ends, the player's side's first.
+local function Score(list, own, other)
+    for _, w in ipairs(list) do
+        local horde = (w.game.side or 0) == 0
+        w.game.widgets = { { 7, 3, { leftBarValue = horde and other or own, leftBarMax = 2000, rightBarValue = horde and own or other,
+            rightBarMax = 2000 } } }
+    end
+end
+-- Who is in a group queues with it, the others alone.
+local function Queue(net, list, field)
+    for _, w in ipairs(list) do w.queue(field, nil, nil, w.game.group ~= nil) end
+    Pass(net, 2)
+end
+local function Win(net, list, field)
+    Score(list, 2000, 1450)
+    Queue(net, list, field or ARATHI)
+    C.Play(net, list, field or ARATHI, "won")
+end
+local function Lose(net, list, field)
+    Score(list, 1450, 2000)
+    Queue(net, list, field or ARATHI)
+    C.Play(net, list, field or ARATHI, "lost")
+end
+-- So many won before, by himself or with others of the guild.
+local function Before(list, many, together)
+    for _, w in ipairs(list) do
+        for i = many, 1, -1 do
+            local names = {}
+            for _, other in ipairs(together and list or {}) do if other ~= w then names[#names + 1] = other.short end end
+            C.Played(w, 3600 * i, 529, "won", table.concat(names, " "))
+            w.ns.char.log[#w.ns.char.log].guild = names[2] and true or nil
+        end
+        w.ns.Changed()
+    end
+end
+-- The button on a line at the foot of the card after a game.
+local function Chip(w, words)
+    local _, _, lines = w.ns.Card.Frame()
+    for _, line in ipairs(lines or {}) do
+        if line.its and line.its.button == words then return line.chip end
+    end
+end
+-- What waits, too, in its turn.
+local function Watch(net, w, seconds)
+    local seen, before = {}, nil
+    for _ = 1, seconds do
+        Pass(net, 1)
+        local now = Alert(w)
+        if now ~= "none" and now ~= before then seen[#seen + 1] = now end
+        before = now
+    end
+    return table.concat(seen, " / ")
+end
+
+------------------------------------------------------------------ the guild's win
+
+do
+    local net, odoba, grim, zul, mortis = C.Guild()
+    local all = { odoba, grim, zul, mortis }
+    net.group({ grim, odoba, zul, mortis })
+    Pass(net, 5)
+    Said(net)
+    Win(net, all)
+    same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Odoba, Zulgar and Mortis!", "the first by name says it, at once")
+    Pass(net, 10)
+    same(Foot(odoba), "Another one with your group? [One more]", "nothing of it on the card")
+    Pass(net, 50)
+    same(Said(net), "", "nobody else does")
+    Win(net, all, WARSONG)
+    Pass(net, 30)
+    same(Said(net), "Grimtusk: Won Warsong Gulch 2,000-1,450 with Odoba, Zulgar and Mortis, 2 in a row!", "how many the group has won")
+    Lose(net, all)
+    Pass(net, 60)
+    same(Said(net), "", "never one that was lost")
+    Win(net, all)
+    Pass(net, 30)
+    same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Odoba, Zulgar and Mortis!", "and the row begins anew")
+    -- He wants none, or has nothing posted for him: the next by name, a while after.
+    grim.ns.db.wins = false
+    Win(net, all)
+    same(Said(net), "", "he does not")
+    Pass(net, 30)
+    same(Said(net), "Mortis: Won Arathi Basin 2,000-1,450 with Grimtusk, Odoba and Zulgar, 2 in a row!", "the next by name")
+    grim.ns.db.wins = nil
+    grim.ns.db.post = false
+    mortis.ns.db.post, mortis.ns.db.wins = false, true
+    Win(net, all)
+    Pass(net, 30)
+    same(Said(net), "Mortis: Won Arathi Basin 2,000-1,450 with Grimtusk, Odoba and Zulgar, 3 in a row!",
+        "none posted at all: none of these; but where he has said he wants these")
+    for _, w in ipairs(all) do w.ns.db.wins = false end
+    Win(net, all)
+    Pass(net, 60)
+    same(Said(net), "", "nobody wants it")
+    Fine(net, "guild wins")
+end
+
+-- Whoever leads has nothing to do with it: that changes in a game, and not all of them are told of the same one.
+do
+    local net, odoba, grim, zul, mortis = C.Guild()
+    local all = { odoba, grim, zul, mortis }
+    net.group({ zul, odoba, grim, mortis })
+    Pass(net, 5)
+    Win(net, all)
+    Pass(net, 60)
+    same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Zulgar, Odoba and Mortis!", "another one leads: the same one says it")
+    for _, w in ipairs(all) do
+        w.game.group.lead = true
+        for _, its in ipairs(w.game.group.members) do its.lead = false end
+    end
+    Win(net, all)
+    Pass(net, 60)
+    same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Zulgar, Odoba and Mortis, 2 in a row!", "each takes himself to lead: one line")
+    Fine(net, "whoever leads")
+end
+
+-- Not of the guild: whoever leads; a group too small, or with more strangers; whom he is alone; not in a guild.
+do
+    local net, odoba, grim, zul, mortis = C.Guild(function(net)
+        for _, name in ipairs({ "Drozz", "Ulgra", "Hexla" }) do net.add(name, { total = 4000, class = "MAGE", raceID = 8 }, false) end
+    end)
+    local drozz, ulgra, hexla = net.worlds[5], net.worlds[6], net.worlds[7]
+    net.group({ drozz, odoba, grim, zul })
+    Pass(net, 5)
+    Win(net, { odoba, grim, zul, drozz })
+    same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Odoba, Zulgar and 1 more!", "a stranger leads: the first by name")
+    net.group({ drozz, odoba, grim, zul, ulgra, hexla }, true)
+    Pass(net, 5)
+    Win(net, { odoba, grim, zul, drozz, ulgra, hexla })
+    Pass(net, 60)
+    same(Said(net), "", "as many strangers as of the guild")
+    for _, w in ipairs(net.worlds) do net.group({ w }) end
+    net.group({ odoba, grim })
+    Pass(net, 5)
+    Win(net, { odoba, grim })
+    Pass(net, 60)
+    same(Said(net), "", "two of it are no group of the guild")
+    net.group({ drozz, ulgra, hexla })
+    net.group({ odoba })
+    net.group({ grim })
+    Pass(net, 5)
+    Win(net, { drozz, ulgra, hexla, odoba, mortis })
+    Pass(net, 60)
+    same(Said(net), "", "alone, or in no guild")
+    Fine(net, "not of the guild")
+end
+
+-- One of them runs an older version: he says nothing, and nobody waits for him. One who shares nothing comes last.
+if OLD then
+    local net, odoba, grim, zul = C.Guild(function(net)
+        net.add("Ashka", { total = 4000, class = "MAGE", raceID = 8 }, true, OLD)
+    end)
+    local ashka = net.worlds[5]
+    local all = { odoba, grim, zul, ashka }
+    net.group({ ashka, odoba, grim, zul })
+    Pass(net, 5)
+    Win(net, all)
+    same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Ashka, Odoba and Zulgar!", "an older one leads: the first by name")
+    grim.ns.Share.Switch(false)
+    zul.ns.Share.Switch(false)
+    Pass(net, 5)
+    Win(net, all)
+    same(Said(net), "Odoba: Won Arathi Basin 2,000-1,450 with Ashka and 2 more, 2 in a row!",
+        "whom the others know of first; who shares nothing is not named")
+    odoba.ns.db.wins = false
+    Win(net, all)
+    Pass(net, 60)
+    same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Ashka, Odoba and 1 more, 3 in a row!",
+        "whoever shares nothing after those who do, and never two")
+    Fine(net, "older ones, and one who shares nothing")
+end
+
+-- The chat is not free, or a loading screen up: as soon as it is; what the others said meanwhile is heard first. Not for ever.
+do
+    local net, odoba, grim, zul, mortis = C.Guild()
+    local all = { odoba, grim, zul, mortis }
+    net.group({ grim, odoba, zul, mortis })
+    Pass(net, 5)
+    for _, w in ipairs(all) do w.game.lockdown = true end
+    Win(net, all)
+    Pass(net, 40)
+    same(Said(net), "", "the chat is held back")
+    for _, w in ipairs(all) do w.game.lockdown = false end
+    Pass(net, 10)
+    same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Odoba, Zulgar and Mortis!", "free: once")
+    for _, w in ipairs(all) do w.game.lockdown = true end
+    Win(net, all)
+    Pass(net, 200)
+    for _, w in ipairs(all) do w.game.lockdown = false end
+    Pass(net, 60)
+    same(Said(net), "", "too late: nobody any more")
+    Lose(net, all)
+    -- Whoever leads is behind a loading screen as it is his turn.
+    local travel = grim.travel
+    grim.game.loading = 14
+    Score(all, 2000, 900)
+    Queue(net, all, ARATHI)
+    for _, w in ipairs(all) do w.queue(ARATHI, "confirm") end
+    Pass(net, 3)
+    for _, w in ipairs(all) do
+        w.game.over = false
+        w.travel(529)
+        w.queue(ARATHI, "active")
+    end
+    Pass(net, 300)
+    for _, w in ipairs(all) do w.matchOver(0, 600) end
+    grim.leaves(ARATHI)
+    travel(1446)
+    Pass(net, 60)
+    same(Said(net), "Mortis: Won Arathi Basin 2,000-900 with Grimtusk, Odoba and Zulgar!", "the next one, and he does not say it again")
+    grim.game.loading = nil
+    Fine(net, "not free")
+end
+
+-- He leaves before the end, or the game goes down and tells of it later: nothing.
+do
+    local net, odoba, grim, zul, mortis = C.Guild()
+    local all = { odoba, grim, zul, mortis }
+    net.group({ grim, odoba, zul, mortis })
+    Pass(net, 5)
+    Queue(net, all, ARATHI)
+    for _, w in ipairs(all) do
+        w.queue(ARATHI, "confirm")
+        w.travel(529)
+        w.queue(ARATHI, "active")
+    end
+    Pass(net, 300)
+    for _, w in ipairs(all) do
+        w.leaves(ARATHI)
+        w.travel(1446)
+    end
+    Pass(net, 60)
+    same(odoba.ns.char.log[#odoba.ns.char.log].result, "left", "left early")
+    same(Said(net), "", "of which nothing is said")
+    Fine(net, "left early")
+end
+
+------------------------------------------------------------------ so many in a row
+
+do
+    local net, odoba, grim, zul, mortis = C.Guild(function(net)
+        net.add("Kazgar", { total = 6000, class = "HUNTER", raceID = 2 })
+        net.add("Drozz", { total = 4000, class = "MAGE", raceID = 8 }, false)
+        net.friends(net.worlds[1], net.worlds[6])
+    end)
+    local drozz = net.worlds[6]
+    Before({ odoba }, 3)
+    Win(net, { odoba })
+    Pass(net, 30)
+    same(Said(net) .. Alert(grim), "none", "four in a row: nothing")
+    Win(net, { odoba })
+    same(Said(net), "Odoba: Won 5 battlegrounds in a row!", "five in a row")
+    Pass(net, 5)
+    same(Alert(grim), "Odoba | reached | 5 wins in a row | [Grats]", "the others' card")
+    same(Alert(drozz), "Odoba | reached | 5 wins in a row | [Grats]", "a friend's, too")
+    same(Alert(odoba), "none", "none of his own")
+    local at = C.Places(grim, Card(grim))
+    same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place in it")
+    same(Tip(grim, Card(grim).chip), "Grats | \"Grats Odoba!\" | Click: say this in guild chat", "what the button does")
+    same(Tip(drozz, Card(drozz).chip), "Grats | Click: whisper \"Grats!\" to them", "for a friend")
+    grim.click(Card(grim).chip)
+    drozz.click(Card(drozz).chip)
+    same(Said(net), "Grimtusk: Grats Odoba! / Drozz to Odoba: Grats!", "in the guild's chat; a friend whispers")
+    same(Read.Button(Card(grim).chip), "(Grats)", "pressed")
+    grim.click(Card(grim).chip)
+    drozz.click(Card(drozz).chip)
+    same(Said(net), "", "once")
+    zul.click(Card(zul))
+    same(Read.Tabs(zul) .. " " .. zul.ns.Challenges.Parts().picked, "Challenges run", "a click on the card: that challenge")
+    zul.ns.Close()
+    Win(net, { odoba })
+    Pass(net, 60)
+    same(Said(net) .. Alert(mortis), "none", "six: nothing")
+    Lose(net, { odoba })
+    Before({ odoba }, 4)
+    -- He wants nothing posted: the others' addons are told all the same.
+    odoba.ns.db.post = false
+    Win(net, { odoba })
+    Pass(net, 3)
+    same(Said(net), "", "nothing in the guild's chat where he wants nothing there")
+    Pass(net, 60)
+    Fine(net, "in a row")
+end
+-- By steps; the friend who is not online is not whispered; the guild's alerts are turned off.
+for _, step in ipairs({ 10, 15, 25, 50 }) do
+    local net, odoba, grim = C.Guild()
+    Before({ odoba }, step - 1)
+    Win(net, { odoba })
+    Pass(net, 8)
+    same(Said(net), ("Odoba: Won %d battlegrounds in a row!"):format(step), "a step")
+    if step == 50 then
+        -- All of them in one battleground, a step of the challenge for that is reached as well: its card first, then this one.
+        same(Alert(grim), "Odoba | reached | 50 wins in Arathi Basin | [Grats]", "the challenge's card")
+        Pass(net, 55)
+    end
+    same(Alert(grim), ("Odoba | reached | %d wins in a row | [Grats]"):format(step), "its card")
+    Fine(net, "a step")
+end
+do
+    local net, odoba, _, zul, mortis = C.Guild(function(net)
+        net.add("Drozz", { total = 4000, class = "MAGE", raceID = 8 }, false)
+        net.friends(net.worlds[1], net.worlds[5])
+    end)
+    local drozz = net.worlds[5]
+    Before({ odoba }, 4)
+    zul.ns.db.news = false
+    Win(net, { odoba })
+    Pass(net, 8)
+    same(Alert(zul), "none", "no alerts of the guild's wanted")
+    net.logout(odoba)
+    Pass(net, 1)
+    same(Alert(drozz), "Odoba | reached | 5 wins in a row", "a friend who has gone: no button")
+    same(Alert(mortis), "Odoba | reached | 5 wins in a row | [Grats]", "one of the guild: the chat is still there")
+    Fine(net, "a friend who has gone")
+end
+
+-- A group of the guild: its line has the number already where its run is his; else each says his own. The others have one card
+-- for all of them, and none about one another.
+do
+    local net, odoba, grim, zul, mortis = C.Guild(function(net)
+        net.add("Kazgar", { total = 6000, class = "HUNTER", raceID = 2 })
+        net.add("Drozz", { total = 4000, class = "MAGE", raceID = 8 }, false)
+        for i = 1, 4 do net.friends(net.worlds[6], net.worlds[i]) end
+    end)
+    local kazgar, drozz = net.worlds[5], net.worlds[6]
+    local all = { odoba, grim, zul, mortis }
+    net.group({ grim, odoba, zul, mortis })
+    Pass(net, 5)
+    Before(all, 4, true)
+    Said(net)
+    Win(net, all)
+    Pass(net, 4)
+    same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Odoba, Zulgar and Mortis, 5 in a row!", "one line tells all of it")
+    local words = Alert(kazgar)
+    check(words:find("^%a+, %a+ %+2 | reached | 5 wins in a row | %[Grats%]$"), "one card for the four: " .. words)
+    same(Tip(kazgar, Card(kazgar).chip), "Grats | \"Grats all!\" | Click: say this in guild chat", "of more than three")
+    check(Alert(drozz):find("^%a+, %a+ %+2 | reached | 5 wins in a row | %[Grats%]$"), "a friend's: " .. Alert(drozz))
+    same(Tip(drozz, Card(drozz).chip), "Grats | Click: whisper \"Grats!\" to each of them", "each of them")
+    kazgar.click(Card(kazgar).chip)
+    drozz.click(Card(drozz).chip)
+    same(Said(net), "Kazgar: Grats all! / Drozz to Odoba: Grats! / Drozz to Grimtusk: Grats! / Drozz to Zulgar: Grats! / "
+        .. "Drozz to Mortis: Grats!", "said")
+    Pass(net, 90)
+    for _, w in ipairs(all) do
+        check(not Alert(w):find("reached", 1, true), "none about one another: " .. w.short .. ": " .. Alert(w))
+        check(Alert(w):find("| Challenge |", 1, true) ~= nil, "a step of a challenge, for himself: " .. w.short .. ": " .. Alert(w))
+    end
+    Fine(net, "a group's run")
+end
+do
+    -- Odoba has won four by himself, the others none: the group's first.
+    local net, odoba, grim, zul, mortis = C.Guild()
+    local all = { odoba, grim, zul, mortis }
+    net.group({ odoba, grim, zul, mortis })
+    Pass(net, 5)
+    Before({ odoba }, 4)
+    Said(net)
+    Win(net, all)
+    Pass(net, 4)
+    same(Said(net), "Odoba: Won 5 battlegrounds in a row! / Grimtusk: Won Arathi Basin 2,000-1,450 with Odoba, Zulgar and Mortis!",
+        "the group's win by the first of them, and his own run")
+    -- Not before the card after the game has gone.
+    Pass(net, 22)
+    same(Alert(grim), "Odoba | reached | 5 wins in a row | [Grats]", "his group has not won as many: the card")
+    -- The same news twice, and more of it since, while he can not be told: one card, of the latest.
+    grim.click(Card(grim).cross)
+    Pass(net, 60)
+    grim.fight()
+    grim.ns.Call.News("Zulgar Madeup", { run = 5 })
+    grim.ns.Call.News("Mortis Madeup", { run = 5 })
+    grim.ns.Call.News("Zulgar Madeup", { run = 5 })
+    grim.ns.Call.News("Mortis Madeup", { run = 10 })
+    grim.inFight = false
+    same(Watch(net, grim, 150), "Zulgar | reached | 5 wins in a row | [Grats] / Mortis | reached | 10 wins in a row | [Grats]",
+        "each one's latest")
+    -- Two and three of them by name.
+    grim.ns.Call.News("Zulgar Madeup", { run = 15 })
+    grim.ns.Call.News("Mortis Madeup", { run = 15 })
+    Pass(net, 1)
+    same(Alert(grim), "Zulgar, Mortis | reached | 15 wins in a row | [Grats]", "two on a card")
+    same(Tip(grim, Card(grim).chip), "Grats | \"Grats Zulgar and Mortis!\" | Click: say this in guild chat", "both by name")
+    grim.ns.Call.News("Odoba Madeup", { run = 15 })
+    same(Alert(grim), "Zulgar, Mortis +1 | reached | 15 wins in a row | [Grats]", "one more, in place")
+    grim.click(Card(grim).chip)
+    same(Said(net), "Grimtusk: Grats Zulgar, Mortis and Odoba!", "all three")
+    Fine(net, "his own run in a group")
+end
+
+-- What another one's addon says that is no such step, or no news at all.
+do
+    local net, odoba, grim = C.Guild()
+    for _, text in ipairs({ "E1;s;7", "E1;s;0", "E1;s;", "E1;s;5;1", "E1;s;500", "E1;q;5", "E1;s;-5" }) do
+        grim.env.C_ChatInfo.SendAddonMessage("KinetixPVP", text, "GUILD")
+        Pass(net, 1)
+        same(Alert(odoba), "none", text)
+    end
+    grim.env.C_ChatInfo.SendAddonMessage("KinetixPVP", "E1;s;5", "GUILD")
+    Pass(net, 1)
+    same(Alert(odoba), "Grimtusk | reached | 5 wins in a row | [Grats]", "one that is")
+    Fine(net, "strange words")
+end
+
+------------------------------------------------------------------ where the game lets no addon write in the guild's chat
+
+do
+    local net, odoba, grim, zul, mortis = C.Guild()
+    local all = { odoba, grim, zul, mortis }
+    for _, w in ipairs(net.worlds) do w.game.linked = true end
+    net.group({ grim, odoba, zul, mortis })
+    Pass(net, 5)
+    Before(all, 4, true)
+    Said(net)
+    Win(net, all)
+    Pass(net, 6)
+    same(Said(net), "", "refused")
+    local LINE = "Won Arathi Basin 2,000-1,450 with Odoba, Zulgar and Mortis, 5 in a row!"
+    same(Foot(grim), "Another one with your group? [One more] | Guild win [Tell the guild]", "offered on the card")
+    same(Foot(odoba), "Another one with your group? [One more]", "his turn has not come yet")
+    same(Tip(grim, Chip(grim, "Tell the guild")), "Tell the guild | \"" .. LINE .. "\" | Click: put this in your chat box, Enter sends it",
+        "what the button does")
+    local frame = grim.ns.Card.Frame()
+    local at = C.Places(grim, frame)
+    same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place in it")
+    grim.click(Chip(grim, "Tell the guild"))
+    same(grim.chat[#grim.chat], "opened: /g " .. LINE, "in the chat's field")
+    same(Foot(grim), "Another one with your group? [One more]", "and the line has gone")
+    Pass(net, 6)
+    same(Foot(mortis), "Another one with your group? [One more] | Guild win [Tell the guild]", "the next one's turn has come")
+    -- Grimtusk sends it with Enter: everybody hears it.
+    grim.told[#grim.told + 1] = { LINE, "GUILD" }
+    Pass(net, 1)
+    for _, w in ipairs(all) do same(Foot(w), "Another one with your group? [One more]", "said: no longer offered, " .. w.short) end
+    Pass(net, 20)
+    for _, w in ipairs(all) do same(Foot(w):find("Guild win") or "none", "none", "nor later, " .. w.short) end
+    Fine(net, "a linked chat")
+end
+-- A new rank there: its line is offered on its screen, and on the card of the next game. "Grats" goes into the field, too.
+do
+    local net, odoba, grim = C.Guild()
+    for _, w in ipairs(net.worlds) do w.game.linked = true end
+    odoba.points(14250 - 11210)
+    Pass(net, 4)
+    same((Read.Rise(odoba):match("^[^|]+"):gsub("%s+$", "")), "Rank 10 Champion", "the new rank's screen")
+    local chip = odoba.ns.Rise.Parts().chip
+    same(chip.shown and Read.Button(chip), "[Tell the guild]", "with a button")
+    same(Tip(odoba, chip), "Tell the guild | \"Reached Champion (Rank 10)!\" | Click: put this in your chat box, Enter sends it", "for that line")
+    odoba.click(chip)
+    same(odoba.chat[#odoba.chat], "opened: /g Reached Champion (Rank 10)!", "in the chat's field")
+    same(tostring(chip.shown) .. " " .. tostring(odoba.ns.Rise.Picked()), "false 10", "the button has gone, the screen has not")
+    same(Alert(grim), "Odoba | reached | Champion (Rank 10) | [Grats]", "the others' card")
+    same(Tip(grim, Card(grim).chip), "Grats | \"Grats Odoba!\" | Click: say this in guild chat", "not known yet that it is shut")
+    grim.click(Card(grim).chip)
+    same(grim.chat[#grim.chat], "opened: /g Grats Odoba!", "refused: into the field")
+    same(Tip(grim, Card(grim).chip), "Grats | \"Grats Odoba!\" | Click: put this in your chat box, Enter sends it", "and known from then on")
+    Fine(net, "a rank in a linked chat")
+end
+do
+    -- In every other guild there is no such button.
+    local net, odoba = C.Guild()
+    odoba.points(14250 - 11210)
+    Pass(net, 4)
+    same(tostring(odoba.ns.Rise.Parts().chip.shown), "false", "posted by itself: no button")
+    same(Said(net, true), "Odoba: Reached Champion (Rank 10)!", "one line")
+    Fine(net, "a rank")
+end
+
+-- The boxes: who had "Post in guild chat" off before gets no guild wins posted either; a click on one changes that one alone.
+do
+    local _, odoba = C.Guild()
+    local own, db = odoba.ns.Own, odoba.ns.db
+    local function Boxes() return tostring(own.On("post")) .. " " .. tostring(own.On("wins")) .. " " .. tostring(own.On("emote")) end
+    same(Boxes(), "true true true", "all three on to begin with")
+    db.post = false
+    same(Boxes(), "false false true", "off since an older version")
+    own.Switch("wins", true)
+    same(Boxes(), "false true true", "guild wins alone")
+    db.post, db.wins = nil, nil
+    own.Switch("post", false)
+    same(Boxes(), "false true true", "a click on the one leaves the other")
+    own.Switch("wins", false)
+    own.Switch("post", true)
+    same(Boxes(), "true false true", "either way")
+end
+
+------------------------------------------------------------------ what his character does as it is over
+
+-- The next one of three, at nobody, for all to see; as the window opens he does the same again, and the time after the next.
+local function Does(w)
+    local words = table.concat(w.emotes, " ")
+    w.emotes = {}
+    return words == "" and "nothing" or words
+end
+local function Opens(w)
+    local its = w.ns.Moves.Next()
+    return its and its.result .. " " .. its.move or "nothing"
+end
+do
+    local net, odoba = C.Guild()
+    local alone = { odoba }
+    for _, its in ipairs({ { "CHEER", "won 68" }, { "FLEX", "won 82" }, { "ROAR", "won 74" }, { "CHEER", "won 68" } }) do
+        Win(net, alone)
+        same(Does(odoba), its[1], "won")
+        same(Opens(odoba), its[2], "and the same in the window")
+    end
+    same(Opens(odoba), "won 82", "as it opens again, the next")
+    Win(net, alone)
+    same(Does(odoba), "ROAR", "in the game too")
+    for _, its in ipairs({ { "CRY", "lost 77" }, { "KNEEL", "lost 79" }, { "NO", "lost 186" }, { "CRY", "lost 77" } }) do
+        Lose(net, alone)
+        same(Does(odoba), its[1], "lost")
+        same(Opens(odoba), its[2], "and the same in the window: lost")
+    end
+    -- Two games before he opens it: what he did after the last of them.
+    Win(net, alone)
+    Lose(net, alone)
+    same(Does(odoba) .. " / " .. Opens(odoba), "CHEER KNEEL / lost 79", "two games, then the window")
+    Win(net, alone)
+    same(Does(odoba) .. " / " .. Opens(odoba), "FLEX / won 82", "and one more")
+
+    odoba.game.dead = true
+    Win(net, alone)
+    same(Does(odoba) .. " / " .. Opens(odoba), "nothing / won 74", "dead: not in the game")
+    odoba.game.dead = nil
+    odoba.ns.Own.Switch("emote", false)
+    Win(net, alone)
+    same(Does(odoba) .. " / " .. Opens(odoba), "nothing / won 68", "turned off")
+    odoba.ns.Own.Switch("emote", true)
+    Win(net, alone)
+    same(Does(odoba) .. " / " .. Opens(odoba), "FLEX / won 82", "and on again")
+    Fine(net, "his gestures")
+
+    -- Neither won nor lost; left before the end, or right after it.
+    local function Enter()
+        odoba.queue(ARATHI, "confirm")
+        Pass(net, 5)
+        odoba.travel(529)
+        odoba.queue(ARATHI, "active")
+        Pass(net, 60)
+    end
+    local function Out()
+        odoba.leaves(ARATHI)
+        odoba.travel(1446)
+        Pass(net, 12)
+    end
+    Enter()
+    odoba.matchOver(255, 600)
+    Pass(net, 12)
+    same(Does(odoba), "nothing", "a draw")
+    Out()
+    Enter()
+    Out()
+    same(Does(odoba), "nothing", "left early")
+    Enter()
+    odoba.matchOver(0, 600)
+    Pass(net, 0.5)
+    Out()
+    same(Does(odoba), "nothing", "left at once")
+
+    -- The game holds the chat back: as soon as it does no longer, but not long after the end.
+    for _, its in ipairs({ { 4, "ROAR" }, { 9, "nothing" } }) do
+        Enter()
+        odoba.game.lockdown = true
+        odoba.matchOver(0, 600)
+        Pass(net, its[1])
+        same(Does(odoba), "nothing", "held back")
+        odoba.game.lockdown = false
+        Pass(net, 3)
+        same(Does(odoba), its[2], "free after " .. its[1] .. " seconds")
+        Out()
+    end
+    Fine(net, "no gestures")
+end
+-- Where the game lets no addon do that: tried once, and not again in this version of the game.
+for _, how in ipairs({ "blocked", "forbidden" }) do
+    local net, odoba = C.Guild()
+    odoba.game.noEmote = how
+    for i = 1, 3 do
+        Win(net, { odoba })
+        same(Does(odoba) .. " " .. #odoba.blocked, "nothing 1", how .. ", game " .. i)
+    end
+    odoba = net.again(odoba)
+    Pass(net, 20)
+    local before = #odoba.blocked
+    Win(net, { odoba })
+    same(Does(odoba) .. " " .. #odoba.blocked - before, "nothing 0", how .. ", the next day")
+    Fine(net, how)
+end
+
+------------------------------------------------------------------ so many in a row on the card; who queued with him
+
+do
+    local net, odoba, grim, zul, mortis = C.Guild()
+    local function First() return (Read.Card(odoba):match("^[^|]+"):gsub("%s+$", "")) end
+    local function Straight(what)
+        local at = C.Places(odoba, (odoba.ns.Card.Frame()))
+        same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place on the card: " .. what)
+    end
+    for i, words in ipairs({ "", ", 2 wins in a row*", ", 3 wins in a row*" }) do
+        Win(net, { odoba })
+        Pass(net, 3)
+        same(First(), "Victory 2,000\u{2013}1,450 / Arathi Basin" .. words, "won: " .. i)
+        Straight("won: " .. i)
+        Pass(net, 20)
+    end
+    Lose(net, { odoba })
+    Pass(net, 3)
+    same(First(), "Defeat 1,450\u{2013}2,000 / Arathi Basin", "lost: none")
+    Pass(net, 20)
+    for i, words in ipairs({ "", ", 2 wins in a row", ", 3 wins in a row*" }) do
+        Win(net, { odoba }, i == 2 and WARSONG or nil)
+        Pass(net, 3)
+        same(First():gsub("^.* / %a+ %a+", ""), words, "anew, in gold only from his most on: " .. i)
+        Pass(net, 20)
+    end
+
+    -- On the stage of the page History: nobody for a game he queued for alone; three by name, all of them under the pointer.
+    local match = odoba.ns.Days.Parts().match
+    local function Names()
+        odoba.ns.Page("history")
+        C.Come(odoba)
+        local at = C.Places(odoba)
+        same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place on the page")
+        local names = Read.Match(odoba):match("\n(with [^\n]*)$")
+        -- A sign behind them that a click opens their group.
+        return names and (names:match("^(.*) ›$") or names .. " without its sign") or "nobody"
+    end
+    same(Names(), "nobody", "alone")
+    net.group({ odoba, grim })
+    Pass(net, 3)
+    Win(net, { odoba, grim })
+    Pass(net, 25)
+    same(Names(), "with Grimtusk", "one")
+    -- By their whole names, each in the color of his class.
+    local function Whole()
+        odoba.enterFrame(match.over)
+        local list = {}
+        for i, line in ipairs(odoba.tooltip.lines) do
+            local first, tone = line.text:match("^%a+"), nil
+            for _, w in ipairs(net.worlds) do if w.short == first then tone = odoba.ns.Share.Tone({ class = w.game.class }) end end
+            local wrong = i > 1 and tone and (math.abs(line.color[1] - tone[1]) > 0.01 or math.abs(line.color[2] - tone[2]) > 0.01)
+            list[i] = line.text .. (wrong and " in the wrong color" or "")
+        end
+        odoba.leaveFrame(match.over)
+        return table.concat(list, " | ")
+    end
+    local OPENS = " | Click: their group, to invite them again"
+    same(Whole(), "Queued | Grimtusk Madeup" .. OPENS, "by the whole name, and what a click does")
+    net.group({ odoba, grim, zul, mortis })
+    Pass(net, 3)
+    Lose(net, { odoba, grim, zul, mortis }, WARSONG)
+    Pass(net, 25)
+    same(Names(), "with Grimtusk, Zulgar and Mortis", "three")
+    same(Whole(), "Queued | Grimtusk Madeup | Zulgar Madeup | Mortis Madeup" .. OPENS, "all of them")
+    -- A click on them: the page Groups with that group open, and the way back from there; the same from a game further down.
+    odoba.click(match.over)
+    C.Come(odoba)
+    same(Read.Tabs(odoba), "Groups", "a click on them: the page Groups")
+    local open = Read.Fellows(odoba):match("^[^\n]*")
+    same(open, "Back | Group of 4, Last game 1 min ago | Your games", "with their group open")
+    odoba.click(odoba.ns.Fellows.Parts().plate)
+    C.Come(odoba)
+    check(Read.Fellows(odoba):find("^Record, %[Last game%]\n") ~= nil, "and back to all of them")
+    C.Played(odoba, 10, 529, "won", "Grimtusk Velka Skarn Drozz Ulgra Hexla Moktar Brugg Gorm")
+    odoba.ns.Changed()
+    local words = Names()
+    check(words:find("^with %a+, %a+ and 7 more$") or words:find("^with %a+, %a+, %a+ and 6 more$"), "nine: " .. words)
+    same(select(2, Whole():gsub(" Madeup", "")), 9, "all nine")
+    Fine(net, "names")
+end
+
+------------------------------------------------------------------ random play
+
+-- Five of a guild and a stranger, one of them with an older version, play in groups as they come, win and lose, with chats
+-- held back and loading screens, options on and off. After each game: at most one line about it for each group, exactly one
+-- where somebody of it could say it; none about one that was lost; and each run told once, by himself or with the group's.
+do
+    local seed = 20261224 + 7919 * (tonumber(arg[4]) or 0)
+    local function Random(n)
+        seed = (seed * 1103515245 + 12345) % 2147483648
+        return math.floor(seed / 65536) % n + 1
+    end
+    local STEPS = { [5] = true, [10] = true }
+    local games, lines, steps = 0, 0, 0
+    for _ = 1, tonumber(arg[3]) or 12 do
+        local net, odoba, grim, zul, mortis = C.Guild(function(net)
+            net.add("Ashka", { total = 4000, class = "MAGE", raceID = 8 }, true, OLD)
+            net.add("Drozz", { total = 4000, class = "MAGE", raceID = 8 }, false)
+        end)
+        local everyone = { odoba, grim, zul, mortis, net.worlds[5], net.worlds[6] }
+        local runs = {}
+        for _, w in ipairs(everyone) do
+            local many = Random(5) - 1
+            if w.ns.Wins then Before({ w }, many) end
+            runs[w] = many
+        end
+        Said(net)
+        for _ = 1, 5 do
+            -- Who plays together, the first of them leading.
+            local list, rest = {}, {}
+            for _, w in ipairs(everyone) do table.insert(Random(3) == 1 and rest or list, 1, w) end
+            if list[2] then table.insert(list, 1, table.remove(list, Random(#list))) end
+            for _, w in ipairs(everyone) do net.group({ w }) end
+            if list[2] then net.group(list, #list > 5) end
+            for _, w in ipairs({ odoba, grim, zul, mortis }) do
+                w.ns.db.wins = ({ true, true, false })[Random(3)]
+                if Random(4) == 1 then w.ns.db.post = false else w.ns.db.post = nil end
+                w.game.loading = Random(4) == 1 and Random(12) or nil
+            end
+            Pass(net, 3)
+            local won = Random(4) > 1
+            if list[1] then
+                if won then Win(net, list) else Lose(net, list) end
+                if Random(3) == 1 then
+                    for _, w in ipairs(list) do w.game.lockdown = true end
+                    Pass(net, 10)
+                    for _, w in ipairs(list) do w.game.lockdown = false end
+                end
+                Pass(net, 45)
+                games = games + 1
+            end
+            local said, mates, could = Said(net), 0, false
+            for _, w in ipairs(list) do
+                if w.game.guild then
+                    mates = mates + 1
+                    could = could or w.ns.Wins ~= nil and w.ns.db.wins == true
+                end
+                runs[w] = won and runs[w] + 1 or 0
+            end
+            local _, many = said:gsub("Won Arathi", "")
+            local guild = won and mates >= 3 and mates * 2 > #list
+            same(many, guild and could and 1 or 0, ("random play: a group of %d, %d of the guild, %s: %s"):format(#list, mates,
+                won and "won" or "lost", said))
+            lines = lines + many
+            for _, w in ipairs(list) do
+                if w.ns.Wins and w.game.guild then
+                    local own = said:find(w.short .. ": Won " .. runs[w] .. " battlegrounds in a row!", 1, true)
+                    local group = said:find(", " .. runs[w] .. " in a row!", 1, true)
+                    local due = won and STEPS[runs[w]] and w.ns.db.post ~= false
+                    if own then steps = steps + 1 end
+                    check(not own or due, "random play: a run of " .. runs[w] .. " that is none: " .. said)
+                    check(not due or own or group, "random play: a run of " .. runs[w] .. " nobody hears of: " .. said)
+                end
+            end
+        end
+        Fine(net, "random play")
+    end
+    check(lines > 3 and steps > 1, ("random play: enough of it: %d games, %d guild wins, %d runs"):format(games, lines, steps))
+end
+
+C.Done()

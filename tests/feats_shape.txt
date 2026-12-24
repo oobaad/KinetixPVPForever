@@ -1,0 +1,998 @@
+== one who begins
+picture 3 3 1037 597 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1
+picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418
+picture 3 3 75.9 597 2130707 part=0.10547 0.11328 0.16309 0.53418
+picture 416.1 3 489 597 2130707 part=0.5625 0.57031 0.16309 0.53418
+picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418 blend=ADD alpha=0.5
+picture 3 3 75.9 597 2130707 part=0.10547 0.11328 0.16309 0.53418 blend=ADD alpha=0.5
+picture 416.1 3 489 597 2130707 part=0.5625 0.57031 0.16309 0.53418 blend=ADD alpha=0.5
+picture -4 -7 496 493 Interface\AddOns\KinetixPVPForever\Glow.tga color=1 0.67 0.43 0.26
+picture 3 3 73 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 0.85 0.05098 0.039216 0.078431 0
+picture 3 3 489 103 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 0 0.05098 0.039216 0.078431 1
+picture 319 3 490 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 0 0.05098 0.039216 0.078431 1
+picture 489 3 1037 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 1
+picture 3 367 489 505 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 0.94 0.05098 0.039216 0.078431 0
+picture 3 505 489 597 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0.94
+picture 54 296 414 362 Interface\AddOns\KinetixPVPForever\Glow.tga color=1 0.55 0.27 0.34
+picture 141.11 326.66 326.68 359.86 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.62
+picture 163.26 335.72 245.62 350.42 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.9
+picture 218.46 336.34 307.67 350.88 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.9
+picture 1018 105 1021 580 Interface\Buttons\WHITE8X8 color=1 1 1 0.06
+picture 154 19 155 41 Interface\Buttons\WHITE8X8 color=1 1 1 0.16
+picture 503 98 521.53 100 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 0 1 0.8 0.47 1
+picture 521.53 98 540.07 100 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 1 1 0.8 0.47 0
+picture 1018 105 1021 265.8 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.55
+words 512 76.5 531.07 91.5 [All] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
+words 553.07 76.5 651.74 91.5 [Battlegrounds] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 673.74 76.5 747.06 91.5 [World PVP] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 769.06 76.5 808.55 91.5 [Duels] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 830.55 76.5 892.43 91.5 [Together] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 914.43 76.5 965.4 91.5 [Season] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+picture 32 17 84 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.16471 0.12549 0.086275 1 0.2902 0.22745 0.14118 1
+picture 88 17 140 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1
+picture 32 17 84 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 32 42.467 84 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 32 17.533 32.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 83.467 17.533 84 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 88 17 140 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 88 42.467 140 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 88 17.533 88.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 139.47 17.533 140 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 495.52 44 542.96 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 0 1 0.8 0.47 1
+picture 542.96 44 590.4 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 1 1 0.8 0.47 0
+picture 999.5 23.5 1012.5 36.5 Interface\AddOns\KinetixPVPForever\Cross.tga color=0.81176 0.77647 0.84706 1
+words 514 112 632.4 130 [Battlegrounds] font=Fonts\FRIZQT__.TTF 18  color=1 0.82353 0.4902 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 44.432 22.5 71.567 37.5 [PVP] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=CENTER wrap=false
+words 100.64 22.5 127.37 37.5 [PVE] font=Fonts\FRIZQT__.TTF 15  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=CENTER wrap=false
+words 168 22.5 235.69 37.5 [Summary] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 268.11 22.5 319.4 37.5 [History] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 351.82 22.5 393.71 37.5 [Ranks] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 426.13 22.5 472.1 37.5 [Career] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 504.52 22.5 581.4 37.5 [Challenges] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
+words 613.81 22.5 651.52 37.5 [Guild] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 683.94 22.5 735.57 37.5 [Groups] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 767.99 22.5 802.02 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 834.44 22.5 886.97 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+picture 512 136 1016 182 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.16 in=512 102 1016 580
+picture 512 182 1016 228 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 512 274 1016 320 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 512 366 1016 412 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 512 458 1016 504 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 512 550 1016 596 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 521 144 551 174 Interface\Icons\Ability_Warrior_BattleShout part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 174 764 177 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 154.5 798.5 163.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 154.5 812.5 163.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 154.5 826.5 163.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 154.5 840.5 163.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 154.5 854.5 163.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 190 551 220 Interface\Icons\INV_Jewelry_TrinketPVP_02 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 220 764 223 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 200.5 798.5 209.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 200.5 812.5 209.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 200.5 826.5 209.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 200.5 840.5 209.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 200.5 854.5 209.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 236 551 266 134420 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 266 764 269 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 246.5 798.5 255.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 246.5 812.5 255.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 246.5 826.5 255.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 246.5 840.5 255.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 246.5 854.5 255.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 282 551 312 133282 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 312 764 315 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 292.5 798.5 301.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 292.5 812.5 301.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 292.5 826.5 301.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 292.5 840.5 301.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 292.5 854.5 301.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 328 551 358 133308 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 358 764 361 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 338.5 798.5 347.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 338.5 812.5 347.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 338.5 826.5 347.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 338.5 840.5 347.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 338.5 854.5 347.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 374 551 404 237427 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 404 764 407 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 384.5 798.5 393.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 384.5 812.5 393.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 384.5 826.5 393.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 384.5 840.5 393.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 384.5 854.5 393.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 420 551 450 Interface\Icons\INV_BannerPVP_01 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 450 764 453 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 430.5 798.5 439.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 430.5 812.5 439.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 430.5 826.5 439.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 430.5 840.5 439.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 430.5 854.5 439.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 466 551 496 Interface\Icons\INV_Misc_Key_14 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 496 764 499 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 476.5 798.5 485.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 476.5 812.5 485.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 476.5 826.5 485.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 476.5 840.5 485.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 476.5 854.5 485.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 512 551 542 Interface\Icons\INV_Shield_05 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 542 764 545 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 522.5 798.5 531.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 522.5 812.5 531.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 522.5 826.5 531.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 522.5 840.5 531.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 522.5 854.5 531.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 558 551 588 Interface\Icons\Ability_Rogue_Eviscerate part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 588 764 591 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 568.5 798.5 577.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 568.5 812.5 577.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 568.5 826.5 577.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 568.5 840.5 577.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 568.5 854.5 577.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+words 562 142.5 635.53 157.5 [Win streak] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 159 595.19 171 [0 of 5] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 188.5 695.2 203.5 [Battlegrounds won] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 205 602.87 217 [0 of 25] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 234.5 669.58 249.5 [Warsong Gulch] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 251 601.95 263 [0 of 10] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 280.5 645.76 295.5 [Arathi Basin] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 297 601.95 309 [0 of 10] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 326.5 657.22 341.5 [Alterac Valley] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 343 601.95 355 [0 of 10] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 372.5 685.83 387.5 [Darkspear Islands] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 389 601.95 401 [0 of 10] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 418.5 663.61 433.5 [Flags captured] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 435 595.19 447 [0 of 5] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 464.5 726.72 479.5 [Bases and towers taken] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 481 602.87 493 [0 of 25] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 510.5 631.78 525.5 [Defended] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 527 602.87 539 [0 of 25] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 556.5 650.31 571.5 [Killing blows] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 573 609.63 585 [0 of 100] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+picture 80.5 506.5 208.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 80.5 -6.5 208.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 207.5 506.5 335.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 207.5 -6.5 335.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 334.5 506.5 462.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 334.5 -6.5 462.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 461.5 506.5 589.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 461.5 -6.5 589.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 588.5 506.5 716.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 588.5 -6.5 716.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 715.5 506.5 843.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 715.5 -6.5 843.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 842.5 506.5 959.5 606.5 8069118 part=0 0.91406 0.0019531 0.39258
+picture 842.5 -6.5 959.5 93.5 8069118 part=0 0.91406 0.39258 0.0019531
+picture -13.5 92.5 81.5 220.5 8069114 part=0.0019531 0.37305 0 1
+picture 958.5 92.5 1053.5 220.5 8069114 part=0.37305 0.0019531 0 1
+picture -13.5 219.5 81.5 347.5 8069114 part=0.0019531 0.37305 0 1
+picture 958.5 219.5 1053.5 347.5 8069114 part=0.37305 0.0019531 0 1
+picture -13.5 346.5 81.5 474.5 8069114 part=0.0019531 0.37305 0 1
+picture 958.5 346.5 1053.5 474.5 8069114 part=0.37305 0.0019531 0 1
+picture -13.5 473.5 81.5 507.5 8069114 part=0.0019531 0.37305 0 0.26562
+picture 958.5 473.5 1053.5 507.5 8069114 part=0.37305 0.0019531 0 0.26562
+picture -13.5 506.5 81.5 606.5 8069116 part=0.00097656 0.18652 0.0019531 0.39258
+picture -13.5 -6.5 81.5 93.5 8069116 part=0.00097656 0.18652 0.39258 0.0019531
+picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
+picture 958.5 -6.5 1053.5 93.5 8069116 part=0.18652 0.00097656 0.39258 0.0019531
+picture 512 550 1016 580 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0
+figure -40 3 529 597 
+words 32 372 169.26 400 [Win streak] font=Fonts\FRIZQT__.TTF 28  color=1 0.98 0.94 shadow=0.9 1 -2 side=LEFT wrap=false
+words 450.08 372 468 400 [0] font=Fonts\FRIZQT__.TTF 28  color=1 0.82353 0.4902 shadow=0.9 1 -2 side=RIGHT wrap=false
+words 32 407.5 227.76 422.5 [Battlegrounds won in a row.] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 32 445 43.52 463 [5] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 32 466 72.56 478 [5 to go] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+words 120 445 141.65 463 [10] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 120 466 123.13 478 [ ] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+words 208 445 229.31 463 [15] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 208 466 211.13 478 [ ] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+words 296 445 319.04 463 [25] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 296 466 299.13 478 [ ] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+words 384 445 407.04 463 [50] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 384 466 387.13 478 [ ] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+mouse 0 0 1040 600 Frame
+mouse 512 102 1016 580 ScrollFrame wheel=true
+mouse 1013.5 105 1025.5 265.8 Button enabled=true
+mouse 32 17 84 43 Button clicks=LeftButtonUp enabled=true
+mouse 88 17 140 43 Button clicks=LeftButtonUp enabled=true
+mouse 159 12 244.69 48 Button clicks=LeftButtonUp enabled=true
+mouse 259.11 12 328.4 48 Button clicks=LeftButtonUp enabled=true
+mouse 342.82 12 402.71 48 Button clicks=LeftButtonUp enabled=true
+mouse 417.13 12 481.1 48 Button clicks=LeftButtonUp enabled=true
+mouse 495.52 12 590.4 48 Button clicks=LeftButtonUp enabled=true
+mouse 604.81 12 660.52 48 Button clicks=LeftButtonUp enabled=true
+mouse 674.94 12 744.57 48 Button clicks=LeftButtonUp enabled=true
+mouse 758.99 12 811.02 48 Button clicks=LeftButtonUp enabled=true
+mouse 825.44 12 895.97 48 Button clicks=LeftButtonUp enabled=true
+mouse 910.39 12 985 48 Button clicks=LeftButtonUp enabled=true
+mouse 993 17 1019 43 Button enabled=true
+mouse 107 64.395 361 351.39 Frame
+mouse 503 66 540.07 102 Button clicks=LeftButtonUp enabled=true
+mouse 544.07 66 660.74 102 Button clicks=LeftButtonUp enabled=true
+mouse 664.74 66 756.06 102 Button clicks=LeftButtonUp enabled=true
+mouse 760.06 66 817.55 102 Button clicks=LeftButtonUp enabled=true
+mouse 821.55 66 901.43 102 Button clicks=LeftButtonUp enabled=true
+mouse 905.43 66 974.4 102 Button clicks=LeftButtonUp enabled=true
+mouse 512 136 1016 182 Button clicks=LeftButtonUp enabled=true
+mouse 512 182 1016 228 Button clicks=LeftButtonUp enabled=true
+mouse 512 228 1016 274 Button clicks=LeftButtonUp enabled=true
+mouse 512 274 1016 320 Button clicks=LeftButtonUp enabled=true
+mouse 512 320 1016 366 Button clicks=LeftButtonUp enabled=true
+mouse 512 366 1016 412 Button clicks=LeftButtonUp enabled=true
+mouse 512 412 1016 458 Button clicks=LeftButtonUp enabled=true
+mouse 512 458 1016 504 Button clicks=LeftButtonUp enabled=true
+mouse 512 504 1016 550 Button clicks=LeftButtonUp enabled=true
+mouse 512 550 1016 596 Button clicks=LeftButtonUp enabled=true
+mouse 32 442 76.56 480 Button clicks=LeftButtonUp enabled=true
+mouse 120 442 145.65 480 Button clicks=LeftButtonUp enabled=true
+mouse 208 442 233.31 480 Button clicks=LeftButtonUp enabled=true
+mouse 296 442 323.04 480 Button clicks=LeftButtonUp enabled=true
+mouse 384 442 411.04 480 Button clicks=LeftButtonUp enabled=true
+tip 32 17 84 43 [PVP] color=1 1 1
+    32 17 84 43 [Battlegrounds, World PVP, duels and ranks.] color=1 0.82 0
+tip 88 17 140 43 [PVE] color=1 1 1
+    88 17 140 43 [Dungeons, raids and attunements.] color=1 0.82 0
+tip 159 12 244.69 48 [Where your honor and Rank Points come from.] color=1 1 1
+tip 259.11 12 328.4 48 [Every game, quest and kill, day by day.] color=1 1 1
+tip 342.82 12 402.71 48 [What each rank takes and unlocks.] color=1 1 1
+tip 417.13 12 481.1 48 [Your totals, by the game's own count.] color=1 1 1
+tip 495.52 12 590.4 48 [What there is to reach in PVP, and who of your guild and friends is ahead.] color=1 1 1
+tip 604.81 12 660.52 48 [Your guild, communities and friends: their ranks, kills and gear.] color=1 1 1
+tip 674.94 12 744.57 48 [Who's up for a battleground or World PVP right now.] color=1 1 1
+tip 758.99 12 811.02 48 [Your gear, and the next upgrade for every slot.] color=1 1 1
+tip 825.44 12 895.97 48 [PVP macros for your class. Drag them onto your bars.] color=1 1 1
+tip 910.39 12 985 48 [The game's PVP settings, your profiles, and this addon's options.] color=1 1 1
+tip 503 66 540.07 102 [All] color=1 1 1
+    503 66 540.07 102 [Every challenge] color=1 0.82 0 wrap=true
+tip 544.07 66 660.74 102 [Battlegrounds] color=1 1 1
+    544.07 66 660.74 102 [In the battlegrounds] color=1 0.82 0 wrap=true
+tip 664.74 66 756.06 102 [World PVP] color=1 1 1
+    664.74 66 756.06 102 [Out in the world] color=1 0.82 0 wrap=true
+tip 760.06 66 817.55 102 [Duels] color=1 1 1
+    760.06 66 817.55 102 [One against one] color=1 0.82 0 wrap=true
+tip 821.55 66 901.43 102 [Together] color=1 1 1
+    821.55 66 901.43 102 [With your guild, communities and friends] color=1 0.82 0 wrap=true
+tip 905.43 66 974.4 102 [Season] color=1 1 1
+    905.43 66 974.4 102 [Ranks, reputations and the Field of Honor] color=1 0.82 0 wrap=true
+tip 512 136 1016 182 [Win streak] color=1 1 1
+    512 136 1016 182 [Battlegrounds won in a row.] color=1 0.82 0 wrap=true
+    512 136 1016 182 [Next step] [5] color=1 0.82 0
+    512 136 1016 182 [To go] [5] color=1 0.82 0
+    512 136 1016 182 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
+tip 512 182 1016 228 [Battlegrounds won] color=1 1 1
+    512 182 1016 228 [All of them together.] color=1 0.82 0 wrap=true
+    512 182 1016 228 [Next step] [25] color=1 0.82 0
+    512 182 1016 228 [To go] [25] color=1 0.82 0
+tip 512 228 1016 274 [Warsong Gulch] color=1 1 1
+    512 228 1016 274 [Games won in Warsong Gulch.] color=1 0.82 0 wrap=true
+    512 228 1016 274 [Next step] [10] color=1 0.82 0
+    512 228 1016 274 [To go] [10] color=1 0.82 0
+tip 512 274 1016 320 [Arathi Basin] color=1 1 1
+    512 274 1016 320 [Games won in Arathi Basin.] color=1 0.82 0 wrap=true
+    512 274 1016 320 [Next step] [10] color=1 0.82 0
+    512 274 1016 320 [To go] [10] color=1 0.82 0
+tip 512 320 1016 366 [Alterac Valley] color=1 1 1
+    512 320 1016 366 [Games won in Alterac Valley.] color=1 0.82 0 wrap=true
+    512 320 1016 366 [Next step] [10] color=1 0.82 0
+    512 320 1016 366 [To go] [10] color=1 0.82 0
+tip 512 366 1016 412 [Darkspear Islands] color=1 1 1
+    512 366 1016 412 [Games won in Darkspear Islands.] color=1 0.82 0 wrap=true
+    512 366 1016 412 [Next step] [10] color=1 0.82 0
+    512 366 1016 412 [To go] [10] color=1 0.82 0
+tip 512 412 1016 458 [Flags captured] color=1 1 1
+    512 412 1016 458 [In Warsong Gulch and Darkspear Islands.] color=1 0.82 0 wrap=true
+    512 412 1016 458 [Next step] [5] color=1 0.82 0
+    512 412 1016 458 [To go] [5] color=1 0.82 0
+tip 512 458 1016 504 [Bases and towers taken] color=1 1 1
+    512 458 1016 504 [Bases in Arathi Basin and Darkspear Islands, towers in Alterac Valley.] color=1 0.82 0 wrap=true
+    512 458 1016 504 [Next step] [25] color=1 0.82 0
+    512 458 1016 504 [To go] [25] color=1 0.82 0
+tip 512 504 1016 550 [Defended] color=1 1 1
+    512 504 1016 550 [Flags returned, bases and towers defended.] color=1 0.82 0 wrap=true
+    512 504 1016 550 [Next step] [25] color=1 0.82 0
+    512 504 1016 550 [To go] [25] color=1 0.82 0
+tip 512 550 1016 596 [Killing blows] color=1 1 1
+    512 550 1016 596 [Every one you ever landed.] color=1 0.82 0 wrap=true
+    512 550 1016 596 [Next step] [100] color=1 0.82 0
+    512 550 1016 596 [To go] [100] color=1 0.82 0
+tip 32 442 76.56 480 [5 wins in a row] color=1 1 1
+    32 442 76.56 480 [To go] [5] color=1 0.82 0
+tip 120 442 145.65 480 [10 wins in a row] color=1 1 1
+    120 442 145.65 480 [To go] [10] color=1 0.82 0
+tip 208 442 233.31 480 [15 wins in a row] color=1 1 1
+    208 442 233.31 480 [To go] [15] color=1 0.82 0
+tip 296 442 323.04 480 [25 wins in a row] color=1 1 1
+    296 442 323.04 480 [To go] [25] color=1 0.82 0
+tip 384 442 411.04 480 [50 wins in a row] color=1 1 1
+    384 442 411.04 480 [To go] [50] color=1 0.82 0
+== everyone with one of them
+picture 3 3 1037 597 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1
+picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418
+picture 3 3 75.9 597 2130707 part=0.10547 0.11328 0.16309 0.53418
+picture 416.1 3 489 597 2130707 part=0.5625 0.57031 0.16309 0.53418
+picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418 blend=ADD alpha=0.5
+picture 3 3 75.9 597 2130707 part=0.10547 0.11328 0.16309 0.53418 blend=ADD alpha=0.5
+picture 416.1 3 489 597 2130707 part=0.5625 0.57031 0.16309 0.53418 blend=ADD alpha=0.5
+picture -4 -7 496 493 Interface\AddOns\KinetixPVPForever\Glow.tga color=1 0.67 0.43 0.26
+picture 3 3 73 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 0.85 0.05098 0.039216 0.078431 0
+picture 3 3 489 103 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 0 0.05098 0.039216 0.078431 1
+picture 319 3 490 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 0 0.05098 0.039216 0.078431 1
+picture 489 3 1037 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 1
+picture 3 367 489 505 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 0.94 0.05098 0.039216 0.078431 0
+picture 3 505 489 597 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0.94
+picture 54 296 414 362 Interface\AddOns\KinetixPVPForever\Glow.tga color=1 0.55 0.27 0.34
+picture 141.11 326.66 326.68 359.86 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.62
+picture 163.26 335.72 245.62 350.42 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.9
+picture 218.46 336.34 307.67 350.88 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.9
+picture 1018 105 1021 580 Interface\Buttons\WHITE8X8 color=1 1 1 0.06
+picture 154 19 155 41 Interface\Buttons\WHITE8X8 color=1 1 1 0.16
+picture 503 98 521.53 100 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 0 1 0.8 0.47 1
+picture 521.53 98 540.07 100 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 1 1 0.8 0.47 0
+picture 1018 198.52 1021 359.32 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.55
+words 512 76.5 531.07 91.5 [All] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
+words 553.07 76.5 651.74 91.5 [Battlegrounds] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 673.74 76.5 747.06 91.5 [World PVP] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 769.06 76.5 808.55 91.5 [Duels] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 830.55 76.5 892.43 91.5 [Together] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 914.43 76.5 965.4 91.5 [Season] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+picture 32 17 84 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.16471 0.12549 0.086275 1 0.2902 0.22745 0.14118 1
+picture 88 17 140 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1
+picture 32 17 84 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 32 42.467 84 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 32 17.533 32.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 83.467 17.533 84 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 88 17 140 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 88 42.467 140 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 88 17.533 88.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 139.47 17.533 140 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 495.52 44 542.96 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 0 1 0.8 0.47 1
+picture 542.96 44 590.4 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 1 1 0.8 0.47 0
+picture 999.5 23.5 1012.5 36.5 Interface\AddOns\KinetixPVPForever\Cross.tga color=0.81176 0.77647 0.84706 1
+words 514 466 601.98 484 [World PVP] font=Fonts\FRIZQT__.TTF 18  color=1 0.82353 0.4902 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 44.432 22.5 71.567 37.5 [PVP] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=CENTER wrap=false
+words 100.64 22.5 127.37 37.5 [PVE] font=Fonts\FRIZQT__.TTF 15  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=CENTER wrap=false
+words 168 22.5 235.69 37.5 [Summary] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 268.11 22.5 319.4 37.5 [History] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 351.82 22.5 393.71 37.5 [Ranks] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 426.13 22.5 472.1 37.5 [Career] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 504.52 22.5 581.4 37.5 [Challenges] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
+words 613.81 22.5 651.52 37.5 [Guild] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 683.94 22.5 735.57 37.5 [Groups] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 767.99 22.5 802.02 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 834.44 22.5 886.97 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+picture 512 88 1016 134 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 512 180 1016 226 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 512 272 1016 318 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 512 318 1016 364 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.16 in=512 102 1016 580
+picture 512 364 1016 410 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 512 536 1016 582 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 521 96 551 126 237427 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 126 764 129 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 106.5 798.5 115.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 106.5 812.5 115.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 106.5 826.5 115.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 106.5 840.5 115.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 106.5 854.5 115.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 142 551 172 Interface\Icons\INV_BannerPVP_01 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 172 764 175 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 152.5 798.5 161.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 152.5 812.5 161.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 152.5 826.5 161.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 152.5 840.5 161.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 152.5 854.5 161.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 188 551 218 Interface\Icons\INV_Misc_Key_14 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 218 764 221 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 198.5 798.5 207.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 198.5 812.5 207.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 198.5 826.5 207.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 198.5 840.5 207.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 198.5 854.5 207.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 234 551 264 Interface\Icons\INV_Shield_05 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 264 764 267 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 244.5 798.5 253.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 244.5 812.5 253.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 244.5 826.5 253.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 244.5 840.5 253.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 244.5 854.5 253.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 280 551 310 Interface\Icons\Ability_Rogue_Eviscerate part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 310 764 313 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 290.5 798.5 299.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 290.5 812.5 299.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 290.5 826.5 299.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 290.5 840.5 299.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 290.5 854.5 299.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 326 551 356 Interface\Icons\INV_Misc_Bone_HumanSkull_02 part=0.08 0.92 0.08 0.92 in=512 102 1016 580
+picture 562 356 764 359 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 336.5 798.5 345.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 0.82353 0.4902 1 in=512 102 1016 580
+picture 803.5 336.5 812.5 345.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 336.5 826.5 345.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 336.5 840.5 345.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 336.5 854.5 345.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 372 551 402 Interface\Icons\Ability_Warrior_Decisivestrike part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 402 764 405 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 382.5 798.5 391.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 382.5 812.5 391.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 382.5 826.5 391.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 382.5 840.5 391.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 382.5 854.5 391.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 418 551 448 Interface\Icons\Spell_Holy_DivineIntervention part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 448 764 451 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 428.5 798.5 437.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 428.5 812.5 437.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 428.5 826.5 437.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 428.5 840.5 437.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 428.5 854.5 437.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 498 551 528 Interface\Icons\Ability_DualWield part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 528 764 531 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 508.5 798.5 517.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 508.5 812.5 517.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 508.5 826.5 517.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 508.5 840.5 517.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 508.5 854.5 517.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 544 551 574 Interface\Icons\INV_Misc_Map_01 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 574 764 577 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 554.5 798.5 563.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 554.5 812.5 563.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 554.5 826.5 563.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 554.5 840.5 563.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 554.5 854.5 563.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 562 356 723.6 359 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 1 in=512 102 1016 580
+words 562 94.5 685.83 109.5 [Darkspear Islands] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 111 601.95 123 [0 of 10] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 140.5 663.61 155.5 [Flags captured] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 157 595.19 169 [0 of 5] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 186.5 726.72 201.5 [Bases and towers taken] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 203 602.87 215 [0 of 25] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 232.5 631.78 247.5 [Defended] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 249 602.87 261 [0 of 25] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 278.5 650.31 293.5 [Killing blows] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 295 609.63 307 [0 of 100] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 324.5 666.33 339.5 [Honorable kills] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 901.75 324.5 1006 339.5 [Hexla Madeup] font=Fonts\FRIZQT__.TTF 15  color=0.25 0.78 0.92 shadow=0.9 1 -1 side=RIGHT wrap=false in=512 102 1016 580
+words 562 341 647.44 353 [4,000 of 5,000] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 972.2 341 1006 353 [6,000] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=RIGHT wrap=false in=512 102 1016 580
+words 562 370.5 741.61 385.5 [Killing blows in one game] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 387 601.95 399 [0 of 10] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 416.5 698.17 431.5 [Wins without dying] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 433 595.19 445 [0 of 1] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 496.5 634.51 511.5 [World kills] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 513 602.87 525 [0 of 50] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 542.5 675.5 557.5 [Zones with a kill] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 559 595.19 571 [0 of 3] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+picture 80.5 506.5 208.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 80.5 -6.5 208.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 207.5 506.5 335.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 207.5 -6.5 335.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 334.5 506.5 462.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 334.5 -6.5 462.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 461.5 506.5 589.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 461.5 -6.5 589.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 588.5 506.5 716.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 588.5 -6.5 716.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 715.5 506.5 843.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 715.5 -6.5 843.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 842.5 506.5 959.5 606.5 8069118 part=0 0.91406 0.0019531 0.39258
+picture 842.5 -6.5 959.5 93.5 8069118 part=0 0.91406 0.39258 0.0019531
+picture -13.5 92.5 81.5 220.5 8069114 part=0.0019531 0.37305 0 1
+picture 958.5 92.5 1053.5 220.5 8069114 part=0.37305 0.0019531 0 1
+picture -13.5 219.5 81.5 347.5 8069114 part=0.0019531 0.37305 0 1
+picture 958.5 219.5 1053.5 347.5 8069114 part=0.37305 0.0019531 0 1
+picture -13.5 346.5 81.5 474.5 8069114 part=0.0019531 0.37305 0 1
+picture 958.5 346.5 1053.5 474.5 8069114 part=0.37305 0.0019531 0 1
+picture -13.5 473.5 81.5 507.5 8069114 part=0.0019531 0.37305 0 0.26562
+picture 958.5 473.5 1053.5 507.5 8069114 part=0.37305 0.0019531 0 0.26562
+picture -13.5 506.5 81.5 606.5 8069116 part=0.00097656 0.18652 0.0019531 0.39258
+picture -13.5 -6.5 81.5 93.5 8069116 part=0.00097656 0.18652 0.39258 0.0019531
+picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
+picture 958.5 -6.5 1053.5 93.5 8069116 part=0.18652 0.00097656 0.39258 0.0019531
+picture 512 550 1016 580 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0
+picture 512 102 1016 114 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 0 0.05098 0.039216 0.078431 1
+figure -40 3 529 597 
+words 32 372 226.74 400 [Honorable kills] font=Fonts\FRIZQT__.TTF 28  color=1 0.98 0.94 shadow=0.9 1 -2 side=LEFT wrap=false
+words 389.12 372 468 400 [4,000] font=Fonts\FRIZQT__.TTF 28  color=1 0.82353 0.4902 shadow=0.9 1 -2 side=RIGHT wrap=false
+words 32 407.5 201.22 422.5 [Every one you ever had.] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 32 494.5 195.16 509.5 [How everyone is doing] font=Fonts\FRIZQT__.TTF 15  color=1 0.82353 0.4902 shadow=0.9 1 -1 side=LEFT wrap=false
+words 427.48 496 468 508 [4 more] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=RIGHT wrap=false
+words 32 445 81.41 463 [1,000] font=Fonts\FRIZQT__.TTF 18  color=1 0.82353 0.4902 shadow=0.9 1 -1 side=LEFT wrap=false
+words 32 466 80.624 478 [Reached] font=Fonts\FRIZQT__.TTF 12  color=1 0.82353 0.4902 shadow=0.9 1 -1 side=LEFT wrap=false
+words 120 445 170.71 463 [5,000] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 120 466 185.82 478 [1,000 to go] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+words 208 445 268.84 463 [10,000] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 208 466 211.13 478 [ ] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+words 296 445 358.23 463 [25,000] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 296 466 299.13 478 [ ] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+words 384 445 446.23 463 [50,000] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 384 466 387.13 478 [ ] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+words 32 517.5 152.54 532.5 [1. Hexla Madeup] font=Fonts\FRIZQT__.TTF 15  color=0.25 0.78 0.92 shadow=0.9 1 -1 side=LEFT wrap=false
+words 195.75 517.5 238 532.5 [6,000] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=RIGHT wrap=false
+words 32 537.5 156.17 552.5 [2. Ashka Madeup] font=Fonts\FRIZQT__.TTF 15  color=0.25 0.78 0.92 shadow=0.9 1 -1 side=LEFT wrap=false
+words 195.75 537.5 238 552.5 [5,500] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=RIGHT wrap=false
+words 32 557.5 158.76 572.5 [3. Borgul Madeup] font=Fonts\FRIZQT__.TTF 15  color=0.25 0.78 0.92 shadow=0.9 1 -1 side=LEFT wrap=false
+words 195.75 557.5 238 572.5 [5,000] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=RIGHT wrap=false
+words 421.75 517.5 464 532.5 [4,500] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=RIGHT wrap=false
+words 258 519.25 409.25 530.75 [4. Velka Shadowmoonvalley] font=Fonts\FRIZQT__.TTF 11.5  color=0.25 0.78 0.92 shadow=0.9 1 -1 side=LEFT wrap=false
+words 258 537.5 387.5 552.5 [5. Odoba Madeup] font=Fonts\FRIZQT__.TTF 15  color=0.78 0.61 0.43 shadow=0.9 1 -1 side=LEFT wrap=false
+words 421.75 537.5 464 552.5 [4,000] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=RIGHT wrap=false
+words 258 557.5 379.5 572.5 [6. Kazgar Ironjaw] font=Fonts\FRIZQT__.TTF 15  color=0.25 0.78 0.92 shadow=0.9 1 -1 side=LEFT wrap=false
+words 421.75 557.5 464 572.5 [4,000] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=RIGHT wrap=false
+mouse 0 0 1040 600 Frame
+mouse 512 102 1016 580 ScrollFrame wheel=true
+mouse 1013.5 198.52 1025.5 359.32 Button enabled=true
+mouse 32 17 84 43 Button clicks=LeftButtonUp enabled=true
+mouse 88 17 140 43 Button clicks=LeftButtonUp enabled=true
+mouse 159 12 244.69 48 Button clicks=LeftButtonUp enabled=true
+mouse 259.11 12 328.4 48 Button clicks=LeftButtonUp enabled=true
+mouse 342.82 12 402.71 48 Button clicks=LeftButtonUp enabled=true
+mouse 417.13 12 481.1 48 Button clicks=LeftButtonUp enabled=true
+mouse 495.52 12 590.4 48 Button clicks=LeftButtonUp enabled=true
+mouse 604.81 12 660.52 48 Button clicks=LeftButtonUp enabled=true
+mouse 674.94 12 744.57 48 Button clicks=LeftButtonUp enabled=true
+mouse 758.99 12 811.02 48 Button clicks=LeftButtonUp enabled=true
+mouse 825.44 12 895.97 48 Button clicks=LeftButtonUp enabled=true
+mouse 910.39 12 985 48 Button clicks=LeftButtonUp enabled=true
+mouse 993 17 1019 43 Button enabled=true
+mouse 107 64.395 361 351.39 Frame
+mouse 503 66 540.07 102 Button clicks=LeftButtonUp enabled=true
+mouse 544.07 66 660.74 102 Button clicks=LeftButtonUp enabled=true
+mouse 664.74 66 756.06 102 Button clicks=LeftButtonUp enabled=true
+mouse 760.06 66 817.55 102 Button clicks=LeftButtonUp enabled=true
+mouse 821.55 66 901.43 102 Button clicks=LeftButtonUp enabled=true
+mouse 905.43 66 974.4 102 Button clicks=LeftButtonUp enabled=true
+mouse 512 88 1016 134 Button clicks=LeftButtonUp enabled=true
+mouse 512 134 1016 180 Button clicks=LeftButtonUp enabled=true
+mouse 512 180 1016 226 Button clicks=LeftButtonUp enabled=true
+mouse 512 226 1016 272 Button clicks=LeftButtonUp enabled=true
+mouse 512 272 1016 318 Button clicks=LeftButtonUp enabled=true
+mouse 512 318 1016 364 Button clicks=LeftButtonUp enabled=true
+mouse 512 364 1016 410 Button clicks=LeftButtonUp enabled=true
+mouse 512 410 1016 456 Button clicks=LeftButtonUp enabled=true
+mouse 512 490 1016 536 Button clicks=LeftButtonUp enabled=true
+mouse 512 536 1016 582 Button clicks=LeftButtonUp enabled=true
+mouse 32 442 85.41 480 Button clicks=LeftButtonUp enabled=true
+mouse 120 442 189.82 480 Button clicks=LeftButtonUp enabled=true
+mouse 208 442 272.84 480 Button clicks=LeftButtonUp enabled=true
+mouse 296 442 362.23 480 Button clicks=LeftButtonUp enabled=true
+mouse 384 442 450.23 480 Button clicks=LeftButtonUp enabled=true
+mouse 32 515 238 535 Frame
+mouse 32 535 238 555 Frame
+mouse 32 555 238 575 Frame
+mouse 258 515 464 535 Frame
+mouse 258 535 464 555 Frame
+mouse 258 555 464 575 Frame
+tip 32 17 84 43 [PVP] color=1 1 1
+    32 17 84 43 [Battlegrounds, World PVP, duels and ranks.] color=1 0.82 0
+tip 88 17 140 43 [PVE] color=1 1 1
+    88 17 140 43 [Dungeons, raids and attunements.] color=1 0.82 0
+tip 159 12 244.69 48 [Where your honor and Rank Points come from.] color=1 1 1
+tip 259.11 12 328.4 48 [Every game, quest and kill, day by day.] color=1 1 1
+tip 342.82 12 402.71 48 [What each rank takes and unlocks.] color=1 1 1
+tip 417.13 12 481.1 48 [Your totals, by the game's own count.] color=1 1 1
+tip 495.52 12 590.4 48 [What there is to reach in PVP, and who of your guild and friends is ahead.] color=1 1 1
+tip 604.81 12 660.52 48 [Your guild, communities and friends: their ranks, kills and gear.] color=1 1 1
+tip 674.94 12 744.57 48 [Who's up for a battleground or World PVP right now.] color=1 1 1
+tip 758.99 12 811.02 48 [Your gear, and the next upgrade for every slot.] color=1 1 1
+tip 825.44 12 895.97 48 [PVP macros for your class. Drag them onto your bars.] color=1 1 1
+tip 910.39 12 985 48 [The game's PVP settings, your profiles, and this addon's options.] color=1 1 1
+tip 503 66 540.07 102 [All] color=1 1 1
+    503 66 540.07 102 [Every challenge] color=1 0.82 0 wrap=true
+tip 544.07 66 660.74 102 [Battlegrounds] color=1 1 1
+    544.07 66 660.74 102 [In the battlegrounds] color=1 0.82 0 wrap=true
+tip 664.74 66 756.06 102 [World PVP] color=1 1 1
+    664.74 66 756.06 102 [Out in the world] color=1 0.82 0 wrap=true
+tip 760.06 66 817.55 102 [Duels] color=1 1 1
+    760.06 66 817.55 102 [One against one] color=1 0.82 0 wrap=true
+tip 821.55 66 901.43 102 [Together] color=1 1 1
+    821.55 66 901.43 102 [With your guild, communities and friends] color=1 0.82 0 wrap=true
+tip 905.43 66 974.4 102 [Season] color=1 1 1
+    905.43 66 974.4 102 [Ranks, reputations and the Field of Honor] color=1 0.82 0 wrap=true
+tip 512 88 1016 134 [Darkspear Islands] color=1 1 1
+    512 88 1016 134 [Games won in Darkspear Islands.] color=1 0.82 0 wrap=true
+    512 88 1016 134 [Next step] [10] color=1 0.82 0
+    512 88 1016 134 [To go] [10] color=1 0.82 0
+tip 512 134 1016 180 [Flags captured] color=1 1 1
+    512 134 1016 180 [In Warsong Gulch and Darkspear Islands.] color=1 0.82 0 wrap=true
+    512 134 1016 180 [Next step] [5] color=1 0.82 0
+    512 134 1016 180 [To go] [5] color=1 0.82 0
+tip 512 180 1016 226 [Bases and towers taken] color=1 1 1
+    512 180 1016 226 [Bases in Arathi Basin and Darkspear Islands, towers in Alterac Valley.] color=1 0.82 0 wrap=true
+    512 180 1016 226 [Next step] [25] color=1 0.82 0
+    512 180 1016 226 [To go] [25] color=1 0.82 0
+tip 512 226 1016 272 [Defended] color=1 1 1
+    512 226 1016 272 [Flags returned, bases and towers defended.] color=1 0.82 0 wrap=true
+    512 226 1016 272 [Next step] [25] color=1 0.82 0
+    512 226 1016 272 [To go] [25] color=1 0.82 0
+tip 512 272 1016 318 [Killing blows] color=1 1 1
+    512 272 1016 318 [Every one you ever landed.] color=1 0.82 0 wrap=true
+    512 272 1016 318 [Next step] [100] color=1 0.82 0
+    512 272 1016 318 [To go] [100] color=1 0.82 0
+tip 512 318 1016 364 [Honorable kills] color=1 1 1
+    512 318 1016 364 [Every one you ever had.] color=1 0.82 0 wrap=true
+    512 318 1016 364 [Next step] [5,000] color=1 0.82 0
+    512 318 1016 364 [To go] [1,000] color=1 0.82 0
+    512 318 1016 364 [Hexla Madeup] [6,000] color=1 0.82 0
+    512 318 1016 364 [Ashka Madeup] [5,500] color=1 0.82 0
+    512 318 1016 364 [Borgul Madeup] [5,000] color=1 0.82 0
+    512 318 1016 364 [Velka Shadowmoonvalley] [4,500] color=1 0.82 0
+    512 318 1016 364 [Odoba Madeup] [4,000] color=1 0.82 0
+tip 512 364 1016 410 [Killing blows in one game] color=1 1 1
+    512 364 1016 410 [The most you had in a single battleground.] color=1 0.82 0 wrap=true
+    512 364 1016 410 [Next step] [10] color=1 0.82 0
+    512 364 1016 410 [To go] [10] color=1 0.82 0
+    512 364 1016 410 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
+tip 512 410 1016 456 [Wins without dying] color=1 1 1
+    512 410 1016 456 [Battlegrounds won without a single death.] color=1 0.82 0 wrap=true
+    512 410 1016 456 [Next step] [1] color=1 0.82 0
+    512 410 1016 456 [To go] [1] color=1 0.82 0
+    512 410 1016 456 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
+tip 512 490 1016 536 [World kills] color=1 1 1
+    512 490 1016 536 [Honorable kills outside of battlegrounds.] color=1 0.82 0 wrap=true
+    512 490 1016 536 [Next step] [50] color=1 0.82 0
+    512 490 1016 536 [To go] [50] color=1 0.82 0
+tip 512 536 1016 582 [Zones with a kill] color=1 1 1
+    512 536 1016 582 [In how many different zones you had one.] color=1 0.82 0 wrap=true
+    512 536 1016 582 [Next step] [3] color=1 0.82 0
+    512 536 1016 582 [To go] [3] color=1 0.82 0
+    512 536 1016 582 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
+tip 32 442 85.41 480 [1,000 honorable kills] color=1 1 1
+    32 442 85.41 480 [Reached before the log began] color=1 0.82 0
+tip 120 442 189.82 480 [5,000 honorable kills] color=1 1 1
+    120 442 189.82 480 [To go] [1,000] color=1 0.82 0
+tip 208 442 272.84 480 [10,000 honorable kills] color=1 1 1
+    208 442 272.84 480 [To go] [6,000] color=1 0.82 0
+tip 296 442 362.23 480 [25,000 honorable kills] color=1 1 1
+    296 442 362.23 480 [To go] [21,000] color=1 0.82 0
+tip 384 442 450.23 480 [50,000 honorable kills] color=1 1 1
+    384 442 450.23 480 [To go] [46,000] color=1 0.82 0
+tip 32 515 238 535 [Hexla Madeup] color=1 1 1
+    32 515 238 535 [Honorable kills] [6,000] color=1 0.82 0
+tip 32 535 238 555 [Ashka Madeup] color=1 1 1
+    32 535 238 555 [Honorable kills] [5,500] color=1 0.82 0
+tip 32 555 238 575 [Borgul Madeup] color=1 1 1
+    32 555 238 575 [Honorable kills] [5,000] color=1 0.82 0
+tip 258 515 464 535 [Velka Shadowmoonvalley] color=1 1 1
+    258 515 464 535 [Honorable kills] [4,500] color=1 0.82 0
+tip 258 535 464 555 [Odoba Madeup] color=1 1 1
+    258 535 464 555 [Honorable kills] [4,000] color=1 0.82 0
+tip 258 555 464 575 [Kazgar Ironjaw] color=1 1 1
+    258 555 464 575 [Honorable kills] [4,000] color=1 0.82 0
+== in the minimal view
+picture 3 3 1037 597 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1
+picture 3 3 73 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 0.85 0.05098 0.039216 0.078431 0
+picture 3 3 489 103 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 0 0.05098 0.039216 0.078431 1
+picture 319 3 490 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 0 0.05098 0.039216 0.078431 1
+picture 489 3 1037 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 1
+picture 3 367 489 505 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 0.94 0.05098 0.039216 0.078431 0
+picture 3 505 489 597 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0.94
+picture 490 70 491 580 Interface\Buttons\WHITE8X8 color=1 1 1 0.09
+picture 1018 105 1021 580 Interface\Buttons\WHITE8X8 color=1 1 1 0.06
+picture 154 19 155 41 Interface\Buttons\WHITE8X8 color=1 1 1 0.16
+picture 503 98 521.53 100 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 0 1 0.8 0.47 1
+picture 521.53 98 540.07 100 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 1 1 0.8 0.47 0
+picture 1018 198.52 1021 359.32 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.55
+words 512 76.5 531.07 91.5 [All] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
+words 553.07 76.5 651.74 91.5 [Battlegrounds] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 673.74 76.5 747.06 91.5 [World PVP] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 769.06 76.5 808.55 91.5 [Duels] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 830.55 76.5 892.43 91.5 [Together] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 914.43 76.5 965.4 91.5 [Season] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+picture 32 17 84 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.16471 0.12549 0.086275 1 0.2902 0.22745 0.14118 1
+picture 88 17 140 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1
+picture 32 17 84 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 32 42.467 84 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 32 17.533 32.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 83.467 17.533 84 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 88 17 140 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 88 42.467 140 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 88 17.533 88.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 139.47 17.533 140 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 495.52 44 542.96 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 0 1 0.8 0.47 1
+picture 542.96 44 590.4 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 1 1 0.8 0.47 0
+picture 999.5 23.5 1012.5 36.5 Interface\AddOns\KinetixPVPForever\Cross.tga color=0.81176 0.77647 0.84706 1
+words 514 466 601.98 484 [World PVP] font=Fonts\FRIZQT__.TTF 18  color=1 0.82353 0.4902 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 44.432 22.5 71.567 37.5 [PVP] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=CENTER wrap=false
+words 100.64 22.5 127.37 37.5 [PVE] font=Fonts\FRIZQT__.TTF 15  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=CENTER wrap=false
+words 168 22.5 235.69 37.5 [Summary] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 268.11 22.5 319.4 37.5 [History] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 351.82 22.5 393.71 37.5 [Ranks] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 426.13 22.5 472.1 37.5 [Career] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 504.52 22.5 581.4 37.5 [Challenges] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
+words 613.81 22.5 651.52 37.5 [Guild] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 683.94 22.5 735.57 37.5 [Groups] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 767.99 22.5 802.02 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 834.44 22.5 886.97 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+picture 512 88 1016 134 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 512 180 1016 226 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 512 272 1016 318 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 512 318 1016 364 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.16 in=512 102 1016 580
+picture 512 364 1016 410 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 512 536 1016 582 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 102 1016 580
+picture 521 96 551 126 237427 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 126 764 129 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 106.5 798.5 115.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 106.5 812.5 115.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 106.5 826.5 115.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 106.5 840.5 115.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 106.5 854.5 115.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 142 551 172 Interface\Icons\INV_BannerPVP_01 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 172 764 175 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 152.5 798.5 161.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 152.5 812.5 161.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 152.5 826.5 161.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 152.5 840.5 161.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 152.5 854.5 161.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 188 551 218 Interface\Icons\INV_Misc_Key_14 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 218 764 221 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 198.5 798.5 207.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 198.5 812.5 207.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 198.5 826.5 207.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 198.5 840.5 207.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 198.5 854.5 207.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 234 551 264 Interface\Icons\INV_Shield_05 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 264 764 267 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 244.5 798.5 253.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 244.5 812.5 253.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 244.5 826.5 253.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 244.5 840.5 253.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 244.5 854.5 253.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 280 551 310 Interface\Icons\Ability_Rogue_Eviscerate part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 310 764 313 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 290.5 798.5 299.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 290.5 812.5 299.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 290.5 826.5 299.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 290.5 840.5 299.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 290.5 854.5 299.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 326 551 356 Interface\Icons\INV_Misc_Bone_HumanSkull_02 part=0.08 0.92 0.08 0.92 in=512 102 1016 580
+picture 562 356 764 359 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 336.5 798.5 345.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 0.82353 0.4902 1 in=512 102 1016 580
+picture 803.5 336.5 812.5 345.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 336.5 826.5 345.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 336.5 840.5 345.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 336.5 854.5 345.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 372 551 402 Interface\Icons\Ability_Warrior_Decisivestrike part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 402 764 405 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 382.5 798.5 391.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 382.5 812.5 391.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 382.5 826.5 391.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 382.5 840.5 391.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 382.5 854.5 391.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 418 551 448 Interface\Icons\Spell_Holy_DivineIntervention part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 448 764 451 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 428.5 798.5 437.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 428.5 812.5 437.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 428.5 826.5 437.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 428.5 840.5 437.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 428.5 854.5 437.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 498 551 528 Interface\Icons\Ability_DualWield part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 528 764 531 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 508.5 798.5 517.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 508.5 812.5 517.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 508.5 826.5 517.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 508.5 840.5 517.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 508.5 854.5 517.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 521 544 551 574 Interface\Icons\INV_Misc_Map_01 part=0.08 0.92 0.08 0.92 gray=1 in=512 102 1016 580
+picture 562 574 764 577 Interface\Buttons\WHITE8X8 color=1 1 1 0.14 in=512 102 1016 580
+picture 789.5 554.5 798.5 563.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 803.5 554.5 812.5 563.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 817.5 554.5 826.5 563.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 831.5 554.5 840.5 563.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 845.5 554.5 854.5 563.5 Interface\AddOns\KinetixPVPForever\Diamond.tga color=1 1 1 0.18 in=512 102 1016 580
+picture 562 356 723.6 359 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 1 in=512 102 1016 580
+words 562 94.5 685.83 109.5 [Darkspear Islands] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 111 601.95 123 [0 of 10] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 140.5 663.61 155.5 [Flags captured] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 157 595.19 169 [0 of 5] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 186.5 726.72 201.5 [Bases and towers taken] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 203 602.87 215 [0 of 25] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 232.5 631.78 247.5 [Defended] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 249 602.87 261 [0 of 25] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 278.5 650.31 293.5 [Killing blows] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 295 609.63 307 [0 of 100] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 324.5 666.33 339.5 [Honorable kills] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 899.2 324.5 1006 339.5 [Ashka Madeup] font=Fonts\FRIZQT__.TTF 15  color=0.25 0.78 0.92 shadow=0.9 1 -1 side=RIGHT wrap=false in=512 102 1016 580
+words 562 341 647.44 353 [4,000 of 5,000] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 972.2 341 1006 353 [5,500] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=RIGHT wrap=false in=512 102 1016 580
+words 562 370.5 741.61 385.5 [Killing blows in one game] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 387 601.95 399 [0 of 10] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 416.5 698.17 431.5 [Wins without dying] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 433 595.19 445 [0 of 1] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 496.5 634.51 511.5 [World kills] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 513 602.87 525 [0 of 50] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 542.5 675.5 557.5 [Zones with a kill] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+words 562 559 595.19 571 [0 of 3] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 102 1016 580
+picture 80.5 506.5 208.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 80.5 -6.5 208.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 207.5 506.5 335.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 207.5 -6.5 335.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 334.5 506.5 462.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 334.5 -6.5 462.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 461.5 506.5 589.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 461.5 -6.5 589.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 588.5 506.5 716.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 588.5 -6.5 716.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 715.5 506.5 843.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 715.5 -6.5 843.5 93.5 8069118 part=0 1 0.39258 0.0019531
+picture 842.5 506.5 959.5 606.5 8069118 part=0 0.91406 0.0019531 0.39258
+picture 842.5 -6.5 959.5 93.5 8069118 part=0 0.91406 0.39258 0.0019531
+picture -13.5 92.5 81.5 220.5 8069114 part=0.0019531 0.37305 0 1
+picture 958.5 92.5 1053.5 220.5 8069114 part=0.37305 0.0019531 0 1
+picture -13.5 219.5 81.5 347.5 8069114 part=0.0019531 0.37305 0 1
+picture 958.5 219.5 1053.5 347.5 8069114 part=0.37305 0.0019531 0 1
+picture -13.5 346.5 81.5 474.5 8069114 part=0.0019531 0.37305 0 1
+picture 958.5 346.5 1053.5 474.5 8069114 part=0.37305 0.0019531 0 1
+picture -13.5 473.5 81.5 507.5 8069114 part=0.0019531 0.37305 0 0.26562
+picture 958.5 473.5 1053.5 507.5 8069114 part=0.37305 0.0019531 0 0.26562
+picture -13.5 506.5 81.5 606.5 8069116 part=0.00097656 0.18652 0.0019531 0.39258
+picture -13.5 -6.5 81.5 93.5 8069116 part=0.00097656 0.18652 0.39258 0.0019531
+picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
+picture 958.5 -6.5 1053.5 93.5 8069116 part=0.18652 0.00097656 0.39258 0.0019531
+picture 512 550 1016 580 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0
+picture 512 102 1016 114 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 0 0.05098 0.039216 0.078431 1
+words 32 78 226.74 106 [Honorable kills] font=Fonts\FRIZQT__.TTF 28  color=1 0.98 0.94 shadow=0.9 1 -2 side=LEFT wrap=false
+words 389.12 78 468 106 [4,000] font=Fonts\FRIZQT__.TTF 28  color=1 0.82353 0.4902 shadow=0.9 1 -2 side=RIGHT wrap=false
+words 32 113.5 201.22 128.5 [Every one you ever had.] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 32 200.5 195.16 215.5 [How everyone is doing] font=Fonts\FRIZQT__.TTF 15  color=1 0.82353 0.4902 shadow=0.9 1 -1 side=LEFT wrap=false
+words 427.48 202 468 214 [3 more] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=RIGHT wrap=false
+words 32 151 81.41 169 [1,000] font=Fonts\FRIZQT__.TTF 18  color=1 0.82353 0.4902 shadow=0.9 1 -1 side=LEFT wrap=false
+words 32 172 80.624 184 [Reached] font=Fonts\FRIZQT__.TTF 12  color=1 0.82353 0.4902 shadow=0.9 1 -1 side=LEFT wrap=false
+words 120 151 170.71 169 [5,000] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 120 172 185.82 184 [1,000 to go] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+words 208 151 268.84 169 [10,000] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 208 172 211.13 184 [ ] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+words 296 151 358.23 169 [25,000] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 296 172 299.13 184 [ ] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+words 384 151 446.23 169 [50,000] font=Fonts\FRIZQT__.TTF 18  color=0.56078 0.52941 0.60784 shadow=0.9 1 -1 side=LEFT wrap=false
+words 384 172 387.13 184 [ ] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false
+words 32 223.5 155.09 238.5 [1. Ashka Madeup] font=Fonts\FRIZQT__.TTF 15  color=0.25 0.78 0.92 shadow=0.9 1 -1 side=LEFT wrap=false
+words 195.75 223.5 238 238.5 [5,500] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=RIGHT wrap=false
+words 32 243.5 158.76 258.5 [2. Borgul Madeup] font=Fonts\FRIZQT__.TTF 15  color=0.25 0.78 0.92 shadow=0.9 1 -1 side=LEFT wrap=false
+words 195.75 243.5 238 258.5 [5,000] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=RIGHT wrap=false
+words 195.75 263.5 238 278.5 [4,500] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=RIGHT wrap=false
+words 32 265.25 183.25 276.75 [3. Velka Shadowmoonvalley] font=Fonts\FRIZQT__.TTF 11.5  color=0.25 0.78 0.92 shadow=0.9 1 -1 side=LEFT wrap=false
+words 258 223.5 387.5 238.5 [4. Odoba Madeup] font=Fonts\FRIZQT__.TTF 15  color=0.78 0.61 0.43 shadow=0.9 1 -1 side=LEFT wrap=false
+words 421.75 223.5 464 238.5 [4,000] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=RIGHT wrap=false
+words 258 243.5 379.5 258.5 [5. Kazgar Ironjaw] font=Fonts\FRIZQT__.TTF 15  color=0.25 0.78 0.92 shadow=0.9 1 -1 side=LEFT wrap=false
+words 421.75 243.5 464 258.5 [4,000] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=RIGHT wrap=false
+words 258 263.5 387 278.5 [6. Kazgar Madeup] font=Fonts\FRIZQT__.TTF 15  color=0.25 0.78 0.92 shadow=0.9 1 -1 side=LEFT wrap=false
+words 421.75 263.5 464 278.5 [3,500] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=RIGHT wrap=false
+mouse 0 0 1040 600 Frame
+mouse 512 102 1016 580 ScrollFrame wheel=true
+mouse 1013.5 198.52 1025.5 359.32 Button enabled=true
+mouse 32 17 84 43 Button clicks=LeftButtonUp enabled=true
+mouse 88 17 140 43 Button clicks=LeftButtonUp enabled=true
+mouse 159 12 244.69 48 Button clicks=LeftButtonUp enabled=true
+mouse 259.11 12 328.4 48 Button clicks=LeftButtonUp enabled=true
+mouse 342.82 12 402.71 48 Button clicks=LeftButtonUp enabled=true
+mouse 417.13 12 481.1 48 Button clicks=LeftButtonUp enabled=true
+mouse 495.52 12 590.4 48 Button clicks=LeftButtonUp enabled=true
+mouse 604.81 12 660.52 48 Button clicks=LeftButtonUp enabled=true
+mouse 674.94 12 744.57 48 Button clicks=LeftButtonUp enabled=true
+mouse 758.99 12 811.02 48 Button clicks=LeftButtonUp enabled=true
+mouse 825.44 12 895.97 48 Button clicks=LeftButtonUp enabled=true
+mouse 910.39 12 985 48 Button clicks=LeftButtonUp enabled=true
+mouse 993 17 1019 43 Button enabled=true
+mouse 503 66 540.07 102 Button clicks=LeftButtonUp enabled=true
+mouse 544.07 66 660.74 102 Button clicks=LeftButtonUp enabled=true
+mouse 664.74 66 756.06 102 Button clicks=LeftButtonUp enabled=true
+mouse 760.06 66 817.55 102 Button clicks=LeftButtonUp enabled=true
+mouse 821.55 66 901.43 102 Button clicks=LeftButtonUp enabled=true
+mouse 905.43 66 974.4 102 Button clicks=LeftButtonUp enabled=true
+mouse 512 88 1016 134 Button clicks=LeftButtonUp enabled=true
+mouse 512 134 1016 180 Button clicks=LeftButtonUp enabled=true
+mouse 512 180 1016 226 Button clicks=LeftButtonUp enabled=true
+mouse 512 226 1016 272 Button clicks=LeftButtonUp enabled=true
+mouse 512 272 1016 318 Button clicks=LeftButtonUp enabled=true
+mouse 512 318 1016 364 Button clicks=LeftButtonUp enabled=true
+mouse 512 364 1016 410 Button clicks=LeftButtonUp enabled=true
+mouse 512 410 1016 456 Button clicks=LeftButtonUp enabled=true
+mouse 512 490 1016 536 Button clicks=LeftButtonUp enabled=true
+mouse 512 536 1016 582 Button clicks=LeftButtonUp enabled=true
+mouse 32 148 85.41 186 Button clicks=LeftButtonUp enabled=true
+mouse 120 148 189.82 186 Button clicks=LeftButtonUp enabled=true
+mouse 208 148 272.84 186 Button clicks=LeftButtonUp enabled=true
+mouse 296 148 362.23 186 Button clicks=LeftButtonUp enabled=true
+mouse 384 148 450.23 186 Button clicks=LeftButtonUp enabled=true
+mouse 32 221 238 241 Frame
+mouse 32 241 238 261 Frame
+mouse 32 261 238 281 Frame
+mouse 258 221 464 241 Frame
+mouse 258 241 464 261 Frame
+mouse 258 261 464 281 Frame
+tip 32 17 84 43 [PVP] color=1 1 1
+    32 17 84 43 [Battlegrounds, World PVP, duels and ranks.] color=1 0.82 0
+tip 88 17 140 43 [PVE] color=1 1 1
+    88 17 140 43 [Dungeons, raids and attunements.] color=1 0.82 0
+tip 159 12 244.69 48 [Where your honor and Rank Points come from.] color=1 1 1
+tip 259.11 12 328.4 48 [Every game, quest and kill, day by day.] color=1 1 1
+tip 342.82 12 402.71 48 [What each rank takes and unlocks.] color=1 1 1
+tip 417.13 12 481.1 48 [Your totals, by the game's own count.] color=1 1 1
+tip 495.52 12 590.4 48 [What there is to reach in PVP, and who of your guild and friends is ahead.] color=1 1 1
+tip 604.81 12 660.52 48 [Your guild, communities and friends: their ranks, kills and gear.] color=1 1 1
+tip 674.94 12 744.57 48 [Who's up for a battleground or World PVP right now.] color=1 1 1
+tip 758.99 12 811.02 48 [Your gear, and the next upgrade for every slot.] color=1 1 1
+tip 825.44 12 895.97 48 [PVP macros for your class. Drag them onto your bars.] color=1 1 1
+tip 910.39 12 985 48 [The game's PVP settings, your profiles, and this addon's options.] color=1 1 1
+tip 503 66 540.07 102 [All] color=1 1 1
+    503 66 540.07 102 [Every challenge] color=1 0.82 0 wrap=true
+tip 544.07 66 660.74 102 [Battlegrounds] color=1 1 1
+    544.07 66 660.74 102 [In the battlegrounds] color=1 0.82 0 wrap=true
+tip 664.74 66 756.06 102 [World PVP] color=1 1 1
+    664.74 66 756.06 102 [Out in the world] color=1 0.82 0 wrap=true
+tip 760.06 66 817.55 102 [Duels] color=1 1 1
+    760.06 66 817.55 102 [One against one] color=1 0.82 0 wrap=true
+tip 821.55 66 901.43 102 [Together] color=1 1 1
+    821.55 66 901.43 102 [With your guild, communities and friends] color=1 0.82 0 wrap=true
+tip 905.43 66 974.4 102 [Season] color=1 1 1
+    905.43 66 974.4 102 [Ranks, reputations and the Field of Honor] color=1 0.82 0 wrap=true
+tip 512 88 1016 134 [Darkspear Islands] color=1 1 1
+    512 88 1016 134 [Games won in Darkspear Islands.] color=1 0.82 0 wrap=true
+    512 88 1016 134 [Next step] [10] color=1 0.82 0
+    512 88 1016 134 [To go] [10] color=1 0.82 0
+tip 512 134 1016 180 [Flags captured] color=1 1 1
+    512 134 1016 180 [In Warsong Gulch and Darkspear Islands.] color=1 0.82 0 wrap=true
+    512 134 1016 180 [Next step] [5] color=1 0.82 0
+    512 134 1016 180 [To go] [5] color=1 0.82 0
+tip 512 180 1016 226 [Bases and towers taken] color=1 1 1
+    512 180 1016 226 [Bases in Arathi Basin and Darkspear Islands, towers in Alterac Valley.] color=1 0.82 0 wrap=true
+    512 180 1016 226 [Next step] [25] color=1 0.82 0
+    512 180 1016 226 [To go] [25] color=1 0.82 0
+tip 512 226 1016 272 [Defended] color=1 1 1
+    512 226 1016 272 [Flags returned, bases and towers defended.] color=1 0.82 0 wrap=true
+    512 226 1016 272 [Next step] [25] color=1 0.82 0
+    512 226 1016 272 [To go] [25] color=1 0.82 0
+tip 512 272 1016 318 [Killing blows] color=1 1 1
+    512 272 1016 318 [Every one you ever landed.] color=1 0.82 0 wrap=true
+    512 272 1016 318 [Next step] [100] color=1 0.82 0
+    512 272 1016 318 [To go] [100] color=1 0.82 0
+tip 512 318 1016 364 [Honorable kills] color=1 1 1
+    512 318 1016 364 [Every one you ever had.] color=1 0.82 0 wrap=true
+    512 318 1016 364 [Next step] [5,000] color=1 0.82 0
+    512 318 1016 364 [To go] [1,000] color=1 0.82 0
+    512 318 1016 364 [Ashka Madeup] [5,500] color=1 0.82 0
+    512 318 1016 364 [Borgul Madeup] [5,000] color=1 0.82 0
+    512 318 1016 364 [Velka Shadowmoonvalley] [4,500] color=1 0.82 0
+    512 318 1016 364 [Odoba Madeup] [4,000] color=1 0.82 0
+    512 318 1016 364 [Kazgar Ironjaw] [4,000] color=1 0.82 0
+tip 512 364 1016 410 [Killing blows in one game] color=1 1 1
+    512 364 1016 410 [The most you had in a single battleground.] color=1 0.82 0 wrap=true
+    512 364 1016 410 [Next step] [10] color=1 0.82 0
+    512 364 1016 410 [To go] [10] color=1 0.82 0
+    512 364 1016 410 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
+tip 512 410 1016 456 [Wins without dying] color=1 1 1
+    512 410 1016 456 [Battlegrounds won without a single death.] color=1 0.82 0 wrap=true
+    512 410 1016 456 [Next step] [1] color=1 0.82 0
+    512 410 1016 456 [To go] [1] color=1 0.82 0
+    512 410 1016 456 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
+tip 512 490 1016 536 [World kills] color=1 1 1
+    512 490 1016 536 [Honorable kills outside of battlegrounds.] color=1 0.82 0 wrap=true
+    512 490 1016 536 [Next step] [50] color=1 0.82 0
+    512 490 1016 536 [To go] [50] color=1 0.82 0
+tip 512 536 1016 582 [Zones with a kill] color=1 1 1
+    512 536 1016 582 [In how many different zones you had one.] color=1 0.82 0 wrap=true
+    512 536 1016 582 [Next step] [3] color=1 0.82 0
+    512 536 1016 582 [To go] [3] color=1 0.82 0
+    512 536 1016 582 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
+tip 32 148 85.41 186 [1,000 honorable kills] color=1 1 1
+    32 148 85.41 186 [Reached before the log began] color=1 0.82 0
+tip 120 148 189.82 186 [5,000 honorable kills] color=1 1 1
+    120 148 189.82 186 [To go] [1,000] color=1 0.82 0
+tip 208 148 272.84 186 [10,000 honorable kills] color=1 1 1
+    208 148 272.84 186 [To go] [6,000] color=1 0.82 0
+tip 296 148 362.23 186 [25,000 honorable kills] color=1 1 1
+    296 148 362.23 186 [To go] [21,000] color=1 0.82 0
+tip 384 148 450.23 186 [50,000 honorable kills] color=1 1 1
+    384 148 450.23 186 [To go] [46,000] color=1 0.82 0
+tip 32 221 238 241 [Ashka Madeup] color=1 1 1
+    32 221 238 241 [Honorable kills] [5,500] color=1 0.82 0
+tip 32 241 238 261 [Borgul Madeup] color=1 1 1
+    32 241 238 261 [Honorable kills] [5,000] color=1 0.82 0
+tip 32 261 238 281 [Velka Shadowmoonvalley] color=1 1 1
+    32 261 238 281 [Honorable kills] [4,500] color=1 0.82 0
+tip 258 221 464 241 [Odoba Madeup] color=1 1 1
+    258 221 464 241 [Honorable kills] [4,000] color=1 0.82 0
+tip 258 241 464 261 [Kazgar Ironjaw] color=1 1 1
+    258 241 464 261 [Honorable kills] [4,000] color=1 0.82 0
+tip 258 261 464 281 [Kazgar Madeup] color=1 1 1
+    258 261 464 281 [Honorable kills] [3,500] color=1 0.82 0

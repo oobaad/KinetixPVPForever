@@ -1,0 +1,15 @@
+# Made by the tools
+dist/
+__pycache__/
+
+# Older versions to test with
+tests/older/
+
+# Never anything of a player's own
+WTF/
+SavedVariables/
+*.bak
+
+# Editors
+.vscode/
+.idea/

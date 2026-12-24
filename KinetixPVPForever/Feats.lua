@@ -1,0 +1,316 @@
+local _, ns = ...
+
+-- What the challenges are (the page has them in Challenges.lua), how far he is with each, and how far all others who run
+-- the addon are. Each goes by one figure and has steps in it. A figure is the game's own count of all there ever was, where
+-- it keeps one; else it is the log's, and counts from when that began. A step reached is told once: to himself by a card, to
+-- his guild, communities and friends who run the addon by one too (News.lua); in the guild's chat only the last step of a
+-- challenge stands, as so many would be too much there. What he had reached before the addon counted it is no news.
+-- A message: "T1;0;8;12;25;12;;840;...": his figures; the week of the Field of Honor he is at, how far and of how many;
+-- then a figure for each challenge, in the order of LIST, nothing for none. 1 in place of the 0: it asks for theirs. When it
+-- goes out, and to whom, is in Telling.lua.
+-- Those of the window's other half, dungeons and raids, have a file of their own (Trials.lua); their figures go out with all
+-- else there is to tell of that (Delve.lua).
+
+local Feats = {}
+ns.Feats = Feats
+local W, Game, Share, Mates, Wild = ns.W, ns.Game, ns.Share, ns.Mates, ns.Wild
+
+local FORM = "1"
+local FROM = "1.2.0"                    -- the first version that hears them
+local RUNS = Mates.STEPS
+-- In this order they are told to others: a new one comes after the last, and none is ever taken out or moved. key; kind:
+-- the word over the list it is under; steps; log: counted by the log alone.
+local LIST = {
+    { key = "run", kind = "bg", steps = RUNS, log = true },
+    { key = "ours", kind = "with", steps = RUNS, log = true },
+    { key = "won", kind = "bg", steps = { 25, 100, 250, 500, 1000 } },
+    { key = "bg:489", kind = "bg", steps = { 10, 25, 50, 100, 250 } },
+    { key = "bg:529", kind = "bg", steps = { 10, 25, 50, 100, 250 } },
+    { key = "bg:30", kind = "bg", steps = { 10, 25, 50, 100, 250 } },
+    { key = "bg:2997", kind = "bg", steps = { 10, 25, 50, 100, 250 } },
+    { key = "flags", kind = "bg", steps = { 5, 25, 50, 100, 250 } },
+    { key = "bases", kind = "bg", steps = { 25, 100, 250, 500, 1000 } },
+    { key = "held", kind = "bg", steps = { 25, 100, 250, 500, 1000 } },
+    { key = "blows", kind = "bg", steps = { 100, 500, 1000, 2500, 5000 } },
+    { key = "kills", kind = "bg", steps = { 1000, 5000, 10000, 25000, 50000 } },
+    { key = "best", kind = "bg", steps = { 10, 15, 20, 30, 40 }, log = true },
+    { key = "alive", kind = "bg", steps = { 1, 5, 10, 25, 50 }, log = true },
+    { key = "world", kind = "world", steps = { 50, 250, 1000, 2500, 5000 } },
+    { key = "zones", kind = "world", steps = { 3, 5, 10, 15, 20 }, log = true },
+    { key = "arena", kind = "world", steps = { 10, 25, 50, 100, 250 }, log = true },
+    { key = "chests", kind = "world", steps = { 1, 3, 6, 9, 12 } },
+    { key = "helped", kind = "world", steps = { 1, 5, 10, 25, 50 }, log = true },
+    { key = "duels", kind = "duel", steps = { 10, 25, 50, 100, 250 } },
+    { key = "streak", kind = "duel", steps = { 3, 5, 10, 15, 25 }, log = true },
+    { key = "classes", kind = "duel", steps = { 3, 5, 7, 9 }, log = true },
+    { key = "mates", kind = "with", steps = { 5, 15, 30, 60, 100 }, log = true },
+    { key = "guild", kind = "with", steps = { 5, 25, 50, 100, 250 }, log = true },
+    { key = "weeks", kind = "season", steps = { 1, 4, 7, 10 } },
+    { key = "rank", kind = "season", steps = { 3, 7, 10, 13, 14 } },
+    { key = "exalted", kind = "season", steps = { 1, 2, 3, 4 } },
+}
+local BY = {}
+for number, its in ipairs(LIST) do BY[its.key], its.number = its, number end
+local KINDS = { pvp = { "bg", "world", "duel", "with", "season" } }
+local MORE = 100                        -- the first of the other half's has the number after this
+local lists, Others = { LIST }, nil     -- those of either half; and what reckons his figures for the other's
+Feats.LIST = LIST
+-- The other half's: which there are, their kinds in their order, and Reckon(sum), which puts his figures into it.
+function Feats.Add(list, kinds, Reckon)
+    lists[2], KINDS.pve, Others = list, kinds, Reckon
+    for place, its in ipairs(list) do BY[its.key], its.number, its.pve = its, MORE + place, true end
+end
+-- The kinds of the half in view, and its challenges.
+function Feats.Kinds() return KINDS[ns.Tabs.Side()] end
+local function List() return lists[ns.Pve() and 2 or 1] end
+function Feats.Trials() return lists[2] or ns.EMPTY end
+-- The game's numbers for what it counts itself (its statistics); of several the sum.
+local COUNTS = { won = { 840 }, flags = { 395, 64352 }, bases = { 64348, 64350, 394 }, held = { 586, 64349, 64351, 393 },
+    blows = { 1487 }, kills = { 588 }, world = { 381 } }
+local MOST = 9999999                    -- no figure is more
+
+local figures                           -- his, by the challenge's key, as the log is now
+
+------------------------------------------------------------------ his own
+
+-- What the log alone knows.
+local function Logged(sum)
+    local zones, wins = {}, 0
+    for _, entry in ipairs(ns.char.log) do
+        local field = Game.IsField(entry.key) and Game.Field(entry.key)
+        if field then
+            sum.best = math.max(sum.best or 0, entry.blows or 0)
+            if entry.result == "won" then
+                sum[field], wins = (sum[field] or 0) + 1, wins + 1
+                if entry.deaths == 0 then sum.alive = (sum.alive or 0) + 1 end
+            end
+        elseif (entry.kills or 0) > 0 then
+            if entry.key:sub(1, 5) == "zone:" then zones[entry.key] = true end
+            if entry.key == "arena" then sum.arena = (sum.arena or 0) + entry.kills end
+            sum.world = (sum.world or 0) + entry.kills
+        end
+    end
+    sum.zones, sum.won = 0, wins
+    for _ in pairs(zones) do sum.zones = sum.zones + 1 end
+end
+
+local function Reckon()
+    local sum = {}
+    Logged(sum)
+    for key, numbers in pairs(COUNTS) do
+        local all = 0
+        for _, number in ipairs(numbers) do all = all + (Game.Statistic(number) or 0) end
+        sum[key] = math.max(sum[key] or 0, all)
+    end
+    for _, key in ipairs(Game.FIELDS) do sum[key] = math.max(sum[key] or 0, (ns.Career.Games(key)) or 0) end
+    -- As many as his card tells the others.
+    sum.kills = math.max(sum.kills, Game.Kills() or 0)
+    local own, ours = Mates.Runs()
+    local duels, by = Wild.Duels()
+    sum.run, sum.ours, sum.guild = own.best, ours.best, (Mates.Guild() or ns.EMPTY).won
+    sum.mates = 0
+    for _, its in ipairs(Mates.People()) do sum.mates = sum.mates + (its.won > 0 and 1 or 0) end
+    sum.chests, sum.helped, sum.duels = Wild.Chests(), ns.char.wild.helped, duels.won
+    local run = 0
+    sum.streak, sum.classes, sum.now = 0, 0, { run = own.now, ours = ours.now }
+    for _, duel in ipairs(ns.char.duels) do
+        run = duel.result == "won" and run + 1 or 0
+        sum.streak = math.max(sum.streak, run)
+    end
+    sum.now.streak = run
+    for _, its in pairs(by) do sum.classes = sum.classes + (its.won > 0 and 1 or 0) end
+    sum.weeks, sum.exalted = 0, 0
+    for _, its in ipairs(ns.Weekly.All()) do sum.weeks = sum.weeks + (its.state == "done" and 1 or 0) end
+    for _, key in ipairs(Game.FIELDS) do
+        local force = Game.Reputation(key)
+        if force and force.level >= Game.BEST then sum.exalted = sum.exalted + 1 end
+    end
+    sum.rank = (Game.Rank() or ns.EMPTY).rank or 0
+    for _, rank in pairs((ns.char.told or ns.EMPTY).ranks or ns.EMPTY) do sum.rank = math.max(sum.rank, rank) end
+    if Others then Others(sum) end
+    for key, figure in pairs(sum) do
+        if key ~= "now" then sum[key] = math.min(MOST, math.floor(figure)) end
+    end
+    return sum
+end
+local function Mine()
+    figures = figures or Reckon()
+    return figures
+end
+-- One of them, by a challenge's key.
+function Feats.Figure(key) return Mine()[key] or 0 end
+
+-- How many of a challenge's steps a figure reaches.
+local function Reached(feat, figure)
+    local many = 0
+    for i, step in ipairs(feat.steps) do if figure >= step then many = i end end
+    return many
+end
+
+------------------------------------------------------------------ told to others
+
+local function Words(asks)
+    local at, words = ns.Weekly.Current(), { "T" .. FORM, asks and "1" or "0" }
+    words[3], words[4], words[5] = at and at.week or "", at and at.have or "", at and at.need or ""
+    for i, feat in ipairs(LIST) do
+        local figure = Mine()[feat.key] or 0
+        words[5 + i] = figure > 0 and ("%d"):format(figure) or ""
+    end
+    return (table.concat(words, ";"):gsub(";+$", ""))
+end
+
+local telling = ns.Telling({ from = FROM, Words = Words, Has = function(its) return its.feats end })
+
+Share.Hear("T", function(name, text, how, to)
+    local asks, rest = text:match("^T" .. FORM .. ";([01])(.*)$")
+    local its = asks and ns.char and ns.char.people[name]
+    if not its then return end
+    local n, feats, at = 0, {}, {}
+    for word in rest:gmatch(";([^;]*)") do
+        n = n + 1
+        if n <= 3 then
+            at[n] = ns.Bound(word, 9999)
+        elseif LIST[n - 3] then
+            feats[LIST[n - 3].key] = ns.Bound(word, MOST)
+        end
+    end
+    its.feats = feats
+    its.at = at[1] and at[1] >= 1 and at[1] <= Game.WEEKS and at[3] and { week = at[1], have = at[2] or 0, need = at[3] }
+        or nil
+    if asks == "1" then telling.Answer(name, how, to) end
+    Share.Later()
+end)
+
+-- Who of those online is at a week of the Field of Honor: { name, have, need } each, who can be grouped up with first.
+function Feats.AtWeek(week)
+    local list, there, mine = {}, Share.There(), ns.Queue.Mine()
+    local own, can = {}, {}
+    for _, one in ipairs(mine.names) do own[one.name] = true end
+    for name in pairs(there) do
+        local its = (ns.char.people[name] or ns.EMPTY).at
+        if its and its.week == week and not own[name] then
+            local group = ns.Queue.Group(name)
+            can[name] = group ~= nil and ns.Queue.Way(group, mine) ~= nil
+            list[#list + 1] = { name = name, have = math.min(its.have, its.need), need = its.need }
+        end
+    end
+    table.sort(list, function(a, b)
+        if can[a.name] ~= can[b.name] then return can[a.name] end
+        if a.have ~= b.have then return a.have < b.have end
+        return a.name < b.name
+    end)
+    return list
+end
+
+------------------------------------------------------------------ steps reached
+
+-- Which steps he has is looked at anew. ns.char.feats: by the challenge's key { step (how many were reached as it was
+-- looked at last), [number of a step] = when it was seen to be reached }.
+local function Look()
+    -- Before the game's own counts are there every figure would be too low, and all that comes with them news.
+    if not (ns.char and ns.Record.Calm() and Game.Counted()) then return end
+    figures = nil
+    local kept, news = ns.char.feats, false
+    local own, ours = Mates.Runs()
+    local runs = { run = own.steps, ours = ours.steps }
+    for _, list in ipairs(lists) do for _, feat in ipairs(list) do
+        local figure, its = Mine()[feat.key] or 0, kept[feat.key]
+        local many = Reached(feat, figure)
+        if not its then
+            -- Looked at for the first time: what there is by now is no news. Of the runs the log knows when.
+            its = { step = many }
+            kept[feat.key] = its
+        end
+        for i = 1, many do its[i] = its[i] or (runs[feat.key] or ns.EMPTY)[feat.steps[i]] end
+        for i = its.step + 1, many do
+            its[i], news = its[i] or Game.Time(), true
+            if i == many then ns.News.Feat(feat, i) end
+        end
+        its.step = math.max(its.step, many)
+    end end
+    telling.Tell(news)
+    if news then ns.Soon(ns.Again) end
+end
+local looking = false
+function Feats.Anew()
+    figures = nil
+    if looking then return end
+    looking = true
+    ns.After(1, function()
+        looking = false
+        Look()
+    end)
+end
+ns.OnChange(Feats.Anew)
+ns.On({ "UPDATE_FACTION", "CRITERIA_UPDATE", "QUEST_TURNED_IN" }, function() if ns.char then Feats.Anew() end end)
+-- The figures have settled after logging in (Record.lua).
+function Feats.Settled() Feats.Anew() end
+
+------------------------------------------------------------------ for the page
+
+-- What a challenge is called, what it counts, and that a figure of it was reached: "250 battlegrounds won".
+function Feats.Name(feat) return W.FEATS[feat.key] and W.FEATS[feat.key][1] or Game.FieldName(feat.key) or feat.key end
+function Feats.Tip(feat)
+    return W.FEATS[feat.key] and W.FEATS[feat.key][2] or W.FEAT_FIELD:format(Game.FieldName(feat.key) or "")
+end
+function Feats.Did(feat, figure)
+    local words = W.FEATS[feat.key] and W.FEATS[feat.key][3]
+    if feat.key == "rank" then return W.RANK_TITLE:format(figure, Game.RankName(figure) or "") end
+    if words then return figure == 1 and W.FEATS[feat.key][4] or words:format(ns.Thousands(figure)) end
+    return W.FEAT_FIELD_WON:format(ns.Thousands(figure), Game.FieldName(feat.key) or "")
+end
+-- How many in a row it is right now; nil for what is no streak.
+function Feats.Now(feat) return Mine().now[feat.key] end
+function Feats.Get(key) return BY[key] end
+function Feats.Number(number)
+    return number and (LIST[number] or number > MORE and (lists[2] or ns.EMPTY)[number - MORE]) or nil
+end
+
+-- What one has of a challenge, by what is known of him; of an older version's only his runs are.
+local function Has(its, key)
+    local feats = its.feats
+    if BY[key].pve then return ((its.pve or ns.EMPTY).feats or ns.EMPTY)[key] or 0 end
+    if feats and feats[key] then return feats[key] end
+    if key == "run" then return its.runs and its.runs.best or 0 end
+    if key == "ours" then return its.ours and its.ours.best or 0 end
+    if key == "kills" then return its.kills or 0 end
+    if key == "rank" then return its.rank or 0 end
+    return 0
+end
+-- Everyone who has any of it, the most first, he himself among them: { name, its, me, figure } each.
+function Feats.Of(key)
+    local list = {}
+    for name, its in pairs(ns.char.people) do
+        local figure = Has(its, key)
+        if figure > 0 then list[#list + 1] = { name = name, its = its, figure = figure } end
+    end
+    local figure, me = Mine()[key] or 0, Share.Me()
+    if figure > 0 and me then list[#list + 1] = { name = me, its = Share.Mine(), figure = figure, me = true } end
+    table.sort(list, function(a, b)
+        if a.figure ~= b.figure then return a.figure > b.figure end
+        if a.me ~= b.me then return a.me == true end
+        return a.name < b.name
+    end)
+    return list
+end
+
+-- All of the half in view, of one kind or of every: { feat, figure, reached (how many of its steps), next (the step after
+-- those; nil: none),
+-- at (when each was reached, as far as it is known) } each.
+function Feats.All(kind)
+    local list = {}
+    for _, its in ipairs(Feats.Kinds()) do
+        for _, feat in ipairs(List()) do
+            if feat.kind == its and (not kind or kind == its) then
+                local figure = Mine()[feat.key] or 0
+                local reached = Reached(feat, figure)
+                list[#list + 1] = { feat = feat, figure = figure, reached = reached, next = feat.steps[reached + 1],
+                    at = ns.char.feats[feat.key] or ns.EMPTY }
+            end
+        end
+    end
+    return list
+end
+
+-- What it knows, for the tests.
+function Feats.Parts() return { list = LIST, telling = telling, Words = Words, Look = Look } end

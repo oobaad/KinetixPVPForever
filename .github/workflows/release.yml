@@ -1,0 +1,18 @@
+# A tag such as v2.0.1 makes a release: the zip and that version's part of the changelog.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/pack.py "${GITHUB_REF_NAME#v}"
+      - run: gh release create "$GITHUB_REF_NAME" dist/*.zip --verify-tag --title "KinetixPVPForever ${GITHUB_REF_NAME#v}" --notes-file dist/changelog.md
+        env:
+          GH_TOKEN: ${{ github.token }}

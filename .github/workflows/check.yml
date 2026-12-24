@@ -1,0 +1,41 @@
+# Looks over every change: the code by luacheck, the addon's files, and all the tests, shared out to four computers.
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  code:
+    name: Code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -y -q lua-check
+      - run: luacheck KinetixPVPForever tests
+      - run: python3 tools/pack.py --check
+  tests:
+    name: Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update -q && sudo apt-get install -y -q lua5.4
+      - run: bash tests/run.sh ${{ matrix.part }} 4
+  all:
+    name: All checks
+    if: always()
+    needs: [code, tests]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.code.result }} ${{ needs.tests.result }}" = "success success"

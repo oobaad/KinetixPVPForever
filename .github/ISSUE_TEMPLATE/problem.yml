@@ -1,0 +1,16 @@
+name: Something's wrong
+description: An error, a wrong number, or something that looks off
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: And what should have happened instead? A screenshot helps, you can drag it in here. Please cover other players' names in it.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: The text from "Report a problem"
+      description: In the addon, open Settings and click "Report a problem", then copy the text and paste it here. It has no names in it.

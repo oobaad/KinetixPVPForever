@@ -1,0 +1,120 @@
+-- What the made-up game (madeup_game.lua) has of the world outside: where he stands on his zone's map, being killed there by
+-- another player or by anything else, a duel, the player he has picked out, the reputation with a battleground's side, the
+-- pictures a zone's map is made of, and the pin on it. Names, and what each is given and hands back, are the client's own
+-- (Blizzard_APIDocumentationGenerated: MapDocumentation, MapExplorationDocumentation, SuperTrackManagerDocumentation,
+-- DuelInfoDocumentation, ReputationInfoDocumentation).
+-- In the made-up game's figures (w.game): at: { x, y }, where he stands, as shares of his map; noSpot: the game does not tell;
+-- foe: the one he has picked out, { name ("Grimtusk Ironjaw"), class, race, friend (one he cannot fight) }; slowCount: so many
+-- seconds the game's statistics take to go up; noPins: no pin can be put on a map; mapless: it has no pictures of maps.
+-- It notes: w.pin: { map, x, y } or nil; w.tracked: the pin is the one the arrow leads to.
+-- For the tests: w.die(by): he is killed, by another player ("player") or not; w.duel(result, foe): one ends; w.rep(id, by):
+-- a faction thinks so much more of him.
+local DEATHS, WON, LOST, ALL = 1501, 319, 320, 1197
+
+return function(w, env, g)
+    g.stats[ALL] = g.stats[ALL] or "4,812"
+    local function Up(id)
+        local figure = tonumber((tostring(g.stats[id] or "0"):gsub("%D", ""))) or 0
+        env.C_Timer.After(g.slowCount or 0.4, function() g.stats[id] = tostring(figure + 1) end)
+    end
+    function w.die(by)
+        w.fire("PLAYER_DEAD")
+        if by == "player" then Up(DEATHS) end
+    end
+    function w.duel(result, foe)
+        g.foe = foe
+        if foe then w.fire("PLAYER_TARGET_CHANGED") end
+        w.fire("DUEL_INBOUNDS")
+        w.fire("DUEL_FINISHED")
+        g.foe = nil
+        if foe then w.fire("PLAYER_TARGET_CHANGED") end
+        if result == "won" then Up(WON) elseif result == "lost" then Up(LOST) end
+    end
+    function w.rep(id, by)
+        local its = g.reputation[id]
+        its[1] = its[1] + by
+        w.fire("UPDATE_FACTION")
+    end
+
+    ------------------------------------------------------------------ the one he has picked out
+
+    local function Foe(unit) return unit == "target" and g.foe or nil end
+    local Name, Class, Race = env.UnitName, env.UnitClass, env.UnitRace
+    env.UnitName = function(unit)
+        local its = Foe(unit)
+        if not its then return Name(unit) end
+        return its.name:match("^(%S+)"), its.name:match(" (.+)$")
+    end
+    env.UnitClass = function(unit)
+        local its = Foe(unit)
+        if not its then return Class(unit) end
+        return its.class:lower(), its.class, 1
+    end
+    env.UnitRace = function(unit)
+        local its = Foe(unit)
+        if not its then return Race(unit) end
+        return its.race or "Orc", its.race or "Orc", 2
+    end
+    env.UnitIsPlayer = function(unit) return unit == "player" or Foe(unit) ~= nil or w.unit(unit) ~= nil end
+    env.UnitCanAttack = function(one, other) return one == "player" and Foe(other) ~= nil and not g.foe.friend end
+
+    ------------------------------------------------------------------ maps
+
+    env.C_Map.GetPlayerMapPosition = function(map, unit)
+        if type(map) ~= "number" or type(unit) ~= "string" then error("whose place, and on which map?") end
+        if unit ~= "player" or g.noSpot or g.field or g.inside then return nil end
+        local at = g.at or { 0.42, 0.37 }
+        return { x = at[1], y = at[2], GetXY = function(its) return its.x, its.y end }
+    end
+    -- A zone's map: one layer, its art in tiles of 256, twelve of them (four across, three down), 1002 by 668 in all.
+    env.C_Map.GetMapArtLayers = function(map)
+        if g.mapless or not env.C_Map.GetMapInfo(map) then return nil end
+        return { { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256, minScale = 0.3, maxScale = 1,
+            additionalZoomSteps = 1 } }
+    end
+    env.C_Map.GetMapArtLayerTextures = function(map, layer)
+        if g.mapless or layer ~= 1 or not env.C_Map.GetMapInfo(map) then return nil end
+        local list = {}
+        for i = 1, 12 do list[i] = 270000 + i end
+        return list
+    end
+    env.C_MapExplorationInfo = { GetExploredMapTextures = function(map)
+        if g.mapless or not env.C_Map.GetMapInfo(map) then return nil end
+        return { { textureWidth = 300, textureHeight = 200, offsetX = 100, offsetY = 50, isShownByMouseOver = false,
+            isDrawOnTopLayer = false, fileDataIDs = { 271001, 271002 }, hitRect = {} } }
+    end }
+    env.C_Map.CanSetUserWaypointOnMap = function(map) return not g.noPins and env.C_Map.GetMapInfo(map) ~= nil end
+    env.C_Map.SetUserWaypoint = function(point)
+        if type(point) ~= "table" or not (point.uiMapID and point.position) then error("where to?") end
+        w.pin = { point.uiMapID, point.position.x, point.position.y }
+    end
+    env.C_Map.ClearUserWaypoint = function() w.pin = nil end
+    env.C_Map.GetUserWaypoint = function() return w.pin and { uiMapID = w.pin[1] } or nil end
+    env.C_SuperTrack = { SetSuperTrackedUserWaypoint = function(on) w.tracked = on end }
+    env.UiMapPoint = { CreateFromCoordinates = function(map, x, y, z)
+        if type(map) ~= "number" or type(x) ~= "number" or type(y) ~= "number" then error("no point") end
+        return { uiMapID = map, position = { x = x, y = y }, z = z }
+    end }
+
+    ------------------------------------------------------------------ quests in his log, and the group finder
+
+    -- g.taken[id] = { have, need, ready }: a quest in his log.
+    g.taken = g.taken or {}
+    env.C_QuestLog.IsOnQuest = function(id) return g.taken[id] ~= nil end
+    env.C_QuestLog.IsComplete = function(id) return g.taken[id] ~= nil and g.taken[id][3] == true end
+    env.C_QuestLog.GetQuestObjectives = function(id)
+        local its = g.taken[id]
+        if not its or g.noParts then return nil end
+        return { { text = its[1] .. "/" .. its[2] .. " done", type = "monster", finished = its[1] >= its[2],
+            numFulfilled = its[1], numRequired = its[2] } }
+    end
+    -- g.listed = { activity, name, most }: his own group, listed there.
+    env.C_LFGList = {
+        GetActiveEntryInfo = function() return g.listed and { activityIDs = { g.listed[1] }, autoAccept = false } or nil end,
+        GetActivityInfoTable = function(id)
+            local its = g.activities and g.activities[id] or g.listed and g.listed[1] == id and { g.listed[2], g.listed[3] }
+            return its and { fullName = its[1], shortName = its[3] or its[1], maxNumPlayers = its[2], categoryID = 2,
+                mapID = 1 } or nil
+        end,
+    }
+end

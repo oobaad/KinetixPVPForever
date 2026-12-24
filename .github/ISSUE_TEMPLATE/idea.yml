@@ -1,0 +1,11 @@
+name: An idea
+description: Something you'd like the addon to do or show
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do or see?
+      description: Tell us what you're after in the game. That helps more than how it should look.
+    validations:
+      required: true
