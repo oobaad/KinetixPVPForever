@@ -185,7 +185,7 @@ return function(w, env, g, actors)
         local its = PLACES[word] or error("no such place: " .. tostring(word))
         return its[1], its[2], false
     end }
-    env.GetMoney = function() return (g.gold or 0) * 10000 end
+    env.GetMoney = function() return math.floor((g.gold or 0) * 10000 + 0.5) end
     for key, word in pairs({ ITEM_MOD_STRENGTH_SHORT = "Strength", ITEM_MOD_AGILITY_SHORT = "Agility",
         ITEM_MOD_INTELLECT_SHORT = "Intellect", ITEM_MOD_SPIRIT_SHORT = "Spirit", ITEM_MOD_STAMINA_SHORT = "Stamina",
         ITEM_MOD_HIT_RATING_SHORT = "Hit", ITEM_MOD_CRIT_RATING_SHORT = "Critical Strike", ITEM_MOD_DODGE_RATING_SHORT = "Dodge",

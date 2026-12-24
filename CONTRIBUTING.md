@@ -42,8 +42,9 @@ From then on every change is in the game after a `/reload`.
 - **Less is more.** Each fact once on a page, nothing empty, nothing that says 0. Whatever needs more words goes under the pointer, and everything has something there.
 - **The words players use**, and the game's own: crowd control, queue, cleared. Records look like 7–11. Wins are green, losses red.
 - **For everyone.** Every class, every level, both factions.
+- **Everything has a switch.** Anything new that shows, makes a sound, posts a line or does something by itself gets one in `Switches.lua`. The tests fail if it has none.
 - **Quiet in chat.** It says nothing by itself but the few guild lines that Settings can turn off.
-- **Private.** Never the names of enemy players. Whatever others can see of you is listed in Settings under "My progress"; if you share something new, add it to that list.
+- **Private.** Never the names of enemy players. Whatever others can see of you has a switch in Settings under Sharing; if you share something new, give it one.
 - **Our own work.** Nothing copied from other addons, not their code and not their lists. No files of the game either: its pictures and sounds are named by their path or number.
 - **AI tools are fine.** We use them too. Try your change in the game before you send it in, whoever wrote it.
 
@@ -51,7 +52,7 @@ From then on every change is in the game after a `/reload`.
 
 - The game runs Lua 5.1. Lines are at most 125 characters long.
 - Each file says at its top what it's for. All of them share one table, `ns`. A file can only use what stands before it in `KinetixPVPForever.toc`.
-- Every word the player reads is in `Words.lua` or `WordsPve.lua`.
+- Every word the player reads is in `Words.lua`, `WordsPve.lua` or `WordsSettings.lua`.
 - What's saved is listed at the top of `Core.lua`. Never rename something there: players would lose it.
 - What players' addons tell each other (`Share.lua`) must still make sense to older versions. New things go at the end of a message, and the order of challenges, attunements and dungeons in a list never changes.
 - Something the player will notice? Add a line to `CHANGELOG.md` under the next version.
@@ -60,7 +61,7 @@ From then on every change is in the game after a `/reload`.
 
 | You want to change | Look in |
 | --- | --- |
-| A word | `Words.lua`, `WordsPve.lua` |
+| A word | `Words.lua`, `WordsPve.lua`, `WordsSettings.lua` |
 | A macro | `MacroList.lua`; what a macro says it does: `MacroTell.lua` |
 | Upgrades and drops, PVP | `Paths.lua` (the choices), `Wares.lua` and `Rewards.lua` (the vendors) |
 | Upgrades and drops, PVE | `Drops.lua` (who drops what), `Spoils.lua` (what counts for each role) |
@@ -71,7 +72,7 @@ From then on every change is in the game after a `/reload`.
 | What it adds up to | `Totals.lua`, `Mates.lua`, `Count.lua` |
 | Who's up for what, invites | `Queue.lua`, `Seek.lua`, `Join.lua` |
 | What goes to other players | `Share.lua`, `Telling.lua`, `Delve.lua`; guild chat: `Speak.lua`, `Wins.lua` |
-| The game's settings on the page Settings | `Options.lua`; the addon's own: `Own.lua` |
+| Settings | `Switches.lua` (the addon's own), `Options.lua` (the game's), `Profiles.lua` |
 | Colors, sizes, buttons | `Look.lua`, `Art.lua` |
 | The character at the left | `Stage.lua`, `Figure.lua`, `Moves.lua` |
 | Cards at the top of the screen | `Call.lua`, `Card.lua` |

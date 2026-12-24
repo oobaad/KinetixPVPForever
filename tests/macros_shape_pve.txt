@@ -87,7 +87,7 @@ words 779.03 22.5 813.06 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0
 words 839.96 22.5 892.49 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 picture 508 121 672 145 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.2 in=508 102 1016 582
-picture 903.59 200 921.59 218 8086474 part=0.03125 0.96875 0.03125 0.9375 in=508 102 1016 582
+picture 904.59 201 920.59 217 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.9 in=508 102 1016 582
 picture 512 122.5 533 143.5 132337 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 122.5 705 143.5 132307 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 171.5 533 192.5 136080 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
@@ -127,6 +127,7 @@ picture 684 535.5 705 556.5 135230 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 856 535.5 877 556.5 134818 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 559.5 533 580.5 132341 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 559.5 705 580.5 132172 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
+picture 905.12 201.53 920.05 216.47 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=508 102 1016 582
 picture 905.09 200 922.09 217 Interface\Buttons\UI-CheckBox-Check in=508 102 1016 582
 words 927.59 201.5 1008 216.5 [/startattack] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
 words 541 125.5 590.75 140.5 [Charge] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
@@ -534,7 +535,7 @@ words 779.03 22.5 813.06 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0
 words 839.96 22.5 892.49 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 picture 508 1 672 25 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.2 in=508 102 1016 582
-picture 903.59 82 921.59 100 8086474 part=0.03125 0.96875 0.03125 0.9375 in=508 102 1016 582
+picture 904.59 83 920.59 99 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.9 in=508 102 1016 582
 picture 512 2.5 533 23.5 132337 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 52.5 533 73.5 136080 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 52.5 705 73.5 132363 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
@@ -575,6 +576,7 @@ picture 512 596.5 533 617.5 132349 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 596.5 705 617.5 132341 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 856 596.5 877 617.5 132275 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 620.5 533 641.5 135964 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
+picture 905.12 83.533 920.05 98.467 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=508 102 1016 582
 picture 905.09 82 922.09 99 Interface\Buttons\UI-CheckBox-Check in=508 102 1016 582
 words 927.59 83.5 1008 98.5 [/startattack] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
 words 541 5.5 660.46 20.5 [Charge/Intercept] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
@@ -993,7 +995,7 @@ words 779.03 22.5 813.06 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0
 words 839.96 22.5 892.49 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 picture 508 121 672 145 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.2 in=508 102 1016 582
-picture 903.59 102 921.59 120 8086474 part=0.03125 0.96875 0.03125 0.9375 in=508 102 1016 582
+picture 904.59 103 920.59 119 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.9 in=508 102 1016 582
 picture 512 122.5 533 143.5 134951 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 122.5 705 143.5 132333 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 172.5 533 193.5 132362 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
@@ -1007,6 +1009,7 @@ picture 512 270.5 533 291.5 132357 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 270.5 705 291.5 132154 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 320.5 533 341.5 132341 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 320.5 705 341.5 134965 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
+picture 905.12 103.53 920.05 118.47 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=508 102 1016 582
 picture 905.09 102 922.09 119 Interface\Buttons\UI-CheckBox-Check in=508 102 1016 582
 words 927.59 103.5 1008 118.5 [/startattack] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
 words 541 125.5 622.71 140.5 [Shield Slam] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
@@ -1426,7 +1429,7 @@ words 779.03 22.5 813.06 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0
 words 839.96 22.5 892.49 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 picture 680 461 844 485 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.2 in=508 102 1016 582
-picture 903.59 200 921.59 218 8086474 part=0.03125 0.96875 0.03125 0.9375 in=508 102 1016 582
+picture 904.59 201 920.59 217 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.9 in=508 102 1016 582
 picture 512 122.5 533 143.5 132337 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 122.5 705 143.5 132307 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 171.5 533 192.5 136080 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
@@ -1466,6 +1469,7 @@ picture 684 535.5 705 556.5 135230 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 856 535.5 877 556.5 134818 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 559.5 533 580.5 132341 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 559.5 705 580.5 132172 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
+picture 905.12 201.53 920.05 216.47 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=508 102 1016 582
 picture 905.09 200 922.09 217 Interface\Buttons\UI-CheckBox-Check in=508 102 1016 582
 words 927.59 201.5 1008 216.5 [/startattack] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
 words 541 125.5 590.75 140.5 [Charge] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
@@ -1869,7 +1873,7 @@ words 779.03 22.5 813.06 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0
 words 839.96 22.5 892.49 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 picture 680 461 844 485 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.2 in=508 102 1016 582
-picture 903.59 200 921.59 218 8086474 part=0.03125 0.96875 0.03125 0.9375 in=508 102 1016 582
+picture 904.59 201 920.59 217 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.9 in=508 102 1016 582
 picture 512 122.5 533 143.5 132337 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 122.5 705 143.5 132307 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 171.5 533 192.5 136080 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
@@ -1909,6 +1913,7 @@ picture 684 535.5 705 556.5 135230 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 856 535.5 877 556.5 134818 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 559.5 533 580.5 132341 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 559.5 705 580.5 132172 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
+picture 905.12 201.53 920.05 216.47 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=508 102 1016 582
 picture 905.09 200 922.09 217 Interface\Buttons\UI-CheckBox-Check in=508 102 1016 582
 words 927.59 201.5 1008 216.5 [/startattack] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
 words 541 125.5 590.75 140.5 [Charge] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
@@ -2382,7 +2387,7 @@ words 779.03 22.5 813.06 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0
 words 839.96 22.5 892.49 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 picture 680 461 844 485 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.2 in=508 102 1016 582
-picture 903.59 200 921.59 218 8086474 part=0.03125 0.96875 0.03125 0.9375 in=508 102 1016 582
+picture 904.59 201 920.59 217 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.9 in=508 102 1016 582
 picture 512 122.5 533 143.5 132337 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 122.5 705 143.5 132307 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 171.5 533 192.5 136080 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
@@ -2422,6 +2427,7 @@ picture 684 535.5 705 556.5 135230 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 856 535.5 877 556.5 134818 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 559.5 533 580.5 132341 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 559.5 705 580.5 132172 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
+picture 905.12 201.53 920.05 216.47 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=508 102 1016 582
 picture 905.09 200 922.09 217 Interface\Buttons\UI-CheckBox-Check in=508 102 1016 582
 words 927.59 201.5 1008 216.5 [/startattack] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
 words 541 125.5 590.75 140.5 [Charge] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
@@ -2845,7 +2851,7 @@ words 779.03 22.5 813.06 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0
 words 839.96 22.5 892.49 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 picture 508 121 672 143.33 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.2 in=508 102 1016 582
-picture 903.59 188.67 921.59 206.67 8086474 part=0.03125 0.96875 0.03125 0.9375 in=508 102 1016 582
+picture 904.59 189.67 920.59 205.67 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.9 in=508 102 1016 582
 picture 512 121.67 533 142.67 132183 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 121.67 705 142.67 132120 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 165 533 186 132270 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
@@ -2884,6 +2890,7 @@ picture 684 538 705 559 135230 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 856 538 877 559 134818 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 560.33 533 581.33 132341 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 560.33 705 581.33 132172 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
+picture 905.12 190.2 920.05 205.13 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=508 102 1016 582
 picture 905.09 188.67 922.09 205.67 Interface\Buttons\UI-CheckBox-Check in=508 102 1016 582
 words 927.59 190.17 1008 205.17 [/startattack] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
 words 541 124.67 626.86 139.67 [Feral Charge] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
@@ -3541,7 +3548,7 @@ words 779.03 22.5 813.06 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0
 words 839.96 22.5 892.49 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 picture 508 121 672 145 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.2 in=508 102 1016 582
-picture 903.59 152 921.59 170 8086474 part=0.03125 0.96875 0.03125 0.9375 in=508 102 1016 582
+picture 904.59 153 920.59 169 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.9 in=508 102 1016 582
 picture 512 122.5 533 143.5 135736 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 122.5 705 143.5 132270 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 172.5 533 193.5 135130 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
@@ -3576,6 +3583,7 @@ picture 856 490.5 877 511.5 135230 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 512 514.5 533 535.5 134818 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 684 514.5 705 535.5 132341 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
 picture 856 514.5 877 535.5 132172 part=0.08 0.92 0.08 0.92 in=508 102 1016 582
+picture 905.12 153.53 920.05 168.47 Interface\Buttons\WHITE8X8 color=0 0 0 1 in=508 102 1016 582
 picture 905.09 152 922.09 169 Interface\Buttons\UI-CheckBox-Check in=508 102 1016 582
 words 927.59 153.5 1008 168.5 [/startattack] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582
 words 541 125.5 652.06 140.5 [Distracting Shot] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=508 102 1016 582

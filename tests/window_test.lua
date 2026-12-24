@@ -8,6 +8,7 @@ local World = dofile("tests/madeup_game.lua")
 local Scenes = dofile("tests/scenes.lua")
 local Places = dofile("tests/places.lua")
 local Read = dofile("tests/read_window.lua")
+local Boxes = dofile("tests/boxes.lua")
 
 local count, failed = 0, 0
 local function check(ok, what)
@@ -94,7 +95,7 @@ end
 local function CardOf(w, number)
     local char = Char(w)
     char.left = { key = char.log[number].key, entry = number, over = true, got = {} }
-    w.env.KinetixPVPForeverDB.card = false
+    w.ns.Switches.Set({ "card:bg", "card:run" }, false)
     w.ns.Card.Switch()
     return w
 end
@@ -156,7 +157,7 @@ for _, scene in ipairs({ "week", "odds" }) do
         local w, taken = Open(scene, page), 0
         local macros, own = w.ns.Macros.Parts(), { [w.ns.Tabs.Parts().cross] = true }
         for _, its in pairs(w.ns) do
-            local pane = type(its) == "table" and its.Parts and its.Parts().pane
+            local pane = type(its) == "table" and its ~= w.ns.Switches and its.Parts and its.Parts().pane
             if pane then own[pane.knob] = true end
         end
         w.dragged = { 0, 0 }
@@ -190,9 +191,9 @@ do
     end
     w.drag(f, 60, -20)
     same(Middle(), "60 -20", "dragged")
-    local sizes = w.ns.Settings.Parts().sizes
     for i, its in ipairs({ { "90%", 0.9, "231 -123" }, { "100%", 1, "180 -93" }, { "115%", 1.15, "102 -48" } }) do
         w.ns.Page("settings")
+        local sizes = Boxes.Row(w, "size").pick
         Click(w, sizes.choices[i], its[1])
         same(sizes.choices[i].text.text .. " " .. f:GetScale(), its[1] .. " " .. its[2], "its size")
         same(Middle(), "60 -20", "where it stood, at " .. its[1])
@@ -1657,7 +1658,7 @@ do
     w.ns.Rise.Close()
     w.watch(20)
     same(Card(w), "", "nor one once that was closed")
-    w.env.KinetixPVPForeverDB.card = false
+    w.ns.Switches.Set({ "card:bg", "card:run" }, false)
     w.ns.Card.Switch()
     w.watch(1.2)
     same(Card(w):match("[^|]+|[^|]+$") .. ", " .. Filled(w, 1650, true), " 1,644 / 1,650 | 1 win to Blood Guard, 0-1644, 1610-1644", "on its way")
@@ -1682,7 +1683,7 @@ do
     w.travel(1446)
     w.pass(8)
     w.ns.Rise.Close()
-    w.env.KinetixPVPForeverDB.card = false
+    w.ns.Switches.Set({ "card:bg", "card:run" }, false)
     w.ns.Card.Switch()
     w.watch(5)
     same(Card(w), "Victory / Warsong Gulch | Kills 0 | Honor 600 | Rank Points 100 | 60 / 1,800 | 1,740 to Legionnaire", "the week's maximum reached")
@@ -1760,7 +1761,8 @@ do
     Game(w, 0, 600, 100)
     w.travel(1446)
     None("turned off")
-    same(w.env.KinetixPVPForeverDB.card, false, "kept for all characters")
+    local off = w.env.KinetixPVPForeverDB.off
+    same(tostring(off["card:bg"]) .. " " .. tostring(off["card:run"]), "true true", "kept for all characters, both cards")
     slash("card")
     w.watch(12)
     Game(w, 0, 600, nil, 1)
@@ -2207,7 +2209,7 @@ do
         if file then file:close() end
         there[name] = true
     end
-    same(#listed, 114, "every file listed once")
+    same(#listed, 116, "every file listed once")
     -- The words of dungeons and raids come on top of the others, and take the place of none of them.
     do
         local ns, was, twice = {}, {}, {}

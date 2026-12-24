@@ -1,5 +1,32 @@
 # KinetixPVPForever
 
+## Version 2.1.0 (2026-12-24)
+
+### Added
+- Gold per run: every dungeon and raid shows how much gold you made. It counts the coins, quest gold, and what a vendor gives for everything you looted, sold or not. It's on the card after a run, in History, on the dungeon's page and in Career, and the Summary has a column for it, so you can compare dungeons. Runs from before this version have none.
+- 11 new challenges. PVP: killing blows without dying, the most damage or healing of everyone in a win, all three flags in one Warsong Gulch, a kill streak out in the world, and wins in a full group. PVE: level 60 dungeons with three players or fewer, the same alone, dungeons in a row with nobody dying, raids without a wipe, raids with half the players or fewer, and raid bosses killed with everyone alive.
+- Legendary: the hardest steps of a challenge are orange. Reach one and there's a line in guild chat, and a card for everyone in your guild, communities and friends list who has this version. If a whole group gets there together, it's one line with all the names. Guild shows how many each player has.
+- Settings is a new page. Everything the addon does has its own switch, and every group of them has one switch for all of it. A search finds any setting, the game's too. Defaults puts everything back.
+- Settings: leave out the pages you don't use, or all of PVP or PVE.
+- Settings: pick who you share with, what they see, and which lines go into guild chat.
+- Settings: put the cards wherever you want them on your screen.
+- The game's own Options now have an entry for the addon under AddOns. /kpp settings opens the page too.
+
+### Changed
+- Challenges are hard now, 19 of them. What only takes time is in Milestones, a list of its own on the same page. A Milestone shows you one card at its last step and tells nobody else.
+- A dungeon only counts for a challenge if it's for the level of the highest player in your group, and if at least half of its bosses died.
+- Your duel streak only counts players of your level or higher, and each of them once a day.
+- What you had set stays as it was.
+- Summary in PVE: the dungeons you've cleared come right after the raids.
+- Where the old boxes went: "Result card" is under After a game, "Guild alerts" is News, "My progress" is Sharing, and "Post in guild chat" is Guild chat.
+
+### Fixed
+- Titles and names that were cut off although there was room, such as on the card after a run.
+- History in PVE: a day's bosses and time now add up to its runs.
+- World PVP kills are the same on the Summary and on its page.
+- If you went right back into the same dungeon, your last run could end up with the players of the new one.
+- Minimal view: "Your group" ran into the first name.
+
 ## Version 2.0.0 (2026-12-24)
 
 ### Added

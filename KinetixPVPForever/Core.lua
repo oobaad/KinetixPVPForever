@@ -3,7 +3,7 @@ local ADDON, ns = ...
 -- KinetixPVPForever: where the character's honor and Rank Points came from. This file holds what the other files lean on.
 
 ns.NAME = "KinetixPVPForever"
-ns.VERSION = "2.0.0"
+ns.VERSION = "2.1.0"
 
 -- A list that stays empty: what a missing list reads as.
 ns.EMPTY = setmetatable({}, { __newindex = function() error("ns.EMPTY stays empty", 2) end })
@@ -151,12 +151,15 @@ end
 --            queued with him for it, did: what they did in it, near: who else of those he knows was in it (Met.lua) };
 --            left: the one left last, and time, when (Record.lua)
 --   marks    how many marks of honor there were when they were last counted, by the number of their item
---   feats    how many steps of each challenge he had as it was looked at last, and when each was reached (Feats.lua)
+--   feats    how many steps of each challenge he had as it was looked at last, and when each was reached; fair: true where
+--            that is by the rules since 2.1.0 (Feats.lua)
 --   esteem   what each battleground's side thought of him when it was last looked at, by the battleground's key (Record.lua)
---   duels    his duels, one by one; wild: what the game's own statistics had of deaths and duels when they were last looked
---            at, the chests won in the Gurubashi Arena (Wild.lua), and helped: how many calls for help he has answered
---            (Fights.lua)
---   runs     his runs through dungeons and raids, one by one; run: the one that may go on (Runs.lua)
+--   duels    his duels, one by one; wild: what the game's own statistics had of deaths, duels and killing blows when they
+--            were last looked at, the chests won in the Gurubashi Arena, the killing blows since a player killed him last,
+--            the most of them, and whom he has beaten in a duel today (Wild.lua), and helped: how many calls for help he has
+--            answered (Fights.lua)
+--   runs     his runs through dungeons and raids, one by one, with the gold each gave: coins, and worth, what a vendor
+--            gives for what was looted; run: the one that may go on (Runs.lua)
 --   side     "pve" while the window shows its other half, the one for dungeons and raids (Tabs.lua)
 --   raw      the last gains as the game told them, to check the sorting by
 --   refused  the pictures the game would not show (Look.lua); figure: how the window's figure came to stand (Figure.lua);
@@ -197,21 +200,22 @@ end
 --   keyed    the attunements and keys whose news is out, by their places in the list (News.lua)
 --   told     his own news as it was told the guild, and seen: { ranks: the highest of each season, by when it began as
 --            the log knows it ("-" the first), seen: the rank seen last, stand: the level of each battleground's faction,
---            by its number }; tell: the lines for the guild's chat that wait for it to be free (News.lua)
+--            by its number }; lines: what waits for the guild's chat to be free, { the line, the key of its switch } each
+--            (News.lua); due: the Legendary steps that are still to be told there, { the challenge's number, the step's }
+--            each (Wins.lua)
 --   rise     the new rank whose screen is still to come (Rise.lua)
 -- What all characters have in common (KinetixPVPForeverDB) is ns.db:
 --   profiles the profiles in their order, { name, id, settings } each; last: the one in use last, whose settings the game
 --            has; renamed: the name each one that was renamed has now, by the one it had; made: the number the last one made
 --            was given (Profiles.lua)
---   share    false where he shares nothing (Share.lua); card: false where no card comes after a game (Card.lua); quiet: true
---            by the keys of the battlegrounds, "world", "dungeon" and "raid", he wants no alerts for, hushed: true once
---            the last two of these were looked at, silent: true where neither they nor a new rank's
---            screen make a sound (Call.lua, Rise.lua); post: false where his news is not told in the guild's chat, news:
---            false where he wants no alerts of the others' (News.lua); wins: whether a guild win is told there, true or
---            false once he has said so, before that as post has it (Wins.lua); emote: false where he makes no gesture as a
---            battleground is over (Moves.lua); clubs: false by the number of each community he left out (Share.lua)
---   button   false where there is no minimap button, angle: where it stands (Button.lua); scale: how large the window is,
---            as a share of its first size, minimal: true where he wants nothing in it but what it tells (Own.lua)
+--   off      true by the key of each switch that is turned off (Switches.lua, where the next two are explained as well);
+--            quiet: the same by the keys of the battlegrounds, "world", "dungeon" and "raid" he wants no alerts for, hushed:
+--            true once the last two of these were looked at; clubs: by the number of a community, and rest
+--   minimal  true where he wants nothing in the window but what it tells; scale: how large it is, as a share of its first
+--            size (Window.lua); spot: where the cards come up, if not in the middle of the top (Spot.lua); button: false
+--            where there is no minimap button, angle: where it stands (Button.lua)
+--   share, card, post, news, wins, emote, silent   the boxes of the versions before 2.1.0, for who goes back to one of them;
+--            kept: how this one left them (Switches.lua)
 --   shut     what the game does not let the addon do, by a word for it: the game's version that said so (ns.Attempt)
 --   fights   the bosses whose numbers were learned as they were fought, by those: { name, map } (Dungeons.lua); hundred:
 --            true once the game has told a boss's health out of a hundred (Runs.lua)
@@ -241,7 +245,9 @@ ns.On({ "ADDON_LOADED" }, function(_, name)
     local told = char.told
     if type(told) ~= "table" or type(told.seen) ~= "number" or type(told.ranks) ~= "table" then char.told = nil end
     if char.told and type(told.stand) ~= "table" then told.stand = {} end
-    if type(char.tell) ~= "table" then char.tell = nil end
+    if type(char.lines) ~= "table" then char.lines = nil end
+    if type(char.due) ~= "table" then char.due = nil end
+    char.tell = nil                      -- the lines that waited in a version before 2.1.0
     if type(char.rise) ~= "number" then char.rise = nil end
     if type(char.run) ~= "table" or not char.runs[char.run.n or 0] then char.run = nil end
     if type(char.seeks) ~= "table" or type(char.seeks.at) ~= "number" then char.seeks = nil end
@@ -255,6 +261,9 @@ ns.On({ "ADDON_LOADED" }, function(_, name)
     end
     if type(db.clubs) ~= "table" then db.clubs = nil end
     if type(db.shut) ~= "table" then db.shut = nil end
+    if type(db.scale) ~= "number" then db.scale = nil end
+    local spot = db.spot
+    if type(spot) ~= "table" or type(spot[1]) ~= "number" or type(spot[2]) ~= "number" then db.spot = nil end
     if type(db.told) ~= "string" then db.told = nil end
     for _, key in ipairs({ "yes", "no" }) do
         if type(char[key]) ~= "table" then char[key] = nil end
@@ -268,11 +277,12 @@ ns.On({ "ADDON_LOADED" }, function(_, name)
     -- What each character had chosen for himself is chosen for all of them: turned off for one it is off. So is what he has
     -- turned off in a version before 0.12.0 since this one left it with him (moved).
     local moved = type(char.moved) == "table" and char.moved or ns.EMPTY
-    for _, key in ipairs({ "share", "card" }) do
-        if char[key] == false and moved[key] ~= false then db[key] = false end
-    end
     if char.alerts == false and moved.alerts ~= false then
         for _, key in ipairs(ns.Game.UPS) do db.quiet[key] = true end
+    end
+    ns.Switches.Take(db)
+    for _, key in ipairs({ "share", "card" }) do
+        if char[key] == false and moved[key] ~= false then ns.Switches.Old(db, key) end
     end
     db.angle = db.angle or char.angle
     ns.char, ns.db = char, db
@@ -282,6 +292,7 @@ end)
 ns.On({ "PLAYER_LOGOUT" }, function()
     local char, db = ns.char, ns.db
     if not char then return end
+    ns.Switches.Keep(db)
     char.share, char.card, char.alerts, char.angle = db.share, db.card, false, db.angle
     for _, key in ipairs(ns.Game.FIELDS) do
         if not db.quiet[key] then char.alerts = nil end

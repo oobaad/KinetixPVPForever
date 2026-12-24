@@ -1,7 +1,7 @@
 ## Interface: 16001, 16002
 ## Title: KinetixPVPForever
-## Notes: Group up for battlegrounds with your guild, communities and friends, and see where your honor and Rank Points come from: every battleground, world PVP and quests, each game by itself, your record alone and with every group, win streaks, and your way through the ranks. With your class's PVP macros and gear, the game's PVP settings and profiles.
-## Version: 2.0.0
+## Notes: Group up with your guild, communities and friends for battlegrounds, World PVP, dungeons and raids. PVP: where your honor and Rank Points come from, every game by itself, your way through the ranks, your record alone and with every group. PVE: every run with its time, gold and drops, your raid lockouts and attunements. Both with challenges, gear upgrades, macros and profiles.
+## Version: 2.1.0
 ## IconTexture: Interface\Icons\INV_BannerPVP_01
 ## Category: PVP
 ## DefaultState: enabled
@@ -11,8 +11,10 @@
 Core.lua
 Words.lua
 WordsPve.lua
+WordsSettings.lua
 Game.lua
 Kit.lua
+Switches.lua
 Share.lua
 Queue.lua
 Speak.lua
@@ -61,6 +63,7 @@ Spoils.lua
 Fitting.lua
 Look.lua
 Scroll.lua
+Spot.lua
 Tile.lua
 RankBar.lua
 Hero.lua
@@ -109,7 +112,6 @@ Challenges.lua
 Raiders.lua
 People.lua
 Tabs.lua
-Own.lua
 Report.lua
 Settings.lua
 Window.lua

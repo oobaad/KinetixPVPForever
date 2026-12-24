@@ -2,10 +2,10 @@ local _, ns = ...
 
 -- The page History of the half for dungeons and raids: every run there was, day by day, the newest first (Count.lua): a
 -- line for each day with the sums of what it had, and under that a row for each run, over its painting: how many bosses
--- were killed, the time it took, how often he died, the reputation, and the rare pieces he got. Over it are the heads of
--- the columns, and under those the sums of all that is in view. A click on a head puts the rows with the most of that
--- first, of the time the fastest. The words at its top pick raids or dungeons alone, and a plate beside them the one place
--- the run in view was in; from the page Groups it opens on the runs with one group (Journal.With). The run picked, the
+-- were killed, the time it took, the gold, how often he died, the reputation, and the rare pieces he got. Over it are the
+-- heads of the columns, and under those the sums of all that is in view. A click on a head puts the rows with the most of
+-- that first, of the time the fastest. The words at its top pick raids or dungeons alone, and a plate beside them the one
+-- place the run in view was in; from the page Groups it opens on the runs with one group (Journal.With). The run picked, the
 -- newest one by itself, stands on the stage with all there is to it; the names of those with him lead to their group.
 
 local Journal = {}
@@ -21,8 +21,9 @@ local WIDE, HIGH = Look.RIGHT - Look.LEFT, Look.FOOT - TOP
 local DAY, APART, ROW, BODY = 32, 6, 29, 27
 local EDGE, STRIP, FADES = 3, 62, 0.55
 local NAME, BARE, WHEEL = 64, 14, 3 * ROW
-local ORDER = { "bosses", "took", "deaths", "rep", "loot" }
-local ROOM = { bosses = 58, took = 84, deaths = 52, rep = 54, loot = 50 }   -- how wide each of these is
+local DATED = 130                                   -- the room there has to be for a name and the day beside it
+local ORDER = { "bosses", "took", "gold", "deaths", "rep", "loot" }
+local ROOM = { bosses = 58, took = 64, gold = 64, deaths = 48, rep = 52, loot = 46 }    -- how wide each of these is
 local LAST = WIDE - 10                              -- the right end of the last one
 -- On the stage: the middles of its lines, of the line that shows how it went, and of the figures; how wide those are
 -- together, and how many stand in a line at least; the pieces he got: their size, from one to the next, the middle of their
@@ -59,9 +60,6 @@ local function Far(its)
     if its.of then return W.BOSSES_OF:format(its.dead, its.of), Look.CREAM end
     return its.killed == 1 and W.ONE_BOSS or W.MANY_BOSSES:format(its.killed), Look.CREAM
 end
--- The seconds it took: to the last boss, or as long as he was in it.
-local function Took(its) return its.cleared and its.took or its.spent end
-
 -- Every boss with the time it died, and every fight lost with what was left of it.
 local function TellBosses(its, told)
     local all = {}
@@ -130,12 +128,16 @@ end
 -- What a row or a day has in a column, in words; nil for nothing.
 local function Figure(key, its)
     if key == "bosses" and its.run then
-        return its.of and (its.killed > 0 or its.on) and W.PART:format(its.dead, its.of):gsub(" ", "")
-            or its.killed > 0 and tostring(its.killed) or nil
+        if not its.of then return its.killed > 0 and tostring(its.killed) or nil end
+        if its.killed == 0 and not its.on then return nil end
+        -- "5/7 +1": one more that is not there every time; so the rows add up to what a day has.
+        local more = its.killed - its.dead
+        return W.PART:format(its.dead, its.of):gsub(" ", "") .. (more > 0 and " " .. W.PLUS:format(more) or "")
     end
-    local figure = key == "took" and (its.run and Took(its) or its.spent) or its[key]
+    local figure = its[key == "took" and "time" or key]
     if not figure or figure <= 0 then return nil end
-    if key == "took" then return its.run and ns.Clocked(figure) or Totals.Span(figure) end
+    if key == "took" then return ns.Clocked(figure) end
+    if key == "gold" then return Look.Gold(figure) end
     return (key == "rep" and "+" or "") .. ns.Thousands(figure)
 end
 local function Figures(texts, its, middle)
@@ -167,19 +169,20 @@ local function PutRow(line, its)
     Look.Tint(line.edge, (its.cleared or its.on) and tone or Look.GRAY)
     if its.key then line.painting.Put(its.key, "row", EDGE, 0, STRIP, BODY, its.cleared and 1 or 0.55)
     else line.painting.Hide() end
-    Figures(line.figures, its, middle)
+    local left = math.min(from, Figures(line.figures, its, middle) - 5)
     for _, key in ipairs(ORDER) do Look.Tone(line.figures[key], its.cleared and Look.CREAM or Look.PALE) end
     Look.Tone(line.figures.bosses, its.cleared and Look.GREEN or Look.CREAM)
     Look.Tone(line.name, its.cleared and Look.CREAM or Look.PALE)
-    -- When it was is told under the pointer and on the stage: here a name needs the room.
-    local at = its.on and W.ONGOING or sort and Totals.DateShort(its.run.day) or nil
+    -- When it was is told under the pointer and on the stage: here a name needs the room. In a list that is not by days the
+    -- day stands beside it, where all of them have the room for that.
     local x = bare and BARE or NAME
-    local first = from - (at and Look.Say(line.clock, at, "RIGHT", from, middle) + 8 or 0)
+    local at = its.on and W.ONGOING or sort and from - x >= DATED and Totals.DateShort(its.run.day) or nil
+    local first = left - (at and Look.Say(line.clock, at, "RIGHT", left, middle) + 8 or 0)
     Look.Tone(line.clock, its.on and Look.BRIGHT or Look.COLD)
     local _, cut = Look.Say(line.name, Named(its), "LEFT", x, middle, first - x, 12)
     if cut then _, cut = Look.Say(line.name, Named(its, true), "LEFT", x, middle, first - x, 11) end
     line.clock:SetShown(at ~= nil and not cut)
-    if cut then Look.Say(line.name, Named(its, true), "LEFT", x, middle, from - x, 11) end
+    if cut then Look.Say(line.name, Named(its, true), "LEFT", x, middle, left - x, 11) end
 end
 
 -- The pieces for what is in view, put where it stands in the whole.
@@ -225,14 +228,13 @@ local function Most(days)
 end
 
 local function Fill(days)
-    local has, sum, height, begins = {}, { spent = 0 }, 0, nil
+    local has, sum, height, begins = {}, {}, 0, nil
     for _, day in ipairs(days) do
         for _, key in ipairs(ORDER) do
-            local more = key == "took" and day.spent or day[key]
+            local more = day[key == "took" and "time" or key]
             has[key] = has[key] or more > 0
             sum[key] = (sum[key] or 0) + more
         end
-        sum.spent = sum.spent + day.spent
         begins = day.day
     end
     ends, from, items = {}, LAST, {}
@@ -266,7 +268,8 @@ local function Fill(days)
             local long = Look.Say(head, W.JOURNAL_HEADS[key], "RIGHT", Look.LEFT + right, HEAD)
             head.over.Put(Look.LEFT + right - long - 5, HEAD - 10, long + 10, 30)
             head.over.Light(head.over:IsMouseOver())
-            local words = key == "took" and Totals.Span(sum.spent) or ns.Thousands(sum[key])
+            local words = key == "took" and ns.Clocked(sum.took) or key == "gold" and Look.Gold(sum.gold)
+                or ns.Thousands(sum[key])
             Look.Say(sums[key], words, "RIGHT", Look.LEFT + right, SUM, ROOM[key] - 6, 10)
         end
     end
@@ -285,14 +288,14 @@ end
 ------------------------------------------------------------------ on the stage
 
 -- Its figures, each { figure, word, Tell, best: whether it is the best there was }: the time it took, how many of the bosses
--- died where it was cleared without some of them, the wipes, his deaths, the experience, the reputation.
+-- died where it was cleared without some of them, the gold, the wipes, his deaths, the experience, the reputation.
 local function Facts(its)
     local run, sum, list = its.run, its.key and Count.Of(its.key), {}
     local function Add(figure, words, Say, best)
         if figure and figure ~= 0 then list[#list + 1] = { figure = figure, word = words, Tell = Say, best = best } end
     end
     local best = sum ~= nil and sum.fastest == its.number and sum.timed > 1
-    Add(ns.Clocked(Took(its)), best and W.BEST_TIME or W.JOURNAL_HEADS.took, function()
+    Add(ns.Clocked(its.time), best and W.BEST_TIME or W.JOURNAL_HEADS.took, function()
         local told = { best and W.BEST_RUN or W.JOURNAL_HEADS.took, { W.TIME_INSIDE, Totals.Span(run.inside or its.spent) } }
         if sum and sum.best and not best then told[3] = { W.BEST_TIME, ns.Clocked(sum.best) } end
         return told
@@ -301,6 +304,12 @@ local function Facts(its)
     if its.cleared and its.of and its.dead < its.of then
         Add(W.OF:format(its.dead, its.of), W.BOSSES, function() return TellBosses(its, { W.BOSSES }) end)
     end
+    local most = sum ~= nil and sum.richest == its.number and sum.golden > 1
+    Add(its.gold > 0 and Look.Gold(its.gold) or nil, most and W.MOST_GOLD or W.GOLD, function()
+        local told = ns.Halves({ most and W.MOST_RUN or W.GOLD }, its)
+        if sum and sum.most and not most then told[#told + 1] = { W.MOST_GOLD, Look.Gold(sum.most) } end
+        return told
+    end, most)
     Add(its.wipes, W.WIPES, function()
         return TellBosses({ run = { tries = run.tries } }, { W.WIPES })
     end)
@@ -340,7 +349,7 @@ end
 -- How it went, from going in to its end: a mark for each boss at the time it died, the last one's larger, and a red line
 -- for each fight lost.
 local function DrawCourse(its)
-    local run, long, some = its.run, math.max(1, its.spent, Took(its)), its.killed + its.wipes > 0
+    local run, long, some = its.run, math.max(1, its.spent, its.time), its.killed + its.wipes > 0
     local function At(one) return Look.SIDE + math.min(1, one[2] / long) * (Look.END - Look.SIDE) end
     course:SetShown(some)
     course.over:SetShown(some)
@@ -565,5 +574,6 @@ function Journal.Parts()
     return { page = page, nothing = nothing, switch = switch, plate = plate, pane = pane, since = since, heads = heads,
         sums = sums, lines = lines, rows = rows, items = items, view = view, title = title, name = name, when = when,
         facts = facts, with = with, sign = sign, over = over, place = place, fate = fate, got = got, course = course,
-        pips = pips, lost = lost, kind = kind, only = only, fellows = fellows, picked = picked, sort = sort }
+        pips = pips, lost = lost, kind = kind, only = only, fellows = fellows, picked = picked, sort = sort,
+        dated = from - (ns.Minimal() and BARE or NAME) >= DATED }
 end

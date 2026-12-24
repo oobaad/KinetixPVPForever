@@ -3,10 +3,10 @@ local _, ns = ...
 -- The page Career of the window's other half. At its top how far he ever came in the raids: how many of all their bosses he
 -- has killed, and each raid with a mark for every boss, lit where it fell to him at least once; a click opens that raid.
 -- Under that all he ever did in dungeons and raids, together and each by itself: how often he went into one and cleared it,
--- the bosses, the fights lost, his deaths, the time, what he got, and as what he went; in all, or in one run on average, as
--- is picked. What the game has a count of its own for is taken from that, as it goes further back than this log does. On the
--- stage he is ready to fight, and at his feet is the best there ever was in one run; a click on that opens the run in the
--- history.
+-- the bosses, the fights lost, his deaths, the time, the gold, what he got, and as what he went; in all, or in one run on
+-- average, as is picked. What the game has a count of its own for is taken from that, as it goes further back than this log
+-- does. On the stage he is ready to fight, and at his feet is the best there ever was in one run; a click on that opens the
+-- run in the history.
 
 local Deeds = {}
 ns.Deeds = Deeds
@@ -24,8 +24,9 @@ local FACE, NAME, BARE, PIPS, STEP, PIP, FAR = 120, 126, 10, 300, 12, 11, 62
 -- its ground reaches out; how far apart two columns are, and the room for the names.
 local UNDER, NEAR, ROW, LOW, OUT, ACROSS, NAMES = 30, 20, 26, 22, 8, 105, 200
 local BEST, CELLS, LINE, EACH = 428, 466, 62, 148   -- the middle of what is over the best, the first line of that, the next
-local ORDER = { "entered", "cleared", "bosses", "wipes", "deaths", "spent", "loot", "xp", "TANK", "HEALER", "DAMAGER" }
-local A_RUN = { bosses = true, wipes = true, deaths = true, spent = true, loot = true, xp = true }
+local ORDER = { "entered", "cleared", "bosses", "wipes", "deaths", "spent", "gold", "loot", "xp", "TANK", "HEALER",
+    "DAMAGER" }
+local A_RUN = { bosses = true, wipes = true, deaths = true, spent = true, gold = true, loot = true, xp = true }
 -- The game's numbers for its counts (its statistics): how often he went into one, and died in one; and all those deaths.
 local COUNTS = { dungeon = { entered = { 932 }, deaths = { 918 } },
     raid = { entered = { 933, 934, 64184 }, deaths = { 917, 64183, 64185 } } }
@@ -133,18 +134,20 @@ local function Statistics(list)
     return sum
 end
 
--- The columns: how many runs of the log there are (runs), what those have together (sum), and what there is in all (whole).
+-- The columns: how many runs of the log there are (runs), and how many of those have their gold written down (golden), what
+-- they have together (sum), and what there is in all (whole).
 local function Read()
-    local all = { key = "all", runs = 0, sum = {}, whole = {} }
-    local by = { dungeon = { key = "dungeon", runs = 0, sum = {}, whole = {} },
-        raid = { key = "raid", runs = 0, sum = {}, whole = {} } }
+    local all = { key = "all", runs = 0, golden = 0, sum = {}, whole = {} }
+    local by = { dungeon = { key = "dungeon", runs = 0, golden = 0, sum = {}, whole = {} },
+        raid = { key = "raid", runs = 0, golden = 0, sum = {}, whole = {} } }
     for _, its in ipairs(Count.Runs()) do
         for _, column in ipairs({ all, by[Count.IsRaid(its) and "raid" or "dungeon"] }) do
             local sum = column.sum
             column.runs = column.runs + 1
-            for _, key in ipairs({ "bosses", "wipes", "deaths", "spent", "loot" }) do
+            for _, key in ipairs({ "bosses", "wipes", "deaths", "spent", "gold", "coins", "worth", "loot" }) do
                 sum[key] = (sum[key] or 0) + its[key]
             end
+            column.golden = column.golden + (its.run.coins and 1 or 0)
             sum.xp, sum.cleared = (sum.xp or 0) + (its.run.xp or 0), (sum.cleared or 0) + (its.cleared and 1 or 0)
             if its.run.role then sum[its.run.role] = (sum[its.run.role] or 0) + 1 end
         end
@@ -173,12 +176,15 @@ end
 -- A figure of a column in one of the two views, as it is written there; nil for none.
 local function Written(column, key, one)
     if one then
-        local sum = A_RUN[key] and column.runs > 0 and column.sum[key] / column.runs or 0
+        local runs = key == "gold" and column.golden or column.runs
+        local sum = A_RUN[key] and runs > 0 and column.sum[key] / runs or 0
         if key == "spent" then return sum > 0 and Totals.Span(sum) or nil end
+        if key == "gold" then return sum > 0 and Look.Gold(sum) or nil end
         if sum < 0.005 then return nil end
         return sum >= 100 and ns.Thousands(math.floor(sum + 0.5)) or (sum < 0.095 and "%.2f" or "%.1f"):format(sum)
     end
     local sum = column.whole[key] or column.sum[key] or 0
+    if key == "gold" then return sum > 0 and Look.Gold(sum) or nil end
     return sum > 0 and (key == "spent" and Totals.Span(sum) or ns.Thousands(sum)) or nil
 end
 
@@ -194,6 +200,7 @@ local function TellRow(key)
             if words then told[#told + 1] = { W.RUN_WORDS[column.key], words } end
         end
     end
+    if key == "gold" then ns.Halves(told, columns[1].sum, each and columns[1].golden or 1) end
     told[#told + 1] = W.DEED_TIPS[key]
     if each or not columns[1].whole[key] then told[#told + 1] = Since() end
     return told
@@ -256,15 +263,16 @@ end
 
 ------------------------------------------------------------------ at his feet
 
--- The best there was in one run, or one after another: each with the run it was in, or that made it so many.
-local KINDS = { "fastest", "bosses", "loot", "day", "streak", "xp" }
+-- The best there was in one run, or one after another: each with the run it was in, or that made it so many; no more of
+-- them than there is room for.
+local KINDS, MOST = { "fastest", "gold", "bosses", "loot", "day", "streak", "xp" }, 6
 local function Most()
     local most, days, streak, list = {}, {}, 0, {}
     local function More(key, many, its)
         if many > 0 and (not most[key] or many > most[key].figure) then most[key] = { figure = many, its = its } end
     end
     for _, its in ipairs(Count.Runs()) do
-        for _, key in ipairs({ "bosses", "loot" }) do More(key, its[key], its) end
+        for _, key in ipairs({ "gold", "bosses", "loot" }) do More(key, its[key], its) end
         More("xp", its.run.xp or 0, its)
         streak = its.deaths == 0 and streak + (its.cleared and 1 or 0) or 0
         More("streak", streak, its)
@@ -281,9 +289,10 @@ local function Most()
     end
     for _, key in ipairs(KINDS) do
         local one = most[key]
-        if one then
+        if one and #list < MOST then
             local its = one.its
-            list[#list + 1] = { figure = key == "fastest" and ns.Clocked(one.figure) or one.figure,
+            list[#list + 1] = { figure = key == "fastest" and ns.Clocked(one.figure)
+                or key == "gold" and Look.Gold(one.figure) or one.figure,
                 word = W.DEED_BEST[key][1],
                 Click = function() ns.Journal.Open(its.number) end,
                 Tell = function()

@@ -2,9 +2,10 @@ local _, ns = ...
 
 -- The first page of the half for dungeons and raids. Over it how many he has cleared, how many bosses he has killed and how
 -- often he died there. Under that all there are, in a list that scrolls: the raids, each over its painting with a mark for
--- every boss, lit where that one is dead this week, and until when; then the dungeons for his level, those he has outgrown,
--- and those he is too low for yet; as long as the raids are above his level too, they come last. Of each how often he has
--- cleared it, his best time, and how many of its pieces are better than what he wears. A click on one opens its own page
+-- every boss, lit where that one is dead this week, and until when; then the dungeons he has cleared, whatever their level,
+-- the one he did most often first; then what is left of those for his level, of those he has outgrown, and those he is too
+-- low for yet; as long as the raids are above his level too, they come last. Of each how often he has cleared it, his best
+-- time, the gold a run gives, and how many of its pieces are better than what he wears. A click on one opens its own page
 -- (Lair.lua). On the stage he stands before the one he was in last; at his feet are his class and level, his experience as
 -- long as there is a level to come, and his gear's worth.
 
@@ -17,19 +18,23 @@ local Paths = ns.Paths
 local WIDE = Look.RIGHT - Look.LEFT
 local ABOVE, HEADS, TOP = 84, 142, 156              -- the middles of the figures over it and of the heads; the list's top
 local ALONE, FIRST = Look.FIRST, Look.TOP           -- the heads' and the list's where there is nothing over them
-local HIGH, GAP = { raid = 58, now = 38, past = 32, ahead = 32 }, 5     -- how high a row of each kind is; between two rows
+-- How high a row of each kind is, and the room between two.
+local HIGH, GAP = { raid = 58, done = 38, now = 38, past = 32, ahead = 32 }, 5
 local HEAD = 26                                     -- the room for the name of a kind
 local FACE, NAME, NEAR = 140, 132, 12               -- how far a painting reaches, where the names begin, and where in the
                                                     -- minimal view
-local ENDS = { cleared = 338, best = 422, gear = 494 }  -- the right ends of the columns
+local WITHOUT = { cleared = 338, best = 422, gear = 494 }  -- the right ends of the columns; and where there is gold as well
+local GOLDEN = { cleared = 288, best = 354, gold = 434, gear = 494 }
 local PIP, STEP = 7, 8.5                            -- a boss's mark, and from one to the next
 local WHEEL = 86
 local DONE, OPEN = { 1, 0.6, 0.24 }, { 1, 1, 1 }
-local KEYS = { "cleared", "best", "gear" }
-local RAIDS_FIRST, RAIDS_LAST = { "raid", "now", "past", "ahead" }, { "now", "past", "ahead", "raid" }
+local KEYS = { "cleared", "best", "gold", "gear" }
+local RAIDS_FIRST = { "raid", "done", "now", "past", "ahead" }
+local RAIDS_LAST = { "done", "now", "past", "ahead", "raid" }
 local page, figures, pane, block
 local heads, rows, names = {}, {}, {}
 local better                                        -- how many pieces of each place are (Paths.lua)
+local ends = WITHOUT                                -- where the columns end now
 
 ------------------------------------------------------------------ what a row tells
 
@@ -39,6 +44,17 @@ function ns.Clocked(seconds)
     local hours, minutes = math.floor(seconds / 3600), math.floor(seconds / 60) % 60
     if hours > 0 then return ("%d:%02d:%02d"):format(hours, minutes, seconds % 60) end
     return ("%d:%02d"):format(minutes, seconds % 60)
+end
+
+-- What some gold is made of, for a tooltip, below what it has: the coins, and what a vendor gives for the rest; of so many
+-- runs together the average of one.
+local LEAST = 50                                    -- less than half a silver is none
+function ns.Halves(told, its, many)
+    for _, half in ipairs({ { W.COINS, its.coins }, { W.LOOTED, its.worth } }) do
+        local copper = half[2] / (many or 1)
+        if copper >= LEAST then told[#told + 1] = { half[1], Look.Gold(copper) } end
+    end
+    return told
 end
 
 -- "Tuesday, 8:00 AM": when a raid's bosses are back; brief: only the day.
@@ -59,9 +75,13 @@ function Overview.Tell(its)
     lines[2] = { Dungeons.Levels(its) }
     if its.many ~= Dungeons.PARTY then lines[3] = { W.PLAYERS, tostring(its.many) } end
     if sum then
-        lines[#lines + 1] = { W.RUNS, ns.Thousands(sum.runs) }
+        if sum.runs > sum.cleared then lines[#lines + 1] = { W.RUNS, ns.Thousands(sum.runs) } end
         if sum.timed > 1 then
             lines[#lines + 1] = { W.AVERAGE_TIME, ns.Clocked(sum.seconds / sum.timed) }
+        end
+        if sum.gold > 0 then
+            lines[#lines + 1] = { W.RUN_HEADS.gold, Look.Gold(sum.gold / sum.golden) }
+            ns.Halves(lines, sum, sum.golden)
         end
         lines[#lines + 1] = { W.LAST_IN, Totals.On(sum.last) }
     end
@@ -134,7 +154,7 @@ local function Under(row, its, x, middle, kind)
     if words then
         Look.Tone(row.word, run and run.key == its.key and Look.GOLD or Look.COLD)
         Look.Say(row.word, words, "LEFT", x, middle + (kind == "raid" and 12 or 9),
-            (kind == "raid" and WIDE - NEAR or ENDS.cleared - 40) - x, 9)
+            (kind == "raid" and WIDE - NEAR or ends.cleared - 40) - x, 9)
     end
     return words ~= nil or kind == "raid" and its.usual > 1
 end
@@ -152,24 +172,29 @@ local function Put(row, its, y, kind)
     row.name.size = kind == "raid" and Look.LARGE or Look.PLAIN
     Look.Tone(row.name, dim and Look.GRAY or kind == "past" and Look.PALE or Look.CREAM)
     local line = middle - (under and (kind == "raid" and 9 or 8) or 0)
-    Look.Say(row.name, Dungeons.Name(its.key), "LEFT", x, line, ENDS.cleared - 40 - x, 11)
     if kind == "raid" then middle = line end
     local cleared, sum = Count.Cleared(its.key), Count.Of(its.key)
     local figure = { cleared = cleared > 0 and ns.Thousands(cleared) or nil, best = sum and sum.best
-        and ns.Clocked(sum.best),
+        and ns.Clocked(sum.best), gold = sum and sum.gold > 0 and Look.Gold(sum.gold / sum.golden) or nil,
         gear = not dim and Overview.Upgrades(its.key) or nil }
+    local till = WIDE                               -- how far the name can go: to the first of his figures
     for _, key in ipairs(KEYS) do
         local text = row.figures[key]
         text:SetShown(figure[key] ~= nil and figure[key] ~= false)
-        if figure[key] then Look.Say(text, tostring(figure[key]), "RIGHT", ENDS[key], middle) end
+        if figure[key] then
+            till = math.min(till, ends[key] - Look.Say(text, tostring(figure[key]), "RIGHT", ends[key], middle))
+        end
         Look.Tone(text, kind == "past" and Look.PALE or Look.CREAM)
     end
     -- Too low for it yet: from which level on stands there instead.
     if dim and not figure.cleared then
-        Look.Say(row.figures.gear, W.AT_LEAST:format(its.low), "RIGHT", ENDS.gear, middle)
+        till = math.min(till, ends.gear - Look.Say(row.figures.gear, W.AT_LEAST:format(its.low), "RIGHT", ends.gear, middle))
         Look.Tone(row.figures.gear, Look.GRAY)
         row.figures.gear:Show()
     end
+    local room = till - NEAR - x
+    local _, cut = Look.Say(row.name, Dungeons.Name(its.key), "LEFT", x, line, room, 13)
+    if cut then Look.Say(row.name, Dungeons.Name(its.key, true), "LEFT", x, line, room, 11) end
     row:Show()
 end
 
@@ -241,23 +266,48 @@ function Overview.Make(window)
     block = ns.Block(Look.Room(page.caption, 0))
 end
 
+-- Out of some lists of dungeons those he has cleared, the most often cleared first; and what is left of each.
+local function Done(...)
+    local done, left, place = {}, {}, {}
+    for i, list in ipairs({ ... }) do
+        left[i] = {}
+        for _, its in ipairs(list) do
+            local to = Count.Cleared(its.key) > 0 and done or left[i]
+            to[#to + 1] = its
+            place[its] = #to
+        end
+    end
+    table.sort(done, function(a, b)
+        local one, other = Count.Cleared(a.key), Count.Cleared(b.key)
+        if one ~= other then return one > other end
+        return place[a] < place[b]
+    end)
+    return done, left[1], left[2], left[3]
+end
+
 function Overview.Draw()
     local over = Above()
     local top = over and TOP or FIRST
     local raids, now, past, ahead = Dungeons.For(Kit.Level(), Count.Seen())
-    local lists = { raid = raids, now = now, past = past, ahead = ahead }
+    local lists = { raid = raids }
+    lists.done, lists.now, lists.past, lists.ahead = Done(now, past, ahead)
+    -- What a kind is called: those for his level "Dungeons", unless some of them stand under those he has cleared.
+    local function Called(kind) return kind == "now" and lists.done[1] and W.RUN_LEFT or W.RUN_KINDS[kind] end
     local first = raids[1] and Dungeons.Fits(raids[1], Kit.Level())
     local some, n, y, k = {}, 0, 0, 0
-    better = Paths.Upgrades()
+    better, ends = Paths.Upgrades(), WITHOUT
+    for key in pairs(Count.Seen()) do
+        if Count.Of(key).gold > 0 then ends = GOLDEN end
+    end
     pane.Put(top, Look.FOOT - top)
     for _, kind in ipairs(first and RAIDS_FIRST or RAIDS_LAST) do
         if lists[kind][1] then
             k = k + 1
             names[k] = names[k] or Look.Write(pane.content, Look.SMALL, Look.GOLD)
             -- The first one's name stands in the line of the heads.
-            Look.Say(names[k], W.RUN_KINDS[kind], "LEFT", k > 1 and 2 or 0, y + HEAD / 2 + 2)
+            Look.Say(names[k], Called(kind), "LEFT", k > 1 and 2 or 0, y + HEAD / 2 + 2)
             names[k]:SetShown(k > 1)
-            if k > 1 then y = y + HEAD else some.first = W.RUN_KINDS[kind] end
+            if k > 1 then y = y + HEAD else some.first = Called(kind) end
             for _, its in ipairs(lists[kind]) do
                 n = n + 1
                 Put(Row(n), its, y, kind)
@@ -277,7 +327,7 @@ function Overview.Draw()
         head:SetShown(some[key] == true)
         head.over:SetShown(some[key] == true)
         if some[key] then
-            local right = Look.LEFT + ENDS[key]
+            local right = Look.LEFT + ends[key]
             local long = Look.Say(head, W.RUN_HEADS[key], "RIGHT", right, line)
             head.over.Put(right - long - 4, line - 9, long + 8, 18)
         end

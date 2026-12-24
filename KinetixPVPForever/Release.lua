@@ -5,7 +5,8 @@ local _, ns = ...
 -- version does not count yet: there have to be two of them, or one who has had it for a week. Nor does one count that is
 -- further off than the first number's next.
 -- Of one that is out a plate at the end of the menu tells, on every page (Tabs.lua); a card once (Call.lua); and from his
--- next login on a line in the chat, once a session, as long as he has not got it. A click on the plate or the card shows
+-- next login on a line in the chat, once a session, as long as he has not got it: all three where he wants to know
+-- (Switches.lua: "own:out"); the page Settings tells it anyway. A click on the plate or the card shows
 -- where to get it, an address to copy, as no addon can open a page.
 
 local Release = {}
@@ -46,9 +47,12 @@ function Release.Newest()
     return out
 end
 
+-- The same where he wants to be told of it.
+function Release.News() return ns.Wants("own:out") and Release.Newest() or nil end
+
 -- Once for each: true where that is now.
 local function Card()
-    if not out or ns.db.told == out then return false end
+    if not out or ns.db.told == out or not ns.Wants("own:out") then return false end
     ns.db.told = out
     ns.Call.Release(out)
     return true
@@ -63,7 +67,7 @@ ns.On({ "PLAYER_ENTERING_WORLD" }, function(_, login)
     ns.After(WAIT, function()
         if not ns.char then return end
         Check()
-        if Card() or not out then return end
+        if Card() or not Release.News() then return end
         DEFAULT_CHAT_FRAME:AddMessage(ns.NAME .. ": " .. W.NEWER:format(out, ns.VERSION))
     end)
 end)

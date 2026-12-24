@@ -50,8 +50,8 @@ function ns.Facts(parent)
         Look.Tip(cell, function() return cell.its and cell.its.Tell and cell.its.Tell() end)
         function cell.Light(on)
             local its = cell.its
-            Look.Tone(cell.figure, on and its.Click and Look.WHITE or its.best and Look.GOLD or its.dim and Look.GRAY
-                or Look.CREAM)
+            Look.Tone(cell.figure, on and its.Click and Look.WHITE or its.tone or its.best and Look.GOLD
+                or its.dim and Look.GRAY or Look.CREAM)
         end
         cell:RegisterForClicks("LeftButtonUp")
         ns.Script(cell, "OnClick", function() if cell.its.Click then cell.its.Click() end end)
@@ -97,7 +97,7 @@ function ns.Facts(parent)
             local won, lost = one.record and one.record.won or 0, one.record and one.record.lost or 0
             long = math.max(long, cell.record.Put(won, lost, "LEFT", 0, half, size / Look.LARGE))
             long = math.max(long, (Look.Say(cell.word, one.word, "LEFT", 0, half + BENEATH[size], its.wide - 8, 9)))
-            Look.Tone(cell.word, one.best and Look.GOLD or Look.COLD)
+            Look.Tone(cell.word, one.tone or one.best and Look.GOLD or Look.COLD)
             Look.Place(cell, x + across * its.wide, y + line * its.high - half, long + 4, half + BENEATH[size] + 8)
             cell.Light(cell:IsMouseOver())
             cell:Show()

@@ -209,7 +209,8 @@ do
     w.ns.Met.Keep("Velka Madeup", "Player-7-Velka", { class = "PRIEST", rank = 6 }, true)
     w.ns.Changed()
     w.pass(1)
-    same(Members(w), "[To next rank], Kills, Epic\n8 Odoba: 940, 812, - | You*\n6 Velka: -, -, - | Online", "he, and himself")
+    same(Members(w), "[To next rank], Kills\n8 Odoba: 940, 812, - | You*\n6 Velka: -, -, - | Online",
+        "he, and himself; no head over a column that is empty")
     Stands(w, "one without the addon alone")
     same(#w.errors + #w.blocked, 0, "nothing red, nothing forbidden")
 end

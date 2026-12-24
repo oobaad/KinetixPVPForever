@@ -735,5 +735,49 @@ do
     end
 end
 
+-- A battleground the game has brought since, which this addon knows nothing of: it has a row on the Summary, but no page of
+-- its own; nothing on any page goes wrong by it, and the challenges count its games.
+do
+    local net, w = C.Guild()
+    local ns = w.ns
+    for won = 0, 1 do
+        w.travel(2106)
+        C.Pass(net, 60)
+        w.kill(4)
+        w.matchOver(won, 600)
+        w.travel(1446)
+        C.Pass(net, 40)
+    end
+    -- All that has something to say on a page is pointed at.
+    local function Every(what)
+        for _, its in ipairs(w.frames) do if its.scripts and its.scripts.OnEnter and its:IsVisible() then w.point(its) end end
+        w.point(nil)
+        same(#w.errors, 0, "nothing red: " .. what .. " " .. tostring(w.errors[1]))
+    end
+    for _, side in ipairs({ "pvp", "pve" }) do
+        ns.Tabs.Turned(side)
+        for _, key in ipairs({ "summary", "history", "ranks", "attune", "career", "challenges", "people", "groups", "gear", "macros", "settings" }) do
+            ns.Page(key)
+            C.Come(w)
+            Every("a new battleground, " .. side .. " " .. key)
+        end
+    end
+    ns.Tabs.Turned("pvp")
+    ns.Page("summary")
+    C.Come(w)
+    local row
+    for _, one in ipairs(ns.Summary.Parts().rows) do if one.shown and one.its.key == "bg:2106" then row = one end end
+    Click(w, row, "the new battleground")
+    C.Come(w)
+    same(ns.Tabs.Picked() .. " " .. tostring(ns.Field.Picked()), "summary nil", "no page of its own")
+    -- Its games alone in the History, as from anywhere else.
+    ns.Days.Only("bg:2106")
+    ns.Page("history")
+    C.Come(w)
+    Every("its games")
+    same(ns.Feats.Figure("won") .. " " .. ns.Feats.Figure("whole"), "1 0", "a win; how many fill a group there is not known")
+    C.Fine(net, "a new battleground")
+end
+
 shape.Compare(same, "tests/fields_shape.txt", arg[2] == "write")
 C.Done()

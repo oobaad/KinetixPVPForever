@@ -11,6 +11,7 @@ local KEPT = "tests/pve_pages.txt"
 local PVE = { "summary", "history", "attune", "career", "challenges", "people", "groups", "gear", "macros", "settings" }
 local PVP = { "summary", "history", "ranks", "career", "challenges", "people", "groups", "gear", "macros", "settings" }
 
+local Boxes = dofile("tests/boxes.lua")
 local function Char(w) return w.env.KinetixPVPForeverChar end
 
 ------------------------------------------------------------------ what is asked of every page
@@ -337,49 +338,38 @@ do
     w.ns.Toggle()
     Go(w, "settings")
     local parts = w.ns.Settings.Parts()
-    local function Rows(list)
-        local rows = {}
-        for _, row in ipairs(list) do if row.shown then rows[#rows + 1] = row end end
-        return rows
+    -- The game's settings are the same ones in both halves (keys_test.lua clicks each of them).
+    local function Row(name, group)
+        parts.Lead("game", group or "group")
+        w.ns.Redraw()
+        for _, row in ipairs(parts.rows) do if row.shown and row.name.text == name then return row end end
     end
-    local many = 0
-    for _, row in ipairs(Rows(parts.rows)) do
-        local name, before, lit = row.name.text, Settings(w), row.check.shown
-        many = many + 1
-        check(w.click(row), "a click on " .. name)
-        C.Come(w)
-        check(Changed(before, Settings(w)):find(row.its[2], 1, true) and row.check.shown == not lit, name .. ": changed")
-        -- What goes with it stays, as in the game's own options.
-        local with = row.its.with and row.its.with[1]
-        w.click(row)
-        C.Come(w)
-        check(row.check.shown == lit and (Changed(before, Settings(w)) == "" or Changed(before, Settings(w)) == with), name .. ": back: "
-            .. Changed(before, Settings(w)))
-    end
-    same(many, 24, "so many has this half")
-    -- All at once, and back; none that is of use in PVP alone is touched.
-    local first = Settings(w)
-    w.click(parts.button)
+    local first, heals = Settings(w), Row("Incoming heals").box.state
+    w.click(Row("Incoming heals"))
     C.Come(w)
-    local changed = " " .. Changed(first, Settings(w)) .. " "
-    for _, name in ipairs({ "nameplateShowClassColor", "nameplateShowEnemyMinions", "TargetPriorityPvp", "UnitNameEnemyPlayerName" }) do
-        check(not changed:find(" " .. name .. " ", 1, true), "all on: not " .. name)
+    same(Changed(first, Settings(w)) .. " " .. tostring(Row("Incoming heals").box.state ~= heals), "raidFramesDisplayIncomingHeals true",
+        "a click changes that one alone")
+    w.click(Row("Incoming heals"))
+    C.Come(w)
+    same(Changed(first, Settings(w)), "", "and back")
+    w.click(parts.foot)
+    C.Come(w)
+    for _, name in ipairs({ "raidFramesDisplayPowerBars", "showSwingTimer", "nameplateShowEnemyMinions", "TargetPriorityPvp" }) do
+        check((" " .. Changed(first, Settings(w)) .. " "):find(" " .. name .. " ", 1, true), "all on: " .. name)
     end
-    for _, row in ipairs(Rows(parts.rows)) do check(row.check.shown, "all on: " .. row.name.text) end
-    w.click(parts.button)
+    w.click(parts.foot)
     C.Come(w)
     same(Changed(first, Settings(w)), "", "all as they were")
     -- A profile keeps the settings of both halves, whichever is in view.
     local function Profile(name)
-        for _, chip in ipairs(parts.names) do
-            if chip.shown and chip.text.text == name then check(w.click(chip), "a click on the profile " .. name) end
+        parts.Lead("profiles")
+        w.ns.Redraw()
+        for _, card in ipairs(parts.cards) do
+            if card.shown and card.name.text == name and card.use.shown then return check(w.click(card.use), "a click on the profile " .. name) end
         end
+        check(false, "no such profile: " .. name)
         C.Come(w)
     end
-    local function Row(name)
-        for _, row in ipairs(Rows(parts.rows)) do if row.name.text == name then return row end end
-    end
-    local heals = Row("Incoming heals").check.shown
     w.click(Row("Incoming heals"))
     w.env.C_CVar.SetCVar("TargetPriorityPvp", "3")
     w.pass(0.5)
@@ -388,22 +378,22 @@ do
     w.env.C_CVar.SetCVar("TargetPriorityPvp", "1")
     w.pass(0.5)
     Profile("PVE")
-    same(tostring(Row("Incoming heals").check.shown) .. " " .. w.game.settings.TargetPriorityPvp[1], tostring(not heals) .. " 3",
+    same(tostring(Row("Incoming heals").box.state ~= heals) .. " " .. w.game.settings.TargetPriorityPvp[1], "true 3",
         "a profile brings back those of both halves")
-    -- The alerts of this half.
-    local function Own(name)
-        for _, row in ipairs(Rows(parts.own)) do if row.name.text == name then return row end end
+    -- The alerts for dungeons and for raids.
+    for _, its in ipairs({ { "raid", "dungeon" }, { "dungeon", "raid" } }) do
+        w.click(Boxes.Row(w, its[1]))
+        C.Come(w)
+        same(tostring(w.ns.db.quiet[its[1]]) .. " " .. tostring(w.ns.db.quiet[its[2]]) .. " " .. Boxes.Row(w, its[1]).box.state, "true nil off",
+            "no more alerts: " .. its[1])
+        w.click(Boxes.Row(w, its[1]))
+        same(tostring(w.ns.db.quiet[its[1]]) .. " " .. Boxes.Row(w, its[1]).box.state, "nil on", "and again: " .. its[1])
     end
-    check(Own("Dungeons") and Own("Raids") and not Own("Warsong Gulch") and not Own("World PVP"), "its own alerts")
-    w.click(Own("Raids"))
-    C.Come(w)
-    same(tostring(w.ns.db.quiet.raid) .. " " .. tostring(w.ns.db.quiet.dungeon) .. " " .. tostring(Own("Raids").check.shown), "true nil false",
-        "no more alerts for raids")
-    w.click(Own("Raids"))
-    same(tostring(w.ns.db.quiet.raid), "nil", "and again")
+    -- In the other half it is the same page, where he left it.
+    local words = Read.Settings(w)
     w.click(w.ns.Tabs.Parts().sides[1])
     C.Come(w)
-    check(not Own("Dungeons") and not Own("Raids") and Own("World PVP"), "those of the other half")
+    same(tostring(w.ns.Pve()) .. " " .. Read.Settings(w), "false " .. words, "the other half: the same page")
     Fine(w, "the settings")
 end
 
@@ -413,7 +403,6 @@ end
 -- the role picked on Gear once had the name under which his specialization stands, by which the profiles know their bars.
 do
     local w = Scenes.runs(C.addonDir)
-    w.ns.Settings.Pick(nil)
     Go(w, "gear")
     local first = w.ns.Spoils.Role()
     local other = first == "Tank" and "Damage" or "Tank"
@@ -666,7 +655,7 @@ local function Log(w, many)
     local at = math.floor(w.server) - many * 40000 - 100000
     local function Of(key)
         want.of[key] = want.of[key] or { runs = 0, cleared = 0, deaths = 0, tries = 0, rep = 0, loot = 0, timed = 0, seconds = 0,
-            kills = {}, lost = {} }
+            golden = 0, gold = 0, kills = {}, lost = {} }
         return want.of[key]
     end
     -- The number of a fight that has none yet in the list: made up, and the addon told whose it is, as in the game.
@@ -681,7 +670,8 @@ local function Log(w, many)
         local alone = 0
         for _, its in ipairs(list) do if its.map == place.map then alone = alone + 1 end end
         at = at + math.random(300, 70000)
-        local its = { place = place, at = at, kills = {}, dead = 0, of = 0, killed = 0, deaths = 0, wipes = 0, rep = 0, loot = 0 }
+        local its = { place = place, at = at, kills = {}, dead = 0, of = 0, killed = 0, deaths = 0, wipes = 0, rep = 0, loot = 0,
+            gold = 0 }
         local run = { map = place.map, name = "Nowhere", at = at, day = ns.Game.DayOf(at), level = 60, copy = 100 + i, many = place.many,
             role = ({ "TANK", "HEALER", "DAMAGER" })[math.random(4)] }
         local share, seconds = math.random(), 0
@@ -722,6 +712,13 @@ local function Log(w, many)
         end
         if math.random() < 0.3 then run.xp = math.random(100, 90000) end
         its.xp, its.role = run.xp or 0, run.role
+        -- One in four is from before gold was written down; and now and then there was none.
+        if math.random() < 0.75 then
+            run.coins = math.random() < 0.9 and math.random(0, 160000) or 0
+            run.worth = math.random() < 0.8 and math.random(1, 900000) or nil
+            its.golden, its.gold = true, ((run.coins + 50) // 100 + ((run.worth or 0) + 50) // 100) * 100
+        end
+        its.time = its.took or its.spent
         char.runs[#char.runs + 1] = run
         -- Without a kill nothing tells which part of a place with several it was.
         its.key = (its.dead + (its.killed > its.dead and 1 or 0) > 0 or alone == 1) and place.key or nil
@@ -731,7 +728,7 @@ local function Log(w, many)
             local sum = Of(its.key)
             sum.runs, sum.cleared = sum.runs + 1, sum.cleared + (its.cleared and 1 or 0)
             sum.deaths, sum.tries, sum.rep = sum.deaths + its.deaths, sum.tries + its.wipes, sum.rep + its.rep
-            sum.loot = sum.loot + its.loot
+            sum.loot, sum.gold, sum.golden = sum.loot + its.loot, sum.gold + its.gold, sum.golden + (its.golden and 1 or 0)
             if its.cleared and (place.tribute or its.dead * 2 >= its.of) then
                 sum.timed, sum.seconds = sum.timed + 1, sum.seconds + its.took
                 sum.best = math.min(sum.best or its.took, its.took)
@@ -741,12 +738,12 @@ local function Log(w, many)
         end
         local day = want.days[#want.days]
         if not day or day.day ~= run.day then
-            day = { day = run.day, runs = {}, bosses = 0, deaths = 0, rep = 0, loot = 0, spent = 0 }
+            day = { day = run.day, runs = {}, bosses = 0, deaths = 0, rep = 0, loot = 0, time = 0, gold = 0 }
             want.days[#want.days + 1] = day
         end
         day.runs[#day.runs + 1] = its
         day.bosses, day.deaths, day.rep = day.bosses + its.killed, day.deaths + its.deaths, day.rep + its.rep
-        day.loot, day.spent = day.loot + its.loot, day.spent + its.spent
+        day.loot, day.time, day.gold = day.loot + its.loot, day.time + its.time, day.gold + its.gold
         at = run.till
     end
     -- All of it is behind him, however long it took.
@@ -761,6 +758,13 @@ local function Clock(seconds)
     return ("%d:%02d"):format(seconds // 60, seconds % 60)
 end
 local function Thousands(n) return n < 1000 and tostring(n) or ("%d,%03d"):format(n // 1000, n % 1000) end
+-- "12g 34s", from a hundred gold on without the silver.
+local function Gold(copper)
+    local silver = math.floor(copper / 100 + 0.5)
+    if silver >= 10000 then return Thousands((silver + 50) // 100) .. "g" end
+    local gold = silver >= 100 and silver // 100 .. "g" or nil
+    return gold and silver % 100 == 0 and gold or (gold and gold .. " " or "") .. silver % 100 .. "s"
+end
 local function Join(cells)
     local list = {}
     for _, cell in ipairs(cells) do if cell and cell ~= "" then list[#list + 1] = cell end end
@@ -832,19 +836,21 @@ for n = 1, LOGS do
 
     -- The page History: the sums over it, and every line, as it opens.
     Go(w, "history")
-    local all = { bosses = 0, spent = 0, deaths = 0, rep = 0, loot = 0 }
+    local all = { bosses = 0, time = 0, gold = 0, deaths = 0, rep = 0, loot = 0 }
     for _, day in ipairs(want.days) do for key in pairs(all) do all[key] = all[key] + day[key] end end
     local function Cells(its, sum)
         local plus = sum and "" or "+"
-        return { its.bosses > 0 and Thousands(its.bosses), its.spent > 0 and ns.Totals.Span(its.spent), its.deaths > 0 and Thousands(its.deaths),
-            its.rep > 0 and plus .. Thousands(its.rep), its.loot > 0 and Thousands(its.loot) }
+        return { its.bosses > 0 and Thousands(its.bosses), its.time > 0 and Clock(its.time), its.gold > 0 and Gold(its.gold),
+            its.deaths > 0 and Thousands(its.deaths), its.rep > 0 and plus .. Thousands(its.rep), its.loot > 0 and Thousands(its.loot) }
     end
     local function Row(its, clock)
         local name, brief = its.key and ns.Dungeons.Name(its.key) or ns.Dungeons.MapName(its.place.map),
             its.key and ns.Dungeons.Name(its.key, true)
-        local rest = Join({ clock or false, its.key and its.killed > 0 and its.dead .. "/" .. its.of or its.killed > 0 and tostring(its.killed),
-            Clock(its.cleared and its.took or its.spent), its.deaths > 0 and tostring(its.deaths), its.rep > 0 and "+" .. Thousands(its.rep),
-            its.loot > 0 and tostring(its.loot) })
+        -- Those not there every time stand beside the others: so the rows add up to what the day has.
+        local more = its.killed > its.dead and " +" .. its.killed - its.dead or ""
+        local rest = Join({ clock or false, its.key and its.killed > 0 and its.dead .. "/" .. its.of .. more
+            or its.killed > 0 and tostring(its.killed), Clock(its.time), its.gold > 0 and Gold(its.gold), its.deaths > 0 and tostring(its.deaths),
+            its.rep > 0 and "+" .. Thousands(its.rep), its.loot > 0 and tostring(its.loot) })
         return Join({ name, rest }), brief and Join({ brief, rest })
     end
     local lines, lists = Scrolled(w, ns.Journal.Parts().pane), {}
@@ -862,7 +868,7 @@ for n = 1, LOGS do
         what .. ": the sums over the History: " .. Join(Cells(all, true)))
 
     -- By a column: the most first; of the time the fastest of those cleared.
-    for _, key in ipairs({ "bosses", "took", "deaths", "rep", "loot" }) do
+    for _, key in ipairs({ "bosses", "took", "gold", "deaths", "rep", "loot" }) do
         local head = ns.Journal.Parts().heads[key]
         if head.shown then
             local list = {}
@@ -878,7 +884,7 @@ for n = 1, LOGS do
             lines = Scrolled(w, ns.Journal.Parts().pane)
             same(#lines, #list, ("%s: as many by %s"):format(what, key))
             for i, one in ipairs(list) do
-                local date = ns.Totals.DateShort(ns.Game.DayOf(one.its.at))
+                local date = ns.Journal.Parts().dated and ns.Totals.DateShort(ns.Game.DayOf(one.its.at)) or nil
                 local full, brief = Row(one.its, date)
                 -- A name as long as "Wailing Caverns", which has no shorter one, may need the room of the day.
                 local bare, short = Row(one.its)
@@ -897,7 +903,7 @@ for n = 1, LOGS do
     for _, its in ipairs(want.runs) do
         for _, column in ipairs({ by.all, by[its.place.raid and "raid" or "dungeon"] }) do
             for key, more in pairs({ runs = 1, wipes = its.wipes, spent = its.spent, loot = its.loot, xp = its.xp, cleared = its.cleared and 1 or 0,
-                bosses = its.killed, deaths = its.deaths }) do column[key] = (column[key] or 0) + more end
+                bosses = its.killed, deaths = its.deaths, gold = its.gold }) do column[key] = (column[key] or 0) + more end
             if its.role then column[its.role] = (column[its.role] or 0) + 1 end
         end
     end
@@ -906,13 +912,14 @@ for n = 1, LOGS do
     local columns = by.raid.runs and by.dungeon.runs and { by.all, by.dungeon, by.raid } or { by.dungeon.runs and by.dungeon or by.raid }
     for word, key in pairs({ Entered = "runs", Cleared = "cleared", ["Bosses killed"] = "bosses", Wipes = "wipes", Deaths = "deaths",
         ["Time inside"] = "spent", ["Rare and epic items"] = "loot", Experience = "xp", ["Runs as tank"] = "TANK", ["Runs as healer"] = "HEALER",
-        ["Runs as damage"] = "DAMAGER" }) do
+        ["Runs as damage"] = "DAMAGER", Gold = "gold" }) do
         local cells = { word }
         -- As many bosses as were cleared are no other fact.
         local twice = key == "bosses" and columns[1].bosses == columns[1].cleared
         for i, column in ipairs(columns) do
             local figure = twice and 0 or column[key] or 0
-            cells[i + 1] = figure > 0 and (key == "spent" and ns.Totals.Span(figure) or ns.Thousands(figure)) or false
+            cells[i + 1] = figure > 0 and (key == "spent" and ns.Totals.Span(figure) or key == "gold" and Gold(figure)
+                or ns.Thousands(figure)) or false
         end
         local line, some = Join(cells), false
         for i = 2, #cells do some = some or cells[i] end
@@ -924,17 +931,26 @@ for n = 1, LOGS do
         end
     end
 
-    -- The Summary's rows: how often cleared, and the best time.
+    -- The Summary's rows: how often cleared, the best time, and the gold of a run. The names of the raids he has
+    -- not cleared stand in one size: they have the room up to the first figure of their row.
     Go(w, "summary")
+    for _, row in ipairs(ns.Overview.Parts().rows) do
+        if row:IsVisible() and row.its.many > 10 and not row.figures.cleared:IsShown() then
+            check(select(2, row.name:GetFont()) == ns.Look.LARGE, ("%s: smaller than the other raids: %s"):format(what, row.its.name))
+        end
+    end
     lines = Scrolled(w, ns.Overview.Parts().pane)
     for _, place in ipairs(ns.Dungeons.LIST) do
         local its = want.of[place.key]
         if its or not place.later then
-            local found
+            local found, name
             for _, line in ipairs(lines) do
-                if line == place.name or line:find(place.name .. " |", 1, true) == 1 then found = line end
+                for _, one in ipairs({ place.name, ns.Dungeons.Name(place.key, true) }) do
+                    if line == one or line:find(one .. " |", 1, true) == 1 then found, name = line, one end
+                end
             end
-            local start = Join({ place.name, its and its.cleared > 0 and tostring(its.cleared), its and its.best and Clock(its.best) })
+            local start = Join({ name or place.name, its and its.cleared > 0 and tostring(its.cleared), its and its.best and Clock(its.best),
+                its and its.gold > 0 and Gold(its.gold / its.golden) })
             check(found and (found == start or found:find(start .. " |", 1, true) == 1), ("%s: in the Summary: %s, got %s"):format(what, start,
                 tostring(found)))
         end

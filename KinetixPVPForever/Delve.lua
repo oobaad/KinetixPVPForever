@@ -54,8 +54,11 @@ end
 
 ------------------------------------------------------------------ told to others
 
-local function Words(asks)
+-- What he does not share of it stays empty: his item level, how far he is, the challenges. brief: without the raids' week,
+-- where all of it is too long for one message.
+local function Words(asks, brief)
     local mine, keys, raids = Delve.Mine(), {}, {}
+    if not Share.On("runs") then return "R" .. FORM .. (asks and ";1" or ";0") end
     for place in ipairs(Keys.LIST) do
         local far = mine.keys[place]
         keys[place] = far == true and "x" or far and ("%d"):format(far) or ""
@@ -64,16 +67,18 @@ local function Words(asks)
         local raid = mine.raids[its.key]
         if raid then
             raids[#raids + 1] = ("%d:%d"):format(its.number, raid.killed)
-                .. (raid.reset and (":%d:%d"):format(raid.dead, math.floor(raid.reset / HOUR + 0.5)) or "")
+                .. (raid.reset and not brief and (":%d:%d"):format(raid.dead, math.floor(raid.reset / HOUR + 0.5)) or "")
         end
     end
-    local words = { "R" .. FORM, asks and "1" or "0", mine.level or "", mine.plays,
+    local words = { "R" .. FORM, asks and "1" or "0", Share.On("gear") and mine.level or "", mine.plays,
         (table.concat(keys, ","):gsub(",+$", "")), table.concat(raids, ",") }
-    for _, feat in ipairs(ns.Feats.Trials()) do
+    for _, feat in ipairs(Share.On("feats") and ns.Feats.Trials() or ns.EMPTY) do
         local figure = ns.Feats.Figure(feat.key)
         words[#words + 1] = figure > 0 and ("%d"):format(figure) or ""
     end
-    return (table.concat(words, ";"):gsub(";+$", ""))
+    local text = table.concat(words, ";"):gsub(";+$", "")
+    if #text > Share.LONGEST and not brief then return Words(asks, true) end
+    return text
 end
 local telling = ns.Telling({ from = FROM, Words = Words, Has = function(its) return its.pve end })
 

@@ -165,27 +165,32 @@ function ns.Gains(parent, size, least)
     local gains, texts = {}, {}
     gains.texts = texts
     function gains.Put(found, x, y, wide, plain)
-        local long, whole = {}, 0
+        local long, room = {}, wide - GAP * (#found - 1)
+        -- All of them at one size, and how wide they are together.
+        local function Write(now)
+            local whole = 0
+            for i, its in ipairs(found) do
+                texts[i].size = now
+                long[i] = Look.Say(texts[i], its.text, "LEFT", 0, 0)
+                whole = whole + long[i]
+            end
+            return whole
+        end
         for i, its in ipairs(found) do
-            local text = texts[i] or Look.Write(parent, size, Look.CREAM)
-            texts[i], text.size = text, size
+            texts[i] = texts[i] or Look.Write(parent, size, Look.CREAM)
             -- Of a weapon's damage and a piece's armor the game tells the figure alone.
             local sign = plain and (its.key == DAMAGE or PLACE[its.key] == LAST) and "" or its.more > 0 and "+" or "-"
             its.text = its.text or ("%s%s %s"):format(sign, its.key == DAMAGE and ("%.1f"):format(math.abs(its.more))
                 or ns.Thousands(math.abs(its.more)), its.word)
-            long[i] = Look.Say(text, its.text, "LEFT", 0, 0)
-            whole = whole + long[i]
         end
-        local fits = whole > 0 and math.floor(size * (wide - GAP * (#found - 1)) / whole * 2) / 2 or size
-        local now = fits >= least and math.min(size, fits) or size
+        if Look.Fit(size, Write(size), room, least, Write) > room then Write(size) end
         local at, line = x, 0
         for i, text in ipairs(texts) do
             local its = found[i]
             text:SetShown(its ~= nil)
             if its then
-                if at > x and at + long[i] * now / size > x + wide + 1 then at, line = x, line + 1 end
+                if at > x and at + long[i] > x + wide + 1 then at, line = x, line + 1 end
                 local tone = plain and Look.PALE or its.more > 0 and GREEN or RED
-                text.size = now
                 at = at + Look.Say(text, its.text, "LEFT", at, y + line * LINE) + GAP
                 text:SetTextColor(tone[1], tone[2], tone[3])
             end

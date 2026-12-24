@@ -44,14 +44,14 @@ local function Picture()
     button.icon:SetTexture(icon or PICTURE)
 end
 
--- There, or not, as he has it in the options (Own.lua).
+-- There, or not, as he wants it (Switches.lua).
 function ns.ShowButton()
-    if button then button:SetShown(ns.db == nil or ns.db.button ~= false) end
+    if button then button:SetShown(ns.Wants("button")) end
 end
 
--- How many groups there are now.
+-- How many groups there are now, where he wants the number.
 function ns.Badge()
-    if button then button.many.Put(Queue.Count(), SIZE - 5, 6) end
+    if button then button.many.Put(ns.Wants("count") and Queue.Count() or 0, SIZE - 5, 6) end
 end
 
 -- What it is, and those groups: "Velka +2" and what they are up for.

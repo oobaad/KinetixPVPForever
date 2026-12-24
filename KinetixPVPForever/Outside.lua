@@ -25,7 +25,7 @@ local WIDE = Look.END - Look.SIDE + 4
 local FIRST, MOST, NEXT, BEGINS, ROW, WHEEL = 124, 4, 28, 18, 24, 72
 local ACROSS = Look.RIGHT - Look.LEFT
 local PLACES, SCORES, HONOR, LAST = 14, 318, 400, ACROSS - 10
-local BLOWS, KILLS = 1488, 381                      -- the game's numbers for these counts
+local BLOWS = 1488                                  -- the game's number for that count
 -- The duels, at the foot: half the height of their heading's line; so many classes in a line, how wide and high each is.
 local HALF, EACH_LINE, CELL, CLASS = 14, 4, ACROSS / 4, 21
 
@@ -48,7 +48,7 @@ local function Since() return Totals.Date(Game.DayOf(ns.char.wild.from or Game.T
 
 -- All there ever was: the kills by the game's own count, then what the log has.
 local function DrawAll()
-    local all, days, kills, deaths, best, when = Game.Statistic(KILLS) or 0, {}, 0, 0, 0, nil
+    local all, days, kills, deaths, best, when = Totals.InWorld(its_.kills), {}, 0, 0, 0, nil
     for _, its in ipairs(places) do
         kills, deaths = kills + its.since, deaths + its.deaths
         for _, entry in ipairs(its.entries) do
@@ -56,7 +56,6 @@ local function DrawAll()
             if days[entry.day] > best then best, when = days[entry.day], entry.day end
         end
     end
-    all = math.max(all, its_.kills)
     Look.Say(name, W.WORLD, "LEFT", Look.SIDE, NAME)
     record.Put(0, 0, "LEFT", Look.SIDE, LINE)
     Look.Say(line, all > 0 and (all == 1 and W.ONE_KILL or W.KILLS:format(ns.Thousands(all))) or W.NO_KILLS, "LEFT",

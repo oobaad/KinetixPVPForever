@@ -5,8 +5,8 @@ local _, ns = ...
 -- that gets him together with them; a click elsewhere on it opens the page Groups. One after the other, each once, and none
 -- in a fight, in a battleground or behind a loading screen: what is still new after that is told then. No two come within a
 -- minute, but for the same card asking him where someone wants to join his group and the game itself did not. Which
--- battlegrounds they come for, and whether they make a sound, is among the addon's options. Beside the battleground's name:
--- whether there is a Call to Arms for it this week.
+-- battlegrounds they come for, and each other kind of card, has a switch of its own (Switches.lua). Beside the
+-- battleground's name: whether there is a Call to Arms for it this week.
 -- A group forming is one card: who comes for a battleground a card is about, in view or waiting, makes it a card of that
 -- battleground, which counts all who are up for it, in place. However many come, the next one about it waits a minute, the
 -- one after that two, and each from then on five: who comes sooner is on it, with all the others. As he begins one himself,
@@ -15,7 +15,9 @@ local _, ns = ...
 -- The same card tells a guild member's news (News.lua): a new rank, Exalted with a battleground's faction, or so many won in
 -- a row, over the painting of the world or of that battleground, with a button that congratulates him; a click on it opens
 -- the page Guild. News he had hardly any time to see before a fight comes again after it. Several who have won as many in
--- a row, as a group does, are one card; none is about one of his own group where he has done the same himself.
+-- a row, as a group does, are one card; none is about one of his own group where he has done the same himself. A Legendary
+-- step of a challenge has the game's own sound for that, and orange around the card and on what was reached: another one's,
+-- and his own.
 -- So are those who have cleared a raid for the first time; that, and an attunement, stand over the painting of the raid,
 -- with the ring of one's class, and lead to the page Guild of the half for dungeons and raids. One who is up for a dungeon
 -- or raid (pve, Seek.lua) has the same card, over that one's painting, with the ring of his class in place of his rank's
@@ -29,7 +31,7 @@ local Call = {}
 ns.Call = Call
 local W, Look, Art, Share, Queue, Game = ns.W, ns.Look, ns.Art, ns.Share, ns.Queue, ns.Game
 
-local WIDE, HIGH, DOWN = 344, 84, 14                -- its size, how far down it stands: where the card after a game does
+local WIDE, HIGH = 344, 84                          -- its size
 local LEFT, RIGHT, FACE = 62, WIDE - 14, 34         -- where its writing begins and its button ends; the emblem's middle
 local FIRST, SECOND, THIRD = 22, 43, 63             -- the middles of its three lines
 local COME, STAY, ASKED, GO = 0.3, 12, 30, 1        -- seconds: coming into view; there in all, and as a question; fading
@@ -37,7 +39,8 @@ local HOLD = 2                                      -- those it still stays afte
 local WAIT = 3                                      -- while it can not be shown it is tried again after so long
 local ENOUGH = 15                                   -- one about getting together does not come again after a fight once it
                                                     -- was in view for so long
-Call.SOUND = "UI_71_SOCIAL_QUEUEING_TOAST"           -- the game's own for a friend who queues
+Call.SOUND = "UI_71_SOCIAL_QUEUEING_TOAST"           -- the game's own for a friend who queues; for something Legendary; and
+local LEGEND, ASKS = "UI_LEGENDARY_LOOT_TOAST", "READY_CHECK"   -- where he is asked something
 local PACE = 60                                     -- from one alert to the next at least; a question is over after as long
 local MOST = 3                                      -- so many wait at most, what matters most and the latest of it: the
                                                     -- rest are on the page. As many news besides. Not counted: a
@@ -72,11 +75,32 @@ local function Kind(its) return its.kind and ns.Join.CARDS[its.kind] end
 -- Whether one is a question to him, or what comes of one, not an alert (calm: a kind of card that is one).
 local function Asking(its) return its.asks or its.kind ~= nil and not Kind(its).calm end
 
--- Whose news it is: of a run of games won not those of his own group where his own is as long, nor of a raid he was in with
--- them.
+-- The switch a kind of card goes by, where that has another name (Switches.lua); a step he has reached is of a challenge or
+-- a Milestone.
+local SWITCHES = { week = "own:week", release = "own:out" }
+function Call.Switch(kind, feat)
+    if kind == "step" then return feat.quiet and "own:mile" or "own:step" end
+    return SWITCHES[kind] or kind
+end
+-- Whether he wants a card of this kind. Which battlegrounds an alert may be for: Queue.Quiet.
+local function Wanted(its)
+    if its.news then return ns.News.Wanted(its.news) end
+    if its.asks then return ns.Wants("asks") end
+    if its.greet then return ns.Wants("room") end
+    if not its.kind then return true end
+    -- One who wants to group up with him asks him, whether or not he is asked about others who play alone.
+    return ns.Wants(Call.Switch(its.kind, its.mark)) or its.kind == "pair" and its.wants == true and ns.Wants("asks")
+end
+
+-- Whose news it is: of a run of games won not those of his own group where his own is as long, nor of a step of a challenge
+-- he has as well, or of a raid he was in with them.
 local function Whose(its)
     local news = its.news
-    if not (news.run and (ns.Mates.Runs()).now == news.run or news.raid and ns.Count.Of(news.raid)) then return its.names end
+    local feat = news.feat
+    if not (news.run and (ns.Mates.Runs()).now == news.run or news.raid and ns.Count.Of(news.raid)
+        or feat and ns.Feats.Figure(feat.key) >= feat.steps[news.step]) then
+        return its.names
+    end
     local own, names = {}, {}
     for _, one in ipairs(Queue.Mine().names) do own[one.name] = true end
     for _, name in ipairs(its.names) do names[#names + 1] = not own[name] and name or nil end
@@ -86,8 +110,9 @@ end
 -- What it shows now; nil where that no longer holds. Of who asks to join: that he is still online, not in the group by now,
 -- and has not asked long ago.
 local function Group(its)
+    if not Wanted(its) then return nil end
     if its.kind then return Kind(its).Now(its) end
-    if its.news then return ns.db.news ~= false and Whose(its)[1] and its.news or nil end
+    if its.news then return Whose(its)[1] and its.news or nil end
     if its.field then
         if Queue.Quiet(its.field) then return nil end
         local list = Queue.For(its.field)
@@ -113,9 +138,12 @@ end
 local function Its(name) return ns.Met.Facts(name) end
 
 -- The painting behind it: of a battleground, by its key, or of the world, which is brighter: there is some night over it.
-local function Paint(key)
+-- legend: it is about a Legendary step, which its edge shows.
+local function Paint(key, legend)
     frame.painting.Put(key or "world", "wide", 0, 0, WIDE, HIGH, 0.9)
     frame.dusk:SetShown(key == nil or key == Game.WORLD)
+    frame.rim.Put(WIDE, HIGH, 0.95, legend and Look.LEGENDARY or Look.BRONZE)
+    Look.Tone(frame.field, legend and Look.LEGENDARY or Look.GOLD)
 end
 
 -- Whether a battleground's card still tells something new: of one he has begun himself, while he is still up for it or in
@@ -216,14 +244,14 @@ local function Tell(news)
     local names = Whose(shown)
     local its, key = Its(names[1]), news.force and Game.ForceField(news.force)
         or news.feat and Game.IsField(news.feat.key) and news.feat.key or news.raid or news.got and news.got.key or nil
+    local legend = ns.News.Legend(news)
     frame.group, frame.all = nil, nil
-    Paint(key)
+    Paint(key, legend)
     if shown.pve then PutEmblem(names[1], true) else Look.Cut(frame.emblem, Art.Emblem(news.rank or its.rank)) end
     Title(names, #names)
     frame.called:Hide()
-    local what = news.force and W.NEWS_BEST:format(Game.StandingName(Game.BEST) or "") or news.raid and W.NEWS_FIRST
-        or news.got and (news.got.all and W.NEWS_KEY or W.NEWS_HAS) or W.NEWS
-    Look.Say(frame.what, what, "LEFT", LEFT, SECOND, RIGHT - LEFT, 9)
+    local what = legend and W.NEWS_LEGEND or news.force and W.NEWS_BEST:format(Game.StandingName(Game.BEST) or "")
+        or news.raid and W.NEWS_FIRST or news.got and (news.got.all and W.NEWS_KEY or W.NEWS_HAS) or W.NEWS
     -- Whoever is not of his guild is whispered to, and has to be there for it.
     local room, open = RIGHT - LEFT, shown.mate
     for _, name in ipairs(names) do open = open or Share.There()[name] ~= nil end
@@ -237,6 +265,12 @@ local function Tell(news)
         or news.feat and ns.Feats.Did(news.feat, news.feat.steps[news.step]) or news.got and ns.Keys.Name(news.got)
         or news.raid and ns.Dungeons.Name(news.raid) or Game.ForceName(news.force)
     frame.field:Show()
+    -- The words for a Legendary step are long: they stand on the second line, over the button, what it is under them.
+    if legend then
+        Look.Say(frame.field, name, "LEFT", LEFT, SECOND - 3, RIGHT - LEFT, 9)
+        return Look.Say(frame.what, what, "LEFT", LEFT, THIRD, room, 9)
+    end
+    Look.Say(frame.what, what, "LEFT", LEFT, SECOND, RIGHT - LEFT, 9)
     Look.Say(frame.field, name or Game.FieldName(key), "LEFT", LEFT, THIRD, room, 9)
 end
 -- Under the pointer on its button: what it says, and to whom.
@@ -282,11 +316,11 @@ end
 local function Words(card)
     local first = card.fields and card.fields[1]
     frame.group, frame.all = nil, nil
-    Paint(first and first.key)
+    Paint(first and first.key, card.legend)
     Look.Cut(frame.emblem, Art.Emblem(card.rank or Its(card.names[1]).rank))
     if card.title then
-        Look.Say(frame.name, card.title, "LEFT", LEFT, FIRST, RIGHT - LEFT - 56, 12)
-        Look.Tone(frame.name, Look.CREAM)
+        Look.Say(frame.name, card.title, "LEFT", LEFT, FIRST, RIGHT - LEFT - 16, 12)
+        Look.Tone(frame.name, card.legend and Look.LEGENDARY or Look.CREAM)
         frame.more:Hide()
     else
         Title(card.names, #card.names)
@@ -402,14 +436,14 @@ local function Make()
     frame = CreateFrame("Button", nil, UIParent)
     frame:Hide()
     frame:SetSize(WIDE, HIGH)
-    frame:SetPoint("TOP", UIParent, "TOP", 0, -DOWN)
+    ns.Spot.Hang(frame)
     frame:SetFrameStrata("HIGH")
     Look.Place(Look.Flat(frame, "BACKGROUND", -8, Look.NIGHT), 0, 0, WIDE, HIGH)
     frame.painting = Look.Painting(frame, "BACKGROUND", -7)
     frame.dusk = Look.Flat(frame, "BACKGROUND", -5, Look.NIGHT, 0.5)
     Look.Place(frame.dusk, 0, 0, WIDE, HIGH)
     Look.Place(Look.Shade(frame, "BACKGROUND", -4, "HORIZONTAL", Look.NIGHT, 0.88, Look.NIGHT, 0.25), 0, 0, WIDE, HIGH)
-    Look.Rim(frame, "BORDER", Look.BRONZE).Put(WIDE, HIGH, 0.95)
+    frame.rim = Look.Rim(frame, "BORDER", Look.BRONZE)
     frame.emblem = Look.Picture(frame, nil, "ARTWORK", 0)
     Look.Around(frame.emblem, FACE, HIGH / 2, 23)
     frame.name, frame.more = Look.Write(frame, Look.LARGE, Look.CREAM), Look.Write(frame, Look.PLAIN, Look.PALE)
@@ -494,8 +528,8 @@ function Next()
     end
     table.remove(waiting, place)
     local group = Group(its)
-    -- Who plays alone as he does by now is asked about on another card.
-    if group and Alone(its) and Queue.Way(group) == "pair" then
+    -- Who plays alone as he does by now is asked about on another card, where he wants that one.
+    if group and Alone(its) and ns.Wants("pair") and Queue.Way(group) == "pair" then
         ns.Join.Ask()
         return Next()
     end
@@ -510,7 +544,9 @@ function Next()
     if not shown then return end
     frame:SetAlpha(0)
     frame:Show()
-    if not ns.db.silent then Look.Sound((its.asks or its.wants) and "READY_CHECK" or Call.SOUND) end
+    if its.asks or its.wants then return Look.Sound(ASKS, "ask") end
+    local legend = its.news and ns.News.Legend(its.news) or its.kind == "step" and group.legend
+    Look.Sound(legend and LEGEND or Call.SOUND, "alert")
 end
 
 -- Whether two are about the same: of one person, a group or a question; of a battleground; or news of his, of the same kind,
@@ -608,7 +644,7 @@ function Call.Put(name, key)
 end
 -- He has just begun one himself: who of the others is up for it already, at once.
 function Call.Match(key)
-    if ns.db.quiet[key] or not Queue.For(key)[1] then return end
+    if Queue.Quiet(key) or not Queue.For(key)[1] then return end
     if shown and About(shown, key) then return Count(key) end
     local new = {}
     Absorb(key, 1, new)
@@ -649,7 +685,7 @@ function Call.Pair(names, wants)
     end
     if not new then return end
     if stood < 2 * ASKED then time = math.min(time, COME) end
-    if wants and not ns.db.silent then Look.Sound("READY_CHECK") end
+    if wants then Look.Sound(ASKS, "ask") end
     Draw()
 end
 -- His group has come together: what asked him about it goes.
@@ -675,7 +711,7 @@ function Call.Comes() Counts("comes") end
 -- One of his has begun to fight out in the world, on that map: on the card there is about a fight there, in view or
 -- waiting, or on one of his own. Not one of his group, whom he sees himself.
 function Call.Fight(name, map)
-    if ns.db.quiet[Game.WORLD] then return end
+    if not ns.Wants("fight") then return end
     for _, one in ipairs(Queue.Mine().names) do
         if one.name == name then return end
     end
@@ -691,28 +727,23 @@ function Call.Fight(name, map)
     Draw()
 end
 -- One of his calls for help; and whether he wants to himself.
-function Call.Help(name)
-    if ns.db.quiet[Game.WORLD] then return end
-    Add({ kind = "help", mark = name, wants = true })
-end
-function Call.Offer()
-    if not ns.db.quiet[Game.WORLD] then Add({ kind = "offer" }) end
-end
+function Call.Help(name) Add({ kind = "help", mark = name, wants = true }) end
+function Call.Offer() Add({ kind = "offer" }) end
 -- A step of a challenge he has reached himself; and those who are at the week of the Field of Honor he has just begun, too.
 function Call.Step(feat, step) Add({ kind = "step", mark = feat, nth = step }) end
 function Call.Week(week) Add({ kind = "week", mark = week }) end
 -- There is a later version of the addon (Release.lua).
 function Call.Release(version) Add({ kind = "release", mark = version }) end
 -- A guild member's news: { rank } a new one, { force } Exalted with that faction, by its number, { run } so many won in a
--- row, { raid } a raid cleared for the first time, { got } an attunement. Who has won as many, or cleared the same, is on
--- the card there is about that already, in view or waiting; but those of his guild and the others are not on one, as each
--- is congratulated in another way.
+-- row, { raid } a raid cleared for the first time, { got } an attunement, { feat, step } a Legendary step. Who has won as
+-- many, cleared the same or come to the same step is on the card there is about that already, in view or waiting; but those
+-- of his guild and the others are not on one, as each is congratulated in another way.
 function Call.News(name, news)
     local mate, pve = Share.Tie(name) == "guild", (news.raid or news.got or news.feat and news.feat.pve) and true or nil
     local function Alike(other)
         local its = other and other.news
-        return its and (news.run and its.run == news.run or news.raid and its.raid == news.raid) and other.mate == mate
-            and not other.pressed
+        return its and (news.run and its.run == news.run or news.raid and its.raid == news.raid
+            or news.feat and its.feat == news.feat and its.step == news.step) and other.mate == mate and not other.pressed
     end
     local its = Alike(shown) and shown or nil
     for i = #waiting, 1, -1 do
@@ -736,24 +767,13 @@ function Call.News(name, news)
     Draw()
 end
 
--- The guild's alerts are turned off: what waits of them goes, and the card where it shows one.
-function Call.Hush()
-    for i = #waiting, 1, -1 do
-        if waiting[i].news then table.remove(waiting, i) end
-    end
-    if shown and shown.news then Away() end
-end
-
--- The alerts for a battleground are turned off: what is in view goes, where it is about none that is left. What waits is
--- looked at again as its turn comes.
+-- Some of them are turned off, or on: what is in view goes, where he wants none of it any more. What waits is looked at
+-- again as its turn comes.
 function Call.Off()
-    if shown and shown.kind and not Group(shown) then return Away() end
-    if not shown or shown.asks or shown.news or shown.kind then return end
-    if shown.field then
-        if Queue.Quiet(shown.field) then Away() end
-        return
-    end
-    -- Of those left, the card shows which.
+    if not shown then return end
+    if not Group(shown) then return Away() end
+    if not Alone(shown) then return end
+    -- An alert for a group goes where it is about no battleground that is left; else it shows which those are.
     for _, its in ipairs(frame.group.fields) do
         if not Queue.Quiet(its.key) then return Draw() end
     end

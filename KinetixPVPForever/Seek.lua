@@ -91,7 +91,7 @@ end
 -- Whether he can say that he is up for one: he shares, is in no battleground, of a level for it, and there is room in his
 -- group.
 function Seek.Can(key, mine)
-    return Share.On() and not mine.inside and Game.Range(key, mine.level) ~= nil and mine.many < Game.ROOMS[key][1]
+    return Share.On("queue") and not mine.inside and Game.Range(key, mine.level) ~= nil and mine.many < Game.ROOMS[key][1]
 end
 
 -- He is up for one, or no longer.

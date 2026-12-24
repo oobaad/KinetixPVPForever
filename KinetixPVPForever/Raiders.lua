@@ -2,8 +2,9 @@ local _, ns = ...
 
 -- What the page Guild says of each in the half for dungeons and raids (People.lua): what he plays, or his class where he has
 -- not said it, and his level below the highest; what his gear is worth, how many raid bosses he has ever killed, and how
--- many of the attunements and keys he has (Delve.lua); and in which dungeon he is. At his feet on the stage stand his class
--- with his level, his gear and what he plays, what he cleared together with the player, and how far he is in each raid.
+-- many of the attunements and keys he has (Delve.lua), and in how many challenges he has come to a Legendary step; and in
+-- which dungeon he is. At his feet on the stage stand his class with his level, his gear and what he plays, what he cleared
+-- together with the player, and how far he is in each raid.
 
 local Raiders = {}
 ns.Raiders = Raiders
@@ -15,7 +16,8 @@ local LEFT, CELLS, LINE, FEW, MOST = 152, 543, 23, 3, 4
 local TOP = 60                                      -- the highest level: it is worth no word
 
 -- What People.lua asks for of both halves: the columns, where each ends, their words, and the one the list goes by first.
-Raiders.COLUMNS, Raiders.ENDS = { "worth", "bosses", "keys" }, { worth = 268, bosses = 342, keys = 398 }
+Raiders.COLUMNS = { "worth", "bosses", "keys", "legends" }
+Raiders.ENDS = { worth = 246, bosses = 303, keys = 362, legends = 397 }
 Raiders.HEADS, Raiders.TIPS, Raiders.FIRST = W.RAIDER_HEADS, W.RAIDER_TIPS, "worth"
 
 ------------------------------------------------------------------ what is known of one
@@ -49,7 +51,8 @@ end
 function Raiders.Figures(one)
     local bosses = 0
     for _, raid in pairs(Of(one).raids or ns.EMPTY) do bosses = bosses + raid.killed end
-    return { worth = Of(one).level or 0, bosses = bosses, keys = #Had(one) }
+    return { worth = Of(one).level or 0, bosses = bosses, keys = #Had(one),
+        legends = #ns.Feats.Legends(one.its, one.me) }
 end
 -- To begin with who has the best gear is first, and of those who have told nothing of it the highest level.
 function Raiders.Sort(list, there)
@@ -81,6 +84,13 @@ function Raiders.Level(one, there)
     return level and level < TOP and tostring(level) or nil
 end
 
+-- The Legendary steps he has reached, of the half in view: a line for each.
+function Raiders.Legends(one, lines)
+    for _, its in ipairs(ns.Feats.Legends(one.its, one.me)) do
+        lines[#lines + 1] = { ns.Feats.Did(its.feat, its.step), tone = Look.LEGENDARY }
+    end
+end
+
 -- What his row has no room for.
 function Raiders.Tell(one, there, lines)
     local pve, level, plays = Of(one), Level(one, there), Of(one).plays or ""
@@ -92,6 +102,7 @@ function Raiders.Tell(one, there, lines)
     end
     local had = Had(one)
     if had[1] then lines[#lines + 1] = { W.ATTUNED_TO:format(table.concat(had, ", ")), long = true } end
+    Raiders.Legends(one, lines)
 end
 
 ------------------------------------------------------------------ on the stage

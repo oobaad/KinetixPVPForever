@@ -1,67 +1,82 @@
 local _, ns = ...
 
--- The page Challenges: everything there is to reach in the half of the window it is in (Feats.lua, Trials.lua), under a
--- heading for each kind, or one kind by the words at the top. A row for each: what it is, how far he is to the next step, a
--- mark for each step, lit for those he has,
--- and who of his guild, communities and friends has the most of it. On the stage is the one that is picked: its figure, its
--- steps with the day each was reached, and how far everyone else is.
+-- The page Challenges, for the half of the window it is in (Feats.lua, Trials.lua): by the two words at its top the
+-- challenges, or the Milestones. All of either is in view at once. A row of a challenge has its name and how far he is; its
+-- steps as small plates with their numbers, golden once reached, orange where they are Legendary, the next one filled as far
+-- as he is; and who of his guild, communities and friends has the most of it. A row of a Milestone is lower: how far it is
+-- to the next step, and a small mark for each. On the stage is the one that is picked: its figure, its steps with the day
+-- each was reached, and how far everyone else is.
 
 local Challenges = {}
 ns.Challenges = Challenges
 local W, Game, Look, Art, Share, Totals, Feats = ns.W, ns.Game, ns.Look, ns.Art, ns.Share, ns.Totals, ns.Feats
 
 local ACROSS = Look.RIGHT - Look.LEFT
--- The list: its top, how high a row and a heading are, how far a turn of the wheel goes; in a row: the icon's middle and
--- half its size, where the name begins, the bar's right end and its middle, the first mark, from one to the next and half
--- their size, and the right end of who leads.
-local TOP, ROW, HEAD, WHEEL = 102, 46, 34, 138
-local ICON, SIZE, NAME, BAR, LOW = 24, 15, 50, 252, 38
-local MARKS, STEP, PIP, LAST = 282, 14, 4.5, ACROSS - 10
-local ONE, TWO = 14, 29                             -- the middles of a row's two lines
+-- Of the challenges: the middle of the words over the columns; where the rows begin, and how high one is.
+local HEADS, TOP, ROW = 109, 121, 38
+-- In a row: the icon's middle and half its size, the name's left, the right end of his figure; the plates: the first one's
+-- left, how wide and how high one is, and from one to the next; the right end of who has the most, the room for his name
+-- with the figure, and for that alone.
+local ICON, SIZE, NAME, MINE = 21, 13, 42, 232
+local PLATES, PLATE, TALL, STEP = 246, 29, 20, 32
+local LAST, ROOM, FIGURE = ACROSS - 10, 86, 30
+-- The same of the Milestones; the first of the marks, from one to the next, and half their size.
+local LOW_TOP, LOW = 108, 23
+local LOW_ICON, LOW_SIZE, LOW_NAME, FAR = 17, 8.5, 34, 398
+local MARKS, APART, PIP = 424, 16, 4
+local MOST = 5                                      -- no challenge has more steps
+-- What orange means, at the right end of the first line: the left of its word, after the small plate.
+local BESIDE = 22
 -- On the stage: the middles of the name and the figure, of what it counts, and of the steps; the heading of everyone, the
 -- first of them, from one to the next, and so many in each of two columns.
 local TITLE, COUNTS, STEPS = 386, 415, 454
 local HERE, FIRST, LINE, LINES = 502, 525, 20, 3
 local WIDE = Look.END - Look.SIDE + 4
--- The icons, by what a challenge is called there; of a battleground its mark of honor.
+-- The ground of a plate, from its foot up: of a step to come, of one reached, and of a Legendary one reached; and the
+-- number on that.
+local EMPTY, DONE = { { 0.05, 0.04, 0.07 }, { 0.07, 0.06, 0.09 } }, { { 0.22, 0.16, 0.09 }, { 0.36, 0.26, 0.13 } }
+local GLOWS, ON = Look.GLOWS, { 1, 0.80, 0.56 }
+-- The icons, by what a challenge is called there; of a battleground its mark of honor; two: the Horde's and the other one.
 local ICONS = { run = "Ability_Warrior_BattleShout", ours = "INV_Shirt_GuildTabard_01",
+    best = "Achievement_BG_killingblow_most", clean = "Spell_Holy_DivineIntervention",
+    most = "Achievement_BG_masterofallBGs", three = { "Achievement_BG_3flagcap_nodeaths", "INV_BannerPVP_01" },
+    spree = "Ability_Warrior_BloodFrenzy", chests = 133608, streak = "Ability_Warrior_SavageBlow",
+    whole = "Achievement_Arena_5v5_7", rank = "Achievement_RankedPvP_07", exalted = "Achievement_Reputation_08",
+    won = { "INV_Jewelry_TrinketPVP_02", "INV_Jewelry_TrinketPVP_01" }, flags = { "INV_BannerPVP_01", "INV_BannerPVP_02" },
     bases = "INV_Misc_Key_14", held = "INV_Shield_05", blows = "Ability_Rogue_Eviscerate",
-    kills = "INV_Misc_Bone_HumanSkull_02", best = "Ability_Warrior_Decisivestrike", alive = "Spell_Holy_DivineIntervention",
-    world = "Ability_DualWield", zones = "INV_Misc_Map_01", arena = 133599, chests = 133608,
-    helped = "Ability_Warrior_Charge", duels = "INV_Sword_27", streak = "Ability_Warrior_SavageBlow",
+    kills = "INV_Misc_Bone_HumanSkull_02", alive = "Spell_Holy_DivineIntervention", world = "Ability_DualWield",
+    zones = "INV_Misc_Map_01", arena = 133599, helped = "Ability_Warrior_Charge", duels = "INV_Sword_27",
     classes = "INV_Misc_Book_09", mates = "Spell_Holy_PrayerofSpirit", guild = "INV_Shirt_GuildTabard_01",
-    weeks = "INV_Scroll_03", rank = "Achievement_RankedPvP_07", exalted = "INV_Jewelry_Amulet_04",
+    weeks = "INV_Scroll_03",
+    few = "Achievement_Arena_3v3_7", solo = "Ability_Warrior_StrengthOfArms", unhurt = "Spell_Holy_DivineIntervention",
+    wipeless = "Achievement_Dungeon_GloryoftheRaider", half = "Achievement_Boss_Onyxia",
+    standing = "Achievement_GuildPerk_EverybodysFriend", heads = "INV_Misc_Head_Dragon_01",
     cleared = "INV_Misc_Bone_ElfSkull_01", kinds = "INV_Misc_Map_01", top = "INV_Misc_Head_Dragon_Black",
     flawless = "Spell_Holy_DivineIntervention", full = "Ability_Creature_Cursed_02", day = "INV_Misc_PocketWatch_01",
-    bosses = "Spell_Shadow_DeathScream", heads = "INV_Misc_Head_Dragon_01", raids = "INV_Shield_06",
-    guildruns = "INV_Shirt_GuildTabard_01", people = "Spell_Holy_PrayerofSpirit", keys = "INV_Misc_Key_13",
-    epics = "INV_Chest_Plate16", factions = "INV_Jewelry_Amulet_04" }
--- And those that are another for each side, the Horde's first.
-local SIDES = { won = { "INV_Jewelry_TrinketPVP_02", "INV_Jewelry_TrinketPVP_01" },
-    flags = { "INV_BannerPVP_01", "INV_BannerPVP_02" } }
+    bosses = "Spell_Shadow_DeathScream", raids = "INV_Shield_06", guildruns = "INV_Shirt_GuildTabard_01",
+    people = "Spell_Holy_PrayerofSpirit", keys = "INV_Misc_Key_13", epics = "INV_Chest_Plate16",
+    factions = "INV_Jewelry_Amulet_04" }
 
-local page, switch, pane, view, name, tip, figure, left, steps, here, more
-local rows, heads, people = {}, {}, {}
-local only, picked, seek                            -- the kind in view, nil for all; the challenge picked, by its key; and
-                                                    -- whether it is to be brought into view
-local list, shown = {}, nil                         -- what is in the list, rows and headings; and the one on the stage
+local page, switch, legend, mine, most, view, name, tip, rule, figure, left, steps, here, more
+local rows, lows, people = {}, {}, {}               -- the challenges' rows, the Milestones', and who is on the stage
+local part, picked = "hard", nil                    -- the list in view, "hard" or "quiet"; and the one picked, by its key
+local list, shown = {}, nil                         -- what is in it; and the one on the stage
 
------------------------------------------------------------------- the list
-
--- How far one is, in words: "840 of 1,000", or all there is once every step is reached.
-local function Far(its)
-    if its.next then return W.OF:format(ns.Thousands(its.figure), ns.Thousands(its.next)) end
-    return ns.Thousands(its.figure)
+local function Icon(feat)
+    local its = ICONS[feat.key]
+    if type(its) == "table" then its = its[Game.Alliance() and 2 or 1] end
+    return tonumber(its) or its and "Interface\\Icons\\" .. its or Art.Face(feat.key).marks
 end
 
 local function Tell(its)
     if not its then return nil end
     local lines = { Feats.Name(its.feat), Feats.Tip(its.feat), long = true }
+    lines[3] = Feats.Rule(its.feat)
     if its.next then
-        lines[3] = { W.A_STEP, ns.Thousands(its.next) }
-        lines[4] = { W.TO_GO, ns.Thousands(its.next - its.figure) }
+        lines[#lines + 1] = { Feats.Legendary(its.feat, its.next) and W.LEGENDARY_NEXT or W.A_STEP, ns.Thousands(its.next) }
+        lines[#lines + 1] = { W.TO_GO, ns.Thousands(its.next - its.figure) }
     else
-        lines[3] = W.ALL_STEPS
+        lines[#lines + 1] = W.ALL_STEPS
     end
     for i, one in ipairs(its.best or ns.EMPTY) do
         if i > 5 then break end
@@ -73,19 +88,17 @@ local function Tell(its)
     end
     return lines
 end
+-- Whether anyone but himself has any of it: only then is there somebody to name.
+local function Others(its) return its.best[1] ~= nil and (its.best[2] ~= nil or not its.best[1].me) end
 
-local function Row(i)
-    local row = CreateFrame("Button", nil, pane.content)
+------------------------------------------------------------------ the rows
+
+-- What both kinds of them have: the ground, the icon, the name, what is under the pointer, and the click.
+local function Base(high, icon, size)
+    local row = CreateFrame("Button", nil, page)
     Look.Ground(row)
     row.icon, row.name = Look.Picture(row, nil, "ARTWORK"), Look.Write(row, Look.PLAIN, Look.CREAM)
-    row.far, row.check = Look.Write(row, Look.SMALL, Look.COLD), Look.Picture(row, Art.CHECK, "ARTWORK")
-    row.back, row.fill = Look.Flat(row, "ARTWORK", 0, Look.WHITE, 0.14), Look.Flat(row, "ARTWORK", 1, Look.GOLD)
-    row.marks, row.who, row.most = {}, Look.Write(row, Look.PLAIN, Look.CREAM), Look.Write(row, Look.SMALL, Look.COLD)
-    for n = 1, 5 do
-        row.marks[n] = Look.Picture(row, Art.WEEK, "ARTWORK")
-        Look.Around(row.marks[n], MARKS + (n - 1) * STEP, ROW / 2, PIP)
-    end
-    Look.Around(row.icon, ICON, ROW / 2, SIZE)
+    Look.Around(row.icon, icon, high / 2, size)
     Look.Tip(row, function() return Tell(row.its) end)
     row:RegisterForClicks("LeftButtonUp")
     ns.Script(row, "OnClick", function()
@@ -93,64 +106,102 @@ local function Row(i)
         picked = row.its.feat.key
         ns.Redraw()
     end)
-    rows[i] = row
     return row
 end
-
-local function PutRow(row, its, faint)
-    local feat, share = its.feat, its.next and its.figure / its.next or 1
+local function PutBase(row, i, its, top, high)
     row.its = its
-    row.Ground(ACROSS, ROW, shown == its, faint, 0.16)
-    local icon = ICONS[feat.key] or SIDES[feat.key] and SIDES[feat.key][Game.Alliance() and 2 or 1]
-    Look.Icon(row.icon, tonumber(icon) or icon and "Interface\\Icons\\" .. icon or Art.Face(feat.key).marks)
+    Look.Place(row, Look.LEFT, top + (i - 1) * high, ACROSS, high)
+    row.Ground(ACROSS, high, shown == its, i % 2 == 1, 0.16)
+    Look.Icon(row.icon, Icon(its.feat))
     row.icon:SetDesaturation(its.reached > 0 and 0 or 1)
-    Look.Say(row.name, Feats.Name(feat), "LEFT", NAME, ONE, BAR - NAME, 11)
     Look.Tone(row.name, its.figure > 0 and Look.CREAM or Look.PALE)
-    local long = Look.Say(row.far, Far(its), "LEFT", NAME, TWO)
-    row.check:SetShown(not its.next)
-    Look.Around(row.check, NAME + long + 12, TWO, 8)
-    for _, piece in ipairs({ row.back, row.fill }) do piece:SetShown(its.next ~= nil) end
-    if its.next then
-        Look.Place(row.back, NAME, LOW, BAR - NAME, 3)
-        row.fill:SetShown(share > 0)
-        Look.Place(row.fill, NAME, LOW, math.max(1, (BAR - NAME) * share), 3)
-    end
-    for n, mark in ipairs(row.marks) do
-        mark:SetShown(feat.steps[n] ~= nil)
-        Look.Tint(mark, n <= its.reached and Look.GOLD or Look.WHITE, n <= its.reached and 1 or 0.18)
-    end
-    local best = its.best[1]
-    local others = best and (its.best[2] or not best.me)
-    row.who:SetShown(others == true)
-    row.most:SetShown(others == true)
-    if others then
-        Look.Say(row.who, best.name, "RIGHT", LAST, ONE, LAST - MARKS - 5 * STEP - 6, 10)
-        Look.Tone(row.who, Share.Tone(best.its))
-        Look.Say(row.most, ns.Thousands(best.figure), "RIGHT", LAST, TWO)
-    end
     row:Show()
 end
 
-local function DrawRows(offset)
-    local n, m, at = 0, 0, 0
-    for i, its in ipairs(list) do
-        local high = its.title and HEAD or ROW
-        if at + high > offset and at < offset + pane.high then
-            if its.title then
-                m = m + 1
-                heads[m] = heads[m] or Look.Write(pane.content, Look.LARGE, Look.GOLD)
-                Look.Say(heads[m], its.title, "LEFT", 2, at + HEAD / 2 + 2)
-            else
-                n = n + 1
-                local row = rows[n] or Row(n)
-                Look.Place(row, 0, at, ACROSS, ROW)
-                PutRow(row, its, i % 2 == 1)
-            end
-        end
-        at = at + high
+-- A step of a challenge: its edge, its ground, how much of it is filled, and its number. Put(step, reached, share): share:
+-- of the next one how much of the way to it he has; nil for all others.
+local function Plate(row, n)
+    local its = { edge = Look.Flat(row, "ARTWORK", 0, Look.WHITE), back = Look.Flat(row, "ARTWORK", 1, Look.WHITE),
+        fill = Look.Flat(row, "ARTWORK", 2, Look.WHITE), number = Look.Write(row, Look.PLAIN, Look.CREAM) }
+    local x, y = PLATES + (n - 1) * STEP, (ROW - TALL) / 2
+    function its.Put(step, reached, share, orange)
+        for _, key in ipairs({ "edge", "back", "fill", "number" }) do its[key]:SetShown(step ~= nil) end
+        if not step then return end
+        local dot, hue = Game.Dot(row), orange and Look.LEGENDARY or Look.GOLD
+        local ground = not reached and EMPTY or orange and GLOWS or DONE
+        its.reached, its.share, its.orange = reached, share, orange
+        Look.Place(its.edge, x, y, PLATE, TALL)
+        Look.Place(its.back, x + dot, y + dot, PLATE - 2 * dot, TALL - 2 * dot)
+        Look.Tint(its.edge, hue, reached and 0.85 or share and 0.6 or orange and 0.32 or 0.14)
+        Look.Fade(its.back, "VERTICAL", ground[1], 1, ground[2], 1)
+        its.fill:SetShown(share ~= nil and share > 0)
+        Look.Tint(its.fill, hue, 0.42)
+        Look.Place(its.fill, x + dot, y + dot, math.max(1, (PLATE - 2 * dot) * (share or 0)), TALL - 2 * dot)
+        Look.Say(its.number, ns.Thousands(step), "CENTER", x + PLATE / 2, ROW / 2, PLATE - 4, 10)
+        Look.Tone(its.number, reached and (orange and ON or Look.BRIGHT) or share and Look.CREAM
+            or orange and Look.EMBER or Look.GRAY)
     end
-    for i = n + 1, #rows do rows[i]:Hide() end
-    for i = m + 1, #heads do heads[i]:Hide() end
+    return its
+end
+
+local function Row(i)
+    local row = Base(ROW, ICON, SIZE)
+    row.figure, row.plates = Look.Write(row, Look.LARGE, Look.CREAM), {}
+    for n = 1, MOST do row.plates[n] = Plate(row, n) end
+    row.who, row.most = Look.Write(row, Look.SMALL, Look.CREAM), Look.Write(row, Look.PLAIN, Look.CREAM)
+    rows[i] = row
+    return row
+end
+local function DrawHard()
+    for i, its in ipairs(list) do
+        local row, feat, one = rows[i] or Row(i), its.feat, its.best[1]
+        PutBase(row, i, its, TOP, ROW)
+        row.figure:SetShown(its.figure > 0)
+        local long = its.figure > 0 and Look.Say(row.figure, ns.Thousands(its.figure), "RIGHT", MINE, ROW / 2) or 0
+        Look.Tone(row.figure, Feats.Legendary(feat, its.figure) and Look.LEGENDARY or its.reached > 0 and Look.GOLD
+            or Look.CREAM)
+        Look.Say(row.name, Feats.Name(feat), "LEFT", NAME, ROW / 2, MINE - NAME - long - 8, 11)
+        for n, plate in ipairs(row.plates) do
+            local step, before = feat.steps[n], feat.steps[n - 1] or 0
+            plate.Put(step, n <= its.reached, step and n == its.reached + 1 and (its.figure - before) / (step - before)
+                or nil, step and Feats.Legendary(feat, step))
+        end
+        -- Only figures are orange there, never a name: a druid's color is nearly the same.
+        local others = Others(its)
+        row.who:SetShown(others)
+        row.most:SetShown(others)
+        if others then
+            Look.Say(row.most, ns.Thousands(one.figure), "RIGHT", LAST, ROW / 2, FIGURE - 4, 11)
+            Look.Say(row.who, one.me and W.YOU or ns.Crews.Firsts({ one.name })[1], "RIGHT", LAST - FIGURE, ROW / 2 + 0.5,
+                ROOM - FIGURE, 10)
+            Look.Tone(row.who, one.me and Look.GOLD or Share.Tone(one.its))
+            Look.Tone(row.most, Feats.Legendary(feat, one.figure) and Look.LEGENDARY or Look.CREAM)
+        end
+    end
+end
+
+local function Low(i)
+    local row = Base(LOW, LOW_ICON, LOW_SIZE)
+    row.far, row.marks = Look.Write(row, Look.SMALL, Look.COLD), {}
+    for n = 1, MOST do
+        row.marks[n] = Look.Picture(row, Art.WEEK, "ARTWORK")
+        Look.Around(row.marks[n], MARKS + (n - 1) * APART, LOW / 2, PIP)
+    end
+    lows[i] = row
+    return row
+end
+local function DrawQuiet()
+    for i, its in ipairs(list) do
+        local row, feat = lows[i] or Low(i), its.feat
+        PutBase(row, i, its, LOW_TOP, LOW)
+        local far = its.next and W.OF:format(ns.Thousands(its.figure), ns.Thousands(its.next)) or ns.Thousands(its.figure)
+        local long = Look.Say(row.far, far, "RIGHT", FAR, LOW / 2)
+        Look.Say(row.name, Feats.Name(feat), "LEFT", LOW_NAME, LOW / 2, FAR - LOW_NAME - long - 10, 11)
+        for n, mark in ipairs(row.marks) do
+            mark:SetShown(feat.steps[n] ~= nil)
+            Look.Tint(mark, n <= its.reached and Look.GOLD or Look.WHITE, n <= its.reached and 1 or 0.2)
+        end
+    end
 end
 
 ------------------------------------------------------------------ on the stage
@@ -166,31 +217,39 @@ local function Person(i)
 end
 
 local function DrawStage()
-    local its = shown
-    local long = Look.Say(figure, ns.Thousands(its.figure), "RIGHT", Look.END, TITLE)
-    Look.Say(name, Feats.Name(its.feat), "LEFT", Look.SIDE, TITLE, WIDE - long - 20, 18)
+    local its, feat = shown, shown.feat
+    figure:SetShown(its.figure > 0)
+    local long = its.figure > 0 and Look.Say(figure, ns.Thousands(its.figure), "RIGHT", Look.END, TITLE) or 0
+    Look.Tone(figure, Feats.Legendary(feat, its.figure) and Look.LEGENDARY or Look.GOLD)
+    Look.Say(name, Feats.Name(feat), "LEFT", Look.SIDE, TITLE, WIDE - long - 20, 18)
     -- Of a streak how long it is now, where that is not all of it.
-    local now = Feats.Now(its.feat)
+    local now = Feats.Now(feat)
     long = 0
     left:SetShown(now ~= nil and now < its.figure)
-    if now and now < its.figure then long = Look.Say(left, W.RIGHT_NOW:format(ns.Thousands(now)), "RIGHT", Look.END,
-        COUNTS) end
-    Look.Say(tip, Feats.Tip(its.feat), "LEFT", Look.SIDE, COUNTS, WIDE - long - 12, 11)
+    if now and now < its.figure then
+        long = Look.Say(left, W.RIGHT_NOW:format(ns.Thousands(now)), "RIGHT", Look.END, COUNTS)
+    end
+    rule.Put(Look.SIDE, TITLE - 16, Look.Say(tip, Feats.Tip(feat), "LEFT", Look.SIDE, COUNTS, WIDE - long - 12, 11),
+        COUNTS - TITLE + 26)
+    -- Under a step its day, how far it is to the next one, or that it is Legendary.
     local cells = {}
-    for i, step in ipairs(its.feat.steps) do
-        local on, at = i <= its.reached, its.at[i]
-        cells[i] = { figure = ns.Thousands(step), best = on, dim = not on, word = on and (at
-            and Totals.DateShort(Game.DayOf(at)) or W.REACHED)
-            or step == its.next and W.TO_GO_ALONE:format(ns.Thousands(step - its.figure)) or " ",
+    for i, step in ipairs(feat.steps) do
+        local on, at, orange = i <= its.reached, its.at[i], Feats.Legendary(feat, step)
+        cells[i] = { figure = ns.Thousands(step), best = on, dim = not on, tone = orange and (on and Look.LEGENDARY
+            or Look.EMBER) or nil, word = on and (at and Totals.DateShort(Game.DayOf(at)) or W.REACHED)
+            or step == its.next and W.TO_GO_ALONE:format(ns.Thousands(step - its.figure)) or orange and W.LEGENDARY or " ",
             Tell = function()
-                return { Feats.Did(its.feat, step), on and (at and Totals.DayName(Game.DayOf(at)) or W.BEFORE_COUNT)
-                    or { W.TO_GO, ns.Thousands(step - its.figure) } }
+                local lines = { Feats.Did(feat, step) }
+                if orange then lines[2] = { W.LEGENDARY, tone = Look.LEGENDARY } end
+                lines[#lines + 1] = on and (at and Totals.DayName(Game.DayOf(at)) or W.BEFORE_COUNT)
+                    or { W.TO_GO, ns.Thousands(step - its.figure) }
+                return lines
             end }
     end
-    steps.Put(cells, Look.SIDE, STEPS, { each = 5, wide = WIDE / 5, high = 0 })
+    steps.Put(cells, Look.SIDE, STEPS, { each = MOST, wide = WIDE / MOST, high = 0 })
     -- The others, he among them where there are any.
     local all = its.best
-    local many = (all[2] or all[1] and not all[1].me) and math.min(#all, 2 * LINES) or 0
+    local many = Others(its) and math.min(#all, 2 * LINES) or 0
     here:SetShown(many > 0)
     more:SetShown(#all > many and many > 0)
     if many > 0 then
@@ -207,6 +266,7 @@ local function DrawStage()
             local wide = Look.Say(one.figure, ns.Thousands(who.figure), "RIGHT", half, LINE / 2)
             Look.Say(one.name, W.IN_PLACE:format(i, who.name), "LEFT", 0, LINE / 2, half - wide - 10, 10)
             Look.Tone(one.name, Share.Tone(who.its))
+            Look.Tone(one.figure, Feats.Legendary(feat, who.figure) and Look.LEGENDARY or Look.CREAM)
         end
     end
 end
@@ -218,13 +278,24 @@ function Challenges.Make(window)
     view = page.caption
     switch = Look.Switch(page, Look.PLAIN, function(key)
         Look.Sound("IG_CHARACTER_INFO_TAB")
-        only, picked = key ~= "all" and key or nil, nil
-        pane.Set(pane.height or 0, 0)
+        part, picked = key, nil
         ns.Redraw()
-    end, function(key) return { W.FEAT_KINDS[key], W.FEAT_KIND_TIPS[key], long = true } end)
-    pane = ns.Pane(page, Look.LEFT, ACROSS, WHEEL, DrawRows)
-    pane.high = Look.FOOT - TOP
-    pane.Put(TOP, pane.high)
+    end, function(key) return { W.FEAT_PARTS[key], W.FEAT_PART_TIPS[key], long = true } end)
+    legend = Look.Over(page, function()
+        local lines = { W.LEGENDARY, W.LEGENDARY_TIP, long = true }
+        for _, its in ipairs(Feats.Legends(nil, true)) do
+            lines[#lines + 1] = { Feats.Did(its.feat, its.step), tone = Look.LEGENDARY }
+        end
+        return lines
+    end)
+    legend.mark = Look.Mark(legend)
+    legend.word = Look.Write(legend, Look.SMALL, Look.LEGENDARY)
+    mine, most = Look.Write(page, Look.SMALL, Look.COLD), Look.Write(page, Look.SMALL, Look.COLD)
+    -- Under the pointer what else there is to know of the one on the stage.
+    rule = Look.Over(view, function()
+        local more_ = Feats.Rule(shown.feat)
+        return more_ and { Feats.Name(shown.feat), Feats.Tip(shown.feat), more_, long = true } or nil
+    end)
     name, tip = Look.Write(view, Look.BIG, { 1, 0.98, 0.94 }), Look.Write(view, Look.PLAIN, Look.PALE)
     figure, left = Look.Write(view, Look.BIG, Look.GOLD), Look.Write(view, Look.PLAIN, Look.CREAM)
     steps = ns.Facts(view)
@@ -232,54 +303,44 @@ function Challenges.Make(window)
 end
 
 function Challenges.Draw()
-    local words, there = { { "all", W.FEAT_KINDS.all } }, false
-    for _, kind in ipairs(Feats.Kinds()) do
-        words[#words + 1], there = { kind, W.FEAT_KINDS[kind] }, there or kind == only
-    end
-    -- The other half has kinds of its own.
-    only = there and only or nil
-    switch.Put(words, only or "all", "LEFT", Look.LEFT, Look.FIRST, ACROSS)
-    local all, before = Feats.All(only), nil
-    list, shown = {}, nil
-    for _, its in ipairs(all) do
-        if not only and its.feat.kind ~= before then
-            before = its.feat.kind
-            list[#list + 1] = { title = W.FEAT_KINDS[before] }
-        end
+    local hard = part == "hard"
+    switch.Put({ { "hard", W.FEAT_PARTS.hard }, { "quiet", W.FEAT_PARTS.quiet } }, part, "LEFT", Look.LEFT, Look.FIRST)
+    list, shown = Feats.All(not hard), nil
+    local any, others = false, false
+    for _, its in ipairs(list) do
         its.best = Feats.Of(its.feat.key)
-        list[#list + 1] = its
+        any, others = any or its.figure > 0, others or Others(its)
         if its.feat.key == picked then shown = its end
     end
-    shown = shown or all[1]
-    local high, at = 0, 0
-    for _, its in ipairs(list) do
-        if its == shown then at = high end
-        high = high + (its.title and HEAD or ROW)
+    shown = shown or list[1]
+    -- What orange means, and how many of those he has.
+    legend:SetShown(hard)
+    if hard then
+        local many = #Feats.Legends(nil, true)
+        local long = Look.Say(legend.word, many > 0 and W.LEGENDARY_MANY:format(many) or W.LEGENDARY, "LEFT", BESIDE, 10)
+        legend.Put(Look.LEFT + LAST - long - BESIDE, Look.FIRST - 10, long + BESIDE, 20)
+        legend.mark.Put(0, 10)
     end
-    -- One that was clicked on elsewhere is brought into view.
-    pane.Set(high, seek and at - (pane.high - ROW) / 2 or nil)
-    seek = false
+    mine:SetShown(hard and any)
+    most:SetShown(hard and others)
+    if hard and any then Look.Say(mine, W.YOU, "RIGHT", Look.LEFT + MINE, HEADS) end
+    if hard and others then Look.Say(most, W.BEST_HEAD, "RIGHT", Look.LEFT + LAST, HEADS) end
+    if hard then DrawHard() else DrawQuiet() end
+    for i = hard and #list + 1 or 1, #rows do rows[i]:Hide() end
+    for i = hard and 1 or #list + 1, #lows do lows[i]:Hide() end
     DrawStage()
 end
 
 -- He stands where the challenge is; of the other half's in the dungeon, or raid, he was in last.
-local PLACES = { world = "world", duel = "world", season = "quest" }
 function Challenges.Stage()
     local feat = shown.feat
-    local place = feat.pve and ns.Overview.Place(feat.kind == "raid")
-        or Game.IsField(feat.key) and feat.key or PLACES[feat.kind]
-    return { place = place, x = 234, y = 330, high = 235, top = TITLE }
+    return { place = feat.pve and ns.Overview.Place(feat.raid) or feat.place, x = 234, y = 330, high = 235, top = TITLE }
 end
 function Challenges.Show(on) page.Turn(on) end
 
--- The list from its top, all of it, the first one on the stage; one of them by its key; and the page opened with that one.
-function Challenges.Reset()
-    only, picked = nil, nil
-    pane.Set(pane.height or 0, 0)
-end
-function Challenges.Find(key)
-    only, picked, seek = nil, key, true
-end
+-- The challenges, the first one on the stage; one of either list by its key; and the page opened with that one.
+function Challenges.Reset() part, picked = "hard", nil end
+function Challenges.Find(key) part, picked = Feats.Get(key).quiet and "quiet" or "hard", key end
 function Challenges.Open(key)
     ns.Tabs.Turned(Feats.Get(key).pve and "pve" or "pvp")
     ns.Page("challenges")
@@ -289,7 +350,7 @@ end
 
 -- Its pieces, for the tests.
 function Challenges.Parts()
-    return { page = page, switch = switch, pane = pane, rows = rows, heads = heads, list = list, view = view, name = name,
-        tip = tip, figure = figure, left = left, steps = steps, here = here, more = more, people = people, only = only,
-        picked = picked, shown = shown }
+    return { page = page, switch = switch, legend = legend, mine = mine, most = most, rows = rows, lows = lows, list = list,
+        view = view, name = name, tip = tip, rule = rule, figure = figure, left = left, steps = steps, here = here,
+        more = more, people = people, part = part, picked = picked, shown = shown }
 end

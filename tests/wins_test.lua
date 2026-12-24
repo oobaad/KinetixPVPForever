@@ -110,19 +110,17 @@ do
     Pass(net, 30)
     same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Odoba, Zulgar and Mortis!", "and the row begins anew")
     -- He wants none, or has nothing posted for him: the next by name, a while after.
-    grim.ns.db.wins = false
+    C.Turn(grim, "wins", false)
     Win(net, all)
     same(Said(net), "", "he does not")
     Pass(net, 30)
     same(Said(net), "Mortis: Won Arathi Basin 2,000-1,450 with Grimtusk, Odoba and Zulgar, 2 in a row!", "the next by name")
-    grim.ns.db.wins = nil
-    grim.ns.db.post = false
-    mortis.ns.db.post, mortis.ns.db.wins = false, true
+    C.Turn(mortis, "post", false)
     Win(net, all)
     Pass(net, 30)
     same(Said(net), "Mortis: Won Arathi Basin 2,000-1,450 with Grimtusk, Odoba and Zulgar, 3 in a row!",
-        "none posted at all: none of these; but where he has said he wants these")
-    for _, w in ipairs(all) do w.ns.db.wins = false end
+        "his other lines off: this one has a switch of its own")
+    for _, w in ipairs(all) do C.Turn(w, "wins", false) end
     Win(net, all)
     Pass(net, 60)
     same(Said(net), "", "nobody wants it")
@@ -190,13 +188,13 @@ if OLD then
     Pass(net, 5)
     Win(net, all)
     same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Ashka, Odoba and Zulgar!", "an older one leads: the first by name")
-    grim.ns.Share.Switch(false)
-    zul.ns.Share.Switch(false)
+    C.Turn(grim, "share", false)
+    C.Turn(zul, "share", false)
     Pass(net, 5)
     Win(net, all)
     same(Said(net), "Odoba: Won Arathi Basin 2,000-1,450 with Ashka and 2 more, 2 in a row!",
         "whom the others know of first; who shares nothing is not named")
-    odoba.ns.db.wins = false
+    C.Turn(odoba, "wins", false)
     Win(net, all)
     Pass(net, 60)
     same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Ashka, Odoba and 1 more, 3 in a row!",
@@ -308,26 +306,25 @@ do
     Lose(net, { odoba })
     Before({ odoba }, 4)
     -- He wants nothing posted: the others' addons are told all the same.
-    odoba.ns.db.post = false
+    C.Turn(odoba, "post", false)
     Win(net, { odoba })
     Pass(net, 3)
     same(Said(net), "", "nothing in the guild's chat where he wants nothing there")
     Pass(net, 60)
     Fine(net, "in a row")
 end
--- By steps; the friend who is not online is not whispered; the guild's alerts are turned off.
+-- By steps, from the 25th on Legendary ones; the friend who is not online is not whispered; the guild's alerts are turned off.
 for _, step in ipairs({ 10, 15, 25, 50 }) do
     local net, odoba, grim = C.Guild()
     Before({ odoba }, step - 1)
     Win(net, { odoba })
     Pass(net, 8)
-    same(Said(net), ("Odoba: Won %d battlegrounds in a row!"):format(step), "a step")
-    if step == 50 then
-        -- All of them in one battleground, a step of the challenge for that is reached as well: its card first, then this one.
-        same(Alert(grim), "Odoba | reached | 50 wins in Arathi Basin | [Grats]", "the challenge's card")
-        Pass(net, 55)
-    end
-    same(Alert(grim), ("Odoba | reached | %d wins in a row | [Grats]"):format(step), "its card")
+    same(Said(net), (step < 25 and "Odoba: Won %d battlegrounds in a row!" or "Odoba: Legendary challenge done: %d wins in a row!"):format(step),
+        "a step")
+    same(Alert(grim), (step < 25 and "Odoba | reached | %d wins in a row | [Grats]"
+        or "Odoba | Legendary challenge | %d wins in a row | [Grats]!"):format(step), "its card")
+    Pass(net, 60)
+    same(Said(net) .. Alert(grim), "none", "and nothing else of it")
     Fine(net, "a step")
 end
 do
@@ -337,7 +334,7 @@ do
     end)
     local drozz = net.worlds[5]
     Before({ odoba }, 4)
-    zul.ns.db.news = false
+    C.Turn(zul, "news", false)
     Win(net, { odoba })
     Pass(net, 8)
     same(Alert(zul), "none", "no alerts of the guild's wanted")
@@ -386,6 +383,7 @@ do
     local net, odoba, grim, zul, mortis = C.Guild()
     local all = { odoba, grim, zul, mortis }
     net.group({ odoba, grim, zul, mortis })
+    C.Turn(grim, "own:step", false)
     Pass(net, 5)
     Before({ odoba }, 4)
     Said(net)
@@ -432,6 +430,120 @@ do
     Pass(net, 1)
     same(Alert(odoba), "Grimtusk | reached | 5 wins in a row | [Grats]", "one that is")
     Fine(net, "strange words")
+end
+
+------------------------------------------------------------------ Legendary steps
+
+-- One line for all of his group who come to the same step together, by the first of them by name who says such lines; the
+-- others have a card for them. Four in a group: who has turned these lines off does not say it, but is on it; one with a
+-- version before 2.1.0 knows nothing of them.
+local FULL = "Legendary challenge done%s: 25 wins in a full group!"
+local function Reach(list, key, step)
+    for _, w in ipairs(list) do
+        if w.ns.Switches then w.ns.News.Feat(w.ns.Feats.Get(key), step) end
+    end
+end
+for _, off in ipairs({ "", "Grimtusk", "Grimtusk Mortis", "Grimtusk Mortis Odoba", "Grimtusk Mortis Odoba Zulgar" }) do
+    local net, odoba, grim, zul, mortis = C.Guild(function(net) net.add("Kazgar", { total = 6000, class = "HUNTER", raceID = 2 }) end)
+    local all = { grim, mortis, odoba, zul }
+    net.group(all)
+    Pass(net, 5)
+    Said(net)
+    local first
+    for _, w in ipairs(all) do
+        local out = off:find(w.short, 1, true) ~= nil
+        if out then C.Turn(w, "post:legend", false) end
+        first = first or not out and w or nil
+    end
+    Reach(all, "whole", 4)
+    Pass(net, 6)
+    check(Alert(net.worlds[5]):find("^%a+, %a+ %+2 | Legendary challenge | 25 wins in a full group | %[Grats%]!$"), "one card for the four: "
+        .. Alert(net.worlds[5]))
+    Pass(net, 24)
+    local others = {}
+    for _, w in ipairs(all) do if w ~= first then others[#others + 1] = w.short end end
+    same(Said(net), first and first.short .. ": " .. FULL:format((" with %s, %s and %s"):format(table.unpack(others))) or "",
+        "one line; without: " .. off)
+    Fine(net, "a group's step, without: " .. off)
+end
+if OLD then
+    local net, odoba = C.Guild(function(net) net.add("Drozz", { total = 4000, class = "MAGE", raceID = 8 }, nil, OLD) end)
+    local drozz = net.worlds[5]
+    net.group({ drozz, odoba })
+    Pass(net, 5)
+    Said(net)
+    Reach({ drozz, odoba }, "whole", 4)
+    Pass(net, 30)
+    same(Said(net), "Odoba: " .. FULL:format(""), "beside a version that knows nothing of it")
+    Fine(net, "a step beside an earlier version")
+end
+-- One who is not there any more, and one who came to it some time before: on nobody's line.
+do
+    local net, odoba, grim, zul = C.Guild()
+    net.group({ odoba, grim, zul })
+    Pass(net, 5)
+    Said(net)
+    Reach({ zul }, "whole", 4)
+    Pass(net, 60)
+    same(Said(net), "Zulgar: " .. FULL:format(""), "he alone")
+    Reach({ odoba }, "whole", 4)
+    Pass(net, 60)
+    same(Said(net), "Odoba: " .. FULL:format(""), "a minute later: a line of his own")
+    Fine(net, "one after the other")
+end
+-- While the chat is held back it waits, over a logout too, until it can be said; and is dropped once he wants none of them.
+do
+    local net, odoba = C.Guild()
+    odoba.game.lockdown = true
+    Reach({ odoba }, "best", 4)
+    Pass(net, 300)
+    same(Said(net) .. " " .. #odoba.ns.char.due, " 1", "held back: not yet")
+    odoba = net.again(odoba, 100)
+    odoba.game.lockdown = true
+    net.login(odoba)
+    Pass(net, 60)
+    same(Said(net) .. " " .. #odoba.ns.char.due, " 1", "nor after the next login")
+    odoba.game.lockdown = false
+    Pass(net, 60)
+    same(Said(net) .. " " .. tostring(odoba.ns.char.due), "Odoba: Legendary challenge done: 30 killing blows in one game! nil", "then said, once")
+    odoba.game.lockdown = true
+    Reach({ odoba }, "best", 5)
+    Pass(net, 60)
+    odoba = net.again(odoba, 100)
+    C.Turn(odoba, "post:legend", false)
+    net.login(odoba)
+    Pass(net, 120)
+    same(Said(net) .. " " .. tostring(odoba.ns.char.due), " nil", "turned off meanwhile: never")
+    Fine(net, "held back")
+end
+-- With the guild 25 in a row: the win's own line says that it is one, and there is no other. Where the first of them does not
+-- know that it is one for another, who has just 24 with them, each has a line that is right for him.
+do
+    local net, odoba, grim, zul, mortis = C.Guild()
+    local all = { grim, mortis, odoba, zul }
+    net.group(all)
+    Pass(net, 5)
+    Before(all, 24, true)
+    Said(net)
+    Win(net, all)
+    Pass(net, 40)
+    same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Mortis, Odoba and Zulgar, a Legendary 25 in a row!", "the one line")
+    Fine(net, "a guild's streak")
+end
+-- Where the guild's chat is shut to addons: offered with a button on his own card, once.
+do
+    local net, odoba = C.Guild()
+    odoba.game.linked = true
+    Reach({ odoba }, "best", 4)
+    Pass(net, 3)
+    same(Said(net), "", "refused")
+    same(Alert(odoba), "30 killing blows in one game | Legendary challenge | Step 4 of 5 | [Tell the guild]!", "on his own card")
+    local LINE = "Legendary challenge done: 30 killing blows in one game!"
+    same(Tip(odoba, Card(odoba).chip), "Tell the guild | \"" .. LINE .. "\" | Click: put this in your chat box, Enter sends it", "what it does")
+    odoba.click(Card(odoba).chip)
+    same(odoba.chat[#odoba.chat], "opened: /g " .. LINE, "in the chat's field")
+    same(Alert(odoba), "30 killing blows in one game | Legendary challenge | Step 4 of 5!", "and the button has gone")
+    Fine(net, "a linked chat, a Legendary step")
 end
 
 ------------------------------------------------------------------ where the game lets no addon write in the guild's chat
@@ -498,24 +610,6 @@ do
     Fine(net, "a rank")
 end
 
--- The boxes: who had "Post in guild chat" off before gets no guild wins posted either; a click on one changes that one alone.
-do
-    local _, odoba = C.Guild()
-    local own, db = odoba.ns.Own, odoba.ns.db
-    local function Boxes() return tostring(own.On("post")) .. " " .. tostring(own.On("wins")) .. " " .. tostring(own.On("emote")) end
-    same(Boxes(), "true true true", "all three on to begin with")
-    db.post = false
-    same(Boxes(), "false false true", "off since an older version")
-    own.Switch("wins", true)
-    same(Boxes(), "false true true", "guild wins alone")
-    db.post, db.wins = nil, nil
-    own.Switch("post", false)
-    same(Boxes(), "false true true", "a click on the one leaves the other")
-    own.Switch("wins", false)
-    own.Switch("post", true)
-    same(Boxes(), "true false true", "either way")
-end
-
 ------------------------------------------------------------------ what his character does as it is over
 
 -- The next one of three, at nobody, for all to see; as the window opens he does the same again, and the time after the next.
@@ -555,10 +649,10 @@ do
     Win(net, alone)
     same(Does(odoba) .. " / " .. Opens(odoba), "nothing / won 74", "dead: not in the game")
     odoba.game.dead = nil
-    odoba.ns.Own.Switch("emote", false)
+    C.Turn(odoba, "emote", false)
     Win(net, alone)
     same(Does(odoba) .. " / " .. Opens(odoba), "nothing / won 68", "turned off")
-    odoba.ns.Own.Switch("emote", true)
+    C.Turn(odoba, "emote", true)
     Win(net, alone)
     same(Does(odoba) .. " / " .. Opens(odoba), "FLEX / won 82", "and on again")
     Fine(net, "his gestures")
@@ -736,8 +830,8 @@ do
             for _, w in ipairs(everyone) do net.group({ w }) end
             if list[2] then net.group(list, #list > 5) end
             for _, w in ipairs({ odoba, grim, zul, mortis }) do
-                w.ns.db.wins = ({ true, true, false })[Random(3)]
-                if Random(4) == 1 then w.ns.db.post = false else w.ns.db.post = nil end
+                C.Turn(w, "wins", Random(3) < 3)
+                C.Turn(w, "post", Random(4) > 1)
                 w.game.loading = Random(4) == 1 and Random(12) or nil
             end
             Pass(net, 3)
@@ -756,7 +850,7 @@ do
             for _, w in ipairs(list) do
                 if w.game.guild then
                     mates = mates + 1
-                    could = could or w.ns.Wins ~= nil and w.ns.db.wins == true
+                    could = could or w.ns.Switches ~= nil and w.ns.Wants("post:wins")
                 end
                 runs[w] = won and runs[w] + 1 or 0
             end
@@ -769,7 +863,7 @@ do
                 if w.ns.Wins and w.game.guild then
                     local own = said:find(w.short .. ": Won " .. runs[w] .. " battlegrounds in a row!", 1, true)
                     local group = said:find(", " .. runs[w] .. " in a row!", 1, true)
-                    local due = won and STEPS[runs[w]] and w.ns.db.post ~= false
+                    local due = won and STEPS[runs[w]] and w.ns.Wants("post:run")
                     if own then steps = steps + 1 end
                     check(not own or due, "random play: a run of " .. runs[w] .. " that is none: " .. said)
                     check(not due or own or group, "random play: a run of " .. runs[w] .. " nobody hears of: " .. said)

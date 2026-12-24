@@ -174,12 +174,19 @@ function Kit.Resists()
     return list
 end
 
+-- What a vendor gives for one, in copper, 0 for nothing; nil until the game has it.
+function Kit.Sells(id)
+    local told = { pcall(C_Item and C_Item.GetItemInfo, id) }
+    if told[1] and Text(told[2]) then return Number(told[12]) or 0 end
+    Load(id)
+    return nil
+end
+
 -- What a vendor takes for one, in gold, about: the game tells what he would give for it, which is a fifth of that, a fourth
 -- for the older rings, necklaces, trinkets and what is held in the left hand.
 local OLDER, FOURTH = 100000, { neck = true, ring = true, trinket = true, off = true }
 function Kit.Gold(id)
-    local told = { pcall(C_Item and C_Item.GetItemInfo, id) }
-    local gives = told[1] and Number(told[12]) or 0
+    local gives = Kit.Sells(id) or 0
     if gives <= 0 then return nil end
     local times = id < OLDER and FOURTH[Kit.Place(id)] and not Kit.IsShield(id) and 4 or 5
     return math.max(1, math.floor(gives * times / 10000 + 0.5))
@@ -377,6 +384,18 @@ function Kit.Goods()
         if told and (its.honor > 0 or (its.gold or 0) > 0) then goods[#goods + 1] = its end
     end
     return goods
+end
+
+-- What is looked for, on the pages that have a field for it. A text in small letters, with one space before each word and
+-- nothing else between them; and whether each of the words is in a text, where a word of that begins: "sh" is in Shout and
+-- not in Crush. In a language with other letters than these, which may write without spaces, it may be anywhere.
+function Kit.Plain(text) return " " .. (text:lower():gsub("[%s%p]+", " ")) end
+function Kit.HasWords(text, words)
+    text = Kit.Plain(text)
+    for word in Kit.Plain(words):gmatch("%S+") do
+        if not text:find(word:find("[\128-\255]") and word or " " .. word, 1, true) then return false end
+    end
+    return true
 end
 
 -- Whether an item is a necklace.

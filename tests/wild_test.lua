@@ -1,6 +1,6 @@
 -- What KinetixPVPForever keeps beside honor, kills and Rank Points: the reputation each game and each quest gave with its
--- battleground's side, how often other players killed him out in the world and where, where his kills there were, his duels,
--- and the chests of the Gurubashi Arena. Every name in it is made up.
+-- battleground's side, how often other players killed him out in the world and where, where his kills there were and how many
+-- of them in a row, his duels, and the chests of the Gurubashi Arena. Every name in it is made up.
 -- usage (from the project's folder): lua tests/wild_test.lua KinetixPVPForever [stop]
 local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
@@ -267,6 +267,55 @@ do
     same(#Entry(w).dots, 200, "two hundred dots at the most")
 end
 
+-- His own blows out there in a row, until a player kills him: by the game's own count of them, which comes a moment later.
+do
+    local w = New({ stats = { [1488] = "97", [1501] = "5" } })
+    local function Row() return ("%d, now %d"):format(w.ns.Wild.Spree()) end
+    local function Blow(many) w.game.stats[1488] = tostring(tonumber(w.game.stats[1488]) + (many or 1)) end
+    w.kill()
+    Blow()
+    w.pass(10)
+    same(Row(), "1, now 1", "the first: what he had before counts for nothing")
+    w.kill()
+    w.pass(10)
+    same(Row(), "1, now 1", "a kill with somebody else's blow")
+    w.kill(3)
+    Blow(3)
+    w.pass(10)
+    same(Row(), "4, now 4", "three at once")
+    w.die()
+    w.pass(10)
+    same(Row(), "4, now 4", "a fall ends nothing")
+    w.kill()
+    Blow()
+    w.die("player")
+    w.pass(10)
+    same(Row(), "5, now 0", "the last one he took with him is of the row that ends")
+    w.kill()
+    Blow()
+    w.pass(10)
+    same(Row(), "5, now 1", "it begins anew, and the most stays")
+    w = w.again({}, 5000):ready()
+    w.pass(20)
+    same(Row(), "5, now 1", "it goes on after a night")
+    w.travel(489)
+    w.pass(60)
+    w.kill()
+    w.die("player")
+    w.pass(10)
+    w.travel(1446)
+    w.pass(20)
+    same(Row(), "5, now 1", "what happens in a battleground is nothing to it")
+    Blow(50)
+    w.kill()
+    w.pass(10)
+    same(Row(), "5, now 1", "a leap is a figure that came late")
+    w.kill()
+    Blow()
+    w.pass(10)
+    same(Row() .. " " .. w.ns.Feats.Figure("spree"), "5, now 2 5", "and counts from there; the challenge has the most")
+end
+
 ------------------------------------------------------------------ duels
 
 local function Duels(w)
@@ -299,6 +348,39 @@ do
     w = w.again({}, 5000):ready()
     same(#w.ns.char.duels, 3, "saved")
     same(#w.ns.char.log, 0, "and nothing of them in the history older versions read")
+end
+
+-- So many won in a row as a challenge: against his own level or a higher one, the same one once a day.
+do
+    local w = New({ level = 60, stats = { [319] = "8", [320] = "3" } })
+    local function Row() return ("%d, now %d"):format(w.ns.Wild.Fair()) end
+    local function Duel(result, name, level, want, what)
+        w.duel(result, name and { name = name .. " Nobody", class = "MAGE", level = level })
+        w.pass(10)
+        same(Row(), want, what)
+    end
+    Duel("won", "Stranger", 60, "1, now 1", "one of his own level")
+    Duel("won", "Stranger", 60, "1, now 1", "the same one again that day")
+    Duel("won", "Gruntz", 59, "1, now 1", "a lower one counts for nothing")
+    Duel("won", "Mateaa", -1, "2, now 2", "one so high that the game does not tell how high")
+    Duel("won", nil, nil, "2, now 2", "one he had not picked out: nobody knows his level")
+    Duel("lost", "Comrade1", 40, "2, now 0", "lost to anyone: over")
+    Duel("won", "Gruntz", 60, "2, now 0", "beaten that day already, whatever his level was then")
+    Duel("won", "Comrade1", 61, "2, now 1", "it begins anew")
+    same(w.ns.Mates.Runs ~= nil and w.ns.Feats.Figure("streak"), 2, "the challenge has the most")
+    local kept = 0
+    for sign, is in pairs(w.ns.char.wild.beaten) do
+        kept = kept + 1
+        check(sign == "day" and type(is) == "number" or type(sign) == "number" and is == true, "of whom he beat a number alone is kept")
+    end
+    same(kept, 5, "four of them, and the day")
+    -- The next day the same ones count again.
+    w = w.again({}, 90000):ready()
+    w.pass(20)
+    same(Row(), "2, now 1", "saved")
+    Duel("won", "Stranger", 60, "2, now 2", "the same one a day later")
+    Duel("won", "Gruntz", 60, "3, now 3", "and another")
+    same(w.ns.char.wild.beaten.day, w.ns.char.duels[#w.ns.char.duels].day, "those of the day before are gone")
 end
 
 ------------------------------------------------------------------ the arena's chest

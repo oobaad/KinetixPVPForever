@@ -42,15 +42,13 @@ function ns.Block(parent)
 
     -- The title and the name in one line as wide as the bar under it, smaller where they are too long for that.
     local function Names()
-        local part, long = its.size / Look.BIG, 0
+        local part = its.size / Look.BIG
         local function Write(size)
             title.size, name.size = size, size * part
-            long = its.title and Look.Say(title, its.title, "LEFT", LEFT, NAMES) + GAP * size / Look.BIG or 0
-            long = long + Look.Say(name, its.name, "LEFT", LEFT + long, NAMES + size * (1 - part) * LOW)
+            local long = its.title and Look.Say(title, its.title, "LEFT", LEFT, NAMES) + GAP * size / Look.BIG or 0
+            return long + Look.Say(name, its.name, "LEFT", LEFT + long, NAMES + size * (1 - part) * LOW)
         end
-        title:SetShown(its.title ~= nil)
-        Write(Look.BIG)
-        if long > WIDE then Write(math.floor(Look.BIG * WIDE / long * 2) / 2) end
+        local long = Look.Fit(Look.BIG, Write(Look.BIG), WIDE, 1, Write)
         title:SetShown(its.title ~= nil)
         Look.Tone(name, its.tone)
         return long

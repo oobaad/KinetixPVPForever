@@ -21,6 +21,8 @@ local function Network()
 end
 local Places = dofile("tests/places.lua")
 local Read = dofile("tests/read_window.lua")
+local Boxes = dofile("tests/boxes.lua")
+local Turn = Boxes.Turn
 local shape = dofile("tests/shape.lua")()
 
 local count, failed = 0, 0
@@ -42,7 +44,7 @@ end
 
 local WARSONG, ARATHI, ALTERAC, DARKSPEAR = "Warsong Gulch", "Arathi Basin", "Alterac Valley", "Darkspear Islands"
 local SETTLE, SHORT = 4, 14             -- a change has stood and gone round by then; an alert has gone by then
-local SHARES_NOTHING = "You're not sharing, so no one would see it. Turn that on in Settings."
+local SHARES_NOTHING = "You're not sharing this, so no one would see it. Turn that on in Settings."
 local PACE = 60                         -- no two alerts come closer together
 
 ------------------------------------------------------------------ what the tests look at
@@ -448,8 +450,9 @@ do
         " | Click: your settings$"), "what they are: " .. Tip(odoba, line))
     odoba.click(line)
     check(odoba.ns.Settings.Parts().page:IsVisible(), "to the settings")
-    same(Read.Tabs(odoba) .. " " .. tostring(Read.Told(odoba):match("^[^|]+")), "Settings Warsong Gulch ",
-        "with the first of the alerts explained")
+    same(Read.Tabs(odoba) .. " " .. Read.Settings(odoba, true), "Settings == When someone is up for, Warsong*, World PVP, Arathi, "
+        .. "[Dungeons], Alterac, [Raids], Darkspear, == When it's about your group, [Group up?], [You're a group now], [One more?], "
+        .. "[Room as you log in], [Asks to join]", "with the group of the alerts, the first of them lit")
     odoba.ns.db.quiet["bg:30"] = nil
     same(Hushed(odoba), "-", "on again for one")
     Fine(net, "alerts off and on")
@@ -1634,9 +1637,9 @@ end
 -- The sound: with each alert and each question, and none once it is off.
 do
     local net, odoba, grim, zul = Guild()
-    local heard = {}
-    local Sound = odoba.ns.Look.Sound
-    odoba.ns.Look.Sound = function(name) heard[#heard + 1] = name return Sound(name) end
+    local heard, names = {}, {}
+    for name, id in pairs(odoba.env.SOUNDKIT) do names[id] = name end
+    odoba.env.PlaySound = function(id) heard[#heard + 1] = names[id] end
     zul.queue(WARSONG)
     Pass(net, SETTLE)
     same(table.concat(heard, " "), "UI_71_SOCIAL_QUEUEING_TOAST", "an alert is heard")
@@ -1649,7 +1652,7 @@ do
     same(Read.Alert(odoba), "Zulgar | asks to join your group | [Invite]", "a question does not")
     same(heard[2], "READY_CHECK", "and is heard")
     odoba.click(Card(odoba).cross)
-    odoba.ns.db.silent = true
+    Turn(odoba, "sound", false)
     Pass(net, PACE - 10)
     same(Read.Alert(odoba):match("^%S+") .. " " .. #heard, "Grimtusk 2", "off: seen, not heard")
     Fine(net, "the sound")
@@ -1697,24 +1700,21 @@ end
 -- the others at once.
 do
     local net, odoba, _, zul = Guild()
-    local function Box(name)
+    local function Box(key)
         odoba.ns.Page("settings")
-        for _, row in ipairs(odoba.ns.Settings.Parts().own) do
-            if row:IsVisible() and row.name.text == name then return odoba.click(row) end
-        end
-        error("no box " .. name)
+        odoba.click(Boxes.Row(odoba, key))
     end
     zul.queue(WARSONG)
     Pass(net, SETTLE)
     same(Read.Alert(odoba), "Zulgar | queued for | Warsong Gulch | [Ask to join]", "in view")
-    Box("Warsong")
+    Box("bg:489")
     same(Read.Alert(odoba) .. " " .. tostring(odoba.ns.db.quiet["bg:489"]), "none true", "off: gone")
     local before = #odoba.sent
-    Box("My progress")
+    Box("share:guild")
     Pass(net, 5)
     same(net.said(odoba, before + 1) .. " " .. tostring(zul.ns.char.people["Odoba Madeup"]), "GUILD F nil", "sharing off: they forget him")
     before = #odoba.sent
-    Box("My progress")
+    Box("share:guild")
     Pass(net, 5)
     same(net.said(odoba, before + 1):sub(1, 7) .. " " .. type(zul.ns.char.people["Odoba Madeup"]), "GUILD H table", "on again: told")
     Fine(net, "the boxes")
@@ -1738,7 +1738,7 @@ do
     -- One who runs the addon and shares nothing: the game's list is all there is of him.
     zul.leaves()
     List()
-    zul.ns.Share.Switch(false)
+    Turn(zul, "share", false)
     Pass(net, 1810)
     zul = net.again(zul, 60)
     net.login(zul)
@@ -2037,7 +2037,7 @@ do
     local net, odoba, grim, zul = Guild()
     zul.queue(WARSONG)
     Pass(net, SHORT)
-    zul.ns.Share.Switch(false)
+    Turn(zul, "share", false)
     Pass(net, 5)
     Lacks(odoba, "Zulgar", "he shares nothing any more: off the page")
     same(odoba.env.KinetixPVPForeverChar.up["Zulgar Madeup"], nil, "and nothing is kept of him")
@@ -2057,7 +2057,7 @@ do
     same(First(zul), "Grimtusk, Orc Rogue | Warsong Gulch, Queued <1 min, 1 of 10 | [Ask to join]", "he still hears the others")
     Stands(zul, "not sharing")
     zul.queue(WARSONG)
-    zul.ns.Share.Switch(true)
+    Turn(zul, "share", true)
     Pass(net, 8)
     Has(odoba, "Zulgar, Troll Shaman | Warsong Gulch, Queued <1 min, 1 of 10", "on again: told at once")
 
@@ -2991,7 +2991,7 @@ do
             elseif act == 12 then
                 its.shares = not its.shares
                 if not its.shares then its.looks = its.looks end
-                w.ns.Share.Switch(its.shares)
+                Turn(w, "share", its.shares)
                 wait, what = 8, its.shares and "shares" or "shares no more"
             end
             if what then

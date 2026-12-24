@@ -3,12 +3,11 @@ local _, ns = ...
 -- What the cards about fights out in the world say (Fights.lua): that one of his guild, communities or friends has begun to
 -- fight, where, and how he gets together with him; that one calls for help, with the button that sends him there; that he
 -- could call himself, having been killed twice in one place; and who is on his way to him. Call.lua puts them on the screen
--- with all its others; a click on one opens the page of World PVP. They come only where he wants alerts for that.
+-- with all its others, each kind only where he wants it (Switches.lua); a click on one opens the page of World PVP.
 
 local CARDS = ns.Join.CARDS
 local W, Game, Share, Queue, Fights = ns.W, ns.Game, ns.Share, ns.Queue, ns.Fights
 
-local function Quiet() return ns.db.quiet[Game.WORLD] == true end
 local function Open() ns.Field.Open(Game.WORLD) end
 
 -- The group one is of, or he by himself.
@@ -20,7 +19,7 @@ end
 CARDS.fight = { calm = true, Open = Open }
 function CARDS.fight.Now(its)
     local names = Fights.There(its.names, its.mark)
-    if not names[1] or Quiet() then return nil end
+    if not names[1] then return nil end
     local group = Of(names[1])
     local way, pressed = Queue.Way(group), Queue.Pressed(group.leader)
     return { names = names, what = W.FIGHTS[names[2] and 2 or 1], line = Game.MapName(its.mark) or W.WORLD,
@@ -40,7 +39,7 @@ end
 CARDS.help = { Open = Open }
 function CARDS.help.Now(its)
     local call = Fights.Calling(its.mark)
-    if not call or Quiet() then return nil end
+    if not call then return nil end
     return { names = { its.mark }, what = W.CALLS_HELP,
         line = call.pinned and W.NEXT.pin or Game.MapName(call.map) or W.WORLD, button = call.going and W.ON_WAY_SAID
             or W.ON_WAY,
@@ -53,7 +52,7 @@ function CARDS.help.Tell(its) return ns.Crews.TellCall(its.mark) end
 CARDS.offer = { Open = Open }
 function CARDS.offer.Now()
     local its, called = Fights.Mine(), Fights.Called()
-    if not its or Quiet() or not (called or Fights.Can()) then return nil end
+    if not its or not (called or Fights.Can()) then return nil end
     local rank = Game.Rank()
     return { names = { Share.Me() }, title = W.NEED_HELP, rank = rank and rank.rank, what = W.KILLED_TWICE,
         line = Game.MapName(its.map) or W.WORLD, button = called and W.HELP_DONE or W.HELP, pressed = called }
@@ -61,24 +60,47 @@ end
 function CARDS.offer.Press() Fights.Call() end
 function CARDS.offer.Tell() return Fights.TellCall() end
 
--- Those on their way to him.
+-- Those on their way to him. Where they are not invited by themselves, a button does that, one after the other.
 CARDS.comes = { Open = Open }
+local function Way() return Queue.Mine().may and "invite" or "suggest" end
 function CARDS.comes.Now()
     local names, map = Fights.Coming()
     if not names[1] then return nil end
-    return { names = names, what = W.COMES[names[2] and 2 or 1], line = Game.MapName(map) or W.WORLD }
+    local alone = Fights.Alone()
+    local pressed = alone and Queue.Pressed(alone)
+    return { names = names, what = W.COMES[names[2] and 2 or 1], line = Game.MapName(map) or W.WORLD,
+        button = pressed and W.PRESSED[pressed] or alone and W.WAYS_IN[Way()] or nil, pressed = pressed ~= nil }
+end
+function CARDS.comes.Press() Queue.Ask(Fights.Alone(), Way()) end
+function CARDS.comes.Tell()
+    local alone = Fights.Alone()
+    return alone and { W.WAY_TIPS[Way()], alone, long = true } or nil
 end
 
 ------------------------------------------------------------------ challenges and weeks
 
--- A step of a challenge he has just reached himself (Feats.lua); a click opens that on the page Challenges.
+-- A step of a challenge he has just reached himself (Feats.lua), or the last of a Milestone; a click opens that on the page
+-- Challenges. Where a Legendary one is for the guild's chat, but the game lets no addon write there, a button puts it into
+-- the chat's field (Wins.lua).
 CARDS.step = { calm = true }
 function CARDS.step.Open(its) ns.Challenges.Open(its.mark.key) end
 function CARDS.step.Now(its)
-    local rank = Game.Rank()
-    local steps = its.mark.steps
-    return { names = { Share.Me() }, title = ns.Feats.Did(its.mark, steps[its.nth]), rank = rank and rank.rank,
-        what = W.STEP_DONE, line = W.STEP_OF:format(its.nth, #steps) }
+    local rank, feat = Game.Rank(), its.mark
+    local figure, offer = feat.steps[its.nth], ns.Wins.Offered(feat, its.nth)
+    local legend = ns.Feats.Legendary(feat, figure)
+    return { names = { Share.Me() }, title = ns.Feats.Did(feat, figure), rank = rank and rank.rank, legend = legend,
+        what = legend and W.NEWS_LEGEND or feat.quiet and W.MILE_DONE or W.STEP_DONE,
+        line = W.STEP_OF:format(its.nth, #feat.steps), button = offer and offer.button or nil,
+        step = (offer or its.told) and "tell" or nil }
+end
+function CARDS.step.Press(its)
+    local offer = ns.Wins.Offered(its.mark, its.nth)
+    its.told = true
+    if offer then offer.Press() end
+end
+function CARDS.step.Tell(its)
+    local offer = ns.Wins.Offered(its.mark, its.nth)
+    return offer and offer.Tell() or nil
 end
 
 -- Who is at the same week of the Field of Honor as he, who has just taken its quest.

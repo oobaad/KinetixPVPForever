@@ -192,6 +192,10 @@ local RUNS = {
     { 1603, 1, 20, 33, 0, 0, 0, { 2, 3, 4, 5 }, { 13505 }, 330 }, { 797, 1, 21, 43, 0, 2, 1, { 1, 3, 4, 5 }, { 13314 }, 205 },
     { 811, 0, 11, 21, 9, 0, 0, { 1, 3, 4, 5 }, {}, 40 },
 }
+-- The gold each gave, in silver: coins, and what a vendor gives for the loot; the first three are from before that was
+-- written down.
+local GOLD = { [4] = { 212, 468 }, [5] = { 198, 512 }, [6] = { 265, 604 }, [7] = { 320, 955 }, [8] = { 140, 610 },
+    [9] = { 96, 1120 }, [10] = { 301, 772 }, [11] = { 187, 398 }, [12] = { 245, 651 }, [13] = { 88, 214 } }
 -- What others have told of theirs: class, race, sex, rank, days since they were last there, item level, what they play, how
 -- far they are with each attunement, and with the raids.
 local TOLD = {
@@ -228,6 +232,7 @@ function Scenes.runs(addonDir, opt)
             copy = 4000 + i, many = #its[8] + 1, role = "TANK", roles = {}, with = {}, kills = {}, xp = level < 60 and 18400 or nil,
             deaths = its[6] > 0 and its[6] or nil, loot = its[9][1] and its[9] or nil,
             rep = (its[10] or 0) > 0 and { [place.faction or 59] = its[10] } or nil }
+        if GOLD[i] then run.coins, run.worth, run.high, run.fell = GOLD[i][1] * 100, GOLD[i][2] * 100, level, its[6] end
         for k, who in ipairs(its[8]) do
             local one = WITH[who]
             run.with[k] = ns.Met.Keep(one[1], "Player-9-" .. who, { class = one[2], race = one[3], sex = one[4] }, true)

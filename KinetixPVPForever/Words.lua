@@ -42,8 +42,6 @@ ns.W = {
     HONOR_NOW = "%s honor",
     AT_CAP = "at cap",
     AT_CAP_TIP = "You can't earn more until you spend some.",
-    HONOR_A = { won = "Honor a win", lost = "Honor a loss" },
-    MINUTES_A = { won = "Minutes a win", lost = "Minutes a loss" },
     A_GAMES = { kills = "Kills a game", deaths = "Deaths a game", damage = "Damage a game", healing = "Healing a game",
         blows = "Killing blows a game" },
     HONOR_AVERAGE = "Average honor",
@@ -358,76 +356,6 @@ ns.W = {
     WAY_TIPS_MOUNT = { foot = "Your character without a mount.", beside = "The mount stands next to your character.",
         ride = "Your character sits on it." },
 
-    -- The game's settings: their groups, each one's name and what it does, and all of them at once.
-    OPTION_GROUPS = { nameplates = "Enemy nameplates", target = "Targeting", you = "Alerts", view = "Controls",
-        camera = "Camera" },
-    OPTION_GROUP_TIPS = { nameplates = "The bars over your enemies.", target = "How you target, and what you see of it.",
-        you = "What warns you in a fight.", view = "How your keys and action bars work, and what you see of spells.",
-        camera = "How your camera moves." },
-    OPTIONS = {
-        plates = { "Always show", "Nameplates over every enemy in sight, not only in combat." },
-        colors = { "Class colors", "An enemy player's nameplate has the color of their class." },
-        pets = { "Pets and totems", "Enemy pets, guardians and totems have nameplates too." },
-        casts = { "Cast bars", "What an enemy is casting shows on their nameplate." },
-        aimed = { "Flash when targeted", "The cast bar flashes while you are the target of the spell." },
-        circles = { "Projected textures", "Shows the ground that spells like Blizzard and Consecration cover." },
-        second = { "Target of target", "Shows who your target is targeting." },
-        keep = { "Sticky targeting", "Clicking the ground doesn't clear your target." },
-        tab = { "Tab to players first",
-            "In PVP, Tab goes to enemy players before pets and creatures. The game's own options don't have this one." },
-        names = { "Enemy names", "The names of enemy players over their heads." },
-        control = { "Loss of control",
-            "A large icon in the middle of the screen while you are stunned, feared or silenced." },
-        flash = { "Low health flash", "The edges of the screen flash red when your health is low." },
-        swing = { "Swing timer", "A bar shows when your next weapon swing comes." },
-        press = { "Cast on key down", "Abilities go off when you press the key, not when you release it." },
-        lock = { "Lock action bars", "Abilities can't be dragged off your bars by accident in a fight." },
-        numbers = { "Cooldown numbers", "The time left is written on each ability." },
-        camera = { "Max distance", "You can zoom out as far as the game allows." },
-        still = { "Never adjust", "The camera stays where you set it and never turns on its own." },
-    },
-    OWN_SETTING = "The game keeps this one for each character alone.",
-    -- The page's two parts; under the addon's own: how large the window is, its options, and what to send.
-    SETTINGS = { game = "Game", addon = "Addon" },
-    SETTINGS_TIPS = { game = "The game's own settings that help in PVP. Your profile keeps them.",
-        addon = "What KinetixPVPForever does, the same for all your characters." },
-    SIZE = "Window size",
-    SIZE_TIP = "How large this window is.",
-    OWN_GROUPS = { window = "On screen", sharing = "Sharing", clubs = "Communities", calls = "Group alerts" },
-    OWN_GROUP_TIPS = { window = "How this window looks, and what stands on your screen besides it.",
-        sharing = "What others see of you.",
-        clubs = "Your WoW communities. Those ticked: their members who run KinetixPVPForever see your progress, gear "
-            .. "and queues, and you see theirs.",
-        calls = "A card at the top of your screen when someone of your guild, communities or friends queues or looks for "
-            .. "more. Never in combat or in a battleground." },
-    OWN = {
-        minimal = { "Minimal view",
-            "No characters, no mounts, no paintings and no screen for a new rank: only what there is "
-            .. "to read, in plain lists." },
-        button = { "Minimap button", "Without it, type /kpp to open the window." },
-        card = { "Result card", "What a battleground, dungeon or raid brought you, at the top of your "
-            .. "screen as you leave it. A new rank gets a screen of its own." },
-        share = { "My progress", "To your guild, communities and friends who run KinetixPVPForever, never in "
-            .. "chat: name, class, race, sex, level, gear, role, group, queues, what you're up for, rank, Rank Points, "
-            .. "kills, win streaks, challenges, quest week, attunements, raid bosses, and where you fight in the world." },
-        post = { "Post in guild chat", "One line in your name for a new rank, Exalted with a battleground's faction, 5, "
-            .. "10, 15, 25 or 50 wins in a row, the last step of a challenge, an attunement, and the first time you "
-            .. "clear a raid." },
-        wins = { "Post guild wins", "When you win a battleground, or clear a dungeon or raid, in a group with "
-            .. "at least 3 of your guild, one line in guild chat says so. One of you posts it, not everyone." },
-        emote = { "Result emote", "As a battleground ends, your character cheers, flexes or roars if you won, "
-            .. "and cries, kneels or shakes their head if you lost. The last boss of a dungeon or raid counts as won." },
-        news = { "Guild alerts", "A card at the top of your screen when someone of your guild, communities or friends "
-            .. "reaches a new rank, Exalted or 5, 10, 15, 25 or 50 wins in a row, gets far in a challenge, gets attuned, "
-            .. "or clears a raid for the first time." },
-        world = { "World PVP", "An alert when someone of your guild, communities or friends is up for World PVP, fights "
-            .. "somewhere in the world, or calls for help." },
-        sound = { "Sound", "The game's own sound with an alert, and with a new rank." },
-    },
-    OWN_CALL = "An alert when someone of your guild, communities or friends is up for it.",
-    OWN_CLUB = "Its members who run KinetixPVPForever see your progress, gear and queues, and you see theirs. Untick it "
-        .. "to leave it out: their addons forget you.",
-    OWN_SIDE = "%s members only.",
     -- The news (News.lua): his own in the guild's chat; another one's on the card (Call.lua).
     TELL_RANK = "Reached %s!",
     TELL_BEST = "Reached %s with %s!",
@@ -445,6 +373,7 @@ ns.W = {
     WON_FIELD = "Won %s",
     WON_BY = " %s-%s",
     WON_ROW = ", %d in a row",
+    WON_ROW_LEGEND = ", a Legendary %d in a row",
     WON_RUN = "Won %d battlegrounds in a row!",
     WON_SIGN = "^Won ",
     WON_NUMBER = "^Won %d",
@@ -464,30 +393,6 @@ ns.W = {
     GET_IT_TIP = "Click: where to get it",
     GET_VERSION = "Get version %s",
     GET_NOTE = "Press %s+C to copy it, or update in your addon app.",
-    ALL_ON = "Turn all on",
-    ALL_ON_UNDO = "Puts them back as they were.",
-    ALL_ARE_ON = "All of them are on.",
-    UNCHANGED = "The game didn't allow that change.",
-
-    -- The profiles.
-    PROFILE = "Profile",
-    PROFILE_TIP = "A profile keeps the game settings on this page, the same for all your characters, and each character's "
-        .. "action bars, for each specialization. Key bindings and the macros themselves aren't part of it.",
-    PROFILE_USED = "In use: what you change here and on your action bars goes into it.",
-    PROFILE_OTHER = "Its game settings, and your action bars as you left them in it.",
-    PROFILE_FRESH = "Its game settings. Your action bars stay as they are and go into it.",
-    USE_IT = "Click: use it",
-    RENAME_IT = "Right-click: rename",
-    RENAME_USED = "Click: rename",
-    NEW_PROFILE = "New profile",
-    PROFILE_NEW = "A copy of your game settings and action bars as they are now.",
-    PROFILE_FULL = "There is no room for another one.",
-    NAME_ROOM = "There is no room for a name that long.",
-    DELETE = "Delete",
-    DELETE_IT = "Delete %s",
-    DELETE_ASK = "Delete the profile %s?",
-    DELETE_NOTE = "Its game settings and action bars are forgotten for all your characters.",
-    TAKEN = "There is a profile with that name.",
     -- What the chat says of them, and of the action bars.
     PROFILE_GONE = "The profile %s was deleted on another character. You're in %s now.",
     BARS_STAY = "Your action bars stay as they were.",
@@ -597,11 +502,12 @@ ns.W = {
     FROM_GUILD = "Guild",
     FROM_FRIEND = "Friend",
     -- The page's two lists.
-    PEOPLE_HEADS = { rank = "To next rank", kills = "Kills", epic = "Epic" },
+    PEOPLE_HEADS = { rank = "To next rank", kills = "Kills", epic = "Epic", legend = "" },
     PEOPLE_TIPS = { rank = { "To next rank", "Rank Points still to come. Sorted by it, the highest rank is first." },
         kills = { "Kills", "All they ever had, by the game's own count." },
         rare = { "Rare set", "How much of a rare PVP set they wear." },
-        epic = { "Epic set", "How much of an epic PVP set they wear." } },
+        epic = { "Epic set", "How much of an epic PVP set they wear." },
+        legend = { "Legendary", "In how many challenges they've reached the hardest steps." } },
     THIS_WEEK = "This week",
     -- Whether one is there now: himself, in a queue, in a battleground; and how long ago he was.
     YOU = "You",
@@ -642,6 +548,7 @@ ns.W = {
     THEIR_GAMES_TIP = "Click: the games you played with this group, in History",
     OPEN_GROUP = "Click: everyone in it, to invite or whisper them one by one",
     LAST_GAME = "Last game %s",
+    YESTERDAY_IN = "yesterday",          -- within a line
     OPENS_SIGN = "›",
     -- How one stands who is in the row: in his group, in the game or not.
     NOW_STANDS = { own = "in your group", there = "online", away = "offline" },
@@ -650,12 +557,17 @@ ns.W = {
         .. "in their own gear the game only shows others of your character's sex." },
     -- The challenges: the player's own runs of games won, and those with the guild; one of them; what ends it; his best and
     -- what he has now, on the stage.
-    -- The page Challenges: the kinds, and of each challenge its name, what it counts, and a step of it reached.
-    FEAT_KINDS = { all = "All", bg = "Battlegrounds", world = "World PVP", duel = "Duels", with = "Together",
-        season = "Season" },
-    FEAT_KIND_TIPS = { all = "Every challenge", bg = "In the battlegrounds", world = "Out in the world",
-        duel = "One against one", with = "With your guild, communities and friends",
-        season = "Ranks, reputations and the Field of Honor" },
+    -- The page Challenges: its two lists; and of each challenge its name, what it counts, a step of it reached, and the
+    -- first step where that is said in another way; and what else there is to know of it (rule).
+    FEAT_PARTS = { hard = "Challenges", quiet = "Milestones" },
+    FEAT_PART_TIPS = { hard = "The hard ones. From a certain step on they are Legendary.",
+        quiet = "Everything that adds up as you play, step by step." },
+    LEGENDARY = "Legendary",
+    LEGENDARY_MANY = "%d Legendary",
+    LEGENDARY_TIP = "The hardest steps. Everyone in your guild, communities and friends list who runs KinetixPVPForever "
+        .. "hears when you reach one, and your guild chat does too.",
+    LEGENDARY_NEXT = "Next step, Legendary",
+    BEST_HEAD = "Best",
     FEATS = {
         run = { "Win streak", "Battlegrounds won in a row.", "%s wins in a row" },
         ours = { "Guild win streak", "Battlegrounds won in a row in a group with your guild.",
@@ -664,22 +576,24 @@ ns.W = {
         flags = { "Flags captured", "In Warsong Gulch and Darkspear Islands.", "%s flags captured" },
         bases = { "Bases and towers taken", "Bases in Arathi Basin and Darkspear Islands, towers in Alterac Valley.",
             "%s bases and towers taken" },
-        held = { "Defended", "Flags returned, bases and towers defended.", "%s flags, bases and towers defended" },
+        held = { "Defended", "Flags returned, bases and towers defended.", "%s flags and bases defended" },
         blows = { "Killing blows", "Every one you ever landed.", "%s killing blows" },
         kills = { "Honorable kills", "Every one you ever had.", "%s honorable kills" },
-        best = { "Killing blows in one game", "The most you had in a single battleground.", "%s killing blows in one game" },
+        best = { "Killing blows in a game", "The most you had in a single battleground.", "%s killing blows in one game" },
         alive = { "Wins without dying", "Battlegrounds won without a single death.", "%s wins without dying",
             "A win without dying" },
         world = { "World kills", "Honorable kills outside of battlegrounds.", "%s world kills" },
         zones = { "Zones with a kill", "In how many different zones you had one.", "Kills in %s zones" },
         arena = { "Gurubashi Arena kills", "Honorable kills in the arena in Stranglethorn Vale.",
             "%s kills in the Gurubashi Arena" },
-        chests = { "Arena chests", "The chest in the Gurubashi Arena, won for yourself.", "%s arena chests",
-            "An arena chest" },
+        chests = { "Gurubashi chests", "The chest in the Gurubashi Arena, won for yourself.", "%s Gurubashi chests",
+            "A Gurubashi chest" },
         helped = { "Calls answered", "How often you went to someone who called for help.", "%s calls for help answered",
             "A call for help answered" },
         duels = { "Duels won", "Every one you ever won.", "%s duels won" },
-        streak = { "Duel streak", "Duels won in a row.", "%s duels won in a row" },
+        streak = { "Duel streak", "Won in a row, against your level or higher.", "%s duels won in a row",
+            rule = "The same player counts once a day. A duel won against a lower level doesn't count, nor does it end the "
+                .. "streak." },
         classes = { "Classes beaten", "In how many different classes you beat someone in a duel.",
             "%s classes beaten in duels" },
         mates = { "Players won with", "How many different players queued and won with you.",
@@ -690,6 +604,17 @@ ns.W = {
         rank = { "Rank", "The highest you reached.", "Rank %s" },
         exalted = { "Exalted", "With how many battleground factions.", "Exalted with %s battleground factions",
             "Exalted with a battleground faction" },
+        clean = { "Blows without dying", "Killing blows in one battleground without dying once.",
+            "%s killing blows without dying", rule = "The most of any battleground you played to its end." },
+        most = { "Top of the scoreboard", "Won with the most damage or healing of everyone.",
+            "%s wins on top of the scoreboard", "A win on top of the scoreboard" },
+        three = { "All three flags", "Warsong games in which you captured all three.", "All three flags in %s games",
+            "All three flags in one game" },
+        spree = { "World kill streak", "Killing blows without a player killing you.", "%s world kills in a row",
+            rule = "Only out in the world, and only kills where the killing blow was yours." },
+        whole = { "Full group wins", "Battlegrounds won in a full group of your own.", "%s wins in a full group",
+            "A win in a full group", rule = "As many as may queue together: 10 for Warsong Gulch, 15 for Arathi Basin and "
+                .. "Darkspear Islands, 5 for Alterac Valley." },
     },
     FEAT_FIELD = "Games won in %s.",
     FEAT_FIELD_WON = "%s wins in %s",
@@ -700,14 +625,17 @@ ns.W = {
     BEFORE_COUNT = "Reached before the log began",
     HOW_OTHERS = "How everyone is doing",
     IN_PLACE = "%d. %s",
-    -- The card for a step of his own, and the last one in the guild's chat.
+    -- The card for a step of his own, and for the last one of a Milestone; for a Legendary one, his own or another's; that
+    -- in
+    -- the guild's chat, with whom he did it, and by what such a line is known.
     STEP_DONE = "Challenge",
+    MILE_DONE = "Milestone",
     STEP_OF = "Step %d of %d",
-    FEAT_SAY = "Challenge done: %s!",
+    NEWS_LEGEND = "Legendary challenge",
+    LEGEND_SAY = "Legendary challenge done%s: %s!",
+    LEGEND_SIGN = "^Legendary ",
 
     RUN_OF = { runs = "%d wins in a row", ours = "%d wins in a row with the guild" },
-    RUN_TIPS = { runs = "A loss, a draw or leaving early ends it.", ours = "In a group with at least 3 of your guild, more "
-        .. "than half of it yours. Games without them don't end it." },
     ONLINE = "Online",
     TODAY = "Today",
     TODAY_AT = "Today, %s",
@@ -817,7 +745,7 @@ ns.W = {
     TOGETHER = "Largest group",
     LOOK_TIP = "Click: show your guild, communities and friends you're up for it",
     LOOK_OFF_TIP = "Click: not up for it any more",
-    SHARES_NOTHING = "You're not sharing, so no one would see it. Turn that on in Settings.",
+    SHARES_NOTHING = "You're not sharing this, so no one would see it. Turn that on in Settings.",
     -- The page's three lists; the heads of two of them.
     LISTS = { now = "Now", past = "Past groups", players = "Players" },
     LIST_TIPS = { now = "Who's up for a battleground, and who's online", past = "The groups you've queued with, and how you "
@@ -842,7 +770,6 @@ ns.W = {
     ASKS_IN = "Asks to join",
     ASKS_TIP = "They want to join your group.",
     -- The others: the sections of the list, who is in a group, why there is nothing to click.
-    FOR_SO_LONG = "%s, %s",
     WITH = "With",
     MORE_OF = "%d more",
     WHO = "Who",

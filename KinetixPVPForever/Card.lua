@@ -17,7 +17,7 @@ local Card = {}
 ns.Card = Card
 local W, Game, Look, History, Totals, Kit = ns.W, ns.Game, ns.Look, ns.History, ns.Totals, ns.Kit
 
-local WIDE, DOWN = 440, 14                        -- how wide it is, how far down it stands
+local WIDE = 440                                    -- how wide it is
 local LEFT, RIGHT = 18, WIDE - 18                 -- where its writing begins and ends
 local TITLE, APART = 28, 12                       -- the middle of its first line; from how it ended to the score
 local FIGURES, WORD, EACH, MORE = 67, 17, 102, 40 -- the middle of the figures, from there to their words, from one to the
@@ -276,7 +276,7 @@ end
 
 local function Make()
     frame = CreateFrame("Button", nil, UIParent)
-    frame:SetPoint("TOP", UIParent, "TOP", 0, -DOWN)
+    ns.Spot.Hang(frame)
     frame:SetFrameStrata("HIGH")
     frame.ground = Look.Flat(frame, "BACKGROUND", -8, Look.NIGHT)
     frame.painting = Look.Painting(frame, "BACKGROUND", -7)
@@ -291,9 +291,12 @@ local function Make()
     frame.bar = ns.RankBar(frame, LEFT, 0, RIGHT - LEFT, TALL)
     frame:RegisterForClicks("LeftButtonUp")
     Look.Tip(frame, function()
-        local name = game.run and ns.Journal.Named(ns.Count.Run(game.run))
-            or not game.run and ns.char.names[History.Get(game.entry).key]
-        return { name or W.UNKNOWN, { W.SHOW_IT, tone = Look.GRAY } }
+        local run = game.run and ns.Count.Run(game.run)
+        local name = run and ns.Journal.Named(run) or not run and ns.char.names[History.Get(game.entry).key]
+        -- Of a run what its gold is made of as well.
+        local told = ns.Halves({ name or W.UNKNOWN }, run or { coins = 0, worth = 0 })
+        told[#told + 1] = { W.SHOW_IT, tone = Look.GRAY }
+        return told
     end)
     ns.Script(frame, "OnUpdate", Step)
     ns.Script(frame, "OnClick", function()
@@ -334,7 +337,7 @@ ns.On({ "PLAYER_ENTERING_WORLD" }, function(_, login, reload)
     local new = left ~= last and not (login or reload)
     last, awaited = left, nil
     if frame then frame:Hide() end
-    if not new or not left.over or ns.db.card == false or ns.Rise.Waits() then return end
+    if not new or not left.over or not ns.Wants("card:bg") or ns.Rise.Waits() then return end
     awaited = left
     Due()
     local wait = History.When(History.Get(left.entry)) + WAIT - Game.Time()
@@ -345,7 +348,7 @@ end)
 local function Out()
     local char = ns.char
     local open = char and char.run
-    if not open or open.since or char.match or ns.db.card == false then return end
+    if not open or open.since or char.match or not ns.Wants("card:run") then return end
     local run = char.runs[open.n]
     local dead = #(run.kills or ns.EMPTY)
     if dead == (open.told or 0) or Game.Time() - (run.till or run.at) > LATE then return end
@@ -383,12 +386,13 @@ function Card.Off()
     if frame then frame:Hide() end
 end
 
--- Turned off by the typed command, or on again: then the last game's card is shown, as it will be.
+-- Both of them turned off by the typed command, or on again: then the last game's card is shown, as it will be.
+local BOTH = { "card:bg", "card:run" }
 function Card.Switch()
     local char = ns.char
     if not char then return end
-    local on = ns.db.card == false
-    if on then ns.db.card = nil else ns.db.card = false end
+    local on = not (ns.Wants(BOTH[1]) or ns.Wants(BOTH[2]))
+    ns.Switches.Set(BOTH, on)
     DEFAULT_CHAT_FRAME:AddMessage(ns.NAME .. ": " .. (on and W.CARD_ON or W.CARD_OFF))
     Card.Off()
     if not on then return end

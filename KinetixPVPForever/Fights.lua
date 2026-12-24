@@ -6,7 +6,8 @@ local _, ns = ...
 -- the page Groups (Aims.lua), and a card tells of one that has just begun (FightCards.lua).
 -- He can call for help: who runs the addon gets a card with where he is, and the guild's chat a line. Who says there that he
 -- is on his way gets a pin on his map, and both get into one group: the one who called invites him, and his addon accepts,
--- unless he is in a queue, which he would lose by it. Killed twice in one place within ten minutes he is asked, once a
+-- unless he is in a queue, which he would lose by it; each of the three as long as he has not turned that off
+-- (Switches.lua), else a button invites. Killed twice in one place within ten minutes he is asked, once a
 -- fight, whether to call.
 -- Messages: "W1;map;x;y;kills;deaths;since;last": his fight, x and y in thousandths of the map's width and height, the last
 -- two by the game's own time. "S1;map;x;y": he calls for help. "O1;1": on his way to who hears it; 1: he is in no group and
@@ -34,7 +35,8 @@ local own                               -- his: { key, map, x, y, kills, deaths,
 local theirs, calls = {}, {}            -- the others', by name; their calls: { map, x, y, at (GetTime), going, there }
 local news = {}                         -- when a card told of whose fight (GetTime), by name
 local called                            -- his last call: { at (GetTime), map, x, y }
-local coming = {}                       -- who said since that he is on his way, by name: when (GetTime)
+local coming, alone = {}, {}            -- who said since that he is on his way, by name: when (GetTime); and of these who
+                                        -- can be invited and was not, as he does that himself
 
 local function On(its) return its ~= nil and Game.Time() - its.last < OVER end
 
@@ -50,7 +52,7 @@ local function Part(share) return math.floor(math.max(0, math.min(1, share)) * T
 local told, waiting = nil, false
 local function Tell()
     local its = Fights.Mine()
-    if waiting or not (its and its.map and Share.On()) then return end
+    if waiting or not (its and its.map and Share.On("fight")) then return end
     local left = told and told + PACE - GetTime() or 0
     if left > 0 then
         waiting = true
@@ -62,6 +64,19 @@ local function Tell()
     told = GetTime()
     Share.ToAll(("W%s;%d;%d;%d;%d;%d;%d;%d"):format(FORM, its.map, Part(its.x), Part(its.y), its.kills, its.deaths,
         its.since, its.last))
+end
+
+-- What he shares, or with whom, was turned on or off (Share.Turned): his fight is told where it is news to them (wide: the
+-- guild has come to it, or his friends); one they know of and are to see no longer is told as one long over.
+function Fights.Turned(wide)
+    local its = Fights.Mine()
+    if Share.On("fight") then
+        if wide or not told then Tell() end
+    elseif told and its and its.map then
+        local ago = Game.Time() - OVER
+        Share.ToAll(("W%s;%d;0;0;0;0;%d;%d"):format(FORM, its.map, ago, ago))
+        told = nil
+    end
 end
 
 -- So many kills or deaths more, in a place in the world (its key), at a spot on a map where the game told it. In another
@@ -135,7 +150,7 @@ function Fights.Call()
     if not Fights.Can() then return end
     local map, x, y = Where()
     local words = Fights.Words()
-    called, coming = { at = GetTime(), map = map, x = x, y = y }, {}
+    called, coming, alone = { at = GetTime(), map = map, x = x, y = y }, {}, {}
     if own then own.asked = true end
     if Share.On() then Share.ToAll(("S%s;%d;%d;%d"):format(FORM, map, Part(x), Part(y))) end
     Queue.Open()
@@ -145,14 +160,17 @@ function Fights.Call()
 end
 
 -- One is on his way: he is invited, or suggested to who leads the group, where there is room.
+local function Can(name, mine)
+    for _, one in ipairs(mine.names) do if one.name == name then return false end end
+    return not mine.inside and (mine.many < PARTY or mine.raid)
+end
 Share.Hear("O", function(name, text)
-    local alone = text:match("^O" .. FORM .. ";([01])")
-    if not (alone and ns.char and called) or GetTime() - called.at >= OPEN then return end
+    local free = text:match("^O" .. FORM .. ";([01])")
+    if not (free and ns.char and called) or GetTime() - called.at >= OPEN then return end
     coming[name] = GetTime()
-    local mine = Queue.Mine()
-    local with = mine.inside ~= nil
-    for _, one in ipairs(mine.names) do with = with or one.name == name end
-    if alone == "1" and not with and (mine.many < PARTY or mine.raid) then Queue.Invite(name) end
+    if free == "1" and Can(name, Queue.Mine()) then
+        if ns.Wants("auto:invite") then Queue.Invite(name) else alone[name] = true end
+    end
     ns.Call.Comes(name)
     Share.Later(true)
 end)
@@ -167,6 +185,18 @@ function Fights.Coming()
         return a < b
     end)
     return list, called and called.map
+end
+-- Of these the one he has still to invite himself, the first who said it first; those he has just asked come last. nil:
+-- none.
+function Fights.Alone()
+    local mine, asked = Queue.Mine(), nil
+    for _, name in ipairs((Fights.Coming())) do
+        if alone[name] and Can(name, mine) then
+            if not Queue.Pressed(name) then return name end
+            asked = asked or name
+        end
+    end
+    return asked
 end
 
 ------------------------------------------------------------------ the others'
@@ -211,7 +241,7 @@ Share.Hear("S", function(name, text)
 end)
 
 -- One shares nothing any more, or has gone.
-function Fights.Forget(name) theirs[name], calls[name], coming[name] = nil, nil, nil end
+function Fights.Forget(name) theirs[name], calls[name], coming[name], alone[name] = nil, nil, nil, nil end
 
 -- The fight a group is in: that of its own that was told of last, in one zone. As the kills of a group count for each of it
 -- they are those of the one who has the most; the deaths are everybody's. { map, zone, kills, deaths, since, last, names };
@@ -276,14 +306,14 @@ function Fights.Go(name)
     local call, its = Fights.Calling(name), Share.There()[name]
     if not call then return false end
     local mine = Queue.Mine()
-    local alone = mine.many == 1 and not mine.inside
-    call.going, call.pinned = GetTime(), Game.Pin(call.map, call.x, call.y)
+    local single = mine.many == 1 and not mine.inside
+    call.going, call.pinned = GetTime(), ns.Wants("auto:pin") and Game.Pin(call.map, call.x, call.y)
     if its and Share.On() then
-        if alone and not mine.queues[1] then
+        if single and not mine.queues[1] then
             ns.char.yes = ns.char.yes or {}
             ns.char.yes[name] = Game.Time()
         end
-        Share.Send(its.how, its.to, ("O%s;%d"):format(FORM, alone and 1 or 0), 2)
+        Share.Send(its.how, its.to, ("O%s;%d"):format(FORM, single and 1 or 0), 2)
     end
     Arrives()
     ns.Soon(Queue.Show)
@@ -349,7 +379,7 @@ function Fights.List(mine)
 end
 
 ns.On({ "PLAYER_ENTERING_WORLD" }, function(_, login)
-    if login then own, called, coming = nil, nil, {} end
+    if login then own, called, coming, alone = nil, nil, {}, {} end
 end)
 
 -- What it knows, for the tests.

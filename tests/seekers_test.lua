@@ -433,7 +433,7 @@ do
     Pass(net, SETTLE)
     same(Alert(odoba), "none", "off for dungeons")
     same(Alert(grim), "Zulgar | is up for | Scholomance | [Invite]", "on for the rogue")
-    grim.ns.Own.Switch("dungeon", false)
+    C.Turn(grim, "dungeon", false)
     same(tostring(grim.ns.db.quiet.dungeon), "true", "switched off")
     Pass(net, SHORT)
     Up(zul, SCHOLO)
@@ -484,7 +484,7 @@ do
     Stands(odoba, "past groups")
     odoba.click(Row(odoba, "Grimtusk, Drozz"))
     Come(odoba)
-    same(Plain(Read.Fellows(odoba)), "Back | Group of 4, Last run Yesterday | [Invite 2] | Your runs\n(D) Grimtusk, Orc "
+    same(Plain(Read.Fellows(odoba)), "Back | Group of 4, Last run yesterday | [Invite 2] | Your runs\n(D) Grimtusk, Orc "
         .. "Rogue, online | 3 clears | 13 hours ago | [Invite] / Whisper\n(Priest) Drozz, Priest | 2 clears | Yesterday | "
         .. "Invite / Whisper / + Friend\n(Shaman) Zulgar, Troll Shaman, online | 2 clears | Yesterday | [Invite] / Whisper", "a group, open")
     same(Stage(odoba), "Odoba, (D) Grimtusk 3 clears, Drozz (an emblem) 2 clears, Zulgar 2 clears | Cleared 2 | Runs 3 "
@@ -505,7 +505,7 @@ do
     odoba.click(odoba.ns.Journal.Parts().over)
     Come(odoba)
     same(odoba.ns.Tabs.Picked() .. " " .. tostring(odoba.ns.Fellows.Parts().opened ~= nil), "groups true", "their group, open")
-    same(Plain(Read.Fellows(odoba)):match("^[^\n]*"), "Back | Group of 4, Last run Yesterday | [Invite 2] | Your runs", "the same one")
+    same(Plain(Read.Fellows(odoba)):match("^[^\n]*"), "Back | Group of 4, Last run yesterday | [Invite 2] | Your runs", "the same one")
     odoba.click(odoba.ns.Fellows.Parts().plate)
     odoba.click(odoba.ns.Groups.Parts().views.choices[3])
     Come(odoba)

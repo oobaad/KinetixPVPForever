@@ -7,18 +7,18 @@ Item level 61
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 143 | 236 | 143
 Cleared | Bosses | Deaths
-Raids | Cleared | Best time | Upgrades
-The Barrow Deeps | 35
+Raids | Cleared | Best time | Gold per run | Upgrades
+The Barrow Deeps | 12g 16s | 35
 6 of 9, resets Tuesday
 Hyjal Summit | 70
 Onyxia's Lair | 1 | 10
 Attunement: 14 of 15 steps
-Dungeons
-Upper Blackrock Spire | 6 | 1:06:00 | 39
-Scholomance | 17 | 43:00 | 51
-Stratholme Main Gate | 1 | 52:00 | 68
-Stratholme Service Gate | 31 | 33:00 | 68
-Dire Maul West | 1 | 39:00 | 29
+Cleared dungeons
+Strat Service | 31 | 33:00 | 6g 58s | 68
+Scholomance | 17 | 43:00 | 8g 96s | 51
+Blackrock Depths | 14 | 1:14:00 | 3g 2s | 86
+Scarlet Cathedral | 11
+Lower Blackrock Spire | 9 | 1:01:00 | 43
 > Mount | The mount your character is shown with.
 > Item level | The average of everything you wear.
 > Every raid and dungeon: what you cleared, and how fast.
@@ -38,74 +38,77 @@ Dire Maul West | 1 | 39:00 | 29
 > Deaths inside | By the game's own count.
 > Cleared | How often you killed the last boss.
 > Best time | From going in to the last boss, with at least half of the other bosses killed.
+> Gold per run | Your average: the coins, and what a vendor gives for everything you looted, sold or not.
 > Upgrades | Pieces from there that beat what you wear.
-> The Barrow Deeps | Level: 60 | Players: 10 | Runs: 1 | Last there: Tuesday, December 15 | Resets: Tuesday, 10:21 PM | Chillhowl: Dead | Khalith the Dreadspinner: Dead | Amethrax: Dead | Ravus and Darlissa: Dead | Elder Tangleclaw: Dead | Well of Sorrow: Dead | Del'lynar Songwood: Alive | Sonya Darkhallow: Alive | Umbrinoth: Alive
+> The Barrow Deeps | Level: 60 | Players: 10 | Runs: 1 | Gold per run: 12g 16s | Coins: 96s | Looted items: 11g 20s | Last there: Tuesday, December 15 | Resets: Tuesday, 10:21 PM | Chillhowl: Dead | Khalith the Dreadspinner: Dead | Amethrax: Dead | Ravus and Darlissa: Dead | Elder Tangleclaw: Dead | Well of Sorrow: Dead | Del'lynar Songwood: Alive | Sonya Darkhallow: Alive | Umbrinoth: Alive
 > Hyjal Summit | Level: 60 | Players: 20
 > Onyxia's Lair | Level: 60 | Players: 40
-> Upper Blackrock Spire | Levels: 59–60 | Players: 10 | Runs: 1 | Last there: Monday, December 14
-> Scholomance | Levels: 58–60 | Runs: 2 | Average time: 45:30 | Last there: Yesterday
-> Stratholme Main Gate | Levels: 58–60 | Runs: 1 | Last there: Saturday, December 12
-> Stratholme Service Gate | Levels: 58–60 | Runs: 3 | Average time: 36:40 | Last there: Yesterday
-> Dire Maul West | Levels: 56–60 | Runs: 1 | Last there: Wednesday, December 16
-> Dire Maul North | Levels: 56–60 | Runs: 1 | Last there: Sunday, December 13
-> Lower Blackrock Spire | Levels: 55–60 | Runs: 1 | Last there: Thursday, December 10
-> Dire Maul East | Levels: 54–60
-> Blackrock Depths | Levels: 52–60 | Runs: 2 | Last there: Today
-> Sunken Temple | Levels: 50–60
-> Maraudon | Levels: 46–55
-> Zul'Farrak | Levels: 44–54
-> Uldaman | Levels: 41–51
+> Stratholme Service Gate | Levels: 58–60 | Average time: 36:40 | Gold per run: 6g 58s | Coins: 1g 99s | Looted items: 4g 59s | Last there: Yesterday
+> Scholomance | Levels: 58–60 | Average time: 45:30 | Gold per run: 8g 96s | Coins: 2g 45s | Looted items: 6g 51s | Last there: Yesterday
+> Blackrock Depths | Levels: 52–60 | Runs: 2 | Gold per run: 3g 2s | Coins: 88s | Looted items: 2g 14s | Last there: Today
 > Scarlet Cathedral | Levels: 38–46
+> Lower Blackrock Spire | Levels: 55–60 | Last there: Thursday, December 10
+> Upper Blackrock Spire | Levels: 59–60 | Players: 10 | Gold per run: 7g 50s | Coins: 1g 40s | Looted items: 6g 10s | Last there: Monday, December 14
+> Ragefire Chasm | Levels: 13–18
+> Zul'Farrak | Levels: 44–54
+> The Deadmines | Levels: 17–26
+> Dire Maul North | Levels: 56–60 | Gold per run: 12g 75s | Coins: 3g 20s | Looted items: 9g 55s | Last there: Sunday, December 13
+> Razorfen Kraul | Levels: 29–38
+> Shadowfang Keep | Levels: 20–30
+> Sunken Temple | Levels: 50–60
+> Uldaman | Levels: 41–51
+> Gnomeregan | Levels: 29–38
+> Stormwind Stockades | Levels: 24–32
+> Wailing Caverns | Levels: 15–24
+> Maraudon | Levels: 46–55
 > Razorfen Downs | Levels: 37–46
+> City of Dalaran | Levels: 28–35
+> Blackfathom Deeps | Levels: 24–32
+> Stratholme Main Gate | Levels: 58–60 | Gold per run: 8g 69s | Coins: 2g 65s | Looted items: 6g 4s | Last there: Saturday, December 12
+> Dire Maul West | Levels: 56–60 | Gold per run: 10g 73s | Coins: 3g 1s | Looted items: 7g 72s | Last there: Wednesday, December 16
+> Ruins of Lordaeron | Levels: 15–22
+> Dire Maul East | Levels: 54–60
 > Scarlet Armory | Levels: 36–44
 > Scarlet Library | Levels: 33–41
 > Scarlet Graveyard | Levels: 30–38
-> Gnomeregan | Levels: 29–38
-> Razorfen Kraul | Levels: 29–38
-> City of Dalaran | Levels: 28–35
 > Excavation Site: Wetlands | Levels: 26–33
-> Blackfathom Deeps | Levels: 24–32
-> Stormwind Stockades | Levels: 24–32
-> Shadowfang Keep | Levels: 20–30
-> The Deadmines | Levels: 17–26
-> Wailing Caverns | Levels: 15–24
-> Ruins of Lordaeron | Levels: 15–22
 > Hall of Thanes | Levels: 13–20
-> Ragefire Chasm | Levels: 13–18
 == history
 10 of 19 bosses
 Blackrock Depths | Dec 18, 11:22 AM
-22:30 | 40
-Time | Reputation
+22:30 | 3g 2s | 40
+Time | Gold | Reputation
 with Grimtusk, Zulgar and 2 more | ›
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 All | Raids | Dungeons | Only this one
-Bosses | Time | Deaths | Rep | Drops
-Since Dec 9 | 104 | 11 h 59 min | 16 | 1,830 | 8
-Friday, Dec 18 | 10 | 23 min | +40
-Blackrock Depths | 10/19 | 22:30 | +40
-Thursday, Dec 17 | 18 | 1 h 19 min | 2 | +535 | 2
-Scholomance | 12/12 | 43:00 | 2 | +205 | 1
-Strat Service | 6/6 | 33:00 | +330 | 1
-Wednesday, Dec 16 | 5 | 41 min
-Dire Maul West | 5/5 | 39:00
-Tuesday, Dec 15 | 6 | 2 h 23 min | 6
-The Barrow Deeps | 6/9 | 2:22:30 | 6
-Monday, Dec 14 | 4 | 1 h 8 min | 1 | 1
-Upper Blackrock Spire | 4/4 | 1:06:00 | 1 | 1
-Sunday, Dec 13 | 7 | 46 min | 2
-Dire Maul North | 7/7 | 44:00 | 2
+Bosses | Time | Gold | Deaths | Rep | Drops
+Since Dec 9 | 104 | 11:42:00 | 83g 56s | 16 | 1,830 | 8
+Friday, Dec 18 | 10 | 22:30 | 3g 2s | +40
+Blackrock Depths | 10/19 | 22:30 | 3g 2s | +40
+Thursday, Dec 17 | 18 | 1:16:00 | 14g 81s | 2 | +535 | 2
+Scholomance | 12/12 | 43:00 | 8g 96s | 2 | +205 | 1
+Strat Service | 6/6 | 33:00 | 5g 85s | +330 | 1
+Wednesday, Dec 16 | 5 | 39:00 | 10g 73s
+Dire Maul West | 5/5 | 39:00 | 10g 73s
+Tuesday, Dec 15 | 6 | 2:22:30 | 12g 16s | 6
+Barrow Deeps | 6/9 | 2:22:30 | 12g 16s | 6
+Monday, Dec 14 | 4 | 1:06:00 | 7g 50s | 1 | 1
+UBRS | 4/4 | 1:06:00 | 7g 50s | 1 | 1
+Sunday, Dec 13 | 7 | 44:00 | 12g 75s | 2
+Dire Maul North | 7/7 | 44:00 | 12g 75s | 2
 > Bosses | High Interrogator Gerstahn: 2:17 | Lord Roccor: 4:10 | Houndmaster Grebmar: 6:03 | Ring of Law: 8:46 | Pyromancer Loregrain: 10:39 | Lord Incendius: 12:32 | Warder Stilgiss: 14:25 | Fineous Darkvire: 17:08 | Bael'Gar: 19:01 | General Angerforge: 21:00
 > Blackrock Depths | Click: its page
 > Time | Time inside: 23 min | Best time: 1:14:00
+> Gold | Coins: 88s | Looted items: 2g 14s | Most gold: 3g 2s
 > Reputation | Faction 59: +40
 > With | Grimtusk Ironjaw | Zulgar Plainstrider | Mortis Graves | Kazgar Skullsplitter | Click: their group, to invite them again
 > Every run, day by day.
 > Your evenings in raids.
 > Your dungeon runs.
 > Only this one | Show just the runs through Blackrock Depths.
-> Bosses | How many you killed. Green: the last one too, so it's cleared. | Click: highest first
+> Bosses | How many you killed, and +1 for one that isn't there every time. Green: the last one too, so it's cleared. | Click: highest first
 > Time | From going in to the last boss, or to when you left. | Click: fastest first
+> Gold | The coins, and what a vendor gives for everything you looted, sold or not. | Click: highest first
 > Deaths | How often you died. | Click: highest first
 > Reputation | What it gave with every faction together. | Click: highest first
 > Drops | Rare and epic pieces you got. | Click: highest first
@@ -180,10 +183,10 @@ Hexla Shadowbrew | 11 steps behind | Invite | Whisper
 > Hexla Shadowbrew | Click: write to them
 == career
 Your best
-33:00 | 16 | 2
-Fastest clear | Bosses in one run | Items in one run
-2 | 2
-Cleared in a day | Deathless streak
+33:00 | 12g 75s | 16
+Fastest clear | Gold in one run | Bosses in one run
+2 | 2 | 2
+Items in one run | Cleared in a day | Deathless streak
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 7 | of 23 raid bosses killed
 The Barrow Deeps | 6 of 9
@@ -196,10 +199,12 @@ Bosses killed | 236 | 229 | 7
 Wipes | 12 | 5 | 7
 Deaths | 143 | 129 | 14
 Time inside | 11 h 59 min | 9 h 36 min | 2 h 23 min
+Gold | 83g 56s | 71g 40s | 12g 16s
 Rare and epic items | 8 | 8
 Runs as tank | 13 | 12 | 1
 > Mount | The mount your character is shown with.
 > Stratholme Service Gate | Thursday, December 17 | From going in to the last boss. | Click: that run
+> Dire Maul North | Sunday, December 13 | The coins, and what a vendor gives for everything you looted. | Click: that run
 > Blackrock Depths | Wednesday, December 9 | The most you killed without starting over. | Click: that run
 > Dire Maul North | Sunday, December 13 | Rare and epic pieces you got. | Click: that run
 > Stratholme Service Gate | Friday, December 11 | Dungeons and raids together. | Click: that run
@@ -215,64 +220,50 @@ Runs as tank | 13 | 12 | 1
 > Wipes: Per run | All: 0.9 | Dungeons: 0.4 | Raids: 7.0 | Boss fights that were lost. | Since December 9
 > Deaths: Per run | All: 1.2 | Dungeons: 0.8 | Raids: 6.0 | Yours alone.
 > Time inside: Per run | All: 55 min | Dungeons: 48 min | Raids: 2 h 23 min | From going in to leaving. | Since December 9
+> Gold: Per run | All: 8g 36s | Dungeons: 7g 93s | Raids: 12g 16s | Coins: 20g 52s | Looted items: 63g 4s | The coins, and what a vendor gives for everything you looted. | Since December 9
 > Rare and epic items: Per run | All: 0.6 | Dungeons: 0.7 | Those you got yourself. | Since December 9
 > Runs as tank | What your role was in the group. | Since December 9
 == challenges
-Dungeons cleared | 142
-The last boss killed, in any dungeon.
-10 | 50 | 100 | 250 | 500
-Reached | Reached | Reached | 108 to go |  
-How everyone is doing | 1 more
-1. Velka Stormhoof | 216 | 4. Zulgar Plainstrider | 116
-2. Odoba Madeup | 142 | 5. Mortis Graves | 83
-3. Grimtusk Ironjaw | 133 | 6. Kazgar Skullsplitter | 66
+Dungeons, 3 or fewer
+Different level 60 dungeons, with three players or fewer.
+1 | 3 | 5 | 7 | 9
+1 to go |   |   | Legendary | Legendary
+How everyone is doing
+1. Velka Stormhoof | 8 | 4. Mortis Graves | 3
+2. Grimtusk Ironjaw | 5 | 5. Kazgar Skullsplitter | 2
+3. Zulgar Plainstrider | 4 | 6. Hexla Shadowbrew | 1
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-All | Dungeons | Raids | Together | Character
-Dungeons
-Dungeons cleared | Velka Stormhoof
-142 of 250 | 216
-Different dungeons | Velka Stormhoof
-24 of 30 | 27
-Level 60 dungeons | Odoba Madeup
-8 of 9 | 8
-Cleared without dying | Velka Stormhoof
-5 of 10 | 26
-Full clears | Velka Stormhoof
-9 of 10 | 21
-Dungeons in a day | Velka Stormhoof
-2 of 3 | 9
-Raids
-Raid bosses killed | Velka Stormhoof
-7 of 25 | 81
-Different raid bosses | Velka Stormhoof
-7 of 12 | 31
-Raids cleared | Velka Stormhoof
-1 of 3 | 10
-> 10 dungeons cleared | Reached before the log began
-> 50 dungeons cleared | Reached before the log began
-> 100 dungeons cleared | Reached before the log began
-> 250 dungeons cleared | To go: 108
-> 500 dungeons cleared | To go: 358
-> Velka Stormhoof | Dungeons cleared: 216
-> Zulgar Plainstrider | Dungeons cleared: 116
-> Odoba Madeup | Dungeons cleared: 142
-> Mortis Graves | Dungeons cleared: 83
-> Grimtusk Ironjaw | Dungeons cleared: 133
-> Kazgar Skullsplitter | Dungeons cleared: 66
-> All | Every challenge
-> Dungeons | Every dungeon, at any level
-> Raids | Everything about raids
-> Together | With your guild, communities and friends
-> Character | Attunements, gear and reputations
-> Dungeons cleared | The last boss killed, in any dungeon. | Next step: 250 | To go: 108 | Velka Stormhoof: 216 | Odoba Madeup: 142 | Grimtusk Ironjaw: 133 | Zulgar Plainstrider: 116 | Mortis Graves: 83
-> Different dungeons | Every wing counts by itself. | Next step: 30 | To go: 6 | Velka Stormhoof: 27 | Odoba Madeup: 24 | Grimtusk Ironjaw: 17 | Zulgar Plainstrider: 15 | Mortis Graves: 10
-> Level 60 dungeons | Blackrock Depths and Spire, Dire Maul, Scholomance and Stratholme. | Next step: 9 | To go: 1 | Odoba Madeup: 8 | Velka Stormhoof: 8 | Grimtusk Ironjaw: 5 | Zulgar Plainstrider: 4 | Mortis Graves: 3
-> Cleared without dying | Dungeons cleared without a single death of yours. | Next step: 10 | To go: 5 | Velka Stormhoof: 26 | Grimtusk Ironjaw: 16 | Zulgar Plainstrider: 14 | Mortis Graves: 10 | Kazgar Skullsplitter: 8 | Counted since December 18.
-> Full clears | Every boss of a dungeon killed in one run. | Next step: 10 | To go: 1 | Velka Stormhoof: 21 | Grimtusk Ironjaw: 13 | Zulgar Plainstrider: 11 | Odoba Madeup: 9 | Mortis Graves: 8 | Counted since December 18.
-> Dungeons in a day | The most you cleared in one day. | Next step: 3 | To go: 1 | Velka Stormhoof: 9 | Grimtusk Ironjaw: 5 | Zulgar Plainstrider: 5 | Mortis Graves: 3 | Odoba Madeup: 2 | Counted since December 18.
-> Raid bosses killed | Every kill counts. | Next step: 25 | To go: 18 | Velka Stormhoof: 81 | Grimtusk Ironjaw: 50 | Zulgar Plainstrider: 43 | Mortis Graves: 31 | Kazgar Skullsplitter: 25 | Counted since December 18.
-> Different raid bosses | How many of them you killed at least once. | Next step: 12 | To go: 5 | Velka Stormhoof: 31 | Grimtusk Ironjaw: 19 | Zulgar Plainstrider: 16 | Mortis Graves: 12 | Kazgar Skullsplitter: 9 | Counted since December 18.
-> Raids cleared | The last boss killed, in any raid. | Next step: 3 | To go: 2 | Velka Stormhoof: 10 | Grimtusk Ironjaw: 6 | Zulgar Plainstrider: 5 | Mortis Graves: 4 | Kazgar Skullsplitter: 3
+Challenges | Milestones | Legendary
+You | Best
+Dungeons, 3 or fewer | 1 | 3 | 5 | 7 | 9 | Velka | 8
+Dungeons alone | 1 | 2 | 3 | 5 | 7 | Velka | 7
+Deathless dungeons | 2 | 1 | 3 | 5 | 10 | 15 | Velka | 10
+Raids without a wipe | 1 | 3 | 5 | 10 | 25 | Velka | 9
+Raids at half size | 1 | 2 | 3 | 5 | 10 | Velka | 4
+Bosses, all alive | 1 | 5 | 10 | 25 | 50 | Velka | 26
+Raid bosses | 7 | 3 | 6 | 12 | 18 | 23 | Velka | 31
+> Dungeons, 3 or fewer | Different level 60 dungeons, with three players or fewer. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed.
+> A level 60 dungeon with 3 or fewer | To go: 1
+> 3 level 60 dungeons with 3 or fewer | To go: 3
+> 5 level 60 dungeons with 3 or fewer | To go: 5
+> 7 level 60 dungeons with 3 or fewer | Legendary | To go: 7
+> 9 level 60 dungeons with 3 or fewer | Legendary | To go: 9
+> Velka Stormhoof | Dungeons, 3 or fewer: 8
+> Mortis Graves | Dungeons, 3 or fewer: 3
+> Grimtusk Ironjaw | Dungeons, 3 or fewer: 5
+> Kazgar Skullsplitter | Dungeons, 3 or fewer: 2
+> Zulgar Plainstrider | Dungeons, 3 or fewer: 4
+> Hexla Shadowbrew | Dungeons, 3 or fewer: 1
+> Challenges | The hard ones. From a certain step on they are Legendary.
+> Milestones | Everything that adds up as you play, step by step.
+> Legendary | The hardest steps. Everyone in your guild, communities and friends list who runs KinetixPVPForever hears when you reach one, and your guild chat does too.
+> Dungeons, 3 or fewer | Different level 60 dungeons, with three players or fewer. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step: 1 | To go: 1 | Velka Stormhoof: 8 | Grimtusk Ironjaw: 5 | Zulgar Plainstrider: 4 | Mortis Graves: 3 | Kazgar Skullsplitter: 2 | Counted since December 18.
+> Dungeons alone | Different level 60 dungeons you cleared alone. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step, Legendary: 1 | To go: 1 | Velka Stormhoof: 7 | Grimtusk Ironjaw: 4 | Zulgar Plainstrider: 4 | Mortis Graves: 3 | Kazgar Skullsplitter: 2 | Counted since December 18.
+> Deathless dungeons | Cleared in a row with nobody dying. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step: 3 | To go: 1 | Velka Stormhoof: 10 | Grimtusk Ironjaw: 6 | Zulgar Plainstrider: 5 | Mortis Graves: 4 | Kazgar Skullsplitter: 3 | Counted since December 18.
+> Raids without a wipe | Raids cleared without a single wipe. | At least half of the bosses killed. A raid that takes several evenings counts as one. | Next step: 1 | To go: 1 | Velka Stormhoof: 9 | Grimtusk Ironjaw: 5 | Zulgar Plainstrider: 5 | Mortis Graves: 3 | Kazgar Skullsplitter: 2 | Counted since December 18.
+> Raids at half size | Raids cleared with half the players or fewer. | At least half of the bosses killed. A raid that takes several evenings counts as one. | Next step: 1 | To go: 1 | Velka Stormhoof: 4 | Grimtusk Ironjaw: 3 | Zulgar Plainstrider: 2 | Kazgar Skullsplitter: 1 | Mortis Graves: 1 | Counted since December 18.
+> Bosses, all alive | Raid bosses killed with nobody dead at the end. | Next step: 1 | To go: 1 | Velka Stormhoof: 26 | Grimtusk Ironjaw: 16 | Zulgar Plainstrider: 14 | Mortis Graves: 10 | Kazgar Skullsplitter: 8 | Counted since December 18.
+> Raid bosses | How many different ones you killed. | Next step: 12 | To go: 5 | Velka Stormhoof: 31 | Grimtusk Ironjaw: 19 | Zulgar Plainstrider: 16 | Mortis Graves: 12 | Kazgar Skullsplitter: 9 | Counted since December 18.
 == people
 Invite | Whisper
 Velka
@@ -281,14 +272,14 @@ Item level 63 | Healer or damage
 60 | 1 of 1 | 8 of 9
 Onyxia | Barrow Deeps
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-Item level | Raid bosses | Attuned
-Velka Stormhoof | 63 | 9 | 4 | Online
+Item level | Bosses | Attuned
+Velka Stormhoof | 63 | 9 | 4 | 6 | Online
 Odoba Madeup | 61 | 7 | 4 | You
-Grimtusk Ironjaw | 58 | 6 | 3 | Online
-Zulgar Plainstrider | 57 | Online
-Mortis Graves | 55 | Yesterday
-Kazgar Skullsplitter | 54 | 2 | 3 days ago
-Hexla Shadowbrew | 52 | Online
+Grimtusk Ironjaw | 58 | 6 | 3 | 2 | Online
+Zulgar Plainstrider | 57 | 1 | Online
+Mortis Graves | 55 | 1 | Yesterday
+Kazgar Skullsplitter | 54 | 2 | 1 | 3 days ago
+Hexla Shadowbrew | 52 | 1 | Online
 > Velka Stormhoof | Click: invite them to your group
 > Velka Stormhoof | Click: write to them
 > Head
@@ -306,7 +297,7 @@ Hexla Shadowbrew | 52 | Online
 > Trinket
 > Off hand
 > Ranged
-> Velka Stormhoof | Tauren Shaman | Guild | Level: 60 | Item level: 63 | Plays: healer or damage | Onyxia's Lair: 1 of 1 | The Barrow Deeps: 8 of 9 | Attunements: Onyxia, UBRS, Scholomance, BRD | Together: 5 clears
+> Velka Stormhoof | Tauren Shaman | Guild | Level: 60 | Item level: 63 | Plays: healer or damage | Onyxia's Lair: 1 of 1 | The Barrow Deeps: 8 of 9 | Attunements: Onyxia, UBRS, Scholomance, BRD | 7 level 60 dungeons with 3 or fewer | 7 level 60 dungeons cleared alone | 10 deathless dungeons in a row | 3 raids cleared at half size | 25 raid bosses with everyone alive | 23 different raid bosses killed | Together: 5 clears
 > Item level | The average of everything you wear.
 > Healer or damage | What they say they play.
 > Together | Dungeons and raids you cleared together | Last run: Yesterday, 8:34 PM
@@ -315,13 +306,14 @@ Hexla Shadowbrew | 52 | Online
 > Item level | The average of everything they wear.
 > Raid bosses | How many different ones they ever killed. | Click: sort by it
 > Attuned | How many attunements and keys they have. | Click: sort by it
-> Velka Stormhoof | Tauren Shaman | Guild | Level: 60 | Item level: 63 | Plays: healer or damage | Onyxia's Lair: 1 of 1 | The Barrow Deeps: 8 of 9 | Attunements: Onyxia, UBRS, Scholomance, BRD | Together: 5 clears | Right-click: whisper or invite
+> Legendary | In how many challenges they've reached the hardest steps. | Click: sort by it
+> Velka Stormhoof | Tauren Shaman | Guild | Level: 60 | Item level: 63 | Plays: healer or damage | Onyxia's Lair: 1 of 1 | The Barrow Deeps: 8 of 9 | Attunements: Onyxia, UBRS, Scholomance, BRD | 7 level 60 dungeons with 3 or fewer | 7 level 60 dungeons cleared alone | 10 deathless dungeons in a row | 3 raids cleared at half size | 25 raid bosses with everyone alive | 23 different raid bosses killed | Together: 5 clears | Right-click: whisper or invite
 > Odoba Madeup | Orc Warrior | Level: 60 | Item level: 61 | Plays: tank | Onyxia's Lair: 1 of 1 | The Barrow Deeps: 6 of 9 | Attunements: BRD, Dalaran, Scarlet Monastery, Maraudon
-> Grimtusk Ironjaw | Undead Priest | Guild | Level: 60 | Item level: 58 | Plays: healer | The Barrow Deeps: 6 of 9 | Attunements: Scholomance, BRD, Dire Maul | Together: 7 clears | Right-click: whisper or invite
-> Zulgar Plainstrider | Troll Rogue | Guild | Level: 60 | Item level: 57 | Plays: damage | Together: 11 clears | Right-click: whisper or invite
-> Mortis Graves | Undead Mage | Guild | Item level: 55 | Plays: damage | Together: 10 clears | Last seen: Yesterday, 12:45 PM
-> Kazgar Skullsplitter | Orc Hunter | Guild | Item level: 54 | Plays: damage | Attunements: UBRS, Scholomance | Together: 8 clears | Last seen: Tuesday, December 15
-> Hexla Shadowbrew | Troll Warlock | Guild | Level: 60 | Item level: 52 | Plays: damage | Together: 5 clears | Right-click: whisper or invite
+> Grimtusk Ironjaw | Undead Priest | Guild | Level: 60 | Item level: 58 | Plays: healer | The Barrow Deeps: 6 of 9 | Attunements: Scholomance, BRD, Dire Maul | 3 level 60 dungeons cleared alone | 3 raids cleared at half size | Together: 7 clears | Right-click: whisper or invite
+> Zulgar Plainstrider | Troll Rogue | Guild | Level: 60 | Item level: 57 | Plays: damage | 3 level 60 dungeons cleared alone | Together: 11 clears | Right-click: whisper or invite
+> Mortis Graves | Undead Mage | Guild | Item level: 55 | Plays: damage | 3 level 60 dungeons cleared alone | Together: 10 clears | Last seen: Yesterday, 12:45 PM
+> Kazgar Skullsplitter | Orc Hunter | Guild | Item level: 54 | Plays: damage | Attunements: UBRS, Scholomance | 2 level 60 dungeons cleared alone | Together: 8 clears | Last seen: Tuesday, December 15
+> Hexla Shadowbrew | Troll Warlock | Guild | Level: 60 | Item level: 52 | Plays: damage | A level 60 dungeon cleared alone | Together: 5 clears | Right-click: whisper or invite
 == groups
 Odoba
 Item level 61
@@ -352,18 +344,18 @@ Warlock, item level 52 | Online
 > Tank | Click: not my role any more | Your guild, communities and friends see it next to your name.
 > Damage | Click: one of my roles | Your guild, communities and friends see it next to your name.
 > I'm up for | Click one to show your guild, communities and friends you're up for it. It ends once your group is full or has killed a boss.
-> The Barrow Deeps | Level: 60 | Players: 10 | Runs: 1 | Last there: Tuesday, December 15 | Resets: Tuesday, 10:21 PM | Chillhowl: Dead | Khalith the Dreadspinner: Dead | Amethrax: Dead | Ravus and Darlissa: Dead | Elder Tangleclaw: Dead | Well of Sorrow: Dead | Del'lynar Songwood: Alive | Sonya Darkhallow: Alive | Umbrinoth: Alive | Click: show your guild, communities and friends you're up for it
+> The Barrow Deeps | Level: 60 | Players: 10 | Runs: 1 | Gold per run: 12g 16s | Coins: 96s | Looted items: 11g 20s | Last there: Tuesday, December 15 | Resets: Tuesday, 10:21 PM | Chillhowl: Dead | Khalith the Dreadspinner: Dead | Amethrax: Dead | Ravus and Darlissa: Dead | Elder Tangleclaw: Dead | Well of Sorrow: Dead | Del'lynar Songwood: Alive | Sonya Darkhallow: Alive | Umbrinoth: Alive | Click: show your guild, communities and friends you're up for it
 > Hyjal Summit | Level: 60 | Players: 20 | Click: show your guild, communities and friends you're up for it
 > Onyxia's Lair | Level: 60 | Players: 40 | Click: show your guild, communities and friends you're up for it
-> Upper Blackrock Spire | Levels: 59–60 | Players: 10 | Runs: 1 | Last there: Monday, December 14 | Click: show your guild, communities and friends you're up for it
-> Scholomance | Levels: 58–60 | Runs: 2 | Average time: 45:30 | Last there: Yesterday | Click: show your guild, communities and friends you're up for it
-> Stratholme Main Gate | Levels: 58–60 | Runs: 1 | Last there: Saturday, December 12 | Click: show your guild, communities and friends you're up for it
-> Stratholme Service Gate | Levels: 58–60 | Runs: 3 | Average time: 36:40 | Last there: Yesterday | Click: show your guild, communities and friends you're up for it
-> Dire Maul West | Levels: 56–60 | Runs: 1 | Last there: Wednesday, December 16 | Click: show your guild, communities and friends you're up for it
-> Dire Maul North | Levels: 56–60 | Runs: 1 | Last there: Sunday, December 13 | Click: show your guild, communities and friends you're up for it
-> Lower Blackrock Spire | Levels: 55–60 | Runs: 1 | Last there: Thursday, December 10 | Click: show your guild, communities and friends you're up for it
+> Upper Blackrock Spire | Levels: 59–60 | Players: 10 | Gold per run: 7g 50s | Coins: 1g 40s | Looted items: 6g 10s | Last there: Monday, December 14 | Click: show your guild, communities and friends you're up for it
+> Scholomance | Levels: 58–60 | Average time: 45:30 | Gold per run: 8g 96s | Coins: 2g 45s | Looted items: 6g 51s | Last there: Yesterday | Click: show your guild, communities and friends you're up for it
+> Stratholme Main Gate | Levels: 58–60 | Gold per run: 8g 69s | Coins: 2g 65s | Looted items: 6g 4s | Last there: Saturday, December 12 | Click: show your guild, communities and friends you're up for it
+> Stratholme Service Gate | Levels: 58–60 | Average time: 36:40 | Gold per run: 6g 58s | Coins: 1g 99s | Looted items: 4g 59s | Last there: Yesterday | Click: show your guild, communities and friends you're up for it
+> Dire Maul West | Levels: 56–60 | Gold per run: 10g 73s | Coins: 3g 1s | Looted items: 7g 72s | Last there: Wednesday, December 16 | Click: show your guild, communities and friends you're up for it
+> Dire Maul North | Levels: 56–60 | Gold per run: 12g 75s | Coins: 3g 20s | Looted items: 9g 55s | Last there: Sunday, December 13 | Click: show your guild, communities and friends you're up for it
+> Lower Blackrock Spire | Levels: 55–60 | Last there: Thursday, December 10 | Click: show your guild, communities and friends you're up for it
 > Dire Maul East | Levels: 54–60 | Click: show your guild, communities and friends you're up for it
-> Blackrock Depths | Levels: 52–60 | Runs: 2 | Last there: Today | Click: show your guild, communities and friends you're up for it
+> Blackrock Depths | Levels: 52–60 | Runs: 2 | Gold per run: 3g 2s | Coins: 88s | Looted items: 2g 14s | Last there: Today | Click: show your guild, communities and friends you're up for it
 > Sunken Temple | Levels: 50–60 | Click: show your guild, communities and friends you're up for it
 > Velka Stormhoof | Tauren Shaman | Level: 60 | Item level: 63 | Plays: healer or damage | Together: 5 clears | Where: Orgrimmar | Right-click: whisper or invite
 > Velka Stormhoof | Tauren Shaman | Level: 60 | Item level: 63 | Plays: healer or damage | Together: 5 clears | Where: Orgrimmar | Click: invite them to your group
@@ -506,37 +498,71 @@ Assist focus
 > Focus the tank | Sets your focus: your mouseover, else your target. | Drag it onto your bars
 > Assist focus | Takes the target of your focus. | Drag it onto your bars
 == settings
-Always show
-Nameplates over every enemy in sight, not only in combat.
+Window
+How this window looks, where things stand on your screen,
+and the button on your minimap.
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-Game | Profile | PVE | PVP | + | Addon
-Enemy nameplates | Alerts | On screen
-Always show | Loss of control | Minimal view
-Threat colors | Low health flash | Minimap button
-Cast bars | Swing timer | Result card
-Flash when targeted | Damage meter | Guild alerts
-Targeting | Controls | Sharing
-Target of target | Cast on key down | My progress
-Sticky targeting | Lock action bars | Post in guild chat
-Mouseover cast | Cooldown numbers | Post guild wins
-Raid frames | Projected textures | Result emote
-Incoming heals | Auto loot | Group alerts
-Aggro highlight | Camera | Dungeons
-Dispellable only | Max distance | Raids
-Class colors | Never adjust | Sound
-Power bars
-Main tank and assist
-Window size
-90% | 100% | 115%
-Turn all on | Version 2.0.0 | Report a problem
+Addon | Game | Profiles | Search
+Window | Window size | 90% | 100% | 115%
+Pages | Window position
+Center
+Drag it anywhere. This brings it back
+After a game | Card position
+Move it
+Where results and alerts come up
+Finding a group
+Minimal view
+World PVP | Plain lists: no characters, no paintings
+Opening emote
+News
+Your character cheers or mourns your last game
+Your progress | Numbers in the menu
+How many groups there are, next to Groups
+Sounds | Minimap button
+Without it, type /kpp to open the window
+Guild chat
+Number on the button
+Sharing | How many groups there are right now
+Automatic
+Tracking
+About
 > Mount | The mount your character is shown with.
+> Addon | What KinetixPVPForever does, the same for all your characters.
+> Game | The game's own settings that help in PVP, dungeons and raids. Your profile keeps them.
+> Profiles | Game settings and action bars to switch between.
+> Search all settings | By name, or by what they do: sound, card, invite.
+> Pages | What stands in the menu at the top. A page you turn off is only out of sight: nothing in it gets lost. Summary and Settings always stay.
+> Click: back to the middle of your screen
+> After a game | Click: turn all of it off
+> After a game | What comes up as you leave a battleground, dungeon or raid.
+> Click: put it where you want it
+> Finding a group | A card at the top of your screen when someone of your guild, communities or friends is up for something. Never in combat or in a battleground.
+> Finding a group | Click: turn all of it off
+> Minimal view | No characters, no mounts, no paintings and no screen for a new rank: only what there is to read.
+> World PVP | A card for fights out in the world. Never in combat or in a battleground.
+> World PVP | Click: turn all of it off
+> News | A card when someone of your guild, communities or friends reaches something. One click says Grats.
+> News | Click: turn all of it off
+> Your progress | A card when you reach something yourself, and when a new version is out.
+> Your progress | Click: turn all of it off
+> Sounds | Click: turn all of it off
+> Sounds | The game's own sounds, as loud as you have your sound effects.
+> Guild chat | Click: turn all of it off
+> Guild chat | One line in your name, for all of the guild. When several of you do something together, only one of you posts it.
+> Sharing | Click: turn all of it off
+> Sharing | What others who run this addon see of you: always your name, class, race and level, and what is ticked here. None of it ever goes into chat.
+> Automatic | Click: turn all of it off
+> Automatic | What it does for you without another click.
+> Tracking | Click: turn all of it off
+> Tracking | What it writes down from now on. Honor, ranks and battlegrounds always are.
+> About | Which version you have, and what to do when something is wrong.
 == run:3052
 The Barrow Deeps
 Not cleared yet | 6 of 9 this week | resets Tuesday
-1 | 7 | 6 | Dec 15
-Runs | Wipes | Deaths | Last there
-60 | 10
-Level | Players
+12g 16s | 1 | 7 | 6
+Gold per run | Runs | Wipes | Deaths
+Dec 15 | 60 | 10
+Last there | Level | Players
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it | History
 Bosses | Killed | Wipes | For you
@@ -553,8 +579,9 @@ Other drops
 Trash drop
 Run it with
 No one you know is up for it right now
-> The Barrow Deeps | Level: 60 | Players: 10 | Runs: 1 | Last there: Tuesday, December 15 | Resets: Tuesday, 10:21 PM | Chillhowl: Dead | Khalith the Dreadspinner: Dead | Amethrax: Dead | Ravus and Darlissa: Dead | Elder Tangleclaw: Dead | Well of Sorrow: Dead | Del'lynar Songwood: Alive | Sonya Darkhallow: Alive | Umbrinoth: Alive
+> The Barrow Deeps | Level: 60 | Players: 10 | Runs: 1 | Gold per run: 12g 16s | Coins: 96s | Looted items: 11g 20s | Last there: Tuesday, December 15 | Resets: Tuesday, 10:21 PM | Chillhowl: Dead | Khalith the Dreadspinner: Dead | Amethrax: Dead | Ravus and Darlissa: Dead | Elder Tangleclaw: Dead | Well of Sorrow: Dead | Del'lynar Songwood: Alive | Sonya Darkhallow: Alive | Umbrinoth: Alive
 > Resets | Tuesday, 10:21 PM
+> Gold per run | Coins: 96s | Looted items: 11g 20s
 > Runs | Since December 9
 > Deaths | In The Barrow Deeps
 > Last there | Tuesday, December 15
@@ -613,8 +640,8 @@ No one you know is up for it right now
 == run:797
 Scholomance
 17 | clears | Honored | 400 / 12,000
-43:00 | 45:30 | 2 | 1
-Best time | Average time | Runs | Wipes
+43:00 | 45:30 | 8g 96s | 1
+Best time | Average time | Gold per run | Wipes
 2 | Dec 17 | 58–60
 Deaths | Last there | Levels
 Skeleton Key | 3 of 8 steps
@@ -639,11 +666,11 @@ Rogue, item level 57 | Online
 Grimtusk Ironjaw | 1 clear with you
 Invite
 Priest, item level 58 | Online
-> Scholomance | Cleared: 17 | By the game's own count. | Levels: 58–60 | Runs: 2 | Average time: 45:30 | Last there: Yesterday
+> Scholomance | Cleared: 17 | By the game's own count. | Levels: 58–60 | Average time: 45:30 | Gold per run: 8g 96s | Coins: 2g 45s | Looted items: 6g 51s | Last there: Yesterday
 > Faction 529 | Honored: 11,600 to Revered
 > Best time | From going in to the last boss, with at least half of the other bosses killed. | When: Yesterday | Click: that run
 > Average time | of 2 runs
-> Runs | Since December 9
+> Gold per run | Coins: 2g 45s | Looted items: 6g 51s
 > Deaths | In Scholomance
 > Last there | Yesterday
 > Skeleton Key | Opens the door to Scholomance. | One in the group is enough. | Click: its steps
@@ -692,10 +719,10 @@ Priest, item level 58 | Online
 == run:811
 Blackrock Depths
 14 | clears
-1:14:00 | 2 | 1 | 2
-Best time | Runs | Wipes | Deaths
-Dec 18 | 52–60
-Last there | Levels
+1:14:00 | 3g 2s | 2 | 1
+Best time | Gold per run | Runs | Wipes
+2 | Dec 18 | 52–60
+Deaths | Last there | Levels
 Shadowforge Key | You have it
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it | History
@@ -718,8 +745,9 @@ Priest, item level 58 | Online
 Zulgar Plainstrider | 1 clear with you
 Invite
 Rogue, item level 57 | Online
-> Blackrock Depths | Cleared: 14 | By the game's own count. | Levels: 52–60 | Runs: 2 | Last there: Today
+> Blackrock Depths | Cleared: 14 | By the game's own count. | Levels: 52–60 | Runs: 2 | Gold per run: 3g 2s | Coins: 88s | Looted items: 2g 14s | Last there: Today
 > Best time | From going in to the last boss, with at least half of the other bosses killed. | When: Wednesday, December 9 | Click: that run
+> Gold per run | Coins: 88s | Looted items: 2g 14s
 > Runs | Since December 9
 > Deaths | In Blackrock Depths
 > Last there | Today
@@ -798,8 +826,8 @@ No one you know is up for it right now
 == run:815
 Dire Maul North
 4 | clears
-44:00 | 1 | Dec 13 | 56–60
-Best time | Runs | Last there | Levels
+44:00 | 12g 75s | Dec 13 | 56–60
+Best time | Gold per run | Last there | Levels
 Crescent Key | Not yet
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Back | I'm up for it | History
@@ -824,9 +852,9 @@ Warlock, item level 52 | Online
 Zulgar Plainstrider | 1 clear with you
 Invite
 Rogue, item level 57 | Online
-> Dire Maul North | Cleared: 4 | By the game's own count. | Levels: 56–60 | Runs: 1 | Last there: Sunday, December 13
+> Dire Maul North | Cleared: 4 | By the game's own count. | Levels: 56–60 | Gold per run: 12g 75s | Coins: 3g 20s | Looted items: 9g 55s | Last there: Sunday, December 13
 > Best time | From going in to the last boss, with at least half of the other bosses killed. | When: Sunday, December 13 | Click: that run
-> Runs | Since December 9
+> Gold per run | Coins: 3g 20s | Looted items: 9g 55s
 > Last there | Sunday, December 13
 > Crescent Key | Opens the doors to the west and north wings. | One in the group is enough. | Click: its steps
 > Click: back to Summary
@@ -947,97 +975,97 @@ No one you know is up for it right now
 == history, raids
 6 of 9 bosses
 The Barrow Deeps | Dec 15, 10:22 PM
-2:22:30 | 7 | 6
-Time | Wipes | Deaths
+2:22:30 | 12g 16s | 7 | 6
+Time | Gold | Wipes | Deaths
 with Grimtusk, Velka and 4 more | ›
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 All | Raids | Dungeons
-Bosses | Time | Deaths
-Since Dec 15 | 6 | 2 h 23 min | 6
-Tuesday, Dec 15 | 6 | 2 h 23 min | 6
-The Barrow Deeps | 6/9 | 2:22:30 | 6
+Bosses | Time | Gold | Deaths
+Since Dec 15 | 6 | 2:22:30 | 12g 16s | 6
+Tuesday, Dec 15 | 6 | 2:22:30 | 12g 16s | 6
+The Barrow Deeps | 6/9 | 2:22:30 | 12g 16s | 6
 == history, dungeons, the second picked
 Cleared
 Scholomance | Dec 17, 9:44 PM
-43:00 | 1 | 2 | 205
-Best time | Wipes | Deaths | Reputation
+43:00 | 8g 96s | 1 | 2 | 205
+Best time | Gold | Wipes | Deaths | Reputation
 with Grimtusk, Zulgar and 2 more | ›
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 All | Raids | Dungeons | Only this one
-Bosses | Time | Deaths | Rep | Drops
-Since Dec 9 | 98 | 9 h 36 min | 10 | 1,830 | 8
-Friday, Dec 18 | 10 | 23 min | +40
-Blackrock Depths | 10/19 | 22:30 | +40
-Thursday, Dec 17 | 18 | 1 h 19 min | 2 | +535 | 2
-Scholomance | 12/12 | 43:00 | 2 | +205 | 1
-Strat Service | 6/6 | 33:00 | +330 | 1
-Wednesday, Dec 16 | 5 | 41 min
-Dire Maul West | 5/5 | 39:00
-Monday, Dec 14 | 4 | 1 h 8 min | 1 | 1
-Upper Blackrock Spire | 4/4 | 1:06:00 | 1 | 1
-Sunday, Dec 13 | 7 | 46 min | 2
-Dire Maul North | 7/7 | 44:00 | 2
-Saturday, Dec 12 | 12 | 1 h 31 min | 4 | +585
-Stratholme Main Gate | 6/7 | 52:00 | 3 | +260
-Strat Service | 6/6 | 36:00 | 1 | +325
+Bosses | Time | Gold | Deaths | Rep | Drops
+Since Dec 9 | 98 | 9:19:30 | 71g 40s | 10 | 1,830 | 8
+Friday, Dec 18 | 10 | 22:30 | 3g 2s | +40
+Blackrock Depths | 10/19 | 22:30 | 3g 2s | +40
+Thursday, Dec 17 | 18 | 1:16:00 | 14g 81s | 2 | +535 | 2
+Scholomance | 12/12 | 43:00 | 8g 96s | 2 | +205 | 1
+Strat Service | 6/6 | 33:00 | 5g 85s | +330 | 1
+Wednesday, Dec 16 | 5 | 39:00 | 10g 73s
+Dire Maul West | 5/5 | 39:00 | 10g 73s
+Monday, Dec 14 | 4 | 1:06:00 | 7g 50s | 1 | 1
+UBRS | 4/4 | 1:06:00 | 7g 50s | 1 | 1
+Sunday, Dec 13 | 7 | 44:00 | 12g 75s | 2
+Dire Maul North | 7/7 | 44:00 | 12g 75s | 2
+Saturday, Dec 12 | 12 | 1:28:00 | 15g 79s | 4 | +585
+Strat Main | 6/7 | 52:00 | 8g 69s | 3 | +260
+Strat Service | 6/6 | 36:00 | 7g 10s | 1 | +325
 == history, only that place
 Cleared
 Scholomance | Dec 17, 9:44 PM
-43:00 | 1 | 2 | 205
-Best time | Wipes | Deaths | Reputation
+43:00 | 8g 96s | 1 | 2 | 205
+Best time | Gold | Wipes | Deaths | Reputation
 with Grimtusk, Zulgar and 2 more | ›
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 Scholomance  ×
-Bosses | Time | Deaths | Rep | Drops
-Since Dec 11 | 24 | 1 h 34 min | 2 | 415 | 1
-Thursday, Dec 17 | 12 | 45 min | 2 | +205 | 1
-Scholomance | 12/12 | 43:00 | 2 | +205 | 1
-Friday, Dec 11 | 12 | 50 min | +210
+Bosses | Time | Gold | Deaths | Rep | Drops
+Since Dec 11 | 24 | 1:31:00 | 8g 96s | 2 | 415 | 1
+Thursday, Dec 17 | 12 | 43:00 | 8g 96s | 2 | +205 | 1
+Scholomance | 12/12 | 43:00 | 8g 96s | 2 | +205 | 1
+Friday, Dec 11 | 12 | 48:00 | +210
 Scholomance | 12/12 | 48:00 | +210
 == history, the fastest first
 Cleared
 Scholomance | Dec 17, 9:44 PM
-43:00 | 1 | 2 | 205
-Best time | Wipes | Deaths | Reputation
+43:00 | 8g 96s | 1 | 2 | 205
+Best time | Gold | Wipes | Deaths | Reputation
 with Grimtusk, Zulgar and 2 more | ›
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 All | Raids | Dungeons | Only this one
-Bosses | Time | Deaths | Rep | Drops
-Since Dec 9 | 98 | 9 h 36 min | 10 | 1,830 | 8
-Strat Service | Dec 17 | 6/6 | 33:00 | +330 | 1
-Strat Service | Dec 12 | 6/6 | 36:00 | 1 | +325
-DM West | Dec 16 | 5/5 | 39:00
-Strat Service | Dec 11 | 6/6 | 41:00 | +340 | 1
-Scholomance | Dec 17 | 12/12 | 43:00 | 2 | +205 | 1
-DM North | Dec 13 | 7/7 | 44:00 | 2
-Scholomance | Dec 11 | 12/12 | 48:00 | +210
-Strat Main | Dec 12 | 6/7 | 52:00 | 3 | +260
-LBRS | Dec 10 | 8/8 | 1:01:00 | 1 | 1
-UBRS | Dec 14 | 4/4 | 1:06:00 | 1 | 1
-BRD | Dec 9 | 16/19 | 1:14:00 | 2 | +120 | 1
+Bosses | Time | Gold | Deaths | Rep | Drops
+Since Dec 9 | 98 | 9:19:30 | 71g 40s | 10 | 1,830 | 8
+Strat Service | 6/6 | 33:00 | 5g 85s | +330 | 1
+Strat Service | 6/6 | 36:00 | 7g 10s | 1 | +325
+Dire Maul West | 5/5 | 39:00 | 10g 73s
+Strat Service | 6/6 | 41:00 | 6g 80s | +340 | 1
+Scholomance | 12/12 | 43:00 | 8g 96s | 2 | +205 | 1
+Dire Maul North | 7/7 | 44:00 | 12g 75s | 2
+Scholomance | 12/12 | 48:00 | +210
+Strat Main | 6/7 | 52:00 | 8g 69s | 3 | +260
+LBRS | 8/8 | 1:01:00 | 1 | 1
+UBRS | 4/4 | 1:06:00 | 7g 50s | 1 | 1
+Blackrock Depths | 16/19 | 1:14:00 | 2 | +120 | 1
 == history, the most drops first
 Cleared
 Scholomance | Dec 17, 9:44 PM
-43:00 | 1 | 2 | 205
-Best time | Wipes | Deaths | Reputation
+43:00 | 8g 96s | 1 | 2 | 205
+Best time | Gold | Wipes | Deaths | Reputation
 with Grimtusk, Zulgar and 2 more | ›
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 All | Raids | Dungeons | Only this one
-Bosses | Time | Deaths | Rep | Drops
-Since Dec 9 | 98 | 9 h 36 min | 10 | 1,830 | 8
-DM North | Dec 13 | 7/7 | 44:00 | 2
-Scholomance | Dec 17 | 12/12 | 43:00 | 2 | +205 | 1
-Strat Service | Dec 17 | 6/6 | 33:00 | +330 | 1
-UBRS | Dec 14 | 4/4 | 1:06:00 | 1 | 1
-Strat Service | Dec 11 | 6/6 | 41:00 | +340 | 1
-LBRS | Dec 10 | 8/8 | 1:01:00 | 1 | 1
-BRD | Dec 9 | 16/19 | 1:14:00 | 2 | +120 | 1
+Bosses | Time | Gold | Deaths | Rep | Drops
+Since Dec 9 | 98 | 9:19:30 | 71g 40s | 10 | 1,830 | 8
+Dire Maul North | 7/7 | 44:00 | 12g 75s | 2
+Scholomance | 12/12 | 43:00 | 8g 96s | 2 | +205 | 1
+Strat Service | 6/6 | 33:00 | 5g 85s | +330 | 1
+UBRS | 4/4 | 1:06:00 | 7g 50s | 1 | 1
+Strat Service | 6/6 | 41:00 | 6g 80s | +340 | 1
+LBRS | 8/8 | 1:01:00 | 1 | 1
+Blackrock Depths | 16/19 | 1:14:00 | 2 | +120 | 1
 == career, per run
 Your best
-33:00 | 16 | 2
-Fastest clear | Bosses in one run | Items in one run
-2 | 2
-Cleared in a day | Deathless streak
+33:00 | 12g 75s | 16
+Fastest clear | Gold in one run | Bosses in one run
+2 | 2 | 2
+Items in one run | Cleared in a day | Deathless streak
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
 7 | of 23 raid bosses killed
 The Barrow Deeps | 6 of 9
@@ -1048,38 +1076,27 @@ Bosses killed | 8.0 | 8.2 | 6.0
 Wipes | 0.9 | 0.4 | 7.0
 Deaths | 1.2 | 0.8 | 6.0
 Time inside | 55 min | 48 min | 2 h 23 min
+Gold | 8g 36s | 7g 93s | 12g 16s
 Rare and epic items | 0.6 | 0.7
 == challenges, one picked
-Different raid bosses | 7
-How many of them you killed at least once.
+Raid bosses | 7
+How many different ones you killed.
 3 | 6 | 12 | 18 | 23
-Reached | Reached | 5 to go |   |  
+Reached | Reached | 5 to go |   | Legendary
 How everyone is doing | 1 more
 1. Velka Stormhoof | 31 | 4. Mortis Graves | 12
 2. Grimtusk Ironjaw | 19 | 5. Kazgar Skullsplitter | 9
 3. Zulgar Plainstrider | 16 | 6. Odoba Madeup | 7
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-All | Dungeons | Raids | Together | Character
-Cleared without dying | Velka Stormhoof
-5 of 10 | 26
-Full clears | Velka Stormhoof
-9 of 10 | 21
-Dungeons in a day | Velka Stormhoof
-2 of 3 | 9
-Raids
-Raid bosses killed | Velka Stormhoof
-7 of 25 | 81
-Different raid bosses | Velka Stormhoof
-7 of 12 | 31
-Raids cleared | Velka Stormhoof
-1 of 3 | 10
-Together
-Guild runs | Velka Stormhoof
-0 of 5 | 46
-Players cleared with | Velka Stormhoof
-6 of 10 | 81
-Character
-Attunements and keys | Velka Stormhoof
+Challenges | Milestones | Legendary
+You | Best
+Dungeons, 3 or fewer | 1 | 3 | 5 | 7 | 9 | Velka | 8
+Dungeons alone | 1 | 2 | 3 | 5 | 7 | Velka | 7
+Deathless dungeons | 2 | 1 | 3 | 5 | 10 | 15 | Velka | 10
+Raids without a wipe | 1 | 3 | 5 | 10 | 25 | Velka | 9
+Raids at half size | 1 | 2 | 3 | 5 | 10 | Velka | 4
+Bosses, all alive | 1 | 5 | 10 | 25 | 50 | Velka | 26
+Raid bosses | 7 | 3 | 6 | 12 | 18 | 23 | Velka | 31
 == attune 2
 Upper Blackrock Spire
 0 of 2 steps
@@ -1193,27 +1210,27 @@ Item level 61 | Tank
 Onyxia | Barrow Deeps
 60
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-Item level | Raid bosses | Attuned
-Velka Stormhoof | 63 | 9 | 4 | Online
+Item level | Bosses | Attuned
+Velka Stormhoof | 63 | 9 | 4 | 6 | Online
 Odoba Madeup | 61 | 7 | 4 | You
-Grimtusk Ironjaw | 58 | 6 | 3 | Online
-Zulgar Plainstrider | 57 | Online
-Mortis Graves | 55 | Yesterday
-Kazgar Skullsplitter | 54 | 2 | 3 days ago
-Hexla Shadowbrew | 52 | Online
+Grimtusk Ironjaw | 58 | 6 | 3 | 2 | Online
+Zulgar Plainstrider | 57 | 1 | Online
+Mortis Graves | 55 | 1 | Yesterday
+Kazgar Skullsplitter | 54 | 2 | 1 | 3 days ago
+Hexla Shadowbrew | 52 | 1 | Online
 == people, Kazgar
 Kazgar
 Item level 54 | Damage
 8 clears | with you
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-Item level | Raid bosses | Attuned
-Velka Stormhoof | 63 | 9 | 4 | Online
+Item level | Bosses | Attuned
+Velka Stormhoof | 63 | 9 | 4 | 6 | Online
 Odoba Madeup | 61 | 7 | 4 | You
-Grimtusk Ironjaw | 58 | 6 | 3 | Online
-Zulgar Plainstrider | 57 | Online
-Mortis Graves | 55 | Yesterday
-Kazgar Skullsplitter | 54 | 2 | 3 days ago
-Hexla Shadowbrew | 52 | Online
+Grimtusk Ironjaw | 58 | 6 | 3 | 2 | Online
+Zulgar Plainstrider | 57 | 1 | Online
+Mortis Graves | 55 | 1 | Yesterday
+Kazgar Skullsplitter | 54 | 2 | 1 | 3 days ago
+Hexla Shadowbrew | 52 | 1 | Online
 == gear, damage
 61 | item level
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
@@ -1333,32 +1350,19 @@ The Barrow Deeps
 Hyjal Summit
 Onyxia's Lair
 == nothing yet, level 60, Horde, challenges
-Dungeons cleared | 0
-The last boss killed, in any dungeon.
-10 | 50 | 100 | 250 | 500
-10 to go |   |   |   |  
+Dungeons, 3 or fewer
+Different level 60 dungeons, with three players or fewer.
+1 | 3 | 5 | 7 | 9
+1 to go |   |   | Legendary | Legendary
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-All | Dungeons | Raids | Together | Character
-Dungeons
-Dungeons cleared
-0 of 10
-Different dungeons
-0 of 5
-Level 60 dungeons
-0 of 1
-Cleared without dying
-0 of 1
-Full clears
-0 of 1
-Dungeons in a day
-0 of 2
-Raids
-Raid bosses killed
-0 of 5
-Different raid bosses
-0 of 3
-Raids cleared
-0 of 1
+Challenges | Milestones | Legendary
+Dungeons, 3 or fewer | 1 | 3 | 5 | 7 | 9
+Dungeons alone | 1 | 2 | 3 | 5 | 7
+Deathless dungeons | 1 | 3 | 5 | 10 | 15
+Raids without a wipe | 1 | 3 | 5 | 10 | 25
+Raids at half size | 1 | 2 | 3 | 5 | 10
+Bosses, all alive | 1 | 5 | 10 | 25 | 50
+Raid bosses | 3 | 6 | 12 | 18 | 23
 == nothing yet, level 60, Horde, people
 Odoba
 60
@@ -1460,32 +1464,19 @@ The Barrow Deeps
 Hyjal Summit
 Onyxia's Lair
 == nothing yet, level 27, Horde, challenges
-Dungeons cleared | 0
-The last boss killed, in any dungeon.
-10 | 50 | 100 | 250 | 500
-10 to go |   |   |   |  
+Dungeons, 3 or fewer
+Different level 60 dungeons, with three players or fewer.
+1 | 3 | 5 | 7 | 9
+1 to go |   |   | Legendary | Legendary
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-All | Dungeons | Raids | Together | Character
-Dungeons
-Dungeons cleared
-0 of 10
-Different dungeons
-0 of 5
-Level 60 dungeons
-0 of 1
-Cleared without dying
-0 of 1
-Full clears
-0 of 1
-Dungeons in a day
-0 of 2
-Raids
-Raid bosses killed
-0 of 5
-Different raid bosses
-0 of 3
-Raids cleared
-0 of 1
+Challenges | Milestones | Legendary
+Dungeons, 3 or fewer | 1 | 3 | 5 | 7 | 9
+Dungeons alone | 1 | 2 | 3 | 5 | 7
+Deathless dungeons | 1 | 3 | 5 | 10 | 15
+Raids without a wipe | 1 | 3 | 5 | 10 | 25
+Raids at half size | 1 | 2 | 3 | 5 | 10
+Bosses, all alive | 1 | 5 | 10 | 25 | 50
+Raid bosses | 3 | 6 | 12 | 18 | 23
 == nothing yet, level 27, Horde, people
 Odoba
 27
@@ -1583,32 +1574,19 @@ The Barrow Deeps
 Hyjal Summit
 Onyxia's Lair
 == nothing yet, level 9, Horde, challenges
-Dungeons cleared | 0
-The last boss killed, in any dungeon.
-10 | 50 | 100 | 250 | 500
-10 to go |   |   |   |  
+Dungeons, 3 or fewer
+Different level 60 dungeons, with three players or fewer.
+1 | 3 | 5 | 7 | 9
+1 to go |   |   | Legendary | Legendary
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-All | Dungeons | Raids | Together | Character
-Dungeons
-Dungeons cleared
-0 of 10
-Different dungeons
-0 of 5
-Level 60 dungeons
-0 of 1
-Cleared without dying
-0 of 1
-Full clears
-0 of 1
-Dungeons in a day
-0 of 2
-Raids
-Raid bosses killed
-0 of 5
-Different raid bosses
-0 of 3
-Raids cleared
-0 of 1
+Challenges | Milestones | Legendary
+Dungeons, 3 or fewer | 1 | 3 | 5 | 7 | 9
+Dungeons alone | 1 | 2 | 3 | 5 | 7
+Deathless dungeons | 1 | 3 | 5 | 10 | 15
+Raids without a wipe | 1 | 3 | 5 | 10 | 25
+Raids at half size | 1 | 2 | 3 | 5 | 10
+Bosses, all alive | 1 | 5 | 10 | 25 | 50
+Raid bosses | 3 | 6 | 12 | 18 | 23
 == nothing yet, level 9, Horde, people
 Odoba
 9
@@ -1693,32 +1671,19 @@ The Barrow Deeps
 Hyjal Summit
 Onyxia's Lair
 == nothing yet, level 41, Alliance, challenges
-Dungeons cleared | 0
-The last boss killed, in any dungeon.
-10 | 50 | 100 | 250 | 500
-10 to go |   |   |   |  
+Dungeons, 3 or fewer
+Different level 60 dungeons, with three players or fewer.
+1 | 3 | 5 | 7 | 9
+1 to go |   |   | Legendary | Legendary
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-All | Dungeons | Raids | Together | Character
-Dungeons
-Dungeons cleared
-0 of 10
-Different dungeons
-0 of 5
-Level 60 dungeons
-0 of 1
-Cleared without dying
-0 of 1
-Full clears
-0 of 1
-Dungeons in a day
-0 of 2
-Raids
-Raid bosses killed
-0 of 5
-Different raid bosses
-0 of 3
-Raids cleared
-0 of 1
+Challenges | Milestones | Legendary
+Dungeons, 3 or fewer | 1 | 3 | 5 | 7 | 9
+Dungeons alone | 1 | 2 | 3 | 5 | 7
+Deathless dungeons | 1 | 3 | 5 | 10 | 15
+Raids without a wipe | 1 | 3 | 5 | 10 | 25
+Raids at half size | 1 | 2 | 3 | 5 | 10
+Bosses, all alive | 1 | 5 | 10 | 25 | 50
+Raid bosses | 3 | 6 | 12 | 18 | 23
 == nothing yet, level 41, Alliance, people
 Odoba
 41
@@ -1788,12 +1753,12 @@ The Barrow Deeps | 35
 Hyjal Summit | 70
 Onyxia's Lair | 10
 Attunement: 0 of 15 steps
-Dungeons
-Upper Blackrock Spire | 6 | 40
-Scholomance | 17 | 51
-Stratholme Main Gate | 68
+Cleared dungeons
 Stratholme Service Gate | 31 | 68
-Dire Maul West | 29
+Scholomance | 17 | 51
+Blackrock Depths | 14 | 86
+Lower Blackrock Spire | 9 | 46
+Upper Blackrock Spire | 6 | 40
 > Mount | The mount your character is shown with.
 > Item level | The average of everything you wear.
 > Dungeons and raids cleared | By the game's own count.
@@ -1803,18 +1768,18 @@ Dire Maul West | 29
 > The Barrow Deeps | Level: 60 | Players: 10
 > Hyjal Summit | Level: 60 | Players: 20
 > Onyxia's Lair | Level: 60 | Players: 40
-> Upper Blackrock Spire | Levels: 59–60 | Players: 10
-> Scholomance | Levels: 58–60
-> Stratholme Main Gate | Levels: 58–60
 > Stratholme Service Gate | Levels: 58–60
-> Dire Maul West | Levels: 56–60
-> Dire Maul North | Levels: 56–60
-> Lower Blackrock Spire | Levels: 55–60
-> Dire Maul East | Levels: 54–60
+> Scholomance | Levels: 58–60
 > Blackrock Depths | Levels: 52–60
+> Lower Blackrock Spire | Levels: 55–60
+> Upper Blackrock Spire | Levels: 59–60 | Players: 10
+> Zul'Farrak | Levels: 44–54
+> Dire Maul North | Levels: 56–60
+> Stratholme Main Gate | Levels: 58–60
+> Dire Maul West | Levels: 56–60
+> Dire Maul East | Levels: 54–60
 > Sunken Temple | Levels: 50–60
 > Maraudon | Levels: 46–55
-> Zul'Farrak | Levels: 44–54
 > Uldaman | Levels: 41–51
 > Scarlet Cathedral | Levels: 38–46
 > Razorfen Downs | Levels: 37–46
@@ -1855,51 +1820,35 @@ Deaths | 143 | 129 | 14
 > Cleared | The last boss killed.
 > Deaths: Per run | Yours alone.
 == the first look, challenges
-Dungeons cleared | 86
-The last boss killed, in any dungeon.
-10 | 50 | 100 | 250 | 500
-Reached | Reached | 14 to go |   |  
+Dungeons, 3 or fewer
+Different level 60 dungeons, with three players or fewer.
+1 | 3 | 5 | 7 | 9
+1 to go |   |   | Legendary | Legendary
 PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
-All | Dungeons | Raids | Together | Character
-Dungeons
-Dungeons cleared
-86 of 100
-Different dungeons
-7 of 10
-Level 60 dungeons
-6 of 7
-Cleared without dying
-0 of 1
-Full clears
-0 of 1
-Dungeons in a day
-0 of 2
-Raids
-Raid bosses killed
-0 of 5
-Different raid bosses
-0 of 3
-Raids cleared
-0 of 1
-> 10 dungeons cleared | Reached before the log began
-> 50 dungeons cleared | Reached before the log began
-> 100 dungeons cleared | To go: 14
-> 250 dungeons cleared | To go: 164
-> 500 dungeons cleared | To go: 414
-> All | Every challenge
-> Dungeons | Every dungeon, at any level
-> Raids | Everything about raids
-> Together | With your guild, communities and friends
-> Character | Attunements, gear and reputations
-> Dungeons cleared | The last boss killed, in any dungeon. | Next step: 100 | To go: 14 | Odoba Madeup: 86
-> Different dungeons | Every wing counts by itself. | Next step: 10 | To go: 3 | Odoba Madeup: 7
-> Level 60 dungeons | Blackrock Depths and Spire, Dire Maul, Scholomance and Stratholme. | Next step: 7 | To go: 1 | Odoba Madeup: 6
-> Cleared without dying | Dungeons cleared without a single death of yours. | Next step: 1 | To go: 1 | Counted since December 17.
-> Full clears | Every boss of a dungeon killed in one run. | Next step: 1 | To go: 1 | Counted since December 17.
-> Dungeons in a day | The most you cleared in one day. | Next step: 2 | To go: 2 | Counted since December 17.
-> Raid bosses killed | Every kill counts. | Next step: 5 | To go: 5 | Counted since December 17.
-> Different raid bosses | How many of them you killed at least once. | Next step: 3 | To go: 3 | Counted since December 17.
-> Raids cleared | The last boss killed, in any raid. | Next step: 1 | To go: 1
+Challenges | Milestones | Legendary
+Dungeons, 3 or fewer | 1 | 3 | 5 | 7 | 9
+Dungeons alone | 1 | 2 | 3 | 5 | 7
+Deathless dungeons | 1 | 3 | 5 | 10 | 15
+Raids without a wipe | 1 | 3 | 5 | 10 | 25
+Raids at half size | 1 | 2 | 3 | 5 | 10
+Bosses, all alive | 1 | 5 | 10 | 25 | 50
+Raid bosses | 3 | 6 | 12 | 18 | 23
+> Dungeons, 3 or fewer | Different level 60 dungeons, with three players or fewer. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed.
+> A level 60 dungeon with 3 or fewer | To go: 1
+> 3 level 60 dungeons with 3 or fewer | To go: 3
+> 5 level 60 dungeons with 3 or fewer | To go: 5
+> 7 level 60 dungeons with 3 or fewer | Legendary | To go: 7
+> 9 level 60 dungeons with 3 or fewer | Legendary | To go: 9
+> Challenges | The hard ones. From a certain step on they are Legendary.
+> Milestones | Everything that adds up as you play, step by step.
+> Legendary | The hardest steps. Everyone in your guild, communities and friends list who runs KinetixPVPForever hears when you reach one, and your guild chat does too.
+> Dungeons, 3 or fewer | Different level 60 dungeons, with three players or fewer. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step: 1 | To go: 1 | Counted since December 17.
+> Dungeons alone | Different level 60 dungeons you cleared alone. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step, Legendary: 1 | To go: 1 | Counted since December 17.
+> Deathless dungeons | Cleared in a row with nobody dying. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step: 1 | To go: 1 | Counted since December 17.
+> Raids without a wipe | Raids cleared without a single wipe. | At least half of the bosses killed. A raid that takes several evenings counts as one. | Next step: 1 | To go: 1 | Counted since December 17.
+> Raids at half size | Raids cleared with half the players or fewer. | At least half of the bosses killed. A raid that takes several evenings counts as one. | Next step: 1 | To go: 1 | Counted since December 17.
+> Bosses, all alive | Raid bosses killed with nobody dead at the end. | Next step: 1 | To go: 1 | Counted since December 17.
+> Raid bosses | How many different ones you killed. | Next step: 3 | To go: 3 | Counted since December 17.
 == the first look, run:811
 Blackrock Depths
 14 | clears

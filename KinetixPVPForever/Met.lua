@@ -62,11 +62,12 @@ function Met.Others()
 end
 
 -- What is known of one is kept, over what was. new: he goes into the list where he is not in it yet. His place; nil where
--- he has none. He may have another name by now, or be another one of the same name.
+-- he has none. He may have another name by now, or be another one of the same name. Where he does not want players kept
+-- (Switches.lua: "log:players") nobody new comes into it.
 function Met.Keep(name, guid, facts, new)
     local met, n = ns.char.met, Met.Number(name, guid)
     if not n then
-        if not new then return nil end
+        if not (new and (new == "out" or ns.Wants("log:players"))) then return nil end
         n = #met + 1
         met[n] = { name = name, guid = guid }
         Index()
@@ -95,7 +96,7 @@ function Met.Out(name, on)
         if its then its.out = nil end
         return
     end
-    its = its or Met.Get(Met.Keep(name, nil, ns.EMPTY, true))
+    its = its or Met.Get(Met.Keep(name, nil, ns.EMPTY, "out"))
     its.out, its.of = true, nil
     for _, key in ipairs(FACTS) do
         if not OWN[key] then its[key] = nil end
@@ -155,7 +156,7 @@ function Met.Together(was)
     local before = was and was.group and was.with or nil
     local there, with, had = {}, {}, {}
     local group = before and was.group or count
-    for i, one in ipairs(fellows) do there[i] = Met.Keep(one.name, one.guid, one, true) end
+    for _, one in ipairs(fellows) do there[#there + 1] = Met.Keep(one.name, one.guid, one, true) end
     local present = {}
     for _, n in ipairs(there) do present[n] = true end
     for _, n in ipairs(before or ns.EMPTY) do
@@ -288,8 +289,9 @@ end
 
 -- One after the other, each once a day, of those of his group who do not run the addon: what they wear, their Rank Points
 -- and their kills. The game has room for one such look at a time, and the player's own goes first: none is taken while the
--- game's window for it is open or waited for, nor in a fight or a battleground once its match runs. Who is too far away is
--- tried again later: a group from all over the world stands together for the first time as it waits for the gates to open.
+-- game's window for it is open or waited for, nor in a fight or a battleground once its match runs, nor where he does not
+-- want it (Switches.lua: "auto:look"). Who is too far away is tried again later: a group from all over the world stands
+-- together for the first time as it waits for the gates to open.
 local WAIT, LATER, SOON = 5, 30, 10     -- seconds: for the game's answer; until those left are tried again; before a match
 local READ, MORE = 1, 3                 -- what one wears may come piece by piece: so many seconds after it is read again,
                                         -- and so often
@@ -395,7 +397,8 @@ ns.On({ "INSPECT_HONOR_UPDATE" }, function()
 end)
 
 function Glance()
-    if not ns.char or glance and not glance.done and GetTime() - glance.at < WAIT then return Again(WAIT) end
+    if not (ns.char and ns.Wants("auto:look")) then return end
+    if glance and not glance.done and GetTime() - glance.at < WAIT then return Again(WAIT) end
     glance = nil
     local fellows, _, inside = Met.Fellows()
     if inside then fellows = Beside() end

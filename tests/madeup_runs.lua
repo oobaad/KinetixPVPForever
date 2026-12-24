@@ -9,8 +9,10 @@
 -- places: { [a map] = its name } in the game's own tongue; activities: { [a number] = { name, players, a short name } }.
 -- For the tests: w.dungeon(map, copy): he goes into one, another copy each time unless one is named; w.out(zone): out of it;
 -- w.sees(unit): a creature comes in view; w.boss(id, name, seconds, left): a fight with a boss, won, or lost where left
--- says how much of its health remained; w.loots(id, worth): he gets something; w.gains(xp): experience, a new level with it;
--- w.raidsAsked: how often the raids were asked for.
+-- says how much of its health remained; w.loots(id, worth, many, price): he gets something, so many of it, for each of
+-- which a vendor gives so much copper; w.earns(copper): his gold goes up by that, or down; w.gains(xp): experience, a new
+-- level with it; w.raidsAsked: how often the raids were asked for.
+-- In w.game also: fallen: { [a name] = true }, who of his group is dead; of one of its members level: his (60).
 local PLACES = { [389] = "Ragefire Chasm", [43] = "Wailing Caverns", [36] = "The Deadmines", [189] = "Scarlet Monastery",
     [229] = "Blackrock Spire", [230] = "Blackrock Depths", [289] = "Scholomance", [329] = "Stratholme", [429] = "Dire Maul",
     [109] = "The Temple of Atal'Hakkar", [349] = "Maraudon", [249] = "Onyxia's Lair", [2981] = "Hyjal Summit",
@@ -81,15 +83,24 @@ return function(w, env, g)
 
     ------------------------------------------------------------------ what he gets
 
-    local worths = {}
-    local Quality = env.C_Item.GetItemQualityByID
+    local worths, prices = {}, {}
+    local Quality, Told = env.C_Item.GetItemQualityByID, env.C_Item.GetItemInfo
+    local function Link(id) return ("|cff0070dd|Hitem:%d::::::::60:::::|h[Item %d]|h|r"):format(id, id) end
     env.C_Item.GetItemQualityByID = function(which)
         return worths[tonumber(which) or 0] or Quality(which)
     end
-    function w.loots(id, worth, many)
-        worths[id] = worth
-        local link = ("|cff0070dd|Hitem:%d::::::::60:::::|h[Item %d]|h|r"):format(id, id)
-        w.fire("CHAT_MSG_LOOT", many and env.LOOT_ITEM_SELF_MULTIPLE:format(link, many) or env.LOOT_ITEM_SELF:format(link))
+    env.C_Item.GetItemInfo = function(which)
+        local id = tonumber(which) or tonumber(tostring(which):match("item:(%d+)"))
+        if not prices[id] or g.strange[id] then return Told(which) end
+        return "Item " .. id, Link(id), worths[id], 60, 0, "Junk", "Junk", 20, "", 134400, prices[id], 15, 0
+    end
+    function w.loots(id, worth, many, price)
+        worths[id], prices[id] = worth, price
+        w.fire("CHAT_MSG_LOOT", many and env.LOOT_ITEM_SELF_MULTIPLE:format(Link(id), many) or env.LOOT_ITEM_SELF:format(Link(id)))
+    end
+    function w.earns(copper)
+        g.gold = (g.gold or 0) + copper / 10000
+        w.fire("PLAYER_MONEY")
     end
     env.GetAverageItemLevel = function() return (g.gearLevel or 0) + 0.8, g.gearLevel or 0, g.gearLevel or 0 end
     env.UnitResistance = function(_, school) return 0, g.resists and g.resists[school] or 0, g.resists and g.resists[school] or 0, 0 end

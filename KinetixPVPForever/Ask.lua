@@ -9,9 +9,11 @@ ns.Ask = Ask
 local W, Look = ns.W, ns.Look
 
 local WIDE, PAD, ROW, GAP = 440, 22, 24, 20             -- the plate, the room at its edges, a line, between the columns
+local CLOSE = 12                                        -- and between those of lines without a picture
 local HEAD, NOTE, FOOT = 56, 24, 56                     -- how high the question, the line under the list, the answers are
 local LINE = 18                                         -- and one more line over that
 local ICON, MOST = 18, 13                               -- a picture's size; so many lines to a column, more get lower
+local FEW, NARROW = 6, 270                              -- so many without pictures stand in one column, so wide
 local ANSWER = 112                                      -- an answer's width
 local TEXT = 292                                        -- how high the part is that a text to copy stands in
 local DARK, SOFT = 0.72, 90                             -- how dark the page gets, and over how much of the rest that begins
@@ -69,27 +71,33 @@ local function Line(i)
     return line
 end
 
--- its: { question, list: { name, icon, key (nil for none) } each, takes (nil for none) and note: the lines under them,
--- answer: the word for yes }; Do(): what that does.
+-- its: { question, list: { name, icon (nil for none), key: the key it is on, or without a picture where it stands (nil for
+-- neither) } each, takes (nil for none) and note: the lines under them, answer: the word for yes }; Do(): what that does.
 function Ask.Open(window, its, Do)
     if not room then Make(window) end
     Then = Do
     local list = its.list
-    local rows = math.ceil(#list / 2)
+    local single = #list <= FEW and list[1] ~= nil and not list[1].icon
+    local rows = single and #list or math.ceil(#list / 2)
     local high = rows > MOST and ROW * MOST / rows or ROW
     local whole = HEAD + rows * high + (its.takes and LINE or 0) + NOTE + FOOT
     Stand(whole, its.question, its.note, its.takes)
     copied:Hide()
-    local wide = (WIDE - 2 * PAD - GAP) / 2
+    local gap = list[1] and not list[1].icon and CLOSE or GAP
+    local wide = single and NARROW or (WIDE - 2 * PAD - gap) / 2
     for i, one in ipairs(list) do
         local line = lines[i] or Line(i)
-        local left = PAD + (i > rows and wide + GAP or 0)
+        local left = single and (WIDE - wide) / 2 or PAD + (i > rows and wide + gap or 0)
         local middle, size = HEAD + ((i - 1) % rows + 0.5) * high, math.min(ICON, high - 2)
-        Look.Place(line.rim, left - 1, middle - size / 2 - 1, size + 2, size + 2)
-        line.rim:Show()
-        Look.Icon(line.icon, one.icon)
-        Look.Place(line.icon, left, middle - size / 2, size, size)
-        Look.Pair(line.name, one.name, line.key, one.key, left + size + 9, left + wide, middle, 6, 9)
+        line.rim:SetShown(one.icon ~= nil)
+        line.icon:Hide()
+        if one.icon then
+            Look.Place(line.rim, left - 1, middle - size / 2 - 1, size + 2, size + 2)
+            Look.Icon(line.icon, one.icon)
+            Look.Place(line.icon, left, middle - size / 2, size, size)
+        end
+        Look.Tone(line.key, one.icon and Look.GOLD or Look.COLD)
+        Look.Pair(line.name, one.name, line.key, one.key, one.icon and left + size + 9 or left, left + wide, middle, 6, 9)
     end
     Clear(#list + 1)
     local foot = whole - FOOT / 2 + 2

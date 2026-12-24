@@ -55,6 +55,16 @@ return function(w, env, g)
         if not its then return Race(unit) end
         return its.race or "Orc", its.race or "Orc", 2
     end
+    -- His level, -1 for one far above; and the game's own number for him, by his name here.
+    local Level, Guid = env.UnitLevel, env.UnitGUID
+    env.UnitLevel = function(unit)
+        local its = Foe(unit)
+        return its and (its.level or 60) or not its and Level(unit) or nil
+    end
+    env.UnitGUID = function(unit)
+        local its = Foe(unit)
+        return its and "Player-9-" .. its.name:gsub(" ", "") or not its and Guid(unit) or nil
+    end
     env.UnitIsPlayer = function(unit) return unit == "player" or Foe(unit) ~= nil or w.unit(unit) ~= nil end
     env.UnitCanAttack = function(one, other) return one == "player" and Foe(other) ~= nil and not g.foe.friend end
 

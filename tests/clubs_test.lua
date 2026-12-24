@@ -125,18 +125,20 @@ local function RowOf(w, name)
     end
 end
 
--- One of the addon's own settings, by its name; and what is explained on the stage while the pointer is on it. No tooltip.
+-- On the page Settings: the row of a switch by its name, the group Sharing in view; and that group in words, "[Made Up
+-- Arena]" for one that is on; of the communities alone.
+local Boxes = dofile("tests/boxes.lua")
 local function Box(w, name)
-    for _, row in ipairs(w.ns.Settings.Parts().own) do
+    Boxes.Row(w, "share:guild")
+    for _, row in ipairs(w.ns.Settings.Parts().rows) do
         if row.shown and row.name.text == name then return row end
     end
 end
-local function Told(w, name)
-    local tip = Tip(w, Box(w, name))
-    return Read.Told(w) .. (tip ~= "" and " and a tooltip: " .. tip or "")
+local function Sharing(w)
+    Boxes.Row(w, "share:guild")
+    return Read.Settings(w, true)
 end
--- A group of them as it stands there, "Communities: [Made Up Arena]", without the sign for the one explained; nil for none.
-local function Group(w, word) return (Read.Addon(w):gsub("%*", ""):match(word .. ": [^\n]+")) end
+local function Clubs(w) return (Sharing(w):match("%[?Friends%]?, (.-), == What they see") or "none") end
 
 -- Odoba, a warrior at Centurion, and Grimtusk in the guild; the community Made Up Arena with both of them, with Kazgar and Drozz, who run
 -- the addon and are in no guild, Velka, Odoba's friend, who runs it too, Skarn, who runs 0.14.0, and five who play without
@@ -334,21 +336,19 @@ do
     net.login(odoba)
     Pass(net, 40)
     Open(odoba, "settings")
-    same(Group(odoba, "Communities"), "Communities: [Made Up Arena]", "a box for his WoW community, "
-        .. "ticked; none for the Battle.net one nor the guild")
-    same(Read.Addon(odoba):match("Sharing: .-\n(%a+)"), "Communities", "under the sharing")
-    same(Group(odoba, "Sharing"), "Sharing: [My progress], [Post in guild chat], [Post guild wins], [Result emote]",
-        "with its four")
-    same(Told(odoba, "Made Up Arena"), "Made Up Arena | " .. odoba.ns.W.OWN_CLUB, "what it does, told on the stage")
+    same(Sharing(odoba), "== With, [Guild], [Friends], [Made Up Arena], == What they see, [Rank], [Gear], [What you're up for], [World PVP], "
+        .. "[Challenges], [Dungeons and raids]", "a switch for his WoW community, on; none for the Battle.net one nor the guild")
+    same(Tip(odoba, Box(odoba, "Made Up Arena")), "Made Up Arena | Its members who run this addon see what you share, and you see theirs. Untick "
+        .. "it to leave it out: their addons forget you.", "what it does, under the pointer")
 
     -- Off: those of it who run the addon, and are not reached otherwise, forget him; he hears nothing of them.
     local from = #odoba.sent + 1
     odoba.click(Box(odoba, "Made Up Arena"))
     Pass(net, 10)
-    same(Group(odoba, "Communities"), "Communities: Made Up Arena", "the box off")
+    same(Clubs(odoba), "Made Up Arena", "the switch off")
     same(odoba.env.KinetixPVPForeverDB.clubs and odoba.env.KinetixPVPForeverDB.clubs[tostring(p.arena.id)], false, "kept")
-    same(To(odoba, from, "HCFAQ") .. " / " .. To(odoba, from, "F"), "Drozz, Kazgar / Drozz, Kazgar", "Kazgar and Drozz "
-        .. "asked to forget him, and nothing else; not Velka, his friend, nor Grimtusk of the guild")
+    same(To(odoba, from, "F"), "Drozz, Kazgar", "Kazgar and Drozz asked to forget him; not Velka, his friend, nor Grimtusk of the guild")
+    same(To(odoba, from, "HAQETR"), "", "and nothing else of him goes to anyone")
     same(Kept(p.kaz):find("Odoba", 1, true), nil, "Kazgar's addon has forgotten him")
     same(Listed(odoba), "Grimtusk, Odoba, Velka", "off his page: Kazgar and Drozz")
     same(odoba.ns.Share.From("Velka Madeup"), "Friend", "Velka still his friend")
@@ -367,17 +367,23 @@ do
     net.strangers = {}
     odoba.click(Box(odoba, "Made Up Arena"))
     Pass(net, 40)
-    same(Group(odoba, "Communities"), "Communities: [Made Up Arena]", "the box on")
-    same(odoba.env.KinetixPVPForeverDB.clubs, nil, "nothing kept of it")
+    same(Clubs(odoba), "[Made Up Arena]", "the switch on")
+    same(next(odoba.env.KinetixPVPForeverDB.clubs or {}), nil, "nothing kept of it")
     same(To(odoba, from, "H"), "Ashka, Drozz, Gorm, Kazgar, Skarn", "asked again, all of them in the game")
     same(Order(odoba, from, "H"), "Drozz, Kazgar, Ashka, Gorm, Skarn", "those known to run the addon first")
     same(Listed(odoba), "Grimtusk, Odoba, Kazgar, Velka, Drozz", "back on his page")
     same(Kept(p.kaz):find("Odoba/club", 1, true) ~= nil, true, "and on Kazgar's")
 
     -- His sharing all off, and on: the community too.
-    local share = Box(odoba, "My progress")
+    -- By the switch of the whole group.
+    local function All()
+        Sharing(odoba)
+        for _, row in ipairs(odoba.ns.Settings.Parts().groups) do
+            if row.shown and row.its.key == "share" then return odoba.click(row.tick) end
+        end
+    end
     from = #odoba.sent + 1
-    odoba.click(share)
+    All()
     Pass(net, 20)
     same(To(odoba, from, "F"), "Drozz, Kazgar, Velka", "sharing off: all who have his card forget him")
     same(Kept(p.kaz):find("Odoba", 1, true), nil, "Kazgar's too")
@@ -386,7 +392,8 @@ do
     Pass(net, 20)
     same(To(odoba, from, "H"), "", "sharing off: one who joins is not asked")
     from = #odoba.sent + 1
-    odoba.click(share)
+    same(Sharing(odoba):find("[", 1, true), nil, "none of them on")
+    All()
     Pass(net, 40)
     same(To(odoba, from, "H"), "Ashka, Drozz, Gorm, Kazgar, Skarn, Ulgra, Velka", "on again: all asked again, once")
     same(Kept(p.kaz):find("Odoba/club", 1, true) ~= nil, true, "Kazgar has him again")
@@ -612,26 +619,27 @@ end
 for _, many in ipairs({ 0, 1, 5, 20 }) do
     local w = InClubs(many, 9100)
     local how = " (in " .. many .. ")"
+    local names = {}
+    for i = 1, many do names[i] = "[Made Up " .. i .. "]" end
+    same(Clubs(w), many > 0 and table.concat(names, ", ") or "none", "a switch for each, on" .. how)
     local parts = w.ns.Settings.Parts()
     local pane = parts.pane
-    local _, boxes = (Group(w, "Communities") or ""):gsub("%[Made Up %d+%]", "")
-    same(boxes, many, "a ticked box for each" .. how)
-    same(tostring(pane.line:IsVisible()) .. " " .. tostring(pane.knob:IsVisible()), many > 0 and "true true" or "false false",
+    same(tostring(pane.line:IsVisible()) .. " " .. tostring(pane.knob:IsVisible()), many > 5 and "true true" or "false false",
         "a bar where they scroll, else none" .. how)
-    -- From the top on, a little at a time: which of them, and of the words over the groups, have been in view whole.
+    -- From the top on, a little at a time: which of them, and of the words over them, have been in view whole.
     local seen, wrong, steps = {}, "", 0
     repeat
         local at, before = Places(w), pane.offset
         local view = at.Rect(pane.scroll)
         wrong = wrong .. Wrong(w)
-        for _, list in ipairs({ parts.own, parts.ownHeads }) do
-            local above
+        for _, list in ipairs({ parts.rows, parts.heads }) do
+            local above = {}            -- the last one, by where it begins: some stand two in a line
             for _, piece in ipairs(list) do
                 if piece.shown then
                     local its = at.Rect(piece)
                     if its[2] >= view[2] - 0.01 and its[4] <= view[4] + 0.01 then seen[piece] = true end
-                    if above and its[2] < above[4] - 0.01 then wrong = wrong .. " one over the next" end
-                    above = its
+                    if above[its[1]] and its[2] < above[its[1]] - 0.01 then wrong = wrong .. " one over the next" end
+                    above[its[1]] = its[4]
                 end
             end
         end
@@ -639,35 +647,34 @@ for _, many in ipairs({ 0, 1, 5, 20 }) do
         pane.Move(9)
     until pane.offset == before or steps > 200
     local rows, heads, missed = 0, 0, {}
-    for _, row in ipairs(parts.own) do
+    for _, row in ipairs(parts.rows) do
         if row.shown then
             rows = rows + 1
             if not seen[row] then missed[#missed + 1] = row.name.text end
         end
     end
-    for _, head in ipairs(parts.ownHeads) do
+    for _, head in ipairs(parts.heads) do
         if head.shown then
             heads = heads + 1
             if not seen[head] then missed[#missed + 1] = head.text end
         end
     end
     same(wrong, "", "nothing over anything, nothing cut, wherever it is scrolled to" .. how)
-    same(rows .. " " .. heads .. " " .. table.concat(missed, ", "), 14 + many .. (many > 0 and " 4 " or " 3 "),
-        "each of them came into view" .. how)
-    same(steps > 1, many > 0, "scrolled where they do not all fit" .. how)
-    same(Group(w, "Group alerts"), "Group alerts: [Warsong], [Arathi], [Alterac], [Darkspear], [World PVP], [Sound]", "the last group there" .. how)
+    same(rows .. " " .. heads .. " " .. table.concat(missed, ", "), 8 + many .. " 2 ", "each of them came into view" .. how)
+    same(steps > 1, many > 5, "scrolled where they do not all fit" .. how)
     same(#w.errors, 0, "nothing red" .. how)
 end
 
--- What scrolls stays where it is as a box is ticked, and starts anew with the window; the game's settings beside it do not
--- move, nor do the profiles, the sizes and the foot.
+-- What scrolls stays where it is as a switch is clicked, and starts anew with another group; the groups beside it do not
+-- move.
 do
     local w = InClubs(20, 9100)
+    Boxes.Row(w, "share:guild")
     local parts = w.ns.Settings.Parts()
     local pane = parts.pane
     local function Beside()
         local at, words = Places(w), {}
-        for _, list in ipairs({ parts.rows, parts.heads, { parts.addon, parts.version, parts.size, parts.report } }) do
+        for _, list in ipairs({ parts.groups, { parts.page, parts.field, parts.foot } }) do
             for _, piece in ipairs(list) do if piece.shown then words[#words + 1] = table.concat(at.Rect(piece), " ") end end
         end
         return table.concat(words, ", ")
@@ -675,56 +682,51 @@ do
     local before = Beside()
     pane.scroll.scripts.OnMouseWheel(pane.scroll, -1)
     local turn = pane.offset
-    check(turn >= 2 * 24 and turn <= 4 * 24, "a turn of the wheel: about three rows: " .. turn)
+    check(turn >= 40 and turn <= 110, "a turn of the wheel: about two rows: " .. turn)
     same(Beside(), before, "all else stays where it is")
     pane.Move(1000)
     local at = pane.offset
     check(at > turn, "further down there is more: " .. at)
-    w.click(Box(w, "Made Up 12"))
-    same(pane.offset, at, "a box ticked: the list stays where it was")
-    local list = Group(w, "Communities")
+    for _, row in ipairs(parts.rows) do if row.shown and row.name.text == "Made Up 12" then w.click(row) end end
+    same(pane.offset, at, "a switch clicked: the list stays where it was")
+    local list = Clubs(w)
     same(list:find("Made Up 12", 1, true) ~= nil and not list:find("[Made Up 12]", 1, true), true, "and that one is off")
+    pane.Move(1000)
     local places = Places(w)
     local line, right = places.Rect(pane.line), 0
-    for _, row in ipairs(parts.own) do if row.shown then right = math.max(right, places.Rect(row)[3]) end end
+    for _, row in ipairs(parts.rows) do if row.shown then right = math.max(right, places.Rect(row)[3]) end end
     check(line[1] >= right and line[1] - right <= 3 and line[3] <= w.ns.Look.WIDE - w.ns.Look.RIM,
         ("the bar right beside the rows, inside the window: %g to %g, the rows end at %g"):format(line[1], line[3], right))
-    w.ns.char.tab = "people"
+    at = pane.offset
+    w.ns.Page("people")
     w.ns.Redraw()
     same(tostring(pane.scroll:IsVisible()) .. " " .. tostring(pane.line:IsVisible()), "false false", "another page: nothing of it there")
-    w.ns.char.tab = "settings"
+    w.ns.Page("settings")
     w.ns.Redraw()
     same(pane.offset, at, "another page and back: where it was")
-    w.ns.Toggle()
-    w.ns.char.tab = "settings"
-    w.ns.Toggle()
-    same(pane.offset, 0, "the window shut and opened again: from the top")
+    Boxes.Row(w, "sound:alert")
+    Boxes.Row(w, "share:guild")
+    same(pane.offset, 0, "another group and back: from the top")
     same(#w.errors, 0, "nothing red")
 
-    -- As a click on "Alerts off" of the page Groups opens it: the box that is explained is in view.
-    w.ns.Page("groups")
-    pane.Set(pane.height, 0)
-    w.ns.Settings.Pick(w.ns.Game.FIELDS[1])
-    w.ns.Page("settings")
-    for _, row in ipairs(parts.own) do
-        if row.key == w.ns.Game.FIELDS[1] then
-            local box, view = Places(w).Rect(row), Places(w).Rect(pane.scroll)
-            same(box[2] >= view[2] and box[4] <= view[4], true, "the box explained as the page opens is in view, not at " .. box[2]
-                .. " of " .. view[4])
-        end
-    end
+    -- Led to one of them that stands further down: it is in view.
+    Boxes.Row(w, "club:9118")
+    parts.Lead("addon", "share", "club:9118")
+    w.ns.Redraw()
+    local row = Boxes.Row(w, "club:9118")
+    parts.Lead("addon", "share", "club:9118")
+    w.ns.Redraw()
+    local box, view = Places(w).Rect(row), Places(w).Rect(pane.scroll)
+    same(box[2] >= view[2] - 0.01 and box[4] <= view[4] + 0.01, true, "the one led to is in view, not at " .. box[2] .. " of " .. view[4])
 
-    -- Out of all of them: their boxes are gone, and with them the bar.
+    -- Out of all of them: their switches are gone, and with them the bar.
     local all = w.game.clubs
     pane.Move(1000)
     w.game.clubs = {}
     for _, club in ipairs(all) do w.fire("CLUB_REMOVED", club.id) end
     w.pass(2)
     w.ns.Redraw()
-    local many = 0
-    for _, row in ipairs(parts.own) do many = many + (row.shown and 1 or 0) end
-    same(tostring(Group(w, "Communities")) .. ", " .. many .. " " .. pane.offset .. " " .. tostring(pane.line:IsVisible()),
-        "nil, 14 0 false", "none left of the twenty: fourteen rows, no bar")
+    same(Clubs(w) .. ", " .. pane.offset .. " " .. tostring(pane.line:IsVisible()), "none, 0 false", "none left of the twenty, no bar")
     same(Wrong(w), "", "and nothing over anything")
     w.game.clubs = all
 
@@ -734,28 +736,11 @@ do
     w.pass(1)
     w.ns.char.tab = "settings"
     w.ns.Toggle()
-    list = Group(w, "Communities") or ""
+    list = Clubs(w)
     same(list:find("Made Up 12", 1, true) ~= nil and not list:find("[Made Up 12]", 1, true), true,
         "after a /reload: still there, still off")
     same(select(2, list:gsub("%[Made Up %d+%]", "")), 19, "the others on")
     same(#w.errors, 0, "nothing red after it")
-end
-
--- All rows of the page are of one height, in a community or not; without one there is room for all of them without a bar.
-do
-    local function High(w)
-        local parts, high, other = w.ns.Settings.Parts(), nil, false
-        for _, list in ipairs({ parts.rows, parts.own }) do
-            for _, row in ipairs(list) do
-                if row.shown then
-                    high, other = high or row.height, other or high ~= nil and row.height ~= high
-                end
-            end
-        end
-        return high .. (other and " and others" or "") .. " " .. tostring(parts.pane.line:IsVisible())
-    end
-    same(High(InClubs(0, 9200)), "21 false", "in none: all rows alike, no bar")
-    same(High(InClubs(1, 9200)), "21 true", "in one: the same, and a bar")
 end
 
 ------------------------------------------------------------------ the members the game has only once it was asked for them
@@ -773,7 +758,7 @@ do
     Pass(net, 60)
     same(table.concat(odoba.focused, ", "), "Made Up Arena", "the one community he has not left out is asked for, once; not the "
         .. "Battle.net one nor the guild")
-    odoba.ns.Share.Club(tostring(horde.id), true)
+    odoba.ns.Switches.Set("club:" .. horde.id, true)
     Pass(net, 5)
     same(table.concat(odoba.focused, ", "), "Made Up Arena, Made Up Horde", "taken in again: asked for then")
     local new = net.club("Made Up Both", { p.kaz })
@@ -983,23 +968,10 @@ do
     net.login(odoba)
     Pass(net, 20)
     Open(odoba, "settings")
-    local tips = {}
-    for _, row in ipairs(odoba.ns.Settings.Parts().own) do
-        if row.shown and row.name.text:find("^Made Up") then tips[#tips + 1] = Told(odoba, row.name.text) end
-    end
-    same(table.concat(tips, " || "), "Made Up Both | " .. odoba.ns.W.OWN_CLUB .. " | Horde members only. || Made Up Horde | "
-        .. odoba.ns.W.OWN_CLUB, "his side's members alone")
+    local TIP = "Its members who run this addon see what you share, and you see theirs. Untick it to leave it out: their addons forget you."
+    same(Tip(odoba, Box(odoba, "Made Up Both")) .. " || " .. Tip(odoba, Box(odoba, "Made Up Horde")), "Made Up Both | " .. TIP
+        .. " | Horde members only. || Made Up Horde | " .. TIP, "his side's members alone")
     Fine(net, "both sides")
-end
-
--- A player in no community: no group of boxes for them.
-do
-    local w = World(addonDir, { game = {} }).load()
-    w.ready()
-    local keys = {}
-    for _, group in ipairs(w.ns.Own.Groups()) do keys[#keys + 1] = group.key end
-    same(table.concat(keys, " "), "window sharing calls", "in no community: no group for them")
-    same(#w.errors, 0, "nothing red")
 end
 
 print(("pvp clubs: %s (%d checks)"):format(failed == 0 and "ok" or failed .. " FAILED", count))

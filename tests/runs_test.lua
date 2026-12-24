@@ -26,7 +26,13 @@ end
 -- A list of figures in a line, one of lists too: "227@60 228@120".
 local function Line(list, sign)
     local words = {}
-    for i, its in ipairs(list or {}) do words[i] = type(its) == "table" and table.concat(its, sign or "@") or tostring(its) end
+    for i, its in ipairs(list or {}) do
+        local figures = {}
+        for _, one in ipairs(type(its) == "table" and its or { its }) do
+            if one ~= true then figures[#figures + 1] = tostring(one) end
+        end
+        words[i] = table.concat(figures, sign or "@")
+    end
     return table.concat(words, " ")
 end
 -- All runs in a line: "230 [227@60 228@180] 5m; 189 [] 6m".
@@ -116,6 +122,29 @@ do
     w.out()
     same(All(w), "189 [448@60] 1m; 189 [448@90] 1m", "another copy is another run, however soon")
     check(w.ns.char.runs[1].pause == nil and w.ns.char.runs[1].copy ~= w.ns.char.runs[2].copy, "each with its own number")
+    -- He was in it alone, and goes in again right after it with two: the first one stays as it was.
+    w = New({ level = 48 })
+    w.dungeon(209)
+    w.sees()
+    w.boss(600, "Chief Ukorz Sandscalp", 60)
+    w.out()
+    w.joins({ { name = GRIM.name, class = GRIM.class, guid = GRIM.guid, role = "HEALER", level = 60 }, ZUL }, true)
+    w.pass(30)
+    w.dungeon(209)
+    w.sees()
+    local one, two = w.ns.char.runs[1], w.ns.char.runs[2]
+    same(("%d %s %s %s"):format(one.many, one.high, tostring(one.with), tostring(one.roles)), "1 48 nil nil", "alone, and still so")
+    same(("%d %s %d %s"):format(two.many, two.high, #two.with, two.roles[two.with[1]]), "3 60 2 HEALER", "with two, one of them level 60")
+    -- The other way round: those who are gone were in the first one, and are not in the next.
+    w.boss(600, "Chief Ukorz Sandscalp", 60)
+    w.out()
+    w.joins(nil)
+    w.pass(30)
+    w.dungeon(209)
+    w.sees()
+    two = w.ns.char.runs[2]
+    local three = w.ns.char.runs[3]
+    same(("%d %d / %d %s"):format(two.many, #two.with, three.many, tostring(three.with)), "3 2 / 1 nil", "alone again")
     -- Of the first one no creature was seen: the next one's number is known at once, and that it is another run once a boss
     -- comes that was dead already. It keeps its number, the first one has none.
     w = World(addonDir):load():ready()
@@ -385,6 +414,151 @@ do
     same(#w.ns.char.runs, 0, "no run where the game tells nothing")
     same(w.ns.Dungeons.Name("run:811"), "Blackrock Depths", "their names all the same")
 end
+------------------------------------------------------------------ the gold
+
+do
+    local w = New({ gold = 50, strange = { [4404] = true } })
+    local ns = w.ns
+    w.earns(1000)
+    w.dungeon(209)
+    w.sees()
+    local run = ns.Runs.Now()
+    same(run.coins, 0, "no gold yet: what he had before is none of it")
+    w.earns(1234)
+    w.earns(66)
+    same(run.coins, 1300, "coins, added up")
+    w.loots(4401, 0, nil, 250)
+    w.loots(4402, 1, 5, 120)
+    w.loots(4403, 3, nil, 21500)
+    same(run.worth, 250 + 600 + 21500, "what a vendor gives for what he looted, each of several")
+    same(Line(run.loot), "4403", "gray and white ones are not kept by name")
+    w.loots(4404, 2, 2, 5000)
+    same(run.worth, 22350, "of one the game has yet to tell of nothing")
+    w.named()
+    same(run.worth, 32350, "and all of it once it has")
+    w.loots(4405, 0, nil, 0)
+    same(run.worth, 32350, "one that nobody buys")
+    -- What a vendor or somebody else hands him is no gold of the run: the loot sold there was counted as he got it.
+    w.fire("MERCHANT_SHOW")
+    w.earns(22350)
+    w.fire("MERCHANT_CLOSED")
+    w.pass(1)
+    w.earns(100)
+    w.pass(2)
+    w.fire("TRADE_SHOW")
+    w.earns(50000)
+    w.fire("TRADE_CLOSED")
+    w.pass(3)
+    same(run.coins, 1300, "gold from a vendor and from a trade does not count")
+    w.earns(-9000)
+    w.earns(700)
+    same(run.coins, 2000, "what he spends is not taken off, and what comes after that counts")
+    local its = ns.Count.Run(1)
+    same(its.gold .. " " .. its.coins .. " " .. its.worth, "34400 2000 32400", "to a whole silver, both parts and all")
+    local sum = ns.Count.Of("run:808")
+    same(sum.golden .. " " .. sum.gold, "0 0", "the run that goes on is in no average yet")
+    w.boss(600, "Chief Ukorz Sandscalp", 60)
+    same(ns.Count.Of("run:808").golden, 1, "but once it is cleared")
+    w.pass(400)
+    w.out()
+    w.earns(80000)
+    same(run.coins, 2000, "gold outside is none of it")
+    w.pass(60)
+    w.dungeon(209, w.game.copy)
+    w.earns(300)
+    same(run.coins, 2300, "back in the same one it goes on")
+    w.out()
+    -- The next one is another; what the first gave stays with it.
+    w.dungeon(209)
+    w.sees()
+    w.earns(90000)
+    w.pass(120)
+    w.out()
+    same(#ns.char.runs .. " " .. ns.char.runs[2].coins, "2 90000", "two minutes in which nothing died, but with gold: a run")
+    sum = ns.Count.Of("run:808")
+    same(sum.golden .. " " .. sum.gold .. " " .. sum.most .. " " .. sum.richest, "2 124700 90000 2",
+        "all of it, how many runs that is, the most there was, and in which")
+    -- A run from before gold was written down is in no average, and stays without.
+    ns.char.runs[1].coins, ns.char.runs[1].worth = nil, nil
+    ns.Count.Anew()
+    sum = ns.Count.Of("run:808")
+    same(sum.runs .. " " .. sum.golden .. " " .. sum.gold, "2 1 90000", "an older run counts as a run, not for the gold")
+end
+do
+    local w = New({ gold = 1 })
+    w.dungeon(209)
+    w.sees()
+    w.earns(9000)
+    w.pass(120)
+    w.out()
+    same(#w.ns.char.runs, 0, "a look in that gave less than a gold is none")
+    w.dungeon(209)
+    local run = w.ns.Runs.Now()
+    run.coins = nil                                 -- one that was going on as the addon came to write it down
+    w.earns(5000)
+    w.loots(4401, 0, nil, 250)
+    same(tostring(run.coins) .. tostring(run.worth), "nilnil", "of one that had begun before there is none, not a part of it")
+end
+
+-- Over a reload in it, and with the game left and come back to: what he has by then is no gain, what comes after it is.
+do
+    local w = New({ gold = 50 })
+    w.joins({ GRIM }, true)
+    w.dungeon(209)
+    w.sees()
+    w.earns(400)
+    w.loots(4401, 0, nil, 250)
+    for _, gap in ipairs({ 5, 100 }) do
+        w = w.again(nil, gap).ready()
+        w.pass(5)
+        w.earns(300)
+        w.loots(4401, 0, nil, 250)
+    end
+    local run = w.ns.Runs.Now()
+    same(#w.ns.char.runs .. " " .. run.coins .. " " .. run.worth, "1 1000 750", "the same run, and all it gave")
+    same(w.ns.Runs.Parts().watching, true, "who is with him is still looked at")
+end
+
+------------------------------------------------------------------ who fell, and how high the highest is
+
+do
+    local w = New({ level = 45 })
+    w.joins({ { name = "Grimtusk Ironjaw", class = "SHAMAN", guid = "Player-9-1", level = 47 },
+        { name = "Zulgar Bloodeye", class = "MAGE", guid = "Player-9-2", level = 52 } }, true)
+    w.dungeon(209)
+    local run = w.ns.Runs.Now()
+    same(run.high .. " " .. run.level, "52 45", "the highest level there is in the group")
+    w.pass(5)
+    same(run.fell, 0, "nobody has died")
+    w.boss(595, "Antu'sul", 10)
+    w.game.fallen = { ["Zulgar Bloodeye"] = true }
+    w.pass(5)
+    same(run.fell, 1, "one has, and is counted once")
+    w.boss(596, "Theka the Martyr", 10)
+    w.game.fallen = nil
+    w.pass(3)
+    w.game.fallen = { ["Zulgar Bloodeye"] = true, ["Grimtusk Ironjaw"] = true }
+    w.pass(3)
+    same(run.fell, 3, "again, and another one")
+    w.game.fallen, w.game.far = nil, { ["Zulgar Bloodeye"] = true }
+    w.pass(3)
+    w.game.fallen = { ["Zulgar Bloodeye"] = true }
+    w.pass(3)
+    same(run.fell, 3, "who is too far away to be seen may have died elsewhere")
+    w.game.fallen, w.game.far = nil, nil
+    w.game.dead = true
+    w.boss(597, "Witch Doctor Zum'rah", 10)
+    w.game.dead = false
+    w.boss(600, "Chief Ukorz Sandscalp", 10)
+    local alive = {}
+    for i, kill in ipairs(run.kills) do alive[i] = kill[3] and "yes" or "no" end
+    same(table.concat(alive, " "), "yes no no yes", "whether everyone was alive as a boss died, he too")
+    w.out()
+    same(w.ns.Runs.Parts().watching, true, "one more look is on its way as he goes out")
+    w.pass(3)
+    same(w.ns.Runs.Parts().watching, false, "and that is the last")
+end
+
 -- What the game keeps to itself is left alone.
 do
     local w = New()

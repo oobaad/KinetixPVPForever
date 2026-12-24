@@ -39,7 +39,7 @@ local others = {}                       -- what the others told, by name: { leve
                                         -- heard: when (GetTime) }
 local since = {}                        -- since when he is in a queue or inside, by the battleground's key
 local told = NOTHING                    -- what he told last
-local bidden = {}                       -- who was asked to forget him, by name, while he shares nothing
+local bidden = {}                       -- who was asked to forget him, by name, as he does not share with them
 local social = { pvp = {}, pve = {} }   -- a group the game tells of in a queue, or as listed for a dungeon or raid, by its
                                         -- number there: { at: since when, old }
 local entered = 0                       -- when he came into the world, by login or reload (GetTime)
@@ -118,7 +118,9 @@ local function Up(its)
     return its and its.queues and (its.inside or its.queues[1] or its.looking[1]) ~= nil or false
 end
 
+-- What he tells of it; nothing where he does not share that.
 local function State()
+    if not Share.On("queue") then return NOTHING end
     local mine, aim = Queue.Mine(), ns.Aims.Mine()
     local seeks = ns.Seek.Say(mine)
     if not (Up(mine) or seeks) and not aim and (mine.many == 1 or not mine.leader) then return NOTHING end
@@ -193,14 +195,18 @@ ns.On({ "UPDATE_BATTLEFIELD_STATUS", "GROUP_ROSTER_UPDATE", "PARTY_LEADER_CHANGE
     "LFG_LIST_ACTIVE_ENTRY_UPDATE" }, Changed)
 Queue.Changed = Changed
 
--- In the world: all are told how it stands with him, and asked how it stands with them. Who shares nothing asks all the
--- same, with a message that says nothing of him. Who is up for nothing does not answer: of whom nothing was heard since,
--- nothing holds any more. That he left a queue may have been told while the player was in a battleground, and never came.
+-- In the world: all are told how it stands with him, and asked how it stands with them. Those he does not share with he asks
+-- all the same, with a message that says nothing of him, as long as anything here would show it. Who is up for nothing does
+-- not answer: of whom nothing was heard since, nothing holds any more. That he left a queue may have been told while the
+-- player was in a battleground, and never came.
+local function Watches()
+    return ns.Wants("page:groups") or ns.Wants("count") or ns.Switches.Many(ns.Switches.Group("pair")) > 0
+end
 function Queue.Arrive()
     if not ns.char then return end
-    told = Share.On() and State() or NOTHING
-    if Share.On() then bidden = {} end
+    told = State()
     local at, long = GetTime(), Share.ToAll("A" .. FORM .. told)
+    if Watches() then long = long + Share.ToAll("A" .. FORM .. NOTHING, true) end
     if not next(others) then return end
     ns.After(long + ANSWERS, function()
         for name, its in pairs(others) do
@@ -208,6 +214,12 @@ function Queue.Arrive()
         end
         Share.Later(true)
     end)
+end
+-- With whom he shares was turned on or off, or what of him (Share.Turned): who does not see him may have to be asked anew to
+-- forget him. wide: the guild has come to it, or his friends.
+function Queue.Turned(wide)
+    bidden = {}
+    if wide then Queue.Arrive() else Changed() end
 end
 -- The same for one alone, who is new among them.
 function Queue.Greet(how, to) Share.Send(how, to, "A" .. FORM .. State()) end
@@ -235,7 +247,7 @@ end)
 -- Whether he can say now that he is up for one: he shares, is in no battleground and in no queue, and of a level for it.
 function Queue.CanLook(key, mine)
     if ns.Dungeons.Is(key) then return ns.Seek.Can(key, mine) end
-    return Share.On() and not mine.inside and not mine.queues[1] and Game.Range(key, mine.level) ~= nil
+    return Share.On("queue") and not mine.inside and not mine.queues[1] and Game.Range(key, mine.level) ~= nil
 end
 -- Whether he says so now.
 function Queue.Looks(key, mine)
@@ -324,7 +336,7 @@ local function Begun(group)
     end
     local key = new and Queue.Calls(group)
     if new and not key then return end
-    local pair = new and Queue.Way(group) == "pair"
+    local pair = new and ns.Wants("pair") and Queue.Way(group) == "pair"
     if pair and not Queue.Plays(group.leader) then return end
     for _, one in ipairs(group.names) do last[one] = now end
     if not new then return end
@@ -344,10 +356,10 @@ local function News(name, tries, pve)
 end
 
 -- One who asks is told how it stands with him, where there is anything to tell; asked again within the minute, once that is
--- over. Who shares nothing asks him to forget him, once: he may not have been there as sharing was turned off.
+-- over. One he does not share with is asked to forget him, once: he may not have been there as that was turned off.
 local answered, later = {}, {}
 local function Answer(name, how, to)
-    if not Share.On() then
+    if not Share.With(name) then
         if not bidden[name] then Share.Send(how, to, Share.FORGET) end
         bidden[name] = true
         return
@@ -813,6 +825,11 @@ function Queue.Act(group, invite)
     local way, name = Queue.Way(group), group.leader
     if way == "pair" and invite then way = "invite" end
     if not way or Queue.Pressed(name) then return end
+    Queue.Ask(name, way)
+end
+-- The same with one who is asked for himself, not for a group he is up with.
+function Queue.Ask(name, way)
+    if not name or Queue.Pressed(name) then return end
     pressed[name] = { way = way, at = GetTime() }
     if way == "pair" then
         ns.Join.Say({ name })

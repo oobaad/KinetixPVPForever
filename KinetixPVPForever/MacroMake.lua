@@ -292,10 +292,12 @@ function MacroMake.Ready(its)
 end
 
 -- All that were made here and not changed by the player, brought up to date: with the weapon he uses now, with /startattack
--- or without it. clicked: the player has asked for it. In a fight the game forbids it, and while he has its window for
--- macros open he may be writing in that: then it is done after the fight, or with the next one.
+-- or without it. clicked: the player has asked for it; else only as he wants it (Switches.lua: "auto:macros"). In a fight
+-- the game forbids it, and while he has its window for macros open he may be writing in that: then it is done after the
+-- fight, or with the next one.
 local late, nameless = false, false
 function MacroMake.Renew(clicked)
+    if not (clicked or ns.Wants("auto:macros")) then return end
     late = ns.InFight() or not clicked and MacroFrame ~= nil and MacroFrame:IsShown() == true
     if late then return end
     nameless = false

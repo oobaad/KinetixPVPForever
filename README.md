@@ -17,9 +17,9 @@ What's new in each version stands in the [changelog](KinetixPVPForever/CHANGELOG
 
 ## What others see of you
 
-Guildmates, community members and friends who run the addon see your character's name, class, race, sex, level, gear, role, group and queues, what you're up for, your rank and Rank Points, kills, win streaks, challenges, quest week, attunements and raid bosses, and where you fight in the world. Nothing else about you. One box in Settings, "My progress", turns all of it off.
+Guildmates, community members and friends who run the addon see your character's name, class, race, sex, level, gear, role, group and queues, what you're up for, your rank and Rank Points, kills, win streaks, challenges, quest week, attunements and raid bosses, and where you fight in the world. Nothing else about you. In Settings, under Sharing, you pick who sees what, or turn all of it off.
 
-In guild chat it posts one line in your name for a few big moments, such as a new rank, or a win or a clear together with your guild. Two boxes in Settings turn that off.
+In guild chat it posts one line in your name for a few big moments, such as a new rank, a Legendary challenge, or a win or a clear together with your guild. In Settings, under Guild chat, you pick which, or turn all of them off.
 
 ## Good to know
 

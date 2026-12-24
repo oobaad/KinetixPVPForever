@@ -17,10 +17,13 @@ local kept                              -- all of it, for the runs as they are
 
 ------------------------------------------------------------------ one run
 
+-- Some gold, in copper, to a whole silver: so what is written of several adds up.
+local function Silver(copper) return math.floor((copper or 0) / 100 + 0.5) * 100 end
+
 -- One run by its number: { run, number, key (its part, or the only one there is; nil where it is none of ours, or nothing
 -- tells which part it was), name, parts: { [key] = { dead: how many of all its bosses, extra: how many of those met only at
 -- times, cleared, took: the seconds to its last boss } }, dead, of: the same of its own part, cleared, took, spent: how long
--- it went on }.
+-- it went on, time: what it took, to its last boss where it was cleared, else all of that }.
 local function One(number, run)
     local its = { run = run, number = number, parts = {}, dead = 0, killed = #(run.kills or ns.EMPTY) }
     local list, most = Dungeons.Of(run.map), nil
@@ -50,10 +53,13 @@ local function One(number, run)
         its.name = Dungeons.MapName(run.map) or run.name or ns.W.UNKNOWN
     end
     its.spent = math.max(0, (run.till or run.at) - run.at - (run.pause or 0))
+    its.time = its.cleared and its.took or its.spent
     its.at = run.till or run.at
     its.bosses, its.deaths, its.wipes, its.loot, its.rep = its.killed, run.deaths or 0, #(run.tries or ns.EMPTY),
         #(run.loot or ns.EMPTY), 0
     for _, more in pairs(run.rep or ns.EMPTY) do its.rep = its.rep + more end
+    its.coins, its.worth = Silver(run.coins), Silver(run.worth)
+    its.gold = its.coins + its.worth
     return its
 end
 
@@ -67,8 +73,8 @@ Count.Timed = Timed
 ------------------------------------------------------------------ all of them
 
 local function Sum(key)
-    return { key = key, runs = 0, cleared = 0, deaths = 0, tries = 0, timed = 0, seconds = 0,
-        kills = {}, lost = {}, rep = {}, loot = {} }
+    return { key = key, runs = 0, cleared = 0, deaths = 0, tries = 0, timed = 0, seconds = 0, golden = 0, gold = 0,
+        coins = 0, worth = 0, kills = {}, lost = {}, rep = {}, loot = {} }
 end
 
 local function All()
@@ -88,6 +94,12 @@ local function All()
                 sum.deaths, sum.tries = sum.deaths + (run.deaths or 0), sum.tries + #(run.tries or ns.EMPTY)
                 for id, more in pairs(run.rep or ns.EMPTY) do sum.rep[id] = (sum.rep[id] or 0) + more end
                 for _, id in ipairs(run.loot or ns.EMPTY) do sum.loot[#sum.loot + 1] = id end
+                -- The one that goes on now still has some to come.
+                if run.coins and (its.cleared or not its.on) then
+                    sum.golden, sum.gold = sum.golden + 1, sum.gold + its.gold
+                    sum.coins, sum.worth = sum.coins + its.coins, sum.worth + its.worth
+                    if its.gold > (sum.most or 0) then sum.most, sum.richest = its.gold, number end
+                end
             end
             if Timed(part) then
                 sum.timed, sum.seconds = sum.timed + 1, sum.seconds + part.took
@@ -112,7 +124,8 @@ function Count.Anew() if kept then kept.stale = true end end
 ns.OnChange(Count.Anew)
 
 -- One run by its number, as above; on: it goes on now. All of them, the first one first. Of each there are also the sums a
--- list has: bosses, deaths, wipes, loot (how many rare pieces), rep (of all factions together).
+-- list has: bosses, deaths, wipes, loot (how many rare pieces), rep (of all factions together), gold (in copper), and of
+-- that coins and worth, what he looted.
 function Count.Run(number) return All().one[number] end
 function Count.Runs() return All().one end
 
@@ -125,8 +138,8 @@ function Count.IsRaid(its)
 end
 
 -- The runs day by day, the last one first: { day, rows: those of that day, and their sums: bosses, deaths, wipes, loot, rep,
--- cleared (how many), spent (the seconds) } each. Fits(its): whether one is among them; nil: all are.
-local SUMS = { "bosses", "deaths", "wipes", "loot", "rep", "spent" }
+-- gold, cleared (how many), time and spent (the seconds) } each. Fits(its): whether one is among them; nil: all are.
+local SUMS = { "bosses", "deaths", "wipes", "loot", "rep", "gold", "time", "spent" }
 function Count.Days(Fits)
     local days, runs = {}, All().one
     for number = #runs, 1, -1 do
@@ -148,7 +161,9 @@ end
 
 -- What there is of a dungeon or raid: { runs, cleared, deaths, tries (fights with a boss lost), timed (how many of its times
 -- count), seconds (all those together), best, fastest (the number of that run), kills and lost by the boss's place, rep by
--- the faction's number, loot (all the numbers of rare pieces), last (when), latest (that run's number) }; nil for none.
+-- the faction's number, loot (all the numbers of rare pieces), golden (how many of the runs have their gold written down),
+-- gold, coins and worth (of those together, in copper), most, richest (the number of that run), last (when), latest (that
+-- run's number) }; nil for none.
 function Count.Of(key) return All().of[key] end
 -- One of its bosses, by its place: { kills, lost (fights with it), closest (the least of its health that was left in one,
 -- out of a hundred; nil where it was not told), last (when it died last), latest (the number of that run) }.

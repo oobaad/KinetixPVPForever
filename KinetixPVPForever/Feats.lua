@@ -2,9 +2,12 @@ local _, ns = ...
 
 -- What the challenges are (the page has them in Challenges.lua), how far he is with each, and how far all others who run
 -- the addon are. Each goes by one figure and has steps in it. A figure is the game's own count of all there ever was, where
--- it keeps one; else it is the log's, and counts from when that began. A step reached is told once: to himself by a card, to
--- his guild, communities and friends who run the addon by one too (News.lua); in the guild's chat only the last step of a
--- challenge stands, as so many would be too much there. What he had reached before the addon counted it is no news.
+-- it keeps one; else it is the log's, and counts from when that began. A challenge takes skill; its hardest steps, from the
+-- one it names on (legend), are Legendary. What only adds up, however he plays, is none but a Milestone (quiet), and stands
+-- in a list of its own after them.
+-- A step reached is told once (News.lua): one of a challenge to himself by a card; a Legendary one to his guild, communities
+-- and friends who run the addon by a card too, and to his guild in its chat; of a Milestone the last alone, and to himself.
+-- What he had reached before the addon counted it is no news.
 -- A message: "T1;0;8;12;25;12;;840;...": his figures; the week of the Field of Honor he is at, how far and of how many;
 -- then a figure for each challenge, in the order of LIST, nothing for none. 1 in place of the 0: it asks for theirs. When it
 -- goes out, and to whom, is in Telling.lua.
@@ -18,74 +21,94 @@ local W, Game, Share, Mates, Wild = ns.W, ns.Game, ns.Share, ns.Mates, ns.Wild
 local FORM = "1"
 local FROM = "1.2.0"                    -- the first version that hears them
 local RUNS = Mates.STEPS
--- In this order they are told to others: a new one comes after the last, and none is ever taken out or moved. key; kind:
--- the word over the list it is under; steps; log: counted by the log alone.
+-- In this order they are told to others: a new one comes after the last, and none is ever taken out or moved. key; steps;
+-- legend: the first of these that is Legendary; quiet: it is a Milestone; log: counted by the log alone; place: where he
+-- stands on the stage with it.
 local LIST = {
-    { key = "run", kind = "bg", steps = RUNS, log = true },
-    { key = "ours", kind = "with", steps = RUNS, log = true },
-    { key = "won", kind = "bg", steps = { 25, 100, 250, 500, 1000 } },
-    { key = "bg:489", kind = "bg", steps = { 10, 25, 50, 100, 250 } },
-    { key = "bg:529", kind = "bg", steps = { 10, 25, 50, 100, 250 } },
-    { key = "bg:30", kind = "bg", steps = { 10, 25, 50, 100, 250 } },
-    { key = "bg:2997", kind = "bg", steps = { 10, 25, 50, 100, 250 } },
-    { key = "flags", kind = "bg", steps = { 5, 25, 50, 100, 250 } },
-    { key = "bases", kind = "bg", steps = { 25, 100, 250, 500, 1000 } },
-    { key = "held", kind = "bg", steps = { 25, 100, 250, 500, 1000 } },
-    { key = "blows", kind = "bg", steps = { 100, 500, 1000, 2500, 5000 } },
-    { key = "kills", kind = "bg", steps = { 1000, 5000, 10000, 25000, 50000 } },
-    { key = "best", kind = "bg", steps = { 10, 15, 20, 30, 40 }, log = true },
-    { key = "alive", kind = "bg", steps = { 1, 5, 10, 25, 50 }, log = true },
-    { key = "world", kind = "world", steps = { 50, 250, 1000, 2500, 5000 } },
-    { key = "zones", kind = "world", steps = { 3, 5, 10, 15, 20 }, log = true },
-    { key = "arena", kind = "world", steps = { 10, 25, 50, 100, 250 }, log = true },
-    { key = "chests", kind = "world", steps = { 1, 3, 6, 9, 12 } },
-    { key = "helped", kind = "world", steps = { 1, 5, 10, 25, 50 }, log = true },
-    { key = "duels", kind = "duel", steps = { 10, 25, 50, 100, 250 } },
-    { key = "streak", kind = "duel", steps = { 3, 5, 10, 15, 25 }, log = true },
-    { key = "classes", kind = "duel", steps = { 3, 5, 7, 9 }, log = true },
-    { key = "mates", kind = "with", steps = { 5, 15, 30, 60, 100 }, log = true },
-    { key = "guild", kind = "with", steps = { 5, 25, 50, 100, 250 }, log = true },
-    { key = "weeks", kind = "season", steps = { 1, 4, 7, 10 } },
-    { key = "rank", kind = "season", steps = { 3, 7, 10, 13, 14 } },
-    { key = "exalted", kind = "season", steps = { 1, 2, 3, 4 } },
+    { key = "run", steps = RUNS, legend = 4, log = true },
+    { key = "ours", steps = RUNS, legend = 4, log = true },
+    { key = "won", steps = { 25, 100, 250, 500, 1000 }, quiet = true },
+    { key = "bg:489", steps = { 10, 25, 50, 100, 250 }, quiet = true, place = "bg:489" },
+    { key = "bg:529", steps = { 10, 25, 50, 100, 250 }, quiet = true, place = "bg:529" },
+    { key = "bg:30", steps = { 10, 25, 50, 100, 250 }, quiet = true, place = "bg:30" },
+    { key = "bg:2997", steps = { 10, 25, 50, 100, 250 }, quiet = true, place = "bg:2997" },
+    { key = "flags", steps = { 5, 25, 50, 100, 250 }, quiet = true },
+    { key = "bases", steps = { 25, 100, 250, 500, 1000 }, quiet = true },
+    { key = "held", steps = { 25, 100, 250, 500, 1000 }, quiet = true },
+    { key = "blows", steps = { 100, 500, 1000, 2500, 5000 }, quiet = true },
+    { key = "kills", steps = { 1000, 5000, 10000, 25000, 50000 }, quiet = true },
+    { key = "best", steps = { 10, 15, 20, 30, 40 }, legend = 4, log = true },
+    { key = "alive", steps = { 1, 5, 10, 25, 50 }, quiet = true, log = true },
+    { key = "world", steps = { 50, 250, 1000, 2500, 5000 }, quiet = true, place = "world" },
+    { key = "zones", steps = { 3, 5, 10, 15, 20 }, quiet = true, log = true, place = "world" },
+    { key = "arena", steps = { 10, 25, 50, 100, 250 }, quiet = true, log = true, place = "world" },
+    { key = "chests", steps = { 1, 3, 6, 9, 12 }, legend = 5, place = "world" },
+    { key = "helped", steps = { 1, 5, 10, 25, 50 }, quiet = true, log = true, place = "world" },
+    { key = "duels", steps = { 10, 25, 50, 100, 250 }, quiet = true, place = "world" },
+    { key = "streak", steps = { 3, 5, 10, 15, 25 }, legend = 5, log = true, place = "world" },
+    { key = "classes", steps = { 3, 5, 7, 9 }, quiet = true, log = true, place = "world" },
+    { key = "mates", steps = { 5, 15, 30, 60, 100 }, quiet = true, log = true },
+    { key = "guild", steps = { 5, 25, 50, 100, 250 }, quiet = true, log = true },
+    { key = "weeks", steps = { 1, 4, 7, 10 }, quiet = true, place = "quest" },
+    { key = "rank", steps = { 3, 7, 10, 13, 14 }, legend = 5, place = "quest" },
+    { key = "exalted", steps = { 1, 2, 3, 4 }, legend = 4, place = "quest" },
+    { key = "clean", steps = { 5, 10, 15, 20, 25 }, legend = 3, log = true },
+    { key = "most", steps = { 1, 3, 5, 10, 25 }, legend = 4, log = true },
+    { key = "three", steps = { 1, 3, 5, 10, 25 }, legend = 4, log = true, place = "bg:489" },
+    { key = "spree", steps = { 5, 10, 25, 50, 100 }, legend = 4, log = true, place = "world" },
+    { key = "whole", steps = { 1, 5, 10, 25, 50 }, legend = 4, log = true },
 }
+-- The order the challenges have on the page, in either half; the Milestones have that of their list.
+local ORDER = { pvp = { "run", "ours", "best", "clean", "most", "three", "spree", "chests", "streak", "whole", "rank",
+    "exalted" } }
+local FAIR = "2.1.0"                    -- the first version whose duels won in a row are those against his own level alone
+local FLAGS, ALL, WARSONG = 42, 3, "bg:489"     -- the scoreboard's number for the flags one has captured there, and how many
+                                        -- win a game of it
 local BY = {}
 for number, its in ipairs(LIST) do BY[its.key], its.number = its, number end
-local KINDS = { pvp = { "bg", "world", "duel", "with", "season" } }
 local MORE = 100                        -- the first of the other half's has the number after this
 local lists, Others = { LIST }, nil     -- those of either half; and what reckons his figures for the other's
 Feats.LIST = LIST
--- The other half's: which there are, their kinds in their order, and Reckon(sum), which puts his figures into it.
-function Feats.Add(list, kinds, Reckon)
-    lists[2], KINDS.pve, Others = list, kinds, Reckon
+-- The other half's: which there are, the order of its challenges on the page, and Reckon(sum), which puts his figures into
+-- it.
+function Feats.Add(list, order, Reckon)
+    lists[2], ORDER.pve, Others = list, order, Reckon
     for place, its in ipairs(list) do BY[its.key], its.number, its.pve = its, MORE + place, true end
 end
--- The kinds of the half in view, and its challenges.
-function Feats.Kinds() return KINDS[ns.Tabs.Side()] end
-local function List() return lists[ns.Pve() and 2 or 1] end
 function Feats.Trials() return lists[2] or ns.EMPTY end
 -- The game's numbers for what it counts itself (its statistics); of several the sum.
 local COUNTS = { won = { 840 }, flags = { 395, 64352 }, bases = { 64348, 64350, 394 }, held = { 586, 64349, 64351, 393 },
     blows = { 1487 }, kills = { 588 }, world = { 381 } }
-local MOST = 9999999                    -- no figure is more
+local MOST = 999999                     -- no figure is more: all of them have to go into one message
 
 local figures                           -- his, by the challenge's key, as the log is now
 
 ------------------------------------------------------------------ his own
 
 -- What the log alone knows.
+local ENDS = { won = true, lost = true, draw = true }
 local function Logged(sum)
     local zones, wins = {}, 0
+    for _, key in ipairs({ "best", "clean", "alive", "most", "three", "whole" }) do sum[key] = 0 end
     for _, entry in ipairs(ns.char.log) do
         local field = Game.IsField(entry.key) and Game.Field(entry.key)
         if field then
-            sum.best = math.max(sum.best or 0, entry.blows or 0)
+            sum.best = math.max(sum.best, entry.blows or 0)
+            if ENDS[entry.result] and entry.deaths == 0 then sum.clean = math.max(sum.clean, entry.blows or 0) end
+            for _, stat in ipairs(field == WARSONG and entry.stats or ns.EMPTY) do
+                if stat[1] == FLAGS and stat[2] >= ALL then sum.three = sum.three + 1 end
+            end
             if entry.result == "won" then
                 sum[field], wins = (sum[field] or 0) + 1, wins + 1
-                if entry.deaths == 0 then sum.alive = (sum.alive or 0) + 1 end
+                if entry.deaths == 0 then sum.alive = sum.alive + 1 end
+                local place = entry.place or ns.EMPTY
+                if place.damage == 1 or place.healing == 1 then sum.most = sum.most + 1 end
+                -- Of a battleground still new to this addon it is not known how many can queue together.
+                local room = Game.ROOMS[field]
+                if room and (entry.group or 0) >= room[1] then sum.whole = sum.whole + 1 end
             end
         elseif (entry.kills or 0) > 0 then
-            if entry.key:sub(1, 5) == "zone:" then zones[entry.key] = true end
+            if entry.key:sub(1, 5) == "zone:" and entry.key ~= "zone:?" then zones[entry.key] = true end
             if entry.key == "arena" then sum.arena = (sum.arena or 0) + entry.kills end
             sum.world = (sum.world or 0) + entry.kills
         end
@@ -111,13 +134,9 @@ local function Reckon()
     sum.mates = 0
     for _, its in ipairs(Mates.People()) do sum.mates = sum.mates + (its.won > 0 and 1 or 0) end
     sum.chests, sum.helped, sum.duels = Wild.Chests(), ns.char.wild.helped, duels.won
-    local run = 0
-    sum.streak, sum.classes, sum.now = 0, 0, { run = own.now, ours = ours.now }
-    for _, duel in ipairs(ns.char.duels) do
-        run = duel.result == "won" and run + 1 or 0
-        sum.streak = math.max(sum.streak, run)
-    end
-    sum.now.streak = run
+    sum.classes, sum.now = 0, { run = own.now, ours = ours.now }
+    sum.streak, sum.now.streak = Wild.Fair()
+    sum.spree, sum.now.spree = Wild.Spree()
     for _, its in pairs(by) do sum.classes = sum.classes + (its.won > 0 and 1 or 0) end
     sum.weeks, sum.exalted = 0, 0
     for _, its in ipairs(ns.Weekly.All()) do sum.weeks = sum.weeks + (its.state == "done" and 1 or 0) end
@@ -140,17 +159,19 @@ end
 -- One of them, by a challenge's key.
 function Feats.Figure(key) return Mine()[key] or 0 end
 
--- How many of a challenge's steps a figure reaches.
+-- How many of a challenge's steps a figure reaches; and whether it is that of a Legendary one.
 local function Reached(feat, figure)
     local many = 0
     for i, step in ipairs(feat.steps) do if figure >= step then many = i end end
     return many
 end
+function Feats.Legendary(feat, figure) return feat.legend ~= nil and figure >= feat.steps[feat.legend] end
 
 ------------------------------------------------------------------ told to others
 
 local function Words(asks)
     local at, words = ns.Weekly.Current(), { "T" .. FORM, asks and "1" or "0" }
+    if not Share.On("feats") then return table.concat(words, ";") end
     words[3], words[4], words[5] = at and at.week or "", at and at.have or "", at and at.need or ""
     for i, feat in ipairs(LIST) do
         local figure = Mine()[feat.key] or 0
@@ -174,6 +195,8 @@ Share.Hear("T", function(name, text, how, to)
             feats[LIST[n - 3].key] = ns.Bound(word, MOST)
         end
     end
+    -- An older version counts his duels in another way.
+    if not ns.Join.Runs(name, FAIR) then feats.streak = nil end
     its.feats = feats
     its.at = at[1] and at[1] >= 1 and at[1] <= Game.WEEKS and at[3] and { week = at[1], have = at[2] or 0, need = at[3] }
         or nil
@@ -210,24 +233,30 @@ local function Look()
     -- Before the game's own counts are there every figure would be too low, and all that comes with them news.
     if not (ns.char and ns.Record.Calm() and Game.Counted()) then return end
     figures = nil
-    local kept, news = ns.char.feats, false
+    local kept, news, new = ns.char.feats, false, {}
     local own, ours = Mates.Runs()
     local runs = { run = own.steps, ours = ours.steps }
     for _, list in ipairs(lists) do for _, feat in ipairs(list) do
         local figure, its = Mine()[feat.key] or 0, kept[feat.key]
         local many = Reached(feat, figure)
+        if feat.key == "streak" and its and not its.fair then its = nil end
         if not its then
             -- Looked at for the first time: what there is by now is no news. Of the runs the log knows when.
-            its = { step = many }
+            its = { step = many, fair = feat.key == "streak" or nil }
             kept[feat.key] = its
         end
         for i = 1, many do its[i] = its[i] or (runs[feat.key] or ns.EMPTY)[feat.steps[i]] end
         for i = its.step + 1, many do
             its[i], news = its[i] or Game.Time(), true
-            if i == many then ns.News.Feat(feat, i) end
+            if i == many then new[#new + 1] = { feat, i } end
         end
         its.step = math.max(its.step, many)
     end end
+    for _, legend in ipairs({ true, false }) do                 -- the Legendary ones first
+        for _, one in ipairs(new) do
+            if Feats.Legendary(one[1], one[1].steps[one[2]]) == legend then ns.News.Feat(one[1], one[2]) end
+        end
+    end
     telling.Tell(news)
     if news then ns.Soon(ns.Again) end
 end
@@ -253,6 +282,8 @@ function Feats.Name(feat) return W.FEATS[feat.key] and W.FEATS[feat.key][1] or G
 function Feats.Tip(feat)
     return W.FEATS[feat.key] and W.FEATS[feat.key][2] or W.FEAT_FIELD:format(Game.FieldName(feat.key) or "")
 end
+-- What else there is to know of what counts, where there is anything.
+function Feats.Rule(feat) return (W.FEATS[feat.key] or ns.EMPTY).rule end
 function Feats.Did(feat, figure)
     local words = W.FEATS[feat.key] and W.FEATS[feat.key][3]
     if feat.key == "rank" then return W.RANK_TITLE:format(figure, Game.RankName(figure) or "") end
@@ -294,19 +325,36 @@ function Feats.Of(key)
     return list
 end
 
--- All of the half in view, of one kind or of every: { feat, figure, reached (how many of its steps), next (the step after
--- those; nil: none),
--- at (when each was reached, as far as it is known) } each.
-function Feats.All(kind)
+-- Those of the half in view: the challenges in the order of the page, or its Milestones (quiet).
+local function List(quiet)
     local list = {}
-    for _, its in ipairs(Feats.Kinds()) do
-        for _, feat in ipairs(List()) do
-            if feat.kind == its and (not kind or kind == its) then
-                local figure = Mine()[feat.key] or 0
-                local reached = Reached(feat, figure)
-                list[#list + 1] = { feat = feat, figure = figure, reached = reached, next = feat.steps[reached + 1],
-                    at = ns.char.feats[feat.key] or ns.EMPTY }
-            end
+    if not quiet then
+        for i, key in ipairs(ORDER[ns.Tabs.Side()]) do list[i] = BY[key] end
+        return list
+    end
+    for _, feat in ipairs(lists[ns.Pve() and 2 or 1]) do list[#list + 1] = feat.quiet and feat or nil end
+    return list
+end
+-- How far he is with each of them: { feat, figure, reached (how many of its steps), next (the step after those; nil: none),
+-- at (when each was reached, as far as it is known) } each.
+function Feats.All(quiet)
+    local list = {}
+    for i, feat in ipairs(List(quiet)) do
+        local figure = Mine()[feat.key] or 0
+        local reached = Reached(feat, figure)
+        list[i] = { feat = feat, figure = figure, reached = reached, next = feat.steps[reached + 1],
+            at = ns.char.feats[feat.key] or ns.EMPTY }
+    end
+    return list
+end
+-- The challenges of that half in which one has a Legendary step, by what is known of him, or he himself (me): { feat, step
+-- (the figure of the last one he reached) } each, in the same order.
+function Feats.Legends(its, me)
+    local list = {}
+    for _, feat in ipairs(List()) do
+        local figure = me and Mine()[feat.key] or not me and Has(its, feat.key) or 0
+        if Feats.Legendary(feat, figure) then
+            list[#list + 1] = { feat = feat, step = feat.steps[Reached(feat, figure)] }
         end
     end
     return list

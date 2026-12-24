@@ -22,6 +22,7 @@ return function(w, env, g)
     env.LE_PARTY_CATEGORY_HOME, env.LE_PARTY_CATEGORY_INSTANCE = HOME, INSTANCE
     env.UNKNOWNOBJECT = "Unknown"
     env.SOUNDKIT.UI_71_SOCIAL_QUEUEING_TOAST, env.SOUNDKIT.READY_CHECK = 79739, 8960
+    env.SOUNDKIT.UI_LEGENDARY_LOOT_TOAST, env.SOUNDKIT.UI_PVP_HONOR_PRESTIGE_RANK_UP = 63971, 77003
     env.LOCALIZED_CLASS_NAMES_FEMALE = env.LOCALIZED_CLASS_NAMES_MALE
 
     ------------------------------------------------------------------ the queues
@@ -108,7 +109,7 @@ return function(w, env, g)
         if its.me then return Class("player") end
         return CLASSES[its.class or "WARRIOR"], its.class or "WARRIOR", 1
     end
-    env.UnitLevel = function(unit) return unit == "player" and g.level or One(unit) and 60 or 0 end
+    env.UnitLevel = function(unit) return unit == "player" and g.level or One(unit) and (One(unit).level or 60) or 0 end
     -- Asked without saying which of the two groups: the battleground's, while he is in one.
     local function There(category) return category == INSTANCE or category == nil and Inside() end
     env.IsInGroup = function(category) return There(category) and Inside() or not There(category) and g.group ~= nil end

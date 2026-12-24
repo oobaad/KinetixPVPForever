@@ -83,15 +83,38 @@ end
 
 ------------------------------------------------------------------ where it stands
 
--- As large as he has it (Own.lua), in the middle of the screen, or as far from there as it was dragged. The game counts that
--- in the window's own units, which grow with it.
+-- How large it may be, as a share of its first size: of these what the screen has room for.
+local SIZES, LEAST = { 0.9, 1, 1.15 }, 0.5
+local OUT = 7                                       -- so far its edge stands out of it
+local function Most()
+    local wide, high = UIParent:GetSize()
+    return math.min(wide / (Look.WIDE + 2 * OUT), high / (Look.HIGH + 2 * OUT))
+end
+function ns.Sizes()
+    local list, most = {}, Most()
+    for _, size in ipairs(SIZES) do if size <= most then list[#list + 1] = size end end
+    return list
+end
+-- The one he picked, or the nearest to that there is; on a screen too small for any of them, as large as there is room for.
+function ns.Size()
+    local wanted, found = ns.db and ns.db.scale or 1, nil
+    for _, size in ipairs(ns.Sizes()) do
+        if not found or math.abs(size - wanted) < math.abs(found - wanted) then found = size end
+    end
+    return found or math.max(LEAST, math.floor(Most() * 20) / 20)
+end
+
+-- As large as he has it, in the middle of the screen, or as far from there as it was dragged. The game counts that in the
+-- window's own units, which grow with it.
 local function Stand()
-    local place, size = ns.char and ns.char.place, ns.Own.Size()
+    local place, size = ns.char and ns.char.place, ns.Size()
     frame:SetScale(size)
     frame:ClearAllPoints()
     frame:SetPoint("CENTER", UIParent, "CENTER", place and place[1] / size or 0, place and place[2] / size or 0)
 end
-function ns.Resize()
+-- size: he has picked this one; without it the screen has changed, or where it stands.
+function ns.Resize(size)
+    if size then ns.db.scale = size ~= 1 and size or nil end
     if frame then Stand() end
 end
 
@@ -178,6 +201,7 @@ local function Make()
         ns.Locks.Ask()
         local new = ns.Rise.Picked()
         if not new then Look.Sound("IG_CHARACTER_INFO_OPEN") end
+        ns.Tabs.Settle()
         ns.Tops()
         ns.Field.Pick(nil)
         ns.Days.Reset()
@@ -238,13 +262,16 @@ local function Up()
     if not ns.IsOpen() then ns.Toggle() end
 end
 function ns.Page(key)
+    -- As the window opens it leaves a half he has turned off (Tabs.Settle); what leads there still does.
+    local side = ns.Tabs.Side()
     Up()
+    ns.Tabs.Turned(side)
     ns.Tabs.Open(key)
     ns.Redraw()
 end
 function ns.Open(number)
-    ns.Tabs.Turned("pvp")
     Up()
+    ns.Tabs.Turned("pvp")
     ns.Days.Find(number)
     ns.Page("history")
 end

@@ -20,10 +20,12 @@ W.PVE_TIPS = { summary = "Every raid and dungeon: what you cleared, and how fast
     settings = "The game's PVE settings, your profiles, and this addon's options." }
 
 -- The Summary: the figures over it, the columns, and what a row tells.
-W.RUN_KINDS = { raid = "Raids", now = "Dungeons", past = "Lower levels", ahead = "Higher levels" }
-W.RUN_HEADS = { cleared = "Cleared", best = "Best time", gear = "Upgrades" }
+W.RUN_KINDS = { raid = "Raids", done = "Cleared dungeons", now = "Dungeons", past = "Lower levels", ahead = "Higher levels" }
+W.RUN_LEFT = "Not cleared yet"
+W.RUN_HEADS = { cleared = "Cleared", best = "Best time", gold = "Gold per run", gear = "Upgrades" }
 W.RUN_HEAD_TIPS = { cleared = { "Cleared", "How often you killed the last boss." },
     best = { "Best time", "From going in to the last boss, with at least half of the other bosses killed." },
+    gold = { "Gold per run", "Your average: the coins, and what a vendor gives for everything you looted, sold or not." },
     gear = { "Upgrades", "Pieces from there that beat what you wear." } }
 W.RUN_ALL = { cleared = "Dungeons and raids cleared", bosses = "Bosses killed", deaths = "Deaths inside" }
 W.EVER = "By the game's own count."
@@ -52,6 +54,11 @@ W.CLEARS = { "clear", "clears" }
 W.CLEARS_SO = { "%s clear", "%s clears" }
 W.NOT_CLEARED = "Not cleared yet"
 W.BEST_TIME = "Best time"
+W.METALS = { "g", "s" }
+W.COINS = "Coins"
+W.LOOTED = "Looted items"
+W.MOST_GOLD = "Most gold"
+W.MOST_RUN = "Your most gold in one run"
 W.OF_RUNS = "of %s runs"
 W.WEEK_DEAD = "%s of %s this week"
 W.BOSS_HEADS = { kills = "Killed", lost = "Wipes", pieces = "For you" }
@@ -115,9 +122,11 @@ end
 -- The History: its words at the top, the columns, a run on the stage.
 W.RUN_WORDS = { all = "All", raid = "Raids", dungeon = "Dungeons" }
 W.RUN_WORD_TIPS = { all = "Every run, day by day.", raid = "Your evenings in raids.", dungeon = "Your dungeon runs." }
-W.JOURNAL_HEADS = { bosses = "Bosses", took = "Time", deaths = "Deaths", rep = "Rep", loot = "Drops" }
-W.JOURNAL_TIPS = { bosses = { "Bosses", "How many you killed. Green: the last one too, so it's cleared." },
+W.JOURNAL_HEADS = { bosses = "Bosses", took = "Time", gold = "Gold", deaths = "Deaths", rep = "Rep", loot = "Drops" }
+W.JOURNAL_TIPS = { bosses = { "Bosses",
+        "How many you killed, and +1 for one that isn't there every time. Green: the last one too, so it's cleared." },
     took = { "Time", "From going in to the last boss, or to when you left." },
+    gold = { "Gold", "The coins, and what a vendor gives for everything you looted, sold or not." },
     deaths = { "Deaths", "How often you died." },
     rep = { "Reputation", "What it gave with every faction together." },
     loot = { "Drops", "Rare and epic pieces you got." } }
@@ -174,9 +183,21 @@ W.OPEN_RUN = "Click: that run"
 W.BOSSES_EVER = "The last bosses by the game's own count, the others by this log."
 
 -- The challenges of this half.
-W.FEAT_KINDS.dungeon, W.FEAT_KIND_TIPS.dungeon = "Dungeons", "Every dungeon, at any level"
-W.FEAT_KINDS.raid, W.FEAT_KIND_TIPS.raid = "Raids", "Everything about raids"
-W.FEAT_KINDS.hero, W.FEAT_KIND_TIPS.hero = "Character", "Attunements, gear and reputations"
+local FOR_LEVEL = "A dungeon below the level of your group's highest player doesn't count, nor one with less than half of "
+    .. "its bosses killed."
+local ALL_WEEK = "At least half of the bosses killed. A raid that takes several evenings counts as one."
+W.FEATS.few = { "Dungeons, 3 or fewer", "Different level 60 dungeons, with three players or fewer.",
+    "%s level 60 dungeons with 3 or fewer", "A level 60 dungeon with 3 or fewer", rule = FOR_LEVEL }
+W.FEATS.solo = { "Dungeons alone", "Different level 60 dungeons you cleared alone.", "%s level 60 dungeons cleared alone",
+    "A level 60 dungeon cleared alone", rule = FOR_LEVEL }
+W.FEATS.unhurt = { "Deathless dungeons", "Cleared in a row with nobody dying.", "%s deathless dungeons in a row",
+    "A dungeon with nobody dying", rule = FOR_LEVEL }
+W.FEATS.wipeless = { "Raids without a wipe", "Raids cleared without a single wipe.", "%s raids cleared without a wipe",
+    "A raid cleared without a wipe", rule = ALL_WEEK }
+W.FEATS.half = { "Raids at half size", "Raids cleared with half the players or fewer.", "%s raids cleared at half size",
+    "A raid cleared at half size", rule = ALL_WEEK }
+W.FEATS.standing = { "Bosses, all alive", "Raid bosses killed with nobody dead at the end.",
+    "%s raid bosses with everyone alive", "A raid boss with everyone alive" }
 W.FEATS.cleared = { "Dungeons cleared", "The last boss killed, in any dungeon.", "%s dungeons cleared" }
 W.FEATS.kinds = { "Different dungeons", "Every wing counts by itself.", "%s different dungeons cleared" }
 W.FEATS.top = { "Level 60 dungeons", "Blackrock Depths and Spire, Dire Maul, Scholomance and Stratholme.",
@@ -187,10 +208,10 @@ W.FEATS.full = { "Full clears", "Every boss of a dungeon killed in one run.", "%
     "A dungeon with every boss killed" }
 W.FEATS.day = { "Dungeons in a day", "The most you cleared in one day.", "%s dungeons cleared in one day" }
 W.FEATS.bosses = { "Raid bosses killed", "Every kill counts.", "%s raid bosses killed" }
-W.FEATS.heads = { "Different raid bosses", "How many of them you killed at least once.", "%s different raid bosses killed" }
+W.FEATS.heads = { "Raid bosses", "How many different ones you killed.", "%s different raid bosses killed" }
 W.FEATS.raids = { "Raids cleared", "The last boss killed, in any raid.", "%s raids cleared", "A raid cleared" }
 W.FEATS.guildruns = { "Guild runs", "Dungeons and raids cleared in a group with your guild.",
-    "%s dungeons and raids cleared with the guild" }
+    "%s guild runs cleared" }
 W.FEATS.people = { "Players cleared with", "How many different players cleared a dungeon or raid with you.",
     "Cleared with %s different players" }
 W.FEATS.keys = { "Attunements and keys", "How many of them you have.", "%s attunements and keys", "An attunement or key" }
@@ -207,14 +228,16 @@ W.A_RUN = "Per run"
 W.A_RUN_TIP = "Your average in one run."
 W.RUN_ALL_TIP = "Everything you did in dungeons and raids."
 W.DEEDS = { entered = "Entered", cleared = "Cleared", bosses = "Bosses killed", wipes = "Wipes", deaths = "Deaths",
-    spent = "Time inside", loot = "Rare and epic items", xp = "Experience", TANK = "Runs as tank", HEALER = "Runs as healer",
-    DAMAGER = "Runs as damage" }
+    spent = "Time inside", gold = "Gold", loot = "Rare and epic items", xp = "Experience", TANK = "Runs as tank",
+    HEALER = "Runs as healer", DAMAGER = "Runs as damage" }
 W.DEED_TIPS = { entered = "How often you went into a new one.", cleared = "The last boss killed.",
     bosses = "Every boss you were there for.", wipes = "Boss fights that were lost.", deaths = "Yours alone.",
-    spent = "From going in to leaving.", loot = "Those you got yourself.", xp = "Everything you earned in there.",
+    spent = "From going in to leaving.", gold = "The coins, and what a vendor gives for everything you looted.",
+    loot = "Those you got yourself.", xp = "Everything you earned in there.",
     TANK = "What your role was in the group.", HEALER = "What your role was in the group.",
     DAMAGER = "What your role was in the group." }
 W.DEED_BEST = { fastest = { "Fastest clear", "From going in to the last boss." },
+    gold = { "Gold in one run", "The coins, and what a vendor gives for everything you looted." },
     bosses = { "Bosses in one run", "The most you killed without starting over." },
     loot = { "Items in one run", "Rare and epic pieces you got." },
     day = { "Cleared in a day", "Dungeons and raids together." },
@@ -269,42 +292,15 @@ W.WHY.busy = "They're in a battleground right now."
 -- The alert: one who goes as something, and a group that is short of somebody.
 W.LOOKS_AS = "is up as %s for"
 W.NEED_FOR = "need %s for"
--- The two switches for these alerts, in Settings.
-W.OWN.dungeon = { "Dungeons",
-    "An alert when someone of your guild, communities or friends is up for a dungeon of your level, "
-    .. "or their group still needs one of your roles for it." }
-W.OWN.raid = { "Raids", "An alert when someone of your guild, communities or friends is up for a raid, or their group still "
-    .. "needs one of your roles for it." }
--- The game's settings for dungeons and raids, beside those of use in both halves (Options.lua).
-W.SETTINGS_TIPS.pve = "The game's own settings that help in dungeons and raids. Your profile keeps them."
-W.OPTION_GROUPS.group = "Raid frames"
-W.OPTION_GROUP_TIPS.group = "The frames of your group and raid."
-W.OPTIONS.threat = { "Threat colors",
-    "An enemy's health bar changes color when you lose them as a tank, or pull them as anyone "
-    .. "else." }
-W.OPTIONS.over = { "Mouseover cast", "A spell cast with its key goes to whoever's frame is under your pointer, without "
-    .. "targeting them." }
-W.OPTIONS.heals = { "Incoming heals", "Heals on their way show on everyone's health bar." }
-W.OPTIONS.aggro = { "Aggro highlight", "Whoever an enemy is after has a red outline." }
-W.OPTIONS.dispel = { "Dispellable only", "Of the debuffs on your group, only those that can be dispelled show." }
-W.OPTIONS.classes = { "Class colors", "Everyone's health bar has the color of their class." }
-W.OPTIONS.power = { "Power bars", "Mana, rage and energy show under everyone's health." }
-W.OPTIONS.tanks = { "Main tank and assist", "Your raid's main tank and main assist have frames of their own." }
-W.OPTIONS.meter = { "Damage meter", "The game's own meter of what everyone in your group does in a fight." }
-W.OPTIONS.loot = { "Auto loot", "A click on a body takes everything that's yours at once." }
-
 -- The page Guild: its columns, and what else is said of one there.
-W.RAIDER_HEADS = { worth = "Item level", bosses = "Raid bosses", keys = "Attuned" }
+W.RAIDER_HEADS = { worth = "Item level", bosses = "Bosses", keys = "Attuned", legends = "" }
 W.RAIDER_TIPS = { worth = { "Item level", "The average of everything they wear." },
     bosses = { "Raid bosses", "How many different ones they ever killed." },
-    keys = { "Attuned", "How many attunements and keys they have." } }
+    keys = { "Attuned", "How many attunements and keys they have." }, legends = W.PEOPLE_TIPS.legend }
 W.ATTUNED_TO = "Attunements: %s"
 W.BOSSES_KILLED = "Bosses killed"
 W.GUILD_RUNS_TIP = "Dungeons and raids you cleared in a group with at least 3 of your guild, more than half of it yours"
 
--- The alerts, as the page Settings has them in this half.
-W.OWN_GROUP_TIPS.runs = "A card at the top of your screen when someone of your guild, communities or friends is up for a "
-    .. "dungeon or raid, or looks for more. Never in combat or in a battleground."
 -- After a run: the card, the line in the guild's chat (Wins.lua), and the news (News.lua) with its card (Call.lua): of a
 -- raid cleared for the first time ever, and of an attunement, or a key, by the way it is needed.
 W.CLEARED_TIMES = "Cleared %s times"

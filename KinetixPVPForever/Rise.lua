@@ -6,7 +6,7 @@ local _, ns = ...
 -- he is out of the battleground, back in the world and through with a fight. A click closes it, or Escape: then the window
 -- is gone again, or on the page it was on. In a fight it is in the way: it goes, and where he hardly had the time to see it,
 -- it comes again after that. The rank whose screen is still to come is kept with the character (char.rise): neither a
--- reload nor a lost connection takes it from him. Where he wants no card after a game (db.card) there is none. Where the
+-- reload nor a lost connection takes it from him. It has a switch of its own (Switches.lua: "rise"). Where the
 -- game has let the addon write nothing of it in the guild's chat, a button here puts that line into the chat's field
 -- (Wins.lua).
 
@@ -92,7 +92,7 @@ function Rise.Draw()
     Look.Say(number, words, "LEFT", LEFT + NUMBER, RANK + 2)
     number:SetShown(name ~= words)
     Look.Say(title, name, "LEFT", LEFT, TITLE, Look.RIGHT - LEFT, LEAST)
-    offer = ns.Wins.After(W.TELL_RANK:format(ns.News.Rank(shown)))
+    offer = ns.Wins.After((ns.News.RankLine(shown)))
     chip:SetShown(offer ~= nil)
     if offer then chip.Put(offer.button, "RIGHT", Look.RIGHT, RANK + 2, { lit = true }) end
     shelf.Put(shown, LEFT, PIECES, Look.RIGHT, SIZE, STEP)
@@ -104,8 +104,8 @@ function Rise.Stage()
 end
 function Rise.Show(on) page.Turn(on) end
 
--- Whether he wants one: with the card after a game, and not in the minimal view.
-local function Wants() return ns.db.card ~= false and not ns.Minimal() end
+-- Whether he wants one; and not in the minimal view.
+local function Wants() return ns.Wants("rise") and not ns.Minimal() end
 -- The rank he has by the log. The one whose screen is in view; whether one is still to come.
 local function Now() return Game.RankAt(ns.char.total or 0) or 0 end
 function Rise.Picked() return shown end
@@ -141,7 +141,7 @@ local function Due()
     Step(nil, 0)
     ns.Script(click, "OnUpdate", Step)
     ns.Redraw()
-    if not ns.db.silent then Look.Sound(Rise.SOUND) end
+    Look.Sound(Rise.SOUND, "rank")
 end
 local function Soon() ns.After(PAUSE, Due) end
 

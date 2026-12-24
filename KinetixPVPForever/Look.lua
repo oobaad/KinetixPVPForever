@@ -9,8 +9,8 @@ local Look = {}
 ns.Look = Look
 local Game, Art = ns.Game, ns.Art
 
--- Whether he wants the window with nothing in it but what it tells (Own.lua): nobody on the stage, no paintings, and what is
--- written there right under the menu.
+-- Whether he wants the window with nothing in it but what it tells (Switches.lua): nobody on the stage, no paintings, and
+-- what is written there right under the menu.
 function ns.Minimal() return ns.db ~= nil and ns.db.minimal == true end
 
 local function Color(hex)
@@ -36,6 +36,7 @@ Look.WHITE, Look.BLACK = { 1, 1, 1 }, { 0, 0, 0 }
 Look.WARM = { 1, 0.745, 0.353 }                          -- the ground of what is on, or in use
 Look.UNKNOWN = 134400                                    -- the picture of what the game has none for
 Look.RARE, Look.EPIC = Color("4a9dff"), Color("c07bff")  -- the game's colors for these, a little lighter on this ground
+Look.LEGENDARY, Look.EMBER = Color("ff8000"), Color("cc6b0f")    -- the game's own for that; and of one not reached yet
 Look.GREEN, Look.RED = { 0.45, 0.88, 0.45 }, { 1, 0.45, 0.38 }   -- a game won and one lost; more and less
 local BLANK, DISC = "Interface\\Buttons\\WHITE8X8", "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
@@ -228,8 +229,33 @@ end
 function Look.Scored(won, lost)
     return Look.Signed(ns.Thousands(won), Look.GREEN) .. "–" .. Look.Signed(ns.Thousands(lost), Look.RED)
 end
+-- So much gold as players write it, out of copper: "12g 34s", each letter in its metal's color; from a hundred gold on the
+-- silver is left out.
+local SILVER, WHOLE = { 0.78, 0.80, 0.84 }, 100
+function Look.Gold(copper)
+    local silver = math.floor(copper / 100 + 0.5)
+    local gold = math.floor((silver + (silver >= WHOLE * 100 and 50 or 0)) / 100)
+    silver = gold < WHOLE and silver % 100 or 0
+    local words = gold > 0 and ns.Thousands(gold) .. Look.Signed(ns.W.METALS[1], Look.GOLD) or nil
+    if words and silver == 0 then return words end
+    return (words and words .. " " or "") .. silver .. Look.Signed(ns.W.METALS[2], SILVER)
+end
 
 function Look.Long(text) return text:GetUnboundedStringWidth() end
+
+-- The largest size, in halves and down to least, at which something is no wider than wide: Long(size) writes it so and tells
+-- how wide it is then; long: how wide it is at that size. Each letter stands on whole pixels, so that a line does not get
+-- narrower by as much as its size: it is measured again until it fits. How wide it is, and its size.
+function Look.Fit(size, long, wide, least, Long)
+    if long <= wide or size <= least then return long, size end
+    size = math.max(least, math.floor(size * wide / long * 2) / 2)
+    long = Long(size)
+    while long > wide and size > least do
+        size = math.max(least, size - 0.5)
+        long = Long(size)
+    end
+    return long, size
+end
 
 -- Its words, at a place: x where they begin ("LEFT"), have their middle ("CENTER") or end ("RIGHT"), y the middle of the
 -- line. Where they are wider than wide they are written smaller, down to least, and after that cut short. How wide they are,
@@ -242,9 +268,10 @@ function Look.Say(text, words, side, x, y, wide, least)
     local long, cut = Look.Long(text), false
     if wide and long > wide then
         if least then
-            size = math.max(least, math.floor(size * wide / long * 2) / 2)
-            text:SetFont(text.file, size, "")
-            long = Look.Long(text)
+            long, size = Look.Fit(size, long, wide, least, function(now)
+                text:SetFont(text.file, now, "")
+                return Look.Long(text)
+            end)
         end
         cut = long > wide
         if cut then text:SetWidth(wide) end
@@ -303,7 +330,10 @@ function Look.Pair(name, words, key, its, left, right, y, apart, least)
         end
     end
     key:SetShown(last > 0)
-    Look.Say(name, words, "LEFT", left, y, wide - last, least)
+    local _, cut = Look.Say(name, words, "LEFT", left, y, wide - last, least)
+    if not cut or last == 0 then return end
+    key:Hide()
+    Look.Say(name, words, "LEFT", left, y, wide, least)
 end
 
 -- A figure, where there is any: none for nothing; wide, least, and what is given back: as Look.Say has them.
@@ -438,7 +468,9 @@ function Look.Over(parent, Tip, Click)
     return over
 end
 
-function Look.Sound(name)
+-- One of the game's own sounds, of a kind that has its switch (Switches.lua): "alert", "ask" or "rank"; else a click's.
+function Look.Sound(name, kind)
+    if not ns.Wants("sound:" .. (kind or "click")) then return end
     if PlaySound and SOUNDKIT and SOUNDKIT[name] then PlaySound(SOUNDKIT[name]) end
 end
 
@@ -553,6 +585,49 @@ function Look.Badge(parent)
     end
     badge:Hide()
     return badge
+end
+
+-- The small plate that stands for what is Legendary, as on the page Challenges: Put(x, y), its left and its middle.
+-- MARK: how wide it is. GLOWS: its ground, from its foot up.
+Look.MARK, Look.GLOWS = 16, { { 0.36, 0.16, 0.02 }, { 0.56, 0.27, 0.03 } }
+local MARK_HIGH = 12
+function Look.Mark(parent)
+    local mark = { edge = Look.Flat(parent, "ARTWORK", 0, Look.LEGENDARY, 0.85), back = Look.Flat(parent, "ARTWORK", 1,
+        Look.WHITE) }
+    function mark.Put(x, y)
+        local dot = Game.Dot(parent)
+        Look.Place(mark.edge, x, y - MARK_HIGH / 2, Look.MARK, MARK_HIGH)
+        Look.Place(mark.back, x + dot, y - MARK_HIGH / 2 + dot, Look.MARK - 2 * dot, MARK_HIGH - 2 * dot)
+        Look.Fade(mark.back, "VERTICAL", Look.GLOWS[1], 1, Look.GLOWS[2], 1)
+    end
+    return mark
+end
+
+-- A box to tick, with the thin edge that the plates and the fields have: an empty one is seen as well as a ticked one.
+-- Put(x, middle, state): its left; "on": ticked; "some", of a group: a line in it; "off": empty.
+local BOX = 16
+Look.BOX = BOX
+function Look.Box(parent)
+    local box = { edge = Look.Flat(parent, "ARTWORK", 0, Look.BRONZE, 0.9),
+        back = Look.Flat(parent, "ARTWORK", 1, Look.BLACK), check = Look.Picture(parent, Art.CHECK, "ARTWORK", 3),
+        bar = Look.Flat(parent, "ARTWORK", 3, Look.GOLD) }
+    function box.Put(x, middle, state)
+        local dot, y = Game.Dot(parent), middle - BOX / 2
+        box.state = state
+        Look.Place(box.edge, x, y, BOX, BOX)
+        Look.Place(box.back, x + dot, y + dot, BOX - 2 * dot, BOX - 2 * dot)
+        box.edge:Show()
+        box.back:Show()
+        box.check:SetShown(state == "on")
+        Look.Around(box.check, x + BOX / 2 + 1, middle - 0.5, 8.5)
+        box.bar:SetShown(state == "some")
+        Look.Place(box.bar, x + 4, middle - 1, BOX - 8, 2)
+    end
+    function box.Hide()
+        box.state = nil
+        for _, key in ipairs({ "edge", "back", "check", "bar" }) do box[key]:Hide() end
+    end
+    return box
 end
 
 -- What can not be done now is seen, but dim, and does not hear the mouse.
@@ -679,6 +754,36 @@ function Look.Field(parent, letters, inset, Lost, Enter)
     ns.On({ "GLOBAL_MOUSE_DOWN" }, function()
         if field:HasFocus() and not field:IsMouseOver() then field:ClearFocus() end
     end)
+    return field
+end
+
+-- A field to search in, so many letters at most, as wide on every page that has one. Stand(right, y): its right end and its
+-- middle. Sought(): what is looked for, nil for nothing. Tip() gives its tooltip; Changed(): something else is in it now.
+-- The cross at its end, there while something is in it, empties it.
+local SEARCH, HINT = 160, 12
+function Look.Search(parent, letters, Tip, Changed)
+    local field = Look.Field(parent, letters, HINT)
+    local cross = CreateFrame("Button", nil, field)
+    field.cross, cross.art = cross, Look.Picture(cross, Art.CROSS, "ARTWORK")
+    function field.Sought()
+        local words = field:GetText()
+        return words:find("%S") and words or nil
+    end
+    local function Light() Look.Tint(cross.art, cross:IsMouseOver() and Look.WHITE or Look.PALE) end
+    function field.Stand(right, y)
+        field.Put(right - SEARCH, y, SEARCH)
+        Look.Say(field.hint, ns.W.SEARCH_HERE, "LEFT", HINT, PLATE / 2, SEARCH - 2 * HINT, Look.SMALL)
+        field.hint:SetShown(field:GetText() == "")
+        cross:SetShown(field:GetText() ~= "")
+        Look.Place(cross, SEARCH - PLATE, 0, PLATE, PLATE)
+        Look.Around(cross.art, PLATE / 2, PLATE / 2, 4)
+        Light()
+    end
+    Look.Tip(field, function() return not field:HasFocus() and Tip() or nil end)
+    ns.Script(field, "OnTextChanged", Changed)
+    ns.Script(cross, "OnEnter", Light)
+    ns.Script(cross, "OnLeave", Light)
+    ns.Script(cross, "OnClick", function() field:SetText("") end)
     return field
 end
 

@@ -1,23 +1,29 @@
 local _, ns = ...
 
 -- What a battleground won says in the guild's chat, for those too who do not run this addon, and a dungeon or raid cleared;
--- and what the game lets no addon write there.
+-- a Legendary step of a challenge; and what the game lets no addon write there. Each has a switch of its own ("post:" and
+-- its name; Switches.lua).
 -- A guild win, in a group with enough of the guild (Met.IsGuild): "Won Arathi Basin 2,000-1,450 with Grimtusk, Zulgar and
 -- Mortis, 3 in a row!", the last being how many that group has won now (Mates.Row). One line for all of the group: the
 -- addon of the first of them by name who runs a version that does says it, else that of the next one, each a while after the
 -- one before him, and only where nobody of the group has said it by then. Not of whoever leads it: that may change in the
--- game, and the game does not tell all of them who does. Whether his own says it is an option of its own
--- ("Post guild wins": db.wins); as long as he has touched neither box, it goes by whether anything is posted for him
--- (db.post): who had that turned off before does not begin to post.
+-- game, and the game does not tell all of them who does.
 -- A guild clear, in such a group as well, once the last boss is dead: "Cleared Scholomance in 48 minutes with Grimtusk,
--- Zulgar and Mortis!", by the same rules, where the dungeon is one for his level; the time where he was in it from its
+-- Zulgar and Mortis!", by the same rules, where he has not outgrown the dungeon; the time where he was in it from its
 -- beginning, as far as its bosses tell, and never of a raid, which may take several evenings.
--- A challenge: as many battlegrounds in a row as one of those takes (Mates.STEPS), "Won 10 battlegrounds in a row!"; not
--- where the line of the guild win says that number already. Those who run the addon have it as news, too (News.lua).
--- Both are told once, right after the game, as soon as the chat is free, and of games won alone: of one lost nobody hears.
+-- A win streak: as many battlegrounds in a row as a step of that challenge takes (Mates.STEPS), "Won 10 battlegrounds in a
+-- row!"; not where the line of the guild win says that number already.
+-- Those are told once, right after the game, as soon as the chat is free, and of games won alone: of one lost nobody hears.
+-- A Legendary step: "Legendary challenge done: 30 killing blows in one game!". Where several of his group come to the same
+-- one together, one line has all of them, "Legendary challenge done with Zulgar and Mortis: 10 wins in a full group!": each
+-- addon tells the others of it at once (News.lua), and a moment later the first of them by name says it. It waits as long as
+-- it takes for the chat to be free, over a logout too (char.due). Of games won in a row the guild win's line may say it:
+-- "..., a Legendary 25 in a row!".
+-- Those who run the addon have the streaks and the Legendary steps as news, too (News.lua).
 -- Where a guild has linked its chat with Discord's, the game lets no addon write in it by itself (Speak.lua). There the line
 -- is offered at the foot of the card after the game, with a button that puts it into the chat's field; where another one of
--- the group has said it, no longer. A new rank's line is offered in the same way, and on that rank's screen (Rise.lua).
+-- the group has said it, no longer. A new rank's line is offered in the same way, and on that rank's screen (Rise.lua), and
+-- a Legendary step's on the card he has for it himself (FightCards.lua).
 
 local Wins = {}
 ns.Wins = Wins
@@ -29,39 +35,55 @@ local FIRST, EACH, APART = 2, 5, 1.5    -- seconds: after the end the first one 
 local HEARS, TIE = 2, 0.3               -- so much later where the chat was not free first, for a loading screen above all:
                                         -- what was said meanwhile is heard before; and for each place, as two may be free
                                         -- at once
+local TOGETHER, LATER = 6, 12           -- so long he listens who of his group has come to a Legendary step with him; and
+                                        -- where the chat was not free, as those words come later then (Share.lua)
 local LOOK, OVER = 1, 180               -- as long as it can not be said it is looked again after so long; and no more after
 local LASTS = 600                       -- so long a line is offered
-local CLEARS = "2.0.0"                  -- from this version on a clear is said as well
+local CLEARS, HARD = "2.0.0", "2.1.0"   -- from these versions on a clear is said as well, and a Legendary step
 
-local game                              -- the game won last that is told of: { with: the names of his group, at: when it
-                                        -- ended (GetTime), sign: by what its line is known, heard: whether one of it has
-                                        -- said it }; or the run
+local slots = {}                        -- what a group says once, or he alone: { with: the names of his group, Is(text):
+                                        -- whether a line of the chat is that, at: when it was begun (GetTime), over: when he
+                                        -- said it, heard: whether one of the group has, Heard(text), step: of a Legendary
+                                        -- one the challenge's number and the step's } each
 local offers = {}                       -- the lines the game has let no addon write: { line, words: what is said of it, at,
-                                        -- win: whether it is a guild win's } each
+                                        -- slot: what it is of those } each
+local steps = {}                        -- who has come to which Legendary step, by that and the name: when (GetTime); false
+                                        -- once he has said it for himself alone
 
-function Wins.Wants()
-    if ns.db.wins == nil then return ns.db.post ~= false end
-    return ns.db.wins
+local function Step(feat, step) return ("%d;%d"):format(feat.number, step) end
+local function Did(feat, step)
+    if feat.key == "rank" then return ns.News.Rank(feat.steps[step]) end
+    return ns.Feats.Did(feat, feat.steps[step])
 end
 
 ------------------------------------------------------------------ the lines
 
--- The guild win's line, by the game's number in the log.
-function Wins.Words(number)
-    local entry, row = History.Get(number), Mates.Row(number)
-    local names, score = ns.Met.Named(entry), entry.score
+-- The guild win's line: the battleground's name, its score (nil: not known), with whom, how many in a row that is, and
+-- whether so many are a Legendary step. The guild clear's: the dungeon's name, how long it took (nil: not told), with whom.
+function Wins.Field(name, score, names, row, legend)
     local ended = score and W.WON_BY:format(ns.Thousands(score[1]), ns.Thousands(score[2])) or ""
-    local words = W.WON_FIELD:format(ns.char.names[entry.key] or Game.FieldName(entry.key) or "")
-    return words .. ended .. ns.Queue.With(names, #names + 1) .. (row > 1 and W.WON_ROW:format(row) or "") .. "!"
+    local many = row > 1 and (legend and W.WON_ROW_LEGEND or W.WON_ROW):format(row) or ""
+    return W.WON_FIELD:format(name) .. ended .. ns.Queue.With(names, #names + 1) .. many .. "!"
 end
--- The guild clear's, by the run's number and the key of what was cleared in it.
+function Wins.Run(name, took, names)
+    local time = took and W.CLEARED_IN:format(ns.Totals.Span(took, true)) or ""
+    return W.CLEARED_RUN:format(name) .. time .. ns.Queue.With(names, #names + 1) .. "!"
+end
+-- The same by the game's number in the log; and by the run's, and the key of what was cleared in it.
+function Wins.Words(number, legend)
+    local entry = History.Get(number)
+    return Wins.Field(ns.char.names[entry.key] or Game.FieldName(entry.key) or "", entry.score, ns.Met.Named(entry),
+        Mates.Row(number), legend)
+end
 function Wins.Cleared(number, key)
     local its = ns.Count.Run(number)
-    local part, names = its.parts[key], ns.Met.Named(its.run)
-    local took = not Dungeons.Get(key).raid and ns.Count.Timed(part) and W.CLEARED_IN:format(ns.Totals.Span(part.took, true))
-        or ""
-    return W.CLEARED_RUN:format(Dungeons.Name(key)) .. took .. ns.Queue.With(names, #names + 1) .. "!"
+    local part = its.parts[key]
+    local took = not Dungeons.Get(key).raid and ns.Count.Timed(part) and part.took or nil
+    return Wins.Run(Dungeons.Name(key), took, ns.Met.Named(its.run))
 end
+-- By what each is known.
+local function IsWin(text) return text:find(W.WON_SIGN) ~= nil and not text:find(W.WON_NUMBER) end
+local function IsClear(text) return text:find(W.CLEARED_SIGN) ~= nil end
 
 ------------------------------------------------------------------ who says it, and when
 
@@ -76,57 +98,199 @@ local function Place(names, since)
     return place
 end
 
--- What shows the offers is drawn anew.
+-- What shows the offers is drawn anew: the card after the game, his own for a step, and the screen of a rank.
 local function Show()
     ns.Card.Again()
+    ns.Call.Again()
     if ns.Rise.Picked() then ns.Redraw() end
 end
-function Wins.Offer(line, words, win)
-    offers[#offers + 1] = { line = line, words = words, win = win, at = GetTime() }
+function Wins.Offer(line, words, slot)
+    offers[#offers + 1] = { line = line, words = words, slot = slot, at = GetTime() }
     Show()
 end
 
--- A line's turn: once the chat has been free for so long. its: { line, words, after: how long that is, place, at: when the
--- game ended, win: the guild's win it is about }.
-local function Turn(its)
+-- A Legendary step is said, offered or heard: it no longer waits.
+local function Done(slot)
+    local due = ns.char.due
+    for i = #(due or ns.EMPTY), 1, -1 do
+        if due[i][1] .. ";" .. due[i][2] == slot.step then table.remove(due, i) end
+    end
+    if due and not due[1] then ns.char.due = nil end
+end
+
+local function Speak(line, words, slot)
+    if slot then slot.over = GetTime() end
+    if slot and slot.step then Done(slot) end
+    ns.Speak.Guild(line, function()
+        if not (slot and slot.heard) then Wins.Offer(line, words, slot) end
+    end)
+end
+
+-- A line's turn: Do() once the chat has been free for so long. its: { after: how long that is, place, hears: how much
+-- longer where it was not free, at: when the game ended; nil: that is no matter, slot }.
+local function Turn(its, Do)
     local now, rest = GetTime(), LOOK
-    if its.win and its.win.heard or now - its.at > OVER then return end
+    if its.slot and its.slot.heard or its.at and now - its.at > OVER then return end
     if ns.Loading() or Ask(C_ChatInfo and C_ChatInfo.InChatMessagingLockdown) == true then
-        its.free, its.held = nil, HEARS + its.place * TIE
+        its.free, its.held = nil, (its.hears or HEARS) + its.place * TIE
     else
         its.free = its.free or now
         rest = its.free + its.after + (its.held or 0) - now
-        if rest <= 0.01 then
-            return ns.Speak.Guild(its.line, function()
-                if not (its.win and its.win.heard) then Wins.Offer(its.line, its.words, its.win ~= nil) end
-            end)
-        end
+        if rest <= 0.01 then return Do() end
     end
-    ns.After(math.min(rest, LOOK), function() Turn(its) end)
+    ns.After(math.min(rest, LOOK), function() Turn(its, Do) end)
+end
+
+local function Slot(names, Is)
+    local slot = { with = {}, Is = Is, at = GetTime() }
+    for _, name in ipairs(names) do slot.with[name] = true end
+    slots[#slots + 1] = slot
+    return slot
+end
+-- Another game, or run: what a group says of the one before is over. A Legendary step waits still.
+local function Fresh()
+    for i = #slots, 1, -1 do if not slots[i].step then table.remove(slots, i) end end
 end
 
 -- What the group of a guild's win or clear is to say, once: line, words: what is said of it, place: his among them.
-local function Say(names, line, words, place, at, sign)
-    game = { with = {}, at = at, sign = sign }
-    for _, name in ipairs(names) do game.with[name] = true end
-    Turn({ line = line, words = words, after = (place - 1) * EACH, place = place, at = at, win = game })
+local function Say(names, line, words, place, at, Is)
+    local slot = Slot(names, Is)
+    slot.at = at
+    Turn({ after = (place - 1) * EACH, place = place, at = at, slot = slot }, function() Speak(line, words, slot) end)
+    return slot
+end
+
+------------------------------------------------------------------ Legendary steps
+
+-- One of his guild, communities or friends has come to one (News.lua).
+function Wins.Heard(name, news)
+    local feat, step = news.feat, news.step
+    if not ns.News.Legend(news) then return end
+    if news.run then
+        feat = ns.Feats.Get("run")
+        for i, one in ipairs(feat.steps) do if one == news.run then step = i end end
+    end
+    if not feat then return end
+    local code = Step(feat, step)
+    steps[code] = steps[code] or {}
+    if steps[code][name] == nil then steps[code][name] = GetTime() end
+end
+-- One of the guild has said it for himself alone: he is on nobody's line after that.
+local function Alone(text, name)
+    if not text:find(W.LEGEND_SIGN) then return end
+    for _, list in ipairs({ ns.Feats.LIST, ns.Feats.Trials() }) do
+        for _, feat in ipairs(list) do
+            for step, figure in ipairs(feat.steps) do
+                if ns.Feats.Legendary(feat, figure) and text == W.LEGEND_SAY:format("", Did(feat, step)) then
+                    local code = Step(feat, step)
+                    steps[code] = steps[code] or {}
+                    steps[code][name] = false
+                end
+            end
+        end
+    end
+end
+
+-- One of his is told: with those of his group who came to it with him; who has said it for himself alone is not on it.
+local function Legend(feat, step)
+    local did, code, mates = Did(feat, step), Step(feat, step), {}
+    for _, one in ipairs(ns.Queue.Mine().names) do mates[#mates + 1] = one.name ~= Share.Me() and one.name or nil end
+    local alone, ends = W.LEGEND_SAY:format("", did), (": %s!"):format(did)
+    local slot = Slot(mates, function(text, name)
+        return text:find(W.LEGEND_SIGN) ~= nil and text:sub(-#ends) == ends and (text ~= alone or name == Share.Me())
+    end)
+    slot.step = code
+    local function With()
+        local names = {}
+        for _, name in ipairs(mates) do
+            local at = (steps[code] or ns.EMPTY)[name]
+            if at and GetTime() - at < OVER then names[#names + 1] = name end
+        end
+        table.sort(names)
+        return names
+    end
+    Turn({ after = mates[1] and TOGETHER or 0, place = 1, hears = mates[1] and LATER, slot = slot }, function()
+        local place = Place(With(), HARD)
+        Turn({ after = (place - 1) * EACH, place = place, slot = slot }, function()
+            local names = With()
+            Speak(W.LEGEND_SAY:format(names[1] and ns.Queue.With(names, #names + 1) or "", did), did, slot)
+        end)
+    end)
+end
+function Wins.Legend(feat, step)
+    if not ns.Wants("post:legend") or Ask(IsInGuild) ~= true then return end
+    ns.char.due = ns.char.due or {}
+    table.insert(ns.char.due, { feat.number, step })
+    Legend(feat, step)
+end
+-- The figures have settled after logging in: what was still to be told then is told now.
+function Wins.Settled()
+    local due = ns.char.due
+    if not due then return end
+    if not ns.Wants("post:legend") or Ask(IsInGuild) ~= true then
+        ns.char.due = nil
+        return
+    end
+    local on = {}
+    for _, its in ipairs(slots) do if its.step then on[its.step] = true end end
+    for i = #due, 1, -1 do
+        local feat, step = ns.Feats.Number(due[i][1]), due[i][2]
+        if not (feat and feat.steps[step]) then
+            table.remove(due, i)
+        elseif not on[Step(feat, step)] then
+            Legend(feat, step)
+        end
+    end
+end
+
+------------------------------------------------------------------ what is told
+
+-- The step of a streak that is as long as this; nil for none.
+local function At(key, figure)
+    local feat = ns.Feats.Get(key)
+    for i, step in ipairs(feat.steps) do
+        if step == figure then
+            return { feat = feat, step = i, figure = figure,
+                hard = ns.Feats.Legendary(feat, figure) and ns.Wants("post:legend") }
+        end
+    end
 end
 
 -- A game is over, with him in it: by its number in the log.
 function Wins.Ended(number)
     local entry, at = History.Get(number), GetTime()
-    game = nil
+    Fresh()
     if entry.result ~= "won" then return end
     -- A moment later the scoreboard has told who was there to the end.
     ns.After(FIRST, function()
-        local names, run, ours, step = ns.Met.Named(entry), Mates.Streak(number), entry.guild and Wins.Wants(), false
-        local place = Place(names)
-        for _, its in ipairs(Mates.STEPS) do step = step or its == run end
-        if step then ns.News.Out("s;" .. run) end
-        if ours then Say(names, Wins.Words(number), W.GUILD_WIN, place, at, W.WON_SIGN) end
-        if step and ns.db.post ~= false and not (ours and Mates.Row(number) == run) then
-            local line = W.WON_RUN:format(run)
-            Turn({ line = line, words = line, after = ours and APART or 0, place = place, at = at })
+        local names, row, wins = ns.Met.Named(entry), Mates.Row(number), entry.guild and ns.Wants("post:wins")
+        local place, some, hard = Place(names), {}, false
+        -- His streaks that have come to a step: with the guild, where that is a Legendary one, and all of them, where that
+        -- is not the same.
+        local ours, run = entry.guild and At("ours", (select(2, Mates.Runs())).now) or nil, At("run", Mates.Streak(number))
+        if run then ns.News.Out("s;" .. run.figure) end
+        if ours and ours.hard then some[1] = ours end
+        if run and not (some[1] and some[1].figure == run.figure) then some[#some + 1] = run end
+        for _, its in ipairs(some) do hard = hard or its.hard and its.figure == row end
+        if wins then
+            local slot = Say(names, Wins.Words(number, hard), W.GUILD_WIN, place, at, IsWin)
+            -- Another one's line may not know that it is one for him.
+            function slot.Heard(text)
+                for _, its in ipairs(some) do
+                    if its.hard and its.figure == row and not text:find(W.LEGENDARY, 1, true) then
+                        Wins.Legend(its.feat, its.step)
+                    end
+                end
+            end
+        end
+        for _, its in ipairs(some) do
+            local said = wins and its.figure == row
+            if its.hard and not said then
+                Wins.Legend(its.feat, its.step)
+            elseif not said and ns.Wants("post:run") and Ask(IsInGuild) == true then
+                local line = W.WON_RUN:format(its.figure)
+                Turn({ after = wins and APART or 0, place = place, at = at }, function() Speak(line, line) end)
+            end
         end
     end)
 end
@@ -136,36 +300,39 @@ ns.Runs.Hear(function(what, run, id)
     local boss = what == "kill" and Dungeons.Boss(id)
     if not (boss and boss.last) then return end
     local at, number = GetTime(), select(2, ns.Runs.Now())
-    game = nil
+    Fresh()
     ns.After(FIRST, function()
-        if not (run.guild and Wins.Wants() and Dungeons.Fits(boss.of, ns.Kit.Level())) then return end
+        if not (run.guild and ns.Wants("post:clears")) or Dungeons.Outgrown(boss.of, ns.Kit.Level()) then return end
         local names = ns.Met.Named(run)
-        Say(names, Wins.Cleared(number, boss.of.key), W.GUILD_RUN, Place(names, CLEARS), at, W.CLEARED_SIGN)
+        Say(names, Wins.Cleared(number, boss.of.key), W.GUILD_RUN, Place(names, CLEARS), at, IsClear)
     end)
 end)
 
--- One of the group has said it: nobody else has to. The line of a challenge has a number where that has the battleground.
+-- One of the group has said it: nobody else has to.
 ns.On({ "CHAT_MSG_GUILD" }, function(_, text, name)
     text, name = Text(text), Share.Full(name)
-    if not (game and text and name) or not (game.with[name] or name == Share.Me()) then return end
-    if not text:find(game.sign) or text:find(W.WON_NUMBER) or GetTime() - game.at > OVER + LASTS then return end
-    game.heard = true
-    for i = #offers, 1, -1 do
-        if offers[i].win then table.remove(offers, i) end
+    if not (text and name) then return end
+    Alone(text, name)
+    local heard = false
+    for i = #slots, 1, -1 do
+        local its = slots[i]
+        local at = its.over or not its.step and its.at
+        if at and GetTime() - at > OVER + LASTS then
+            table.remove(slots, i)
+        elseif not its.heard and (its.with[name] or name == Share.Me()) and its.Is(text, name) then
+            its.heard, heard = true, true
+            if its.step then Done(its) end
+            for k = #offers, 1, -1 do if offers[k].slot == its then table.remove(offers, k) end end
+            if its.Heard then its.Heard(text) end
+        end
     end
-    Show()
+    if heard then Show() end
 end)
 
 ------------------------------------------------------------------ what is offered
 
--- The first of those, as the line at the foot of the card after a game has it; line: that one, where it is among them. nil
--- where there is none.
-function Wins.After(line)
-    while offers[1] and GetTime() - offers[1].at > LASTS do table.remove(offers, 1) end
-    local place = 1
-    while line and offers[place] and offers[place].line ~= line do place = place + 1 end
-    local its = offers[place]
-    if not its then return nil end
+-- One of those as the line at the foot of the card after a game has it, and other cards.
+local function Shape(its)
     return { words = its.words, button = W.TELL, Press = function()
         for i, other in ipairs(offers) do
             if other == its then table.remove(offers, i) end
@@ -176,6 +343,19 @@ function Wins.After(line)
         return { W.TELL, { ("\"%s\""):format(its.line), tone = ns.Look.WHITE }, W.TELL_FIELD_TIP, long = true }
     end }
 end
+-- The first of those; line: that one, where it is among them. nil where there is none.
+function Wins.After(line)
+    while offers[1] and GetTime() - offers[1].at > LASTS do table.remove(offers, 1) end
+    local place = 1
+    while line and offers[place] and offers[place].line ~= line do place = place + 1 end
+    return offers[place] and Shape(offers[place]) or nil
+end
+-- That of a Legendary step.
+function Wins.Offered(feat, step)
+    for _, its in ipairs(offers) do
+        if its.slot and its.slot.step == Step(feat, step) then return Shape(its) end
+    end
+end
 
--- What is offered, and the game it goes by; for the tests.
-function Wins.Parts() return { offers = offers, game = game } end
+-- What is offered, and what is being said; for the tests.
+function Wins.Parts() return { offers = offers, slots = slots } end

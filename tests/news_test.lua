@@ -8,6 +8,7 @@ local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
 local Network = dofile("tests/network.lua")(World, addonDir)
 local Read = dofile("tests/read_window.lua")
+local Turn = dofile("tests/boxes.lua").Turn
 
 local count, failed = 0, 0
 local function check(ok, what)
@@ -281,14 +282,14 @@ do
     RankUp(odoba, 10)
     Pass(net, 30)
     same(Chat(odoba) .. "|" .. Words(odoba), "|", "held back: nothing yet")
-    same(#odoba.ns.char.tell, 1, "the line waits")
+    same(#odoba.ns.char.lines, 1, "the line waits")
     same(Read.Alert(grim), "none", "nor a card")
     odoba.game.lockdown = false
     Pass(net, 12)
     same(Chat(odoba), "GUILD Reached Champion (Rank 10)!", "free again: the line goes")
     same(Words(odoba), "GUILD E1;r;10 / WHISPER E1;r;10", "and the word")
     same(Read.Alert(grim), "Odoba | reached | Champion (Rank 10) | [Grats]", "and the card comes")
-    same(tostring(odoba.ns.char.tell), "nil", "nothing waits any more")
+    same(tostring(odoba.ns.char.lines), "nil", "nothing waits any more")
     same(Refused(odoba), "", "nothing tried while it was held")
 
     -- Held back as he logs out: the line goes after the next login, once.
@@ -335,32 +336,32 @@ end
 do
     local net, odoba, grim, zul = Guild()
     -- Post in guild chat, off: the word goes, no line.
-    odoba.ns.Own.Switch("post", false)
+    Turn(odoba, "post", false)
     RankUp(odoba, 10)
     Pass(net, 6)
     same(Chat(odoba) .. "|" .. Words(odoba), "|GUILD E1;r;10 / WHISPER E1;r;10", "not posted: the word alone")
     same(Read.Alert(grim), "Odoba | reached | Champion (Rank 10) | [Grats]", "the card still comes")
     -- Sharing off: the line, no word.
-    odoba.ns.Own.Switch("post", true)
-    odoba.ns.Own.Switch("share", false)
+    Turn(odoba, "post", true)
+    Turn(odoba, "share", false)
     Pass(net, PACE)
     local words = #odoba.sent
     RankUp(odoba, 11)
     Pass(net, 5)
     same(Chat(odoba) .. "|" .. Words(odoba, words + 1), "GUILD Reached Lieutenant General (Rank 11)!|", "not sharing: the line alone")
     -- Lines waiting as posting is turned off: they go.
-    odoba.ns.Own.Switch("share", true)
+    Turn(odoba, "share", true)
     odoba.game.lockdown = true
     RankUp(odoba, 12)
     Pass(net, 4)
-    odoba.ns.Own.Switch("post", false)
+    Turn(odoba, "post", false)
     odoba.game.lockdown = false
     Pass(net, 20)
     same(Chat(odoba, 2), "", "turned off while one waits: it goes")
 
     -- Guild alerts, off: none; turned off while one is in view, it goes; on again, the next one comes.
     Pass(net, PACE)
-    zul.ns.Own.Switch("news", false)
+    Turn(zul, "news", false)
     RankUp(grim, 13)
     Pass(net, 4)
     same(Read.Alert(zul), "none", "alerts off: no card")
@@ -369,9 +370,9 @@ do
     same(Rise(odoba), "none", "that closed")
     Pass(net, 3)
     same(Read.Alert(odoba), "Grimtusk | reached | Warlord (Rank 13) | [Grats]", "a guild member's on")
-    odoba.ns.Own.Switch("news", false)
+    Turn(odoba, "news", false)
     same(Read.Alert(odoba), "none", "turned off while it is in view: it goes")
-    odoba.ns.Own.Switch("news", true)
+    Turn(odoba, "news", true)
     Pass(net, 30)
     same(Read.Alert(odoba), "none", "on again: not that one again")
     same(Chat(grim), "GUILD Reached Warlord (Rank 13)!", "his own line, whatever the others chose")

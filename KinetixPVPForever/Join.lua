@@ -114,9 +114,9 @@ function Join.Shown(names)
     end
 end
 
--- Who plays alone as he does and he was not asked about yet: one card for all of them.
+-- Who plays alone as he does and he was not asked about yet: one card for all of them, where he wants to be asked.
 function Join.Ask()
-    if not ns.char then return end
+    if not ns.char or not ns.Wants("pair") then return end
     local mine, names = Queue.Mine(), {}
     if not Join.Alone(mine) then return end
     for _, one in ipairs(Queue.Alone(mine)) do
@@ -164,7 +164,8 @@ end
 -- One wants to group up with him: where he does too, they do; else he is asked. In a battleground, or asked into one, that
 -- waits; in a group, who leads it is asked as by anyone who wants to join, and who does not suggests the one he has said yes
 -- to, once for each yes: whom the game asks about it is not to be asked again and again.
-local Meet
+local Meet, Take
+local inviter                           -- who has asked him into a group last; the game's question may be there still
 local function Bid(name)
     if bid[name] and GetTime() - bid[name] < TWICE then return false end
     bid[name] = GetTime()
@@ -177,7 +178,7 @@ end
 -- Whether he wants alerts for any battleground of his level.
 local function Loud(mine)
     for _, key in ipairs(Game.UPS) do
-        if not ns.db.quiet[key] and Game.Range(key, mine.level) then return true end
+        if not Queue.Quiet(key) and Game.Range(key, mine.level) then return true end
     end
     return false
 end
@@ -213,6 +214,7 @@ function Meet(name, second)
         if Loud(mine) and not Refused(name) then ns.Call.Pair({ name }, true) end
         return
     end
+    if inviter == name and Ask(StaticPopup_FindVisible, "PARTY_INVITE") then return Take(name) end
     if (many or 1) > 1 then return end
     -- He is not heard where he shares nothing: he invites.
     if not Share.On() then return Bid(name) end
@@ -257,13 +259,11 @@ function Join.Free(name)
     if at and Game.Time() - at < LASTS and Queue.Mine().many == 1 then Tell(name) end
 end
 
--- An invitation of one he has said yes to is taken for him. The game's own question about it goes once they are together:
--- closed before, it would turn the other one down. Where the game does not let an addon take it, it stays for him to answer.
-ns.On({ "PARTY_INVITE_REQUEST" }, function(_, name, ...)
-    if not ns.char then return end
-    local guid = Text((select(7, ...)))
-    name = guid and Share.Guids()[guid] or Share.Full(name)
-    if not (name and Fresh(name)) or Queue.Inside() then return end
+-- An invitation of one he has said yes to is taken for him, unless he has turned that off. The game's own question about it
+-- goes once they are together: closed before, it would turn the other one down. Where the game does not let an addon take
+-- it, it stays for him to answer.
+function Take(name)
+    if not (ns.Wants("auto:accept") and Fresh(name)) or Queue.Inside() then return end
     ns.After(0, function()
         for _, one in ipairs(Queue.Mine().queues) do
             if one.turn then return end
@@ -272,6 +272,12 @@ ns.On({ "PARTY_INVITE_REQUEST" }, function(_, name, ...)
         local dialog = Ask(StaticPopup_FindVisible, "PARTY_INVITE")
         if dialog then dialog.inviteAccepted = 1 end
     end)
+end
+ns.On({ "PARTY_INVITE_REQUEST" }, function(_, name, ...)
+    if not ns.char then return end
+    local guid = Text((select(7, ...)))
+    inviter = guid and Share.Guids()[guid] or Share.Full(name)
+    if inviter then Take(inviter) end
 end)
 
 ------------------------------------------------------------------ together

@@ -237,7 +237,10 @@ return function(w, env, g)
         w.emotes[#w.emotes + 1] = word .. (whom == "none" and "" or " at someone") .. (quiet and "" or ", aloud")
         return true
     end
-    env.UnitIsDeadOrGhost = function(unit) return unit == "player" and g.dead == true end
+    env.UnitIsDeadOrGhost = function(unit)
+        local its = w.unit(unit)
+        return unit == "player" and g.dead == true or its ~= nil and g.fallen ~= nil and g.fallen[its.name] == true
+    end
     local number = 0
     local function Says(kind, text, name, guid)
         number = number + 1

@@ -37,11 +37,12 @@ local LINES = 23                                    -- from one battleground's l
 local NAME, WITH, OVER, LINE, REACH, HEAD = 22, 43, 10, 21, 0.9, 0.45
 local FIRST, SECOND, THIRD = 26, 51, 71
 local HALF, SIGN, BESIDE = 10, 7.5, 4
--- The list of more than five: from the last line above it, down to there, from one to the next, where the second column
--- begins, how wide one is, and one where there is no second, half an emblem's size; both smaller where there are too many.
+-- The list of more than five: from the last line above it, and so much more from the large words themselves (CLOSE), down to
+-- there, from one to the next, where the second column begins, how wide one is, and one where there is no second, half an
+-- emblem's size; both smaller where there are too many.
 -- In a line the rank's number and the name. Of a group from before the first names alone, so many to a line, higher up where
 -- it was in one battleground only.
-local UNDER, LAST, ACROSS, ROOM, ALL = 30, 574, 222, 210, 290
+local UNDER, CLOSE, LAST, ACROSS, ROOM, ALL = 30, 10, 574, 222, 210, 290
 local APART, WIDE, TIGHT, SMALL, RANK, NAMED = 26, 12, 22, 10, 28, 48
 local NAMES, SOON, STEP, EACH = 512, 464, 17, 4
 
@@ -202,6 +203,7 @@ end
 local function PutAlone(one)
     local label = Label(1, one)
     label.name.size = Look.LARGE
+    label.record.Hide()                 -- it stands with the words over the list (DrawWord)
     local long = Look.Say(label.name, one.me and shown.firsts[1] or one.name, "LEFT", Look.SIDE, BARE, Look.END - Look.SIDE,
         10)
     PutLine(label, one, nil, Look.SIDE, BARE + ALONE[1], nil, true)
@@ -493,6 +495,8 @@ function Band.Put(its)
         many = its.word and DrawList(last) or DrawNames(from)
     elseif at.bare then
         last = its.word and last or from
+        -- With no line between them the first name would stand in the large words over it.
+        if its.word and not (its.lines and its.lines[1]) then last = last + CLOSE end
         if its.many > 1 then many = DrawList(last) end
     end
     -- Over one who stands there alone, what gets him hold of that one beside the button of his row.

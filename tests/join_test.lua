@@ -9,6 +9,7 @@ local World = dofile("tests/madeup_game.lua")
 local Network = dofile("tests/network.lua")(World, addonDir)
 local Places = dofile("tests/places.lua")
 local Read = dofile("tests/read_window.lua")
+local Turn = dofile("tests/boxes.lua").Turn
 
 local count, failed = 0, 0
 local function check(ok, what)
@@ -431,8 +432,8 @@ do
         return net, odoba, grim
     end
     Asked(function(_, grim) grim.ns.VERSION = "1.0.0" end, "who has an older version", "Grimtusk | queued for | Warsong Gulch | [Invite]")
-    Asked(function(_, grim) grim.ns.db.share = false end, "who shares nothing")
-    Asked(function(odoba) odoba.ns.db.share = false end, "he shares nothing himself", "Grimtusk | queued for | Warsong Gulch | [Invite]")
+    Asked(function(_, grim) Turn(grim, "share", false) end, "who shares nothing")
+    Asked(function(odoba) Turn(odoba, "share", false) end, "he shares nothing himself", "Grimtusk | queued for | Warsong Gulch | [Invite]")
     Asked(function(odoba) odoba.ns.db.quiet["bg:489"] = true end, "no alerts for that battleground")
     Asked(function(_, grim) grim.game.level = 45 end, "of another level range")
 end
@@ -600,7 +601,7 @@ do
     Pass(net, SETTLE)
     Press(odoba)
     Pass(net, 2)
-    odoba.ns.Share.Switch(false)
+    Turn(odoba, "share", false)
     Pass(net, 2)
     local sent = #odoba.sent
     grim.leaves()
@@ -760,7 +761,8 @@ end
 do
     local net, odoba, grim, zul = Guild(3)
     net.group({ odoba, grim, zul })
-    odoba.ns.db.card = false
+    Turn(odoba, "card", false)
+    Turn(odoba, "own:step", false)
     for _, w in ipairs({ odoba, grim, zul }) do w.queue(WARSONG, nil, nil, true) end
     Pass(net, SETTLE + CARD)
     Play(net, { odoba, grim, zul }, WARSONG, "won")
@@ -792,7 +794,8 @@ do
     local all = { odoba, grim, zul }
     net.group(all)
     for _, w in ipairs(all) do
-        w.ns.db.card = false
+        Turn(w, "card", false)
+        Turn(w, "own:step", false)
         w.queue(WARSONG, nil, nil, true)
         w.queue(ARATHI, nil, nil, true)
     end

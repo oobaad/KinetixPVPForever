@@ -8,10 +8,10 @@
 
 local FONTS = { GameFontHighlight = true, GameFontNormal = true, QuestTitleFont = true, QuestFont = true,
     GameFontNormalSmall = true, GameFontHighlightSmall = true, GameFontDisableSmall = true, QuestFontNormalSmall = true,
-    NumberFontNormal = true }
+    NumberFontNormal = true, GameFontNormalLarge = true }
 local SMALL = { GameFontNormalSmall = true, GameFontHighlightSmall = true, GameFontDisableSmall = true,
     QuestFontNormalSmall = true }
-local LINE = { QuestTitleFont = 18, QuestFont = 14, GameFontNormal = 13, GameFontHighlight = 13 }
+local LINE = { QuestTitleFont = 18, QuestFont = 14, GameFontNormal = 13, GameFontHighlight = 13, GameFontNormalLarge = 16 }
 local TEMPLATES = { BackdropTemplate = true, UIPanelCloseButton = true, SecureActionButtonTemplate = true,
     UIPanelButtonTemplate = true }
 local KINDS = { Frame = true, Button = true, CheckButton = true, EditBox = true, ScrollFrame = true, ModelScene = true }

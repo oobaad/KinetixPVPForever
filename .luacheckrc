@@ -42,6 +42,8 @@ files["KinetixPVPForever/*.lua"] = {
         "UnitIsDeadOrGhost", "C_LFGList", "UiMapPoint",
         -- Grouping up: an invitation, a battlemaster's talk window (Join.lua).
         "AcceptGroup", "StaticPopup_FindVisible", "C_GossipInfo",
+        -- The addon's name in the game's own Options (Open.lua).
+        "Settings", "SettingsPanel",
         -- A druid's forms, and the game's word for the ranks of an ability (Kit.lua).
         "GetNumShapeshiftForms", "GetShapeshiftFormInfo", "RANK",
         -- The small menu of a right click (Menu.lua).

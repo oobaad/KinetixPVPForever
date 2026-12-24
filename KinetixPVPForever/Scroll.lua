@@ -13,7 +13,8 @@ local BELOW, ABOVE, OVER = 30, 12, 7    -- how much of it goes into the dark at 
 local panes = {}                        -- every one there is
 
 -- Its left and how wide it is; wheel: how far one turn of it goes. Draw(offset): to put there what is in view. Given back:
--- content, what it all stands in; Put(y, high): where it stands and how high it is, to be told before anything else, and
+-- content, what it all stands in; Wide(left, wide): its left and how wide it is, told anew; Put(y, high): where it stands
+-- and how high it is, to be told before anything else, and
 -- again when that changes; Set(height, offset): how high it all is, and how far it is scrolled.
 function ns.Pane(parent, x, wide, wheel, Draw)
     local at = x + wide + BESIDE
@@ -28,6 +29,11 @@ function ns.Pane(parent, x, wide, wheel, Draw)
     local foot = Look.Shade(dark, "ARTWORK", 0, "VERTICAL", Look.NIGHT, 1, Look.NIGHT, 0)
     local head = Look.Shade(dark, "ARTWORK", 0, "VERTICAL", Look.NIGHT, 0, Look.NIGHT, 1)
     local high, top, long, size, most
+
+    function pane.Wide(left, across)
+        x, wide, at = left, across, left + across + BESIDE
+        content:SetWidth(across)
+    end
 
     function pane.Put(its, tall)
         high, top, long = tall, its + LINE, tall - LINE

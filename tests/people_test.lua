@@ -6,6 +6,7 @@ local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
 local Places = dofile("tests/places.lua")
 local Read = dofile("tests/read_window.lua")
+local Turn = dofile("tests/boxes.lua").Turn
 
 local count, failed = 0, 0
 local function check(ok, what)
@@ -379,9 +380,9 @@ do
 
     -- Sharing turned off: those online forget him, nobody is answered; he still hears them.
     before = #odoba.sent
-    odoba.ns.Share.Switch(false)
-    same(tostring(odoba.ns.Share.On()) .. " " .. tostring(odoba.env.KinetixPVPForeverDB.share) .. " " .. tostring(Char(odoba).share),
-        "false false nil", "turned off, and kept so for all his characters")
+    Turn(odoba, "share", false)
+    same(tostring(odoba.ns.Share.On()) .. " " .. tostring(odoba.env.KinetixPVPForeverDB.off["share:guild"]) .. " " .. tostring(Char(odoba).share),
+        "false true nil", "turned off, and kept so for all his characters")
     net.pass(2)
     same(net.said(odoba, before + 1), "GUILD F", "those online asked to forget him")
     same(People(grim)["Odoba Madeup"], nil, "and they do")
@@ -402,10 +403,10 @@ do
         same(net.said(odoba, before + 1), "WHISPER Grimtusk Madeup F", "asked how it stands, the " .. i .. ". time")
     end
     before = #odoba.sent
-    odoba.ns.Share.Switch(true)
-    same(tostring(odoba.env.KinetixPVPForeverDB.share), "nil", "on again")
+    Turn(odoba, "share", true)
+    same(tostring(odoba.env.KinetixPVPForeverDB.off["share:guild"]), "nil", "on again")
     net.pass(5)
-    same(net.said(odoba, before + 1), "GUILD H, GUILD A", "his hello again, asking for theirs")
+    same(net.said(odoba, before + 1), "GUILD H, GUILD A, GUILD T, GUILD R", "his hello again, asking for theirs; and all else he tells of himself")
     same(People(grim)["Odoba Madeup"] and People(grim)["Odoba Madeup"].points, 12000, "and they know him again")
     same(#odoba.blocked, 0, "nothing the game forbids")
 end
@@ -419,7 +420,7 @@ do
     net.pass(20)
     net.logout(other)
     zul = net.again(zul, 100)
-    odoba.ns.Share.Switch(false)
+    Turn(odoba, "share", false)
     net.pass(5)
     odoba = net.again(odoba, 100)
     net.login(zul)
@@ -431,7 +432,7 @@ do
     same(People(zul)["Odoba Madeup"], nil, "and he does")
     -- The other character, on the same account.
     other = net.again(other, 100)
-    other.env.KinetixPVPForeverDB.share = false
+    for _, key in ipairs({ "share:guild", "share:friends" }) do other.env.KinetixPVPForeverDB.off[key] = true end
     net.login(other)
     net.pass(20)
     same(net.said(other) .. " " .. tostring(People(zul)["Gorm Madeup"]), "GUILD F, GUILD A nil", "the other one as well")
@@ -971,7 +972,7 @@ do
     local words = net.said(odoba, before + 1)
     same(words:find("Grimtusk", 1, true), nil, "a friend who is in the guild is told by it alone: " .. words)
     -- What two friends tell each other: off for him, he greets nobody.
-    odoba.ns.Share.Switch(false)
+    Turn(odoba, "share", false)
     net.pass(20)
     before = #odoba.sent
     local other = net.add("Gorm", { total = 4000, class = "WARRIOR" }, false)
@@ -1029,29 +1030,43 @@ do
     local db, char = first.env.KinetixPVPForeverDB, first.env.KinetixPVPForeverChar
     local quiet = {}
     for _, key in ipairs(first.ns.Game.FIELDS) do quiet[#quiet + 1] = tostring(db.quiet[key]) end
-    same(tostring(db.share) .. " " .. tostring(db.card) .. " " .. db.angle .. " " .. table.concat(quiet, " ") .. " " .. tostring(db.newer),
-        "false false 77 true true true true nil", "the account's now")
+    local KEYS = { "share:guild", "share:friends", "card:bg", "card:run", "rise", "post:rank", "news:rank" }
+    local function On(w)
+        local list = {}
+        for _, key in ipairs(KEYS) do list[#list + 1] = w.ns.Switches.On(key) and key or nil end
+        return table.concat(list, " ")
+    end
+    same(On(first) .. " " .. db.angle .. " " .. table.concat(quiet, " ") .. " " .. tostring(db.newer),
+        "post:rank news:rank 77 true true true true nil", "the account's now")
     same(tostring(char.share) .. tostring(char.alerts) .. char.angle, "falsefalse77", "and kept with him, for a version before this one")
     same(first.ns.db, db, "in use")
-    db.share, db.card, db.quiet = nil, nil, {}
+    Turn(first, "share", true)
+    Turn(first, "card", true)
+    db.quiet = {}
     local next = first.again(nil, 100)
-    same(tostring(next.env.KinetixPVPForeverDB.share) .. tostring(next.env.KinetixPVPForeverDB.card)
-        .. tostring(next.env.KinetixPVPForeverDB.quiet["bg:489"]), "nilnilnil", "turned on again: it stays so")
+    same(On(next) .. " " .. tostring(next.env.KinetixPVPForeverDB.quiet["bg:489"]), table.concat(KEYS, " ") .. " nil", "turned on again: it stays so")
     local other = World(addonDir, { saved = { angle = 10 }, shared = { angle = 77, share = false } }).load()
-    same(tostring(other.env.KinetixPVPForeverDB.share) .. " " .. other.env.KinetixPVPForeverDB.angle, "false 77",
+    same(On(other) .. " " .. other.env.KinetixPVPForeverDB.angle, "card:bg card:run rise post:rank news:rank 77",
         "another character, who had chosen nothing: as the account has it")
 end
 -- Back to the version before, and here again: what was turned off here is off there, and what is turned off there here.
 local Older, There = dofile("tests/older.lua")
 local function Now(w)
-    local all, its = w.env.KinetixPVPForeverDB, Char(w)
-    return tostring(all.share) .. " " .. tostring(all.card) .. " " .. tostring(all.quiet["bg:489"]) .. " "
+    local all, its, switches = w.env.KinetixPVPForeverDB, Char(w), w.ns.Switches
+    -- Whether he shares, and has the card after a game: "nil" on, "false" off, as the older ones keep it.
+    local function Is(name, key)
+        if not switches then return tostring(all[name]) end
+        return switches.On(key) and "nil" or "false"
+    end
+    return Is("share", "share:guild") .. " " .. Is("card", "card:bg") .. " " .. tostring(all.quiet["bg:489"]) .. " "
         .. tostring(all.quiet["bg:30"]) .. " / "
         .. tostring(its.share) .. " " .. tostring(its.card) .. " " .. tostring(its.alerts) .. " " .. tostring(its.angle)
 end
 if Older("0.11.0") then
     local w = World(addonDir, {}).load()
-    w.env.KinetixPVPForeverDB.share, w.env.KinetixPVPForeverDB.card, w.env.KinetixPVPForeverDB.angle = false, false, 33
+    Turn(w, "share", false)
+    Turn(w, "card", false)
+    w.env.KinetixPVPForeverDB.angle = 33
     for _, key in ipairs(w.ns.Game.FIELDS) do w.env.KinetixPVPForeverDB.quiet[key] = true end
     local before = w.again(nil, 100, Older("0.11.0"))
     same(Now(before) .. " " .. tostring(before.ns.Share.On()), "false false true true / false false false 33 false",
@@ -1066,15 +1081,17 @@ if Older("0.11.0") then
     Char(before).share = false
     w = before.again(nil, 100, addonDir)
     same(Now(w), "false nil nil true / false nil nil nil", "turned off there: off here, though he had been here before")
-    w.env.KinetixPVPForeverDB.share = nil
+    Turn(w, "share", true)
     same(Now(w.again(nil, 100)), "nil nil nil true / nil nil nil nil", "and turned on again here it stays on")
 end
 -- Off as he leaves, and turned on with another of the account's characters since: on for him too.
 do
     local w = World(addonDir, {}).load()
-    w.env.KinetixPVPForeverDB.share, w.env.KinetixPVPForeverDB.card = false, false
+    Turn(w, "share", false)
+    Turn(w, "card", false)
     for _, key in ipairs(w.ns.Game.FIELDS) do w.env.KinetixPVPForeverDB.quiet[key] = true end
     local his, all = w.logout(true)
+    -- (With an older version or this one: the fields both know.)
     all.share, all.card, all.quiet = nil, nil, {}
     same(Now(World(addonDir, { saved = his, shared = all }).load()), "nil nil nil nil / false false false nil",
         "off with him, on with the other one since: on")
@@ -1296,6 +1313,19 @@ do
     people["Mortis Madeup"].items, people["Zulgar Madeup"].items, people["Zulgar Madeup"].kills = {}, {}, 37
     odoba.click(parts.heads.rank)
     same(Order():match("^[^/]+"), "Grimtusk, Odoba, Zulgar, Mortis ", "by the rank again")
+    -- Nothing stands over a column in which nobody has anything; with something in it its head is there. Sorted by it and
+    -- empty again, the list goes by the rank.
+    same(parts.heads.legend:IsVisible(), false, "nobody has a Legendary one: no head over nothing")
+    local feats = people["Zulgar Madeup"].feats
+    people["Zulgar Madeup"].feats = { run = 30 }
+    odoba.ns.Redraw()
+    same(parts.heads.legend:IsVisible(), true, "one has: the head is there")
+    odoba.click(parts.heads.legend)
+    same(Order():match("^[^/]+"), "Zulgar, Grimtusk, Odoba, Mortis ", "sorted by it")
+    people["Zulgar Madeup"].feats = feats
+    odoba.ns.Redraw()
+    same(Order():match("^[^/]+") .. "/ " .. Lit() .. " / " .. tostring(parts.heads.legend:IsVisible()),
+        "Grimtusk, Odoba, Zulgar, Mortis / To next rank v lit | Kills | Epic / false", "nobody has any more: by the rank")
 
     -- A click puts one on the stage, with a sound; himself too. He stays there until the window closes, as the game picked in
     -- the history does.
@@ -1371,7 +1401,7 @@ do
     -- One with the highest rank: nothing to go, his bar full without figures. Race and class as they are told now.
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "C1;5;WARLOCK;14;30000;123456;", "GUILD", "Grimtusk Madeup")
     odoba.watch(1)
-    same(Read.People(odoba):match("\n([^\n]+)"), "14 Grimtusk: -, 123,456, - | Online*", "the highest rank: nothing to go")
+    same(Read.People(odoba):match("\n([^\n]+)"), "14 Grimtusk: -, 123,456, -, 1! | Online*", "the highest rank: nothing to go, and a Legendary step")
     same(Read.PeopleStage(odoba), "High Warlord Grimtusk | Highest rank | 123,456 kills | Icon-14 | [Invite] / Whisper", "said so")
     same(Read.Round(block.bar.fill.width), 314, "the bar full")
     same(Tip(odoba, block.overs[1]):match("^[^|]+| ([^|]+) |"), "Undead Warlock", "race and class changed with what was told")

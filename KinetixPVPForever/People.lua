@@ -3,10 +3,11 @@ local _, ns = ...
 -- The page Guild: everyone of the guild, the communities and among the friends who runs this addon (Share.lua), the player
 -- among them; and of those who do not the ones who have a rank, as far as the player has seen it, beside him in a
 -- battleground or his group (Met.lua). A row for each: the rank's emblem and number, the name in the class's color, the Rank
--- Points still to come to the next rank, the kills, how many pieces of an epic set are worn, and whether he is there now, in
--- a queue or a battleground, or when he was seen last; what is not known stays empty. In the half for dungeons and raids it
--- is what he plays, his item level, raid bosses and attunements (Raiders.lua), and those who do not run the addon are left
--- out. A click on a column's word sorts by it; to begin with the highest rank is first. A right click on a row is for a
+-- Points still to come to the next rank, the kills, how many pieces of an epic set are worn, in how many challenges he has
+-- come to a Legendary step (Feats.lua), and whether he is there now, in a queue or a battleground, or when he was seen last;
+-- what is not known stays empty. In the half for dungeons and raids it is what he plays, his item level, raid bosses,
+-- attunements and the same of its own challenges (Raiders.lua), and those who do not run the addon are left out. A click on
+-- a column's word sorts by it; to begin with the highest rank is first. A right click on a row is for a
 -- whisper or an invitation (Menu.lua). Whoever is picked stands on the stage in what he wears, his rank at his feet and the
 -- games won and lost with the player under it; before one is, that is the first of them. For one the game can not show in
 -- his own gear a stand-in is there (Extras.lua), or the emblem of his class. Over him is what gets the player hold of him
@@ -23,8 +24,11 @@ local ROW, WHEEL = 36, 3 * 36                       -- how high a row is; how fa
 local EMBLEM, SIZE, NUMBER, NAME, PAD = 20, 14, 54, 64, 8           -- the emblem's middle and half its size; where the
                                                     -- number ends and the name begins; the room at the row's end
 -- The columns, where each ends, their words, and the one the list goes by first; of the other half in Raiders.lua.
-local RANKS = { COLUMNS = { "rank", "kills", "epic" }, ENDS = { rank = 284, kills = 350, epic = 396 },
-    HEADS = W.PEOPLE_HEADS, TIPS = W.PEOPLE_TIPS, FIRST = "rank" }
+local RANKS = { COLUMNS = { "rank", "kills", "epic", "legend" },
+    ENDS = { rank = 270, kills = 330, epic = 366, legend = 397 }, HEADS = W.PEOPLE_HEADS, TIPS = W.PEOPLE_TIPS,
+    FIRST = "rank" }
+local TONES = { epic = Look.EPIC, legend = Look.LEGENDARY, legends = Look.LEGENDARY }
+local MARKED = { legend = true, legends = true }    -- these have the orange plate for a word
 local X, Y, TALL = 239, 400, 287                    -- where one stands on the stage, and how high
 local CREST, WIDER, LIGHT = 262, 112, 190           -- the middle of a class's emblem there, half its size, and its light's
 local MAIN, OFF = 16, 17                            -- the places of what one holds
@@ -40,6 +44,7 @@ local reach                                         -- how it stands with everyo
 local shown                                         -- the one on the stage, of the list
 local picked                                        -- his name; nil: none yet
 local orders = {}                                   -- the column the list goes by, for each half; none: its first
+local filled = {}                                   -- the columns in which anyone has a figure (Fill)
 
 ------------------------------------------------------------------ what is said of one
 
@@ -92,6 +97,7 @@ function RANKS.Tell(one, _, lines)
     if week > 0 then lines[#lines + 1] = { W.THIS_WEEK, W.GAINED:format(ns.Thousands(week)) } end
     if rare > 0 then lines[#lines + 1] = { W.RARE_SET, W.OF:format(rare, #Wares.SLOTS) } end
     if epic > 0 then lines[#lines + 1] = { W.EPIC_SET, W.OF:format(epic, #Wares.SLOTS) } end
+    Raiders.Legends(one, lines)
 end
 
 -- Who he is, where from, and what his row has no room for. row: it is his row, which hears a right click too.
@@ -126,7 +132,8 @@ function RANKS.Sign(row, one, middle)
 end
 function RANKS.Figures(one)
     local into, need = Share.Progress(one.its)
-    return { rank = into and need - into or 0, kills = one.its.kills or 0, epic = (Sets(one.its)) }
+    return { rank = into and need - into or 0, kills = one.its.kills or 0, epic = (Sets(one.its)),
+        legend = #ns.Feats.Legends(one.its, one.me) }
 end
 function RANKS.Level() return nil end
 
@@ -139,7 +146,7 @@ local function NewRow(content)
     row.small = Look.Write(row, Look.SMALL, Look.COLD)
     for _, half in ipairs({ RANKS, Raiders }) do
         for _, key in ipairs(half.COLUMNS) do
-            row[key] = Look.Write(row, Look.PLAIN, key == "epic" and Look.EPIC or Look.CREAM)
+            row[key] = Look.Write(row, Look.PLAIN, TONES[key] or Look.CREAM)
             row[key]:Hide()
         end
     end
@@ -159,14 +166,18 @@ local function PutRow(row, one, i)
     row.Ground(WIDE, ROW, one == shown, i % 2 == 1, 0.16)
     its_.Sign(row, one, middle)
     local figures, level = its_.Figures(one), its_.Level(one, reach.there)
-    local first, last = its_.ENDS[its_.COLUMNS[1]], its_.ENDS[its_.COLUMNS[3]]
-    local room = first
+    local first, last = its_.ENDS[its_.COLUMNS[1]], its_.ENDS[its_.COLUMNS[#its_.COLUMNS]]
+    local room, before = first, nil
     for _, key in ipairs(its_ == RANKS and Raiders.COLUMNS or RANKS.COLUMNS) do row[key]:Hide() end
-    for i_, key in ipairs(its_.COLUMNS) do
+    for _, key in ipairs(its_.COLUMNS) do
+        -- One of six figures is written smaller, so that it stands apart from that before it.
+        local ends, long = its_.ENDS[key], 0
         row[key]:SetShown(figures[key] > 0)
-        local long = figures[key] > 0 and Look.Say(row[key], ns.Thousands(figures[key]), "RIGHT", its_.ENDS[key], middle)
-            or 0
-        if i_ == 1 then room = room - long end
+        if figures[key] > 0 then
+            long = Look.Say(row[key], ns.Thousands(figures[key]), "RIGHT", ends, middle, before and ends - before - 9, 10)
+        end
+        if not before then room = room - long end
+        before = ends
     end
     room = room - NAME - 10
     row.small:SetShown(level ~= nil)
@@ -213,14 +224,32 @@ local function Sort()
     end)
 end
 
-local function DrawHeads(some)
+-- Which columns have a figure at all: an empty one has no head, and nothing is sorted by it.
+local function Fill()
+    filled = { [its_.FIRST] = list[1] ~= nil }
+    for _, one in ipairs(list) do
+        local figures, all = its_.Figures(one), true
+        for _, key in ipairs(its_.COLUMNS) do
+            filled[key] = filled[key] or figures[key] > 0
+            all = all and filled[key]
+        end
+        if all then break end
+    end
+    if not filled[Order()] then orders[its_] = nil end
+end
+
+local function DrawHeads()
     for _, half in ipairs({ RANKS, Raiders }) do
         for _, key in ipairs(half.COLUMNS) do
-            local head, sorted = heads[key], Order() == key
-            head:SetShown(some and half == its_)
-            if some and half == its_ then
-                head.Put(half.HEADS[key], Look.LEFT + half.ENDS[key], Look.FIRST, "RIGHT",
-                    sorted and Look.BRIGHT or Look.COLD)
+            local head, sorted, there = heads[key], Order() == key, half == its_ and filled[key] or false
+            head:SetShown(there)
+            if there then
+                local right = Look.LEFT + half.ENDS[key]
+                head.Put(half.HEADS[key], right, Look.FIRST, "RIGHT", sorted and Look.BRIGHT or Look.COLD)
+                if head.mark then
+                    Look.Place(head, right - Look.MARK - 5, Look.FIRST - 10, Look.MARK + 10, 20)
+                    head.mark.Put(5, 10)
+                end
             end
             head.arrow:SetShown(sorted)
         end
@@ -310,6 +339,7 @@ local function Head(half, key)
         local tip = half.TIPS[key]
         return { tip[1], tip[2], Order() ~= key and W.SORT_TIP or nil, long = true }
     end)
+    head.mark = MARKED[key] and Look.Mark(head) or nil
     head.arrow = Look.Picture(head, Art.SORTED, "ARTWORK")
     head.arrow:SetTexCoord(0, 0.5625, 0, 1)
     Look.Place(head.arrow, -8, 7, 9, 8)
@@ -353,6 +383,7 @@ function People.Draw()
     list, reach = Share.List(its_ == RANKS and Met.Others() or nil), Queue.Reach()
     local some = list[1] ~= nil
     DrawStates()
+    Fill()
     Sort()
     shown = nil
     for _, one in ipairs(list) do
@@ -361,7 +392,7 @@ function People.Draw()
     shown = shown or list[1] or { name = Share.Me() or "", its = Share.Mine(), me = true }
     picked = some and shown.name or nil
     DrawStage(shown)
-    DrawHeads(some)
+    DrawHeads()
     nobody.Show(not some)
     pane.Set(#list * ROW)
 end

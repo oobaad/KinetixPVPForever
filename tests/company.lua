@@ -9,6 +9,7 @@ local World = dofile("tests/madeup_game.lua")
 local Network = dofile("tests/network.lua")(World, addonDir)
 local Places = dofile("tests/places.lua")
 local Read = dofile("tests/read_window.lua")
+local Turn = dofile("tests/boxes.lua").Turn
 
 local count, failed = 0, 0
 local function check(ok, what)
@@ -152,7 +153,7 @@ local function Done()
     if failed > 0 then os.exit(1) end
 end
 
-return { World = World, Network = Network, Places = Places, Read = Read, addonDir = addonDir, check = check, same = same,
+return { World = World, Network = Network, Places = Places, Read = Read, Turn = Turn, addonDir = addonDir, check = check, same = same,
     Plain = Plain, Card = Card, Pass = Pass, Come = Come, Tip = Tip, Fine = Fine, Guild = Guild, GEAR = GEAR, Played = Played, Play = Play,
     Failed = function() return failed end, Done = Done }
 

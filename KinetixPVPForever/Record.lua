@@ -63,7 +63,9 @@ Record.Note = Note
 -- Where the player stands, its name kept.
 local function Here()
     local key, name = Game.Place()
-    if name then ns.char.names[key] = name end
+    if name and (ns.Wants("log:world") or not (key == "arena" or key:sub(1, 5) == "zone:")) then
+        ns.char.names[key] = name
+    end
     return key
 end
 
@@ -338,7 +340,7 @@ local function Kills(moment)
         -- With as much honor as he can have none of them gives any.
         if Full() then Add(entry, "void", by) end
         ns.Wild.Kill(entry)
-        ns.Fights.Killed(entry.key, by)
+        ns.Fights.Killed(ns.Wants("log:world") and entry.key or moment.place, by)
     end
     Note("kills +%s %s", by, moment.place)
     ns.Changed()

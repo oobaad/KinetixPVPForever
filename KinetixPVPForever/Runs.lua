@@ -15,11 +15,17 @@ local _, ns = ...
 --            guild: true where they were a group of his guild
 --   role, roles   what he was there, "TANK", "HEALER" or "DAMAGER", and the same of the others by those places, where the
 --            game told
---   kills    the bosses killed, { the game's number for the fight, how many seconds after the beginning } each; tries: the
---            fights with one that were lost, { number, seconds, the share of its health that was left, where told } each
+--   kills    the bosses killed, { the game's number for the fight, how many seconds after the beginning, true where
+--            everyone of the group was alive then } each; tries: the fights with one that were lost, { number, seconds, the
+--            share of its health that was left, where told } each
 --   deaths, xp   how often he died, and the experience he got
+--   high, fell   the highest level there was in the group, and how often one of it was seen to die; neither before 2.1.0
 --   loot     what he got of rare worth or better, by the items' numbers
+--   coins, worth   the gold it gave, in copper: what came in as coins, a quest's among them, and what a vendor gives for all
+--            he looted, whether or not it is sold; neither before 2.1.0
 --   rep      what others think of him more for it, by the numbers of their factions
+-- Where he does not want them written down (Switches.lua: "log:runs") there are none, nor what comes of them: no card, no
+-- line and no gesture after one.
 -- ns.char.run is the one that may go on: { n, its number in the list, since: when he went in, nil while he is outside, back:
 -- what it was as he left it, where he has come back, was: the number of one left longer ago, which this may turn out to be,
 -- over: true where the game said that it was reset, told: how many bosses had died as the card after it came last (Card.lua)
@@ -37,6 +43,10 @@ local PAUSE = 600                                   -- outside for longer than t
 local GLIMPSE = 300                                 -- shorter ones in which nothing happened are none
 local BRIEF = 5                                     -- a fight over so soon was no try
 local RARE = 3                                      -- what it takes to be written down: rare, epic, legendary
+local SOME = 10000                                  -- so much gold, in copper, is something that happened
+local SETTLES = 2                                   -- so long after the window of a vendor or a trade is closed what comes
+                                                    -- in is still from there
+local WATCH = 1                                     -- how often it is looked whether one of the others has died
 local LOOK, LATER = 1, 3                            -- seconds until reputation is looked at, as it comes in several parts;
                                                     -- and until it is looked at once more where he is
 -- Those whose reputation a run may raise, by the game's numbers: the cities, the goblins' towns, and all the rest there is.
@@ -45,6 +55,13 @@ local FACTIONS = { 76, 530, 81, 68, 72, 47, 54, 69, 21, 369, 470, 577, 529, 59, 
 
 local stands                            -- how each of those thought of him as it was last looked at
 local xp                                -- his experience then: { level, have, of }
+local gold                              -- his gold then, in copper
+local trades, traded = {}, nil          -- the windows open that gold is handed over in; when the last of them was closed
+local dues = {}                         -- what he looted whose price the game has yet to tell: { run, item, how many } each
+local levels = {}                       -- whose level is in the run's highest, by their places in the list (Met.lua), or by
+                                        -- the name of one who is not kept there
+local who = {}                          -- whom of the group each of the game's words for one means, "party1", by the same
+local up, watching = {}, false          -- who of them was seen alive last; and whether they are looked at
 local fights = {}                       -- since when each fight goes on, by its number (GetTime)
 local copied                            -- the copy's number is known since he came in, or there is no asking for it
 
@@ -87,6 +104,7 @@ Runs.Spent = Spent
 -- Whether anything happened in one.
 local function Something(run)
     return run.kills ~= nil or run.tries ~= nil or run.deaths ~= nil or run.loot ~= nil or (run.inside or 0) >= GLIMPSE
+        or (run.coins or 0) + (run.worth or 0) >= SOME
 end
 
 ------------------------------------------------------------------ what it brings
@@ -105,7 +123,7 @@ local function Experience()
         of = Number((Ask(UnitXPMax, "player"))) or 0 }
 end
 -- From now on what comes is the run's.
-local function Anew() stands, xp = Standings(), Experience() end
+local function Anew() stands, xp, gold = Standings(), Experience(), Number((Ask(GetMoney))) end
 
 local looks = false
 local function Reputation()
@@ -137,6 +155,60 @@ local function Learn()
     xp = now
 end
 
+-- It has given more gold: drawn anew where it can be seen, else only counted anew as it is asked for, as every creature has
+-- some.
+local function Richer() if ns.IsOpen() then ns.Changed() else ns.Count.Anew() end end
+-- What comes in, but not what a vendor or a trade gives: what is sold there was counted as it was looted.
+local function Coins()
+    local run, now, before = Runs.Now(), Number((Ask(GetMoney))), gold
+    gold = now or gold
+    if not (run and run.coins and now and before) or now <= before then return end
+    if next(trades) or traded and GetTime() - traded < SETTLES then return end
+    run.coins = run.coins + now - before
+    Richer()
+end
+-- What he looted, so many of one, and what a vendor gives for that.
+local function Worth(run, id, many)
+    if not run.coins then return end
+    local each = ns.Kit.Sells(id)
+    if not each then
+        dues[#dues + 1] = { run, id, many }
+    elseif each > 0 then
+        run.worth = (run.worth or 0) + each * many
+        Richer()
+    end
+end
+local function Settle()
+    local list = dues
+    if not list[1] then return end
+    dues = {}
+    for _, its in ipairs(list) do Worth(its[1], its[2], its[3]) end
+end
+
+-- Whether everyone of the group is alive, he too; and the deaths there: no event tells an addon whose it was, so that they
+-- are looked at once a second for as long as he is in one with others.
+local function Everyone()
+    local alive = Ask(UnitIsDeadOrGhost, "player") ~= true
+    for unit in pairs(who) do alive = alive and Ask(UnitIsDeadOrGhost, unit) ~= true end
+    return alive
+end
+local function Watch()
+    watching = false
+    local run = Runs.Now()
+    if not (run and run.fell and next(who)) then return end
+    for unit, n in pairs(who) do
+        local dead = Ask(UnitIsDeadOrGhost, unit)
+        -- Who is too far away to be seen may have died somewhere else.
+        if dead == true and up[n] and Ask(UnitIsVisible, unit) ~= false then
+            run.fell = run.fell + 1
+            ns.Count.Anew()
+        end
+        up[n] = dead == false
+    end
+    watching = true
+    ns.After(WATCH, Watch)
+end
+
 -- Who is in it with him, and what each of them is there. Whoever was in it once stays in it.
 local ROLES = { TANK = true, HEALER = true, DAMAGER = true }
 local function Role(unit)
@@ -149,19 +221,25 @@ local function Fellows(run)
     run.role = Role("player") or run.role
     local there = {}
     for _, n in ipairs(run.with or ns.EMPTY) do there[n] = true end
+    who = {}
     for _, one in ipairs(fellows) do
         local n = Met.Keep(one.name, one.guid, one, true)
-        if not there[n] then
+        local key = n or one.name
+        who[one.unit] = key
+        if n and not there[n] then
             run.with, there[n] = run.with or {}, true
             run.with[#run.with + 1] = n
         end
-        local role = Role(one.unit)
+        local level = run.high and not levels[key] and Number((Ask(UnitLevel, one.unit))) or 0
+        if level > 0 then run.high, levels[key] = math.max(run.high, level), true end
+        local role = n and Role(one.unit)
         if role then
             run.roles = run.roles or {}
             run.roles[n] = role
         end
     end
     run.guild = Met.IsGuild(run.with)
+    if not watching then Watch() end
 end
 
 ------------------------------------------------------------------ in and out
@@ -172,8 +250,9 @@ local function Close(open, run)
         open.since = nil
     end
 end
--- Out of it, or somewhere else: it may go on later. One in which nothing happened is taken out again.
-local function Leave()
+-- Out of it, or somewhere else: it may go on later. One in which nothing happened is taken out again. quiet: he is in it
+-- still, and nobody hears of it.
+local function Leave(quiet)
     local open, run = ns.char.run, Runs.Now()
     if not run then return end
     Learn()
@@ -183,14 +262,17 @@ local function Leave()
         ns.char.run = nil
         return ns.Changed()
     end
+    if quiet then return ns.Changed() end
     Tell("out", run)
 end
 
 local function Begin(map, name, at, was)
     local runs = ns.char.runs
-    local run = { map = map, name = not Dungeons.Of(map) and name or nil, day = Game.DayOf(at), at = at,
-        level = Number((Ask(UnitLevel, "player"))) }
+    local level = Number((Ask(UnitLevel, "player")))
+    local run = { map = map, name = not Dungeons.Of(map) and name or nil, day = Game.DayOf(at), at = at, level = level,
+        high = level or 0, fell = 0, coins = 0 }
     runs[#runs + 1] = run
+    levels, up = {}, {}
     ns.char.run = { n = #runs, since = at, was = was }
     Anew()
     Fellows(run)
@@ -199,12 +281,25 @@ local function Begin(map, name, at, was)
 end
 
 -- He has come back, and what he does since belongs to another run than the one it was taken for: that one ended as he left
--- it.
+-- it, with those who were in it then.
+local STAYS = { "pause", "copy", "many", "role", "guild", "high", "fell" }
+local function Kept(run)
+    local its = { till = run.till or run.at, with = #(run.with or ns.EMPTY), roles = {} }
+    for _, key in ipairs(STAYS) do its[key] = run[key] end
+    for n, role in pairs(run.roles or ns.EMPTY) do its.roles[n] = role end
+    return its
+end
 local function Another()
     local open, run = ns.char.run, Runs.Now()
     if not (run and open.back) then return run end
     local back, copy = open.back, run.copy
     run.pause, run.till, run.copy = back.pause, back.till, back.copy
+    if back.many then                               -- a version before 2.1.0 kept no more than those three
+        for _, key in ipairs(STAYS) do run[key] = back[key] end
+        for i = #(run.with or ns.EMPTY), back.with + 1, -1 do run.with[i] = nil end
+        if run.with and not run.with[1] then run.with = nil end
+        run.roles = next(back.roles) and back.roles or nil
+    end
     local new = Begin(run.map, run.name, open.since)
     new.copy = copy ~= back.copy and copy or nil
     return new
@@ -232,7 +327,7 @@ local function Enter(map, name)
     local gap = Now() - (run.till or run.at)
     -- After so long it is taken for the same only once the game's number for the copy says so.
     if gap > BACK then return Begin(map, name, Now(), gap <= SAME and run.copy and open.n or nil) end
-    open.back = { pause = run.pause, till = run.till or run.at, copy = run.copy }
+    open.back = Kept(run)
     if gap > PAUSE then run.pause = (run.pause or 0) + gap end
     open.since = Now()
     Anew()
@@ -264,8 +359,13 @@ end
 local function Look()
     if not ns.char then return end
     local map, name = Runs.Where()
-    if map then return Enter(map, name) end
+    if map and ns.Wants("log:runs") then return Enter(map, name) end
     if ns.char.run and ns.char.run.since then Leave() end
+end
+-- He does not want them written down any more, or does again: the one he is in ends with that, or one begins.
+function Runs.Turned()
+    if not ns.char then return end
+    if ns.Wants("log:runs") then Look() else Leave(true) end
 end
 
 ------------------------------------------------------------------ the fights
@@ -289,7 +389,7 @@ local function Killed(id, name)
     end
     fights[id] = nil
     run.kills = run.kills or {}
-    run.kills[#run.kills + 1] = { id, Spent(run) }
+    run.kills[#run.kills + 1] = { id, Spent(run), Everyone() or nil }
     run.till = Now()
     Fellows(run)
     Tell("kill", run, id)
@@ -342,7 +442,7 @@ local function Patterns()
     for _, key in ipairs({ "LOOT_ITEM_SELF_MULTIPLE", "LOOT_ITEM_SELF" }) do
         local words = Text(_G[key])
         if words then
-            words = words:gsub("%%s", "\1"):gsub("%%d", "\2"):gsub("%p", "%%%0"):gsub("\1", "(.+)"):gsub("\2", "%%d+")
+            words = words:gsub("%%s", "\1"):gsub("%%d", "\2"):gsub("%p", "%%%0"):gsub("\1", "(.+)"):gsub("\2", "(%%d+)")
             patterns[#patterns + 1] = "^" .. words .. "$"
         end
     end
@@ -353,9 +453,12 @@ local function Loot(text)
     text = Text(text)
     if not (run and text) then return end
     for _, pattern in ipairs(Patterns()) do
-        local link = text:match(pattern)
+        -- The number may stand before the thing in another tongue.
+        local link, many = text:match(pattern)
+        if link and many and not link:find("item:", 1, true) then link, many = many, link end
         local id = link and tonumber(link:match("item:(%d+)"))
         if id then
+            Worth(run, id, tonumber(many) or 1)
             local worth = Number((Ask(C_Item and C_Item.GetItemQualityByID, id)))
             if worth and worth >= RARE then
                 run.loot = run.loot or {}
@@ -390,6 +493,10 @@ ns.On({ "GROUP_ROSTER_UPDATE", "PLAYER_ROLES_ASSIGNED" }, function()
     if run then Fellows(run) end
 end)
 ns.On({ "CHAT_MSG_LOOT" }, function(_, text) if ns.char then Loot(text) end end)
+ns.On({ "PLAYER_MONEY" }, function() if ns.char then Coins() end end)
+ns.On({ "GET_ITEM_INFO_RECEIVED", "ITEM_DATA_LOAD_RESULT" }, Settle)
+ns.On({ "MERCHANT_SHOW", "TRADE_SHOW" }, function(event) trades[event:match("^%a+")] = true end)
+ns.On({ "MERCHANT_CLOSED", "TRADE_CLOSED" }, function(event) trades[event:match("^%a+")], traded = nil, GetTime() end)
 ns.On({ "UPDATE_FACTION" }, function() if ns.char then Reputation() end end)
 ns.On({ "PLAYER_XP_UPDATE" }, function() if ns.char then Learn() end end)
 ns.On({ "PLAYER_TARGET_CHANGED" }, function() Copy("target") end)
@@ -411,4 +518,4 @@ ns.On({ "PLAYER_LOGOUT" }, function()
 end)
 
 -- What is known now, for the tests.
-function Runs.Parts() return { copied = copied, stands = stands, xp = xp } end
+function Runs.Parts() return { copied = copied, stands = stands, xp = xp, gold = gold, dues = dues, watching = watching } end

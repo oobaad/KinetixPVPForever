@@ -3,19 +3,24 @@ local _, ns = ...
 -- What happens out in the world beside the honor it gives (Record.lua has that): his deaths by the hands of other players,
 -- where each of those and each of his kills was, his duels, and the chests won in the Gurubashi Arena. The game tells of a
 -- death or a duel's end, but not by whom or for whom: its own statistics do, which go up by one a moment later.
+-- Neither places nor deaths nor duels are written down where he does not want that (Switches.lua: "log:world", "log:duels").
 -- With an entry of the history (History.lua): deaths, how often he died there that day; map, the number of the zone's map;
 -- and dots: a number for each kill and each death, which it was and where on that map (Wild.Dots).
 -- The duels have a list of their own, ns.char.duels, as older versions could not read them in the history: { at, day, result
 -- ("won" or "lost"), key (where), class and race (its number) of who he fought, nil where he had not picked him out, who
--- (his name, only where he is of the guild, a community or a friend) } each.
+-- (his name, only where he is of the guild, a community or a friend), even (true against his own level or a higher one),
+-- again (true where he had beaten the same one that day already) } each; the last two since version 2.1.0.
+-- How many players he has killed out there in a row, each with a blow of his own, since one of them killed him last: spree,
+-- and the most it ever was: longest, both in ns.char.wild, since the same version.
 
 local Wild = {}
 ns.Wild = Wild
 local Game, History = ns.Game, ns.History
 
-local COUNTS = { deaths = 1501, won = 319, lost = 320 }     -- the game's numbers for these statistics
-local LATER = { 1, 3, 8 }                           -- seconds after a death or a duel's end they are looked at
+local COUNTS = { deaths = 1501, won = 319, lost = 320, blows = 1488 }   -- the game's numbers for these statistics
+local LATER = { 1, 3, 8 }                           -- seconds after a kill, a death or a duel's end they are looked at
 local FEW = 3                                       -- they never go up by more at once: a figure that came late does
+local MANY = 20                                     -- nor does the one of his kills, of which several may come together
 local MOST = 200                                    -- so many dots a day's entry has at the most
 local KILL, DEATH = 1, 2                            -- what a dot is
 local AGES = 600                                    -- seconds an opponent once picked out may be the one of a duel
@@ -58,13 +63,31 @@ local function Dot(kind, map, x, y)
     return kind * 1000000 + math.floor(x * 999 + 0.5) * 1000 + math.floor(y * 999 + 0.5), map
 end
 local function Mark(entry, dot, map)
-    if not dot or entry.map and entry.map ~= map then return end
+    if not (dot and History.Placed(entry.key)) or entry.map and entry.map ~= map then return end
     entry.map, entry.dots = map, entry.dots or {}
     if #entry.dots < MOST then entry.dots[#entry.dots + 1] = dot end
 end
 
+-- His blows since they were last looked at.
+local function Blows()
+    local kept, now = ns.char.wild, Now("blows")
+    local before = kept.blows
+    if not now then return end
+    kept.blows = now
+    if not before or now <= before or now - before > MANY then return end
+    kept.spree = (kept.spree or 0) + now - before
+    kept.longest = math.max(kept.longest or 0, kept.spree)
+    ns.Record.Note("%s blows in a row", kept.spree)
+    ns.Feats.Anew()
+end
+-- The most of them in a row, and how many it is now.
+function Wild.Spree() return ns.char.wild.longest or 0, ns.char.wild.spree or 0 end
+
 -- A kill out in the world, of the day's entry there.
-function Wild.Kill(entry) Mark(entry, Dot(KILL, Game.Spot())) end
+function Wild.Kill(entry)
+    Mark(entry, Dot(KILL, Game.Spot()))
+    for _, seconds in ipairs(LATER) do ns.After(seconds, function() if ns.char then Blows() end end) end
+end
 
 -- An entry's dots, or those of several: { x, y (shares of the map's width and height), death } each.
 function Wild.Dots(entry)
@@ -89,11 +112,16 @@ ns.On({ "PLAYER_DEAD" }, function()
     local at, map, x, y = Game.Time(), Game.Spot()
     Watch(function()
         if not Up("deaths") then return false end
-        if name then ns.char.names[key] = name end
-        local entry = History.Daily(key, at)
-        History.Add(entry, "deaths", 1)
-        Mark(entry, Dot(DEATH, map, x, y))
-        ns.Record.Note("died in %s", key)
+        -- Whom he killed before that is of the row it ends.
+        Blows()
+        ns.char.wild.spree = nil
+        if History.Placed(key) then
+            if name then ns.char.names[key] = name end
+            local entry = History.Daily(key, at)
+            History.Add(entry, "deaths", 1)
+            Mark(entry, Dot(DEATH, map, x, y))
+            ns.Record.Note("died in %s", key)
+        end
         ns.Fights.Died(key, map, x, y)
         ns.Changed()
         return true
@@ -102,13 +130,34 @@ end)
 
 ------------------------------------------------------------------ duels
 
+-- Whom he has beaten today, so that the same one counts once a day: by no more than a number made of the game's own for
+-- him, gone the day after.
+local PRIME, SIGNS = 31, 1000003
+local function Sign(guid)
+    local sum = guid and 0 or nil
+    for i = 1, guid and #guid or 0 do sum = (sum * PRIME + guid:byte(i)) % SIGNS end
+    return sum
+end
+local function Again(sign, day)
+    local kept = ns.char.wild
+    if not kept.beaten or kept.beaten.day ~= day then kept.beaten = { day = day } end
+    if not sign then return nil end
+    local again = kept.beaten[sign] or nil
+    kept.beaten[sign] = true
+    return again
+end
+
 -- Whom he has picked out, where that is a player he can fight: in a duel, or an enemy.
 local function Pick()
     local Ask, unit = Game.Ask, "target"
     if Ask(UnitIsPlayer, unit) ~= true or Ask(UnitCanAttack, "player", unit) ~= true then return end
     local _, class = Ask(UnitClass, unit)
     local _, _, race = Ask(UnitRace, unit)
-    foe = { class = Game.Text(class), race = ns.Number(race), name = ns.Share.Full(Ask(UnitName, unit)), at = GetTime() }
+    local level, own = ns.Number((Ask(UnitLevel, unit))), ns.Number((Ask(UnitLevel, "player")))
+    -- One so much higher that the game does not tell by how much is below nothing there.
+    foe = { class = Game.Text(class), race = ns.Number(race), name = ns.Share.Full(Ask(UnitName, unit)), at = GetTime(),
+        even = level ~= nil and own ~= nil and (level < 0 or level >= own) or nil,
+        sign = Sign(Game.Text((Ask(UnitGUID, unit)))) }
 end
 ns.On({ "PLAYER_TARGET_CHANGED", "DUEL_INBOUNDS", "PLAYER_REGEN_DISABLED" }, function() if ns.char then Pick() end end)
 
@@ -121,12 +170,14 @@ ns.On({ "DUEL_FINISHED" }, function()
     Watch(function()
         local won, lost = Up("won"), Up("lost")
         if won == lost then return false end
+        if not ns.Wants("log:duels") then return true end
         if name then ns.char.names[key] = name end
         local duel = { at = at, day = Game.DayOf(at), result = won and "won" or "lost", key = key, class = its.class,
-            race = its.race, who = its.name and ns.Share.Tie(its.name) and its.name or nil }
+            race = its.race, who = its.name and ns.Share.Tie(its.name) and its.name or nil, even = its.even }
+        if won then duel.again = Again(its.sign, duel.day) end
         ns.char.duels[#ns.char.duels + 1] = duel
         ns.Record.Note("duel %s, %s", duel.result, tostring(duel.class))
-        if ns.Feats then ns.Feats.Anew() end
+        ns.Feats.Anew()
         ns.Changed()
         return true
     end)
@@ -147,6 +198,16 @@ function Wild.Duels()
     return { won = math.max(won, mine.won), lost = math.max(lost, mine.lost) }, by
 end
 
+-- The most duels won in a row that are a challenge, and how many it is now: against his own level or a higher one, the same
+-- one once a day. Another one won is not of the row, nor does it end it; one lost does.
+function Wild.Fair()
+    local most, run = 0, 0
+    for _, duel in ipairs(ns.char.duels) do
+        if duel.result ~= "won" then run = 0 elseif duel.even and not duel.again then run = run + 1 end
+        most = math.max(most, run)
+    end
+    return most, run
+end
 -- How many duels he had won in a row with one of them.
 function Wild.Row(duel)
     local run = 0
@@ -172,7 +233,7 @@ local function Trinkets()
     if before and now > before and (Game.Place()) == "arena" then
         kept.chests = (kept.chests or 0) + now - before
         ns.Record.Note("the arena's chest")
-        if ns.Feats then ns.Feats.Anew() end
+        ns.Feats.Anew()
         ns.Changed()
     end
 end

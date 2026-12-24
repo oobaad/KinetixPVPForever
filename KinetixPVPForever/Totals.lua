@@ -19,6 +19,7 @@ local function Kind(key)
     local kind = (word == "bg" or word == "quest" or word == "other") and word or "world"
     if kind == "other" then return kind, OTHER[rest] or W.UNKNOWN end
     local name, id = ns.char.names[key], kind == "quest" and tonumber(rest) or nil
+    if key == "zone:?" then name = W.WORLD end          -- where he did not want the place written down
     if not name and id and id > 0 then name = W.A_QUEST:format(id) end
     return kind, name or W.UNKNOWN, id
 end
@@ -304,14 +305,15 @@ function Totals.DayName(day) return In("!%A, %B ", day) end
 function Totals.DayLine(day) return In("!%A, %b ", day) end
 function Totals.DayShort(day) return In("!%a, %b ", day) end
 
--- Every place in the world he has fought in since the log began, the one with the most kills first: its figures, with key,
+-- Every place in the world he has fought in since the log began, as far as that was written down (Switches.lua:
+-- "log:world"), the one with the most kills first: its figures, with key,
 -- name, map (nil: the game has none), entries (all of the log's of it), last (when he fought there last), and since (the
 -- kills of the time the deaths are counted, too).
 function Totals.Places()
     local by, list, from = {}, {}, ns.char.wild.from or Game.Time()
     for _, entry in ipairs(ns.char.log) do
         local kind, name = Kind(entry.key)
-        if kind == "world" and (entry.kills or 0) + (entry.deaths or 0) > 0 then
+        if kind == "world" and entry.key ~= "zone:?" and (entry.kills or 0) + (entry.deaths or 0) > 0 then
             local its, when = by[entry.key], History.When(entry)
             if not its then
                 its = Begin({ key = entry.key, name = name, entries = {}, last = 0, since = 0 })
@@ -392,6 +394,8 @@ end
 -- and the kills there; the kills out in the world; the duels. What the log has of each is taken off. nil for one the game
 -- does not tell, or where the log has more than it.
 local WORLD_KILLS = 381
+-- All his kills out in the world: by the game's own count, where the log knows of no more.
+function Totals.InWorld(kills) return math.max(Game.Statistic(WORLD_KILLS) or 0, kills) end
 local function Earlier(field)
     local log = Begin({})
     for _, entry in ipairs(ns.char.log) do

@@ -4,7 +4,7 @@ local _, ns = ...
 
 local Columns = {}
 ns.Columns = Columns
-local Look, Art = ns.Look, ns.Art
+local Look = ns.Look
 
 -- The words over the groups: Put(i, group, x, y) writes group.word, y the middle of the line; Tip(group): the lines of its
 -- tooltip. Hide(from): those from there on.
@@ -33,11 +33,10 @@ end
 -- row's top, wide how wide the row's ground is, which begins a little before the box, lit whether it is the one picked.
 -- Ends(words, on, x, y, high): so wide as its words, which end at x.
 local BEFORE, WORDS, OVER = 6, 23, 6
-local BOX, CHECK = 18, 17
 function Columns.Tick(parent, Tip, Click)
     local row = CreateFrame("Button", nil, parent)
     Look.Ground(row)
-    row.box, row.check = Look.Picture(row, nil, "ARTWORK"), Look.Picture(row, Art.CHECK, "ARTWORK", 1)
+    row.box = Look.Box(row)
     row.name = Look.Write(row, Look.PLAIN, Look.CREAM)
     Look.Tip(row, function() return Tip(row) end)
     function row.Lit(lit) row.Ground(row.wide, row.high, lit, false, 0.2) end
@@ -45,12 +44,8 @@ function Columns.Tick(parent, Tip, Click)
         local middle = high / 2
         row.on, row.wide, row.high = on, wide, high
         Look.Place(row, x - BEFORE, y, wide, high)
-        Look.Cut(row.box, Art.BOX)
-        row.box:SetAlpha(on and 1 or 0.6)
-        Look.Around(row.box, BEFORE + BOX / 2 - 1, middle, BOX / 2)
-        row.check:SetShown(on)
-        Look.Around(row.check, BEFORE + CHECK / 2 + 0.5, middle - 0.5, CHECK / 2)
-        Look.Tone(row.name, on and Look.CREAM or Look.GRAY)
+        row.box.Put(BEFORE, middle, on and "on" or "off")
+        Look.Tone(row.name, on and Look.CREAM or Look.COLD)
         Look.Say(row.name, words, "LEFT", BEFORE + WORDS, middle, wide - BEFORE - WORDS, Look.SMALL)
         row.Lit(lit)
         row:Show()

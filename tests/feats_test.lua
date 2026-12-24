@@ -1,6 +1,7 @@
 -- KinetixPVPForever's challenges: what counts for each of them, when a step is reached and who is told of that (Feats.lua,
--- News.lua, FightCards.lua), how far everyone else is, and when that is told and asked for; and the page that has all of it
--- (Challenges.lua). One made-up game, or several, each a player with the addon (company.lua). Every name in it is made up.
+-- News.lua, Wins.lua, FightCards.lua), how far everyone else is, and when that is told and asked for; and the page that has
+-- all of it, the challenges and the Milestones (Challenges.lua). One made-up game, or several, each a player with the addon
+-- (company.lua). Every name in it is made up.
 -- usage (from the project's folder): lua tests/feats_test.lua KinetixPVPForever [stop|write|-] [random plays: 12]
 --   [other ones: 1, 2, ...]
 local C = dofile("tests/company.lua")("pvp feats")
@@ -22,25 +23,36 @@ local function Stage(w)
     Come(w)
     return Plain(Read.Challenge(w))
 end
--- The line of one challenge in the list, by what it is called there.
+-- The line of one of them in the list in view, by what it is called there: what stands behind the name.
 local function Line(w, name)
     for line in List(w):gmatch("[^\n]+") do
-        if line:sub(1, #name + 2) == name .. ", " then return line:sub(#name + 3) end
+        local rest = line:sub(1, #name) == name and line:sub(#name + 1):match("^[,:] (.*)$")
+        if rest then return rest end
     end
     return "no such line"
 end
 -- How far he is with it, by its key.
-local function Figure(w, key)
-    for _, its in ipairs(w.ns.Feats.All()) do
-        if its.feat.key == key then return its.figure end
+local function Figure(w, key) return w.ns.Feats.Figure(key) end
+-- All there are, of either list of the half in view.
+local function Every(w)
+    local list = {}
+    for _, quiet in ipairs({ false, true }) do
+        for _, its in ipairs(w.ns.Feats.All(quiet)) do list[#list + 1] = its end
     end
+    return list
+end
+-- One of the two lists, by a click on its word: 1 the challenges, 2 the Milestones.
+local function Part(w, n)
+    w.click(w.ns.Challenges.Parts().switch.choices[n])
+    Come(w)
 end
 -- One of them put on the stage, as a click elsewhere does; its row.
 local function Pick(w, key)
     w.ns.Challenges.Find(key)
     w.ns.Redraw()
     Come(w)
-    for _, row in ipairs(w.ns.Challenges.Parts().rows) do
+    local parts = w.ns.Challenges.Parts()
+    for _, row in ipairs(parts.part == "hard" and parts.rows or parts.lows) do
         if row:IsVisible() and row.its.feat.key == key then return row end
     end
 end
@@ -95,56 +107,71 @@ local function Card(w) return Plain(Read.Alert(w)) end
 do
     local w = Alone()
     Open(w)
-    same(List(w), "[All], Battlegrounds, World PVP, Duels, Together, Season\n== Battlegrounds\nWin streak, 0 of 5: 0 of "
-        .. "5*\nBattlegrounds won, 0 of 25: 0 of 5\nWarsong Gulch, 0 of 10: 0 of 5\nArathi Basin, 0 of 10: 0 of 5\nAlterac "
-        .. "Valley, 0 of 10: 0 of 5\nDarkspear Islands, 0 of 10: 0 of 5\nFlags captured, 0 of 5: 0 of 5\nBases and towers "
-        .. "taken, 0 of 25: 0 of 5\nDefended, 0 of 25: 0 of 5\nKilling blows, 0 of 100: 0 of 5\nHonorable kills, 812 of "
-        .. "1,000: 0 of 5\nKilling blows in one game, 0 of 10: 0 of 5\nWins without dying, 0 of 1: 0 of 5\n== World PVP\n"
-        .. "World kills, 0 of 50: 0 of 5\nZones with a kill, 0 of 3: 0 of 5\nGurubashi Arena kills, 0 of 10: 0 of 5\nArena "
-        .. "chests, 0 of 1: 0 of 5\nCalls answered, 0 of 1: 0 of 5\n== Duels\nDuels won, 0 of 10: 0 of 5\nDuel streak, 0 "
-        .. "of 3: 0 of 5\nClasses beaten, 0 of 3: 0 of 4\n== Together\nGuild win streak, 0 of 5: 0 of 5\nPlayers won with, "
-        .. "0 of 5: 0 of 5\nGuild wins, 0 of 5: 0 of 5\n== Season\nField of Honor, 0 of 1: 0 of 4\nRank, 8 of 10: 2 of 5\n"
-        .. "Exalted, 0 of 1: 0 of 4", "everything there is, by kind; nobody else to look at")
-    same(Stage(w), "Win streak 0 | Battlegrounds won in a row. | 5 to go 5 |   10 |   15 |   25 |   50", "the first of them on the stage")
+    same(List(w), "[Challenges], Milestones | Legendary\nYou\nWin streak: 5=0% 10 15 25! 50!*\nGuild win streak: 5=0% 10 15 "
+        .. "25! 50!\nKilling blows in a game: 10=0% 15 20 30! 40!\nBlows without dying: 5=0% 10 15! 20! 25!\nTop of the "
+        .. "scoreboard: 1=0% 3 5 10! 25!\nAll three flags: 1=0% 3 5 10! 25!\nWorld kill streak: 5=0% 10 25 50! 100!\nGurubashi "
+        .. "chests: 1=0% 3 6 9 12!\nDuel streak: 3=0% 5 10 15 25!\nFull group wins: 1=0% 5 10 25! 50!\nRank, 8: 3+ 7+ 10=33% 13 "
+        .. "14!\nExalted: 1=0% 2 3 4!", "the challenges, with the steps that are Legendary; nobody else to look at")
+    same(Stage(w), "Win streak | Battlegrounds won in a row. | 5 to go 5 | 10 | 15 | Legendary 25! | Legendary 50!", "the first of them on the stage")
     Stands(w, "one who begins")
     shape.Add("one who begins", w)
     same(Tip(w, w.ns.Challenges.Parts().rows[1]), "Win streak | Battlegrounds won in a row. | Next step: 5 | To go: 5 | "
         .. "Counted since December 17.", "under the pointer: the log alone counts it, so since when")
+    same(Tip(w, Pick(w, "clean")), "Blows without dying | Killing blows in one battleground without dying once. | The most of any "
+        .. "battleground you played to its end. | Next step: 5 | To go: 5 | Counted since December 17.", "and what the rule is")
+    same(Tip(w, w.ns.Challenges.Parts().rule), "Blows without dying | Killing blows in one battleground without dying once. | The most "
+        .. "of any battleground you played to its end.", "the rule under the pointer on the stage too")
+    Pick(w, "run")
+    same(Tip(w, w.ns.Challenges.Parts().rule), "", "where there is no more to know: nothing")
+    same(Tip(w, w.ns.Challenges.Parts().legend), "Legendary | The hardest steps. Everyone in your guild, communities and friends list "
+        .. "who runs KinetixPVPForever hears when you reach one, and your guild chat does too.", "what orange means")
+    local cells = w.ns.Challenges.Parts().steps.cells
+    same(Tip(w, cells[1]) .. " / " .. Tip(w, cells[4]), "5 wins in a row | To go: 5 / 25 wins in a row | Legendary | To go: 25", "two of its steps")
+    -- The Milestones, by the other word.
+    Part(w, 2)
+    same(List(w), "Challenges, [Milestones]\nBattlegrounds won, 0 of 25: 0 of 5*\nWarsong Gulch, 0 of 10: 0 of 5\nArathi Basin, 0 of "
+        .. "10: 0 of 5\nAlterac Valley, 0 of 10: 0 of 5\nDarkspear Islands, 0 of 10: 0 of 5\nFlags captured, 0 of 5: 0 of 5\nBases "
+        .. "and towers taken, 0 of 25: 0 of 5\nDefended, 0 of 25: 0 of 5\nKilling blows, 0 of 100: 0 of 5\nHonorable kills, 812 of "
+        .. "1,000: 0 of 5\nWins without dying, 0 of 1: 0 of 5\nWorld kills, 0 of 50: 0 of 5\nZones with a kill, 0 of 3: 0 of 5\n"
+        .. "Gurubashi Arena kills, 0 of 10: 0 of 5\nCalls answered, 0 of 1: 0 of 5\nDuels won, 0 of 10: 0 of 5\nClasses beaten, 0 "
+        .. "of 3: 0 of 4\nPlayers won with, 0 of 5: 0 of 5\nGuild wins, 0 of 5: 0 of 5\nField of Honor, 0 of 1: 0 of 4",
+            "the Milestones, a line each")
+    same(Stage(w), "Battlegrounds won | All of them together. | 25 to go 25 | 100 | 250 | 500 | 1,000",
+        "the first of those; nothing in it is Legendary")
+    Stands(w, "the Milestones of one who begins")
+    shape.Add("the Milestones of one who begins", w)
+    local words = w.ns.Challenges.Parts().switch.choices
+    same(Tip(w, words[1]) .. " / " .. Tip(w, words[2]), "Challenges | The hard ones. From a certain step on they are Legendary. / Milestones | "
+        .. "Everything that adds up as you play, step by step.", "what the two words are")
     same(Tip(w, Pick(w, "kills")), "Honorable kills | Every one you ever had. | Next step: 1,000 | To go: 188 | Odoba: "
         .. "812", "the game counts that itself")
     same(Tip(w, Pick(w, "bg:30")):match("^[^|]+| [^|]+"), "Alterac Valley | Games won in Alterac Valley. ", "one of a battleground")
     -- Every one of them picked; its row in view, and he stands where it is.
-    local PLACE = { world = "world", duel = "world", season = "quest" }
-    for _, its in ipairs(w.ns.Feats.All()) do
+    local PLACE = { world = "world", zones = "world", arena = "world", chests = "world", helped = "world", duels = "world", streak = "world",
+        classes = "world", spree = "world", weeks = "quest", rank = "quest", exalted = "quest", three = "bg:489" }
+    for _, its in ipairs(Every(w)) do
         local feat = its.feat
         local row = Pick(w, feat.key)
         check(row ~= nil and row.lit == true, feat.key .. ": in view and lit")
-        same(tostring(w.ns.Challenges.Stage().place), tostring(feat.key:match("^bg:%d+$") or PLACE[feat.kind]), feat.key .. ": where he stands")
+        same(tostring(w.ns.Challenges.Stage().place), tostring(feat.key:match("^bg:%d+$") or PLACE[feat.key]), feat.key .. ": where he stands")
+        check(w.ns.Challenges.Parts().rows[1].icon.shown and row.icon.file ~= nil, feat.key .. ": it has a picture")
         Stands(w, feat.key)
     end
-    -- One kind of them by the words at the top; the first of it on the stage, the list from its top.
-    local KINDS = { "bg", "world", "duel", "with", "season" }
-    for i, kind in ipairs(KINDS) do
-        w.click(w.ns.Challenges.Parts().switch.choices[i + 1])
-        Come(w)
-        local list = w.ns.Challenges.Parts().list
-        local wrong = list[1] ~= w.ns.Challenges.Parts().shown and "another on the stage" or ""
-        for _, its in ipairs(list) do
-            if its.title or its.feat.kind ~= kind then wrong = wrong .. " one of another kind" end
-        end
-        same(#list .. wrong, ({ 13, 5, 3, 3, 3 })[i] .. "", "of the kind " .. kind .. " alone, with no heading over them")
-        Stands(w, "the kind " .. kind)
-    end
-    same(Tip(w, w.ns.Challenges.Parts().switch.choices[5]), "Together | With your guild, communities and friends", "what a kind is")
-    w.click(w.ns.Challenges.Parts().rows[2])
+    same(#Every(w), 32, "twelve challenges and twenty Milestones")
+    -- A click on a row; the other list from its first one again.
+    Part(w, 1)
+    w.click(w.ns.Challenges.Parts().rows[11])
     Come(w)
     same(w.ns.Challenges.Parts().shown.feat.key, "rank", "a click puts it on the stage")
-    -- The window closed and opened: all of them again, from the top.
+    Part(w, 2)
+    Part(w, 1)
+    same(w.ns.Challenges.Parts().shown.feat.key, "run", "from one list to the other and back: the first of it")
+    -- The window closed and opened: the challenges again, from the top.
+    Part(w, 2)
     w.ns.Toggle()
     w.ns.Toggle()
     Open(w)
-    same(List(w):match("^[^\n]+") .. " " .. w.ns.Challenges.Parts().shown.feat.key .. " " .. w.ns.Challenges.Parts().pane.offset,
-        "[All], Battlegrounds, World PVP, Duels, Together, Season run 0", "opened again")
+    same(List(w):match("^[^\n]+") .. " " .. w.ns.Challenges.Parts().shown.feat.key, "[Challenges], Milestones | Legendary run", "opened again")
     same(#w.errors + #w.blocked, 0, "nothing red, nothing forbidden")
 end
 
@@ -164,10 +191,11 @@ do
     same(Of({ "won", "bg:489", "bg:529", "bg:30", "bg:2997", "flags", "bases", "held", "blows", "kills", "world", "duels" }),
         "won 1312, bg:489 40, bg:529 400, bg:30 9, bg:2997 25, flags 26, bases 501, held 62, blows 2600, kills 4813, world 260, duels 57",
         "what the game counts; flags and bases of several battlegrounds together")
-    same(Line(w, "Battlegrounds won"), "1,312: 5 of 5 done", "every step reached: all there is")
+    Part(w, 2)
+    same(Line(w, "Battlegrounds won"), "1,312: 5 of 5*", "every step reached: all there is")
     same(Tip(w, Pick(w, "won")), "Battlegrounds won | All of them together. | Every step reached | Odoba: 1,312", "said so")
     same(Line(w, "Bases and towers taken"), "501 of 1,000: 4 of 5", "how far to the next one")
-    same(Stage(w), "Battlegrounds won 1,312 | All of them together. | Reached 25* | Reached 100* | Reached 250* | Reached 500* | Reached 1,000*",
+    same(Stage(w), "Battlegrounds won 1,312 | All of them together. | Reached 25+ | Reached 100+ | Reached 250+ | Reached 500+ | Reached 1,000+",
         "reached before anybody looked: no day")
     Stands(w, "every step reached")
     local cells = w.ns.Challenges.Parts().steps.cells
@@ -186,14 +214,17 @@ do
         local entry = w.ns.char.log[#w.ns.char.log]
         for key, value in pairs(more or {}) do if key ~= "names" then entry[key] = value end end
     end
-    Game(90 * HOUR, WARSONG, "won", { blows = 12, deaths = 0 })
-    Game(80 * HOUR, WARSONG, "won", { blows = 3, deaths = 2 })
-    Game(70 * HOUR, ARATHI, "won", { deaths = 0, names = "Velka Skarn", guild = true })
-    Game(60 * HOUR, ARATHI, "lost", { blows = 17, deaths = 0 })
-    Game(50 * HOUR, ALTERAC, "won", { names = "Velka Drozz", guild = true })
+    -- With what stands on the scoreboard: the flags one captured (42), and by what he was first.
+    local function Flags(n) return { { 42, n }, { 44, 9 } } end
+    Game(95 * HOUR, WARSONG, "left", { blows = 40, deaths = 0, stats = Flags(2) })
+    Game(90 * HOUR, WARSONG, "won", { blows = 12, deaths = 0, stats = Flags(3), place = { damage = 1, healing = 9, of = 10 } })
+    Game(80 * HOUR, WARSONG, "won", { blows = 3, deaths = 2, stats = Flags(2), place = { damage = 2, healing = 1, of = 10 }, group = 10 })
+    Game(70 * HOUR, ARATHI, "won", { deaths = 0, names = "Velka Skarn", guild = true, stats = { { 122, 7 } }, place = { damage = 2, healing = 3 } })
+    Game(60 * HOUR, ARATHI, "lost", { blows = 17, deaths = 0, place = { damage = 1 }, group = 15 })
+    Game(50 * HOUR, ALTERAC, "won", { names = "Velka Drozz", guild = true, group = 5 })
     Game(40 * HOUR, DARKSPEAR, "left", { names = "Hexla" })
-    Game(30 * HOUR, DARKSPEAR, "won", { names = "Hexla", deaths = 1 })
-    Game(20 * HOUR, DARKSPEAR, "lost", { names = "Moktar" })
+    Game(30 * HOUR, DARKSPEAR, "won", { names = "Hexla", deaths = 1, group = 10 })
+    Game(20 * HOUR, DARKSPEAR, "lost", { names = "Moktar", blows = 19, deaths = 1 })
     -- Kills outside: three zones, the same one on two days, a dungeon and the arena, which are no zones.
     Out(w, "zone:1446", 4, 95 * HOUR)
     Out(w, "zone:1446", 2, 45 * HOUR)
@@ -202,23 +233,35 @@ do
     Out(w, "zone:1424", nil)
     Out(w, "arena", 7)
     Out(w, "inst:230", 1)
-    for _, its in ipairs({ { "won", "MAGE" }, { "won", "MAGE" }, { "won", "ROGUE" }, { "lost", "PRIEST" }, { "won" }, { "won", "PRIEST" } }) do
+    -- Duels: result, class, against his own level or a higher one (even), the same one again that day (again).
+    for _, its in ipairs({ { "won", "MAGE", true }, { "won", "MAGE", true, true }, { "won", "ROGUE" }, { "won", "ROGUE", true }, { "won", "MAGE",
+        true },
+        { "lost", "PRIEST", true }, { "won" }, { "won", "PRIEST", true } }) do
         Dueled(w, its[1], its[2])
+        local duel = w.ns.char.duels[#w.ns.char.duels]
+        duel.even, duel.again = its[3], its[4]
     end
-    w.ns.char.wild.helped, w.ns.char.wild.chests = 6, 2
+    local wild = w.ns.char.wild
+    wild.helped, wild.chests, wild.longest, wild.spree = 6, 2, 31, 4
     w.ns.Changed()
     w.pass(2)
     Open(w)
-    same(Of({ "run", "ours", "won", "bg:489", "bg:529", "bg:30", "bg:2997", "best", "alive", "world", "zones", "arena", "chests", "helped", "duels",
-        "streak", "classes", "mates", "guild" }), "run 3, ours 2, won 5, bg:489 2, bg:529 1, bg:30 1, bg:2997 1, best 17, alive 2, world 24, "
-        .. "zones 3, arena 7, chests 2, helped 6, duels 5, streak 3, classes 3, mates 4, guild 2", "all of it by the log")
+    same(Of({ "run", "ours", "won", "bg:489", "bg:529", "bg:30", "bg:2997", "alive", "world", "zones", "arena", "chests", "helped", "duels",
+        "classes", "mates", "guild" }), "run 3, ours 2, won 5, bg:489 2, bg:529 1, bg:30 1, bg:2997 1, alive 2, world 24, "
+        .. "zones 3, arena 7, chests 2, helped 6, duels 7, classes 3, mates 4, guild 2", "all of it by the log")
+    same(Of({ "best", "clean", "most", "three", "whole", "spree", "streak" }), "best 40, clean 17, most 2, three 1, whole 2, spree 31, streak 3",
+        "the most blows in any game, and in one he played to its end without dying; first in damage or healing and won; all three flags; "
+        .. "won with ten in Warsong and five in Alterac, not ten of fifteen; in a row outside; duels but for a lower one and the same one twice")
     -- Of a streak how long it is right now, where that is less.
     Pick(w, "run")
-    same(Stage(w), "Win streak 3, 0 right now | Battlegrounds won in a row. | 2 to go 5 |   10 |   15 |   25 |   50", "none right now")
+    same(Stage(w), "Win streak 3, 0 right now | Battlegrounds won in a row. | 2 to go 5 | 10 | 15 | Legendary 25! | Legendary 50!", "none right now")
     Pick(w, "ours")
     same(Stage(w):match("^[^|]+"), "Guild win streak 2 ", "it goes on: nothing more to say")
     Pick(w, "streak")
-    same(Stage(w):match("^[^|]+"), "Duel streak 3, 2 right now ", "less right now")
+    same(Stage(w):match("^[^|]+"), "Duel streak 3, 1 right now ", "less right now")
+    Pick(w, "spree")
+    same(Stage(w), "World kill streak 31, 4 right now | Killing blows without a player killing you. | Dec 17 5+ | Dec 17 10+ | Dec 17 25+ | "
+        .. "19 to go 50! | Legendary 100!", "of those outside too; reached a moment ago")
     Stands(w, "a streak right now")
 
     -- The season's: weeks done, the highest rank, those he is Exalted with.
@@ -227,16 +270,23 @@ do
     w = Alone({ total = 21800, reputation = REP, finished = { [96912] = true, [96913] = true, [96914] = true } })
     same(Of({ "weeks", "rank", "exalted" }), "weeks 3, rank 13, exalted 2", "weeks, rank, Exalted")
     Open(w)
-    same(Line(w, "Rank") .. " / " .. Line(w, "Field of Honor") .. " / " .. Line(w, "Exalted"),
-        "13 of 14: 4 of 5 / 3 of 4: 1 of 4 / 2 of 3: 2 of 4", "in the list")
+    same(Line(w, "Rank") .. " / " .. Line(w, "Exalted"), "13: 3+ 7+ 10+ 13+ 14=0%! / 2: 1+ 2+ 3=0% 4!", "in the list")
+    Part(w, 2)
+    same(Line(w, "Field of Honor"), "3 of 4: 1 of 4", "the weeks are a Milestone")
     Pick(w, "rank")
     cells = w.ns.Challenges.Parts().steps.cells
-    same(Tip(w, cells[5]), "14 High Warlord | To go: 1", "a rank by its name")
+    same(Tip(w, cells[5]), "14 High Warlord | Legendary | To go: 1", "a rank by its name")
     -- A lower rank in the next season takes nothing away.
     w.ns.char.told.ranks["1"] = 14
     w.ns.Changed()
     w.pass(2)
     same(Figure(w, "rank"), 14, "the highest of any season")
+    w.ns.Redraw()
+    Come(w)
+    same(List(w):match("^[^\n]+") .. " / " .. Line(w, "Rank"), "[Challenges], Milestones | 1 Legendary / 14!: 3+ 7+ 10+ 13+ 14+!*",
+        "a Legendary one: its figure in orange, and counted at the top")
+    check(Tip(w, w.ns.Challenges.Parts().legend):find("| 14 High Warlord", 1, true) ~= nil, "and named under the pointer there")
+    Stands(w, "a Legendary one")
     same(#w.errors + #w.blocked, 0, "nothing red, nothing forbidden")
 end
 
@@ -247,67 +297,136 @@ do
     same(Card(odoba) .. Card(grim), "nonenone", "what there was before is no news")
     same(odoba.ns.char.feats.rank.step .. " " .. tostring(odoba.ns.char.feats.rank[1]) .. " " .. odoba.ns.char.feats.kills.step, "2 nil 0",
         "how many steps he had, not when")
-    local function Reach(list, seconds)
+    -- What goes out about challenges as something happens, and what stands in the guild's chat then.
+    local function Reach(what, seconds)
         local from, said = #odoba.sent + 1, #odoba.told
-        Counts(odoba, list)
+        if type(what) == "table" then Counts(odoba, what) else what() end
         Pass(net, seconds or 4)
         local lines = {}
         for i = said + 1, #odoba.told do lines[#lines + 1] = odoba.told[i][1] end
         return Told(odoba, from) .. (lines[1] and " / " .. table.concat(lines, " / ") or "")
     end
-    -- The first two steps: a card for himself, his new figures for the others; nobody else is told by a card.
-    same(Reach({ [588] = 1004 }), "GUILD T1;0", "the first step: the figures alone")
-    same(Card(odoba), "1,000 honorable kills | Challenge | Step 1 of 5", "his own card")
-    same(Card(grim), "none", "none for the others")
-    same(odoba.ns.char.feats.kills.step .. " " .. tostring(math.abs(odoba.ns.char.feats.kills[1] - odoba.server) < 10), "1 true", "and when")
-    -- A click on the card: the page, with that challenge.
+    -- A lost game with so many blows in it; without a death.
+    local function Lost(blows, deaths)
+        return function()
+            Played(odoba, 60, WARSONG, "lost", "")
+            local entry = odoba.ns.char.log[#odoba.ns.char.log]
+            entry.blows, entry.deaths = blows, deaths
+            odoba.ns.Changed()
+        end
+    end
+    -- A Milestone: no word of its steps, his new figures for the others; at its last one a card for himself alone.
+    same(Reach({ [588] = 1004 }) .. " # " .. Card(odoba), "GUILD T1;0 # none", "a step of a Milestone: the figures alone, no card")
+    same(odoba.ns.char.feats.kills.step .. " " .. tostring(math.abs(odoba.ns.char.feats.kills[1] - odoba.server) < 10), "1 true",
+        "it is known, and when")
+    same(Reach({ [588] = 10001 }) .. " # " .. Card(odoba), "GUILD T1;0 # none", "two more of them: the same")
+    same(Reach({ [588] = 50000 }), "GUILD T1;0", "its last: no word to the others, no line in the guild's chat")
+    same(Card(odoba) .. " # " .. Card(grim), "50,000 honorable kills | Milestone | Step 5 of 5 # none", "his own card, none for the others")
+    -- A click on the card: the page, with that one in its list.
     odoba.click(odoba.ns.Call.Parts().frame)
     Come(odoba)
-    same(Read.Tabs(odoba) .. " " .. odoba.ns.Challenges.Parts().shown.feat.key, "Challenges kills", "a click on it opens that challenge")
-    same(Stage(odoba):match("| ([^|]+) | 3,996"), "Dec 17 1,000*", "with the day it was reached")
-    -- From the third on the others hear of it; two at once are one card, the last of them.
-    Pass(net, 70)
-    same(Reach({ [588] = 10001 }), "GUILD E1;c;12;3, GUILD T1;0", "the third: told")
-    same(Card(odoba), "10,000 honorable kills | Challenge | Step 3 of 5", "his own card")
-    check(Card(grim):find("^Odoba | ") ~= nil and Card(grim):find("10,000 honorable kills", 1, true) ~= nil, "a card for the others: " .. Card(grim))
-    Pass(net, 70)
-    -- The last one: a line in the guild's chat too, once.
-    same(Reach({ [588] = 50000 }), "GUILD E1;c;12;5, GUILD T1;0 / Challenge done: 50,000 honorable kills!", "the last: in the guild's chat too")
+    same(Read.Tabs(odoba) .. " " .. odoba.ns.Challenges.Parts().part .. " " .. odoba.ns.Challenges.Parts().shown.feat.key, "Challenges quiet kills",
+        "a click on it opens that Milestone")
+    same(Stage(odoba), "Honorable kills 50,000 | Every one you ever had. | Dec 17 1,000+ | Dec 17 5,000+ | Dec 17 10,000+ | Dec 17 25,000+ | "
+        .. "Dec 17 50,000+ | How everyone is doing: 1. Odoba 50,000, 2. Grimtusk 812, 3. Mortis 812, 4. Zulgar 812",
+            "with the days they were reached")
     Pass(net, 70)
     same(Reach({ [588] = 50300 }), "", "nothing any more; what he has goes out in a while")
     Pass(net, 310)
     same(grim.ns.char.people["Odoba Madeup"].feats.kills, 50300, "and is known then")
+    -- A challenge: at every step his own card; the others hear nothing of it before the first Legendary one.
+    same(Reach(Lost(12, 3)), "GUILD T1;0", "the first step of a challenge")
+    same(Card(odoba) .. " # " .. Card(grim), "10 killing blows in one game | Challenge | Step 1 of 5 # none", "his own card alone")
+    Pass(net, 70)
+    same(Reach(Lost(21, 3)), "GUILD T1;0", "two steps at once")
+    same(Card(odoba) .. " # " .. Card(grim), "20 killing blows in one game | Challenge | Step 3 of 5 # none", "one card, the last of them")
+    Pass(net, 70)
+    -- A Legendary one: a word to all who run the addon, a line in the guild's chat, and the card in orange.
+    same(Reach(Lost(31, 3)), "GUILD E1;c;13;4, GUILD T1;0 / Legendary challenge done: 30 killing blows in one game!",
+        "a Legendary step: told to everyone")
+    same(Card(odoba) .. " # " .. Card(grim), "30 killing blows in one game | Legendary challenge | Step 4 of 5! # Odoba | Legendary challenge | "
+        .. "30 killing blows in one game | [Grats]!", "a card for him, and one for them")
+    grim.click(grim.ns.Call.Parts().frame)
+    Come(grim)
+    same(Read.Tabs(grim) .. " " .. grim.ns.Challenges.Parts().shown.feat.key, "Challenges best", "a click on theirs: that challenge too")
+    Pass(net, 70)
     -- What the others hear in other words already is told by none of it: a rank, a reputation, games won in a row.
     local from = #odoba.sent + 1
     for i = 1, 5 do Played(odoba, i * 60, WARSONG, "won", "") end
     odoba.ns.Changed()
     Pass(net, 6)
     same(Told(odoba, from):gsub("E1;s[^,]*", "a run"), "GUILD T1;0", "five won in a row: no step by its own word")
-    -- Where he posts nothing in the guild's chat, or shares nothing.
     Pass(net, 70)
-    odoba.ns.db.post = false
-    same(Reach({ [1487] = 5000 }), "GUILD E1;c;11;5, GUILD T1;0", "no line where he wants none")
-    odoba.ns.db.post = nil
+    -- Where he posts none in the guild's chat, or shares none.
+    C.Turn(odoba, "post:legend", false)
+    same(Reach(Lost(16, 0)), "GUILD E1;c;28;3, GUILD T1;0", "no line where he wants none")
+    C.Turn(odoba, "post:legend", true)
     Pass(net, 70)
-    odoba.ns.Share.Switch(false)
+    C.Turn(odoba, "tell:feats", false)
     Pass(net, 5)
-    same(Reach({ [319] = 250 }), " / Challenge done: 250 duels won!", "who shares nothing tells it by his own line alone")
-    same(Card(odoba), "250 duels won | Challenge | Step 5 of 5", "and has his card")
-    -- Another one's: a card only where he wants those.
+    same(Reach(Lost(21, 0)), " / Legendary challenge done: 20 killing blows without dying!",
+        "who shares no challenges tells it by his own line alone")
+    same(Card(odoba) .. " # " .. Card(grim), "20 killing blows without dying | Legendary challenge | Step 4 of 5! # none", "and has his card")
+    same(tostring(next(grim.ns.char.people["Odoba Madeup"].feats)), "nil", "nor do the others know his figures any more")
+    C.Turn(odoba, "tell:feats", true)
     Pass(net, 70)
-    grim.ns.db.news = false
+    -- His own cards off: the others hear of it all the same.
+    C.Turn(odoba, "own:step", false)
+    same(Reach(Lost(26, 0)) .. " # " .. Card(odoba), "GUILD E1;c;28;5, GUILD T1;0 / Legendary challenge done: 25 killing blows without dying! # none",
+        "no card of his own where he wants none")
+    C.Turn(odoba, "own:step", true)
+    Pass(net, 70)
+    -- Another one's: a card only where he wants those.
+    C.Turn(grim, "news:legend", false)
     local before = Card(grim)
-    zul.ns.News.Out("c;14;3")
+    zul.ns.News.Out("c;13;5")
     Pass(net, 3)
     same(before .. " " .. Card(grim), "none none", "no cards of others where he wants none")
-    check(Card(mortis):find("Zulgar", 1, true) ~= nil, "another has it: " .. Card(mortis))
-    for _, words in ipairs({ "c;99;1", "c;12;9", "c;12", "c;12;3;4", "c;0;1" }) do
+    same(Card(mortis), "Zulgar | Legendary challenge | 40 killing blows in one game | [Grats]!", "another has it")
+    -- What can not be is no news; nor what is no Legendary step, as those before 2.1.0 told of.
+    for _, words in ipairs({ "c;99;1", "c;13;9", "c;13", "c;13;4;4", "c;0;1", "c;12;3", "c;12;5", "c;13;3", "c;27;3", "c;13;0", "c;13;", "s;5;1",
+        "r;14;2" }) do
         Pass(net, 70)
         zul.ns.News.Out(words)
         Pass(net, 3)
         same(Card(mortis), "none", "what can not be is no news: " .. words)
     end
+    -- From one with 2.0.0 the Legendary step of a challenge that is the same is; of duels in a row, counted in another way there, is not.
+    mortis.ns.char.people["Zulgar Madeup"].version = "2.0.0"
+    for words, want in pairs({ ["c;21;5"] = "none", ["c;13;4"] = "Zulgar | Legendary challenge | 30 killing blows in one game | [Grats]!" }) do
+        Pass(net, 70)
+        zul.ns.News.Out(words)
+        Pass(net, 3)
+        same(Card(mortis), want, "from one with 2.0.0: " .. words)
+    end
     Fine(net, "steps reached")
+end
+
+-- A Legendary step reached by a whole group in the same moment: one line for all, with their names; each hears of it by one
+-- card.
+do
+    local net, odoba, grim, zul = Guild()
+    net.group({ odoba, grim, zul })
+    Pass(net, 5)
+    local from = {}
+    for _, w in ipairs({ odoba, grim, zul }) do
+        from[w] = #w.told
+        for i = 1, 25 do
+            Played(w, 7200 * i, ALTERAC, "lost", "")
+            Played(w, 7200 * i - 3600, ALTERAC, "won", "")
+            w.ns.char.log[#w.ns.char.log].group = 5
+        end
+        w.ns.Changed()
+    end
+    Pass(net, 40)
+    local lines = {}
+    for _, w in ipairs({ odoba, grim, zul }) do
+        for i = from[w] + 1, #w.told do lines[#lines + 1] = w.told[i][1] end
+    end
+    same(table.concat(lines, " / "), "Legendary challenge done with Odoba and Zulgar: 25 wins in a full group!",
+        "one line for the whole group, by the first of "
+        .. "them")
+    Fine(net, "a group's step")
 end
 
 -- Reached while he was away, as the game counts on whatever addon runs: told after the next login. Before the game's own
@@ -319,7 +438,10 @@ do
     same(tostring(w.ns.Game.Counted()) .. " " .. w.ns.char.feats.kills.step .. " " .. Card(w), "false 0 none", "the counts are not there yet")
     Counts(w, { [1197] = "4,812" })
     w.pass(3)
-    same(w.ns.char.feats.kills.step .. " " .. Card(w), "1 1,000 honorable kills | Challenge | Step 1 of 5", "now they are")
+    same(w.ns.char.feats.kills.step .. " " .. Card(w), "1 none", "now they are: a step of a Milestone, of which there is no card")
+    w = w.again({ stats = { [588] = "51,200", [1197] = "4,812" } }, 3600).ready()
+    w.pass(30)
+    same(w.ns.char.feats.kills.step .. " " .. Card(w), "5 50,000 honorable kills | Milestone | Step 5 of 5", "the last of it, the next time")
     same(#w.errors + #w.blocked, 0, "nothing red, nothing forbidden")
 end
 
@@ -332,16 +454,29 @@ do
     local odoba = net.add("Odoba", { total = 11210, level = 60, class = "WARRIOR", raceID = 2, stats = STATS.Odoba })
     local grim = net.add("Grimtusk", { total = 12500, level = 60, class = "ROGUE", raceID = 2, stats = STATS.Grimtusk })
     local zul = net.add("Zulgar", { total = 1500, level = 60, class = "SHAMAN", raceID = 8, stats = STATS.Zulgar })
-    local dir = dofile("tests/older.lua")("1.1.0")
+    local Older = dofile("tests/older.lua")
+    local dir, last = Older("1.1.0"), Older("2.0.0")
     local old = dir and net.add("Mortis", { total = 6000, level = 60, kills = 33, class = "MAGE", raceID = 5 }, nil, dir)
-    for _, w in ipairs({ odoba, grim, old }) do net.login(w) end
+    local late = last and net.add("Drozz", { total = 6000, level = 60, class = "MAGE", raceID = 5, stats = Stats({ [588] = 7000 }) }, nil, last)
+    for _, w in ipairs({ odoba, grim }) do net.login(w) end
+    -- Some of what the log alone counts, of which those before 2.1.0 tell nothing.
+    for i, w in ipairs({ odoba, grim }) do
+        for _ = 1, 2 + i do
+            Dueled(w, "won", "MAGE")
+            w.ns.char.duels[#w.ns.char.duels].even = true
+        end
+        w.ns.char.wild.longest = 10 * i
+        w.ns.Changed()
+    end
+    if old then net.login(old) end
+    if late then net.login(late) end
     Pass(net, 60)
     -- Each knows of the other just what that one has himself.
     local function Knows(w, other)
         local feats, wrong = (w.ns.char.people[other.full] or {}).feats, {}
         if not feats then return "nothing" end
-        for _, its in ipairs(other.ns.Feats.All()) do
-            if (feats[its.feat.key] or 0) ~= its.figure then wrong[#wrong + 1] = its.feat.key end
+        for _, feat in ipairs(other.ns.Feats.LIST) do
+            if (feats[feat.key] or 0) ~= Figure(other, feat.key) then wrong[#wrong + 1] = feat.key end
         end
         return wrong[1] and table.concat(wrong, ", ") or "all"
     end
@@ -350,6 +485,13 @@ do
         same(tostring(odoba.ns.char.people["Mortis Madeup"].feats) .. " " .. #old.errors, "nil 0",
             "one of an older version tells none, and takes none amiss")
         same(Told(odoba, 1):find("Mortis", 1, true), nil, "and is told none: " .. Told(odoba, 1))
+    end
+    if late then
+        local its = odoba.ns.char.people["Drozz Madeup"].feats
+        same(("%s %s %s"):format(tostring(its.kills), tostring(its.streak), tostring(its.spree)), "7000 nil nil",
+            "one with 2.0.0 tells what he has; his duels in a row, counted in another way there, are left out")
+        local has = late.ns.char.people["Odoba Madeup"].feats
+        same(("%s %s %d"):format(tostring(has.kills), tostring(has.streak), #late.errors), "4000 3 0", "and he reads ours, as far as he knows them")
     end
     -- One comes later: he says it to all himself, and has it from each once.
     local from = #odoba.sent + 1
@@ -430,8 +572,22 @@ do
     odoba.fire("GUILD_ROSTER_UPDATE")
     Pass(net, 2)
     Open(odoba)
-    same(Line(odoba, "Honorable kills"), "4,000 of 5,000: 1 of 5 | Odoba 4,000", "he has the most of them")
-    same(Line(odoba, "Win streak"), "0 of 5: 0 of 5*", "nobody has any: nobody is named")
+    same(List(odoba):match("\n([^\n]+)") .. " / " .. Line(odoba, "Rank") .. " / " .. Line(odoba, "Win streak"), "You Best / 8: 3+ 7+ 10=33% 13 14! | "
+        .. "Grimtusk 9 / 5=0% 10 15 25! 50!*", "who has the most of it; where nobody has any nobody is named")
+    -- He himself, by "You"; one with a Legendary figure, in orange.
+    Played(odoba, 60, WARSONG, "lost", "")
+    odoba.ns.char.log[#odoba.ns.char.log].blows = 14
+    odoba.ns.Changed()
+    odoba.pass(2)
+    odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "T1;0;;;;27;;;;;;;;;;;;11", "GUILD", "Zulgar Madeup")
+    odoba.pass(2)
+    Come(odoba)
+    same(Line(odoba, "Killing blows in a game") .. " / " .. Line(odoba, "Win streak"), "14: 10+ 15=80% 20 30! 40! | You 14 / 5=0% 10 15 25! 50! | "
+        .. "Zulgar 27!*", "he has the most; another a Legendary streak")
+    same(Stage(odoba), "Win streak | Battlegrounds won in a row. | 5 to go 5 | 10 | 15 | Legendary 25! | Legendary 50! | How everyone is doing: "
+        .. "1. Zulgar 27!", "and on the stage")
+    Stands(odoba, "with others")
+    shape.Add("the challenges with others", odoba)
     Pick(odoba, "kills")
     same(Stage(odoba):match("How.*"), "How everyone is doing: 1. Odoba 4,000, 2. Grimtusk 812, 3. Mortis 812, 4. Zulgar 812",
         "the most first, then by name")
@@ -440,7 +596,7 @@ do
     end
     odoba.pass(2)
     Come(odoba)
-    same(Line(odoba, "Honorable kills"), "4,000 of 5,000: 1 of 5 | Hexla 6,000*", "another has more")
+    same(Line(odoba, "Honorable kills"), "4,000 of 5,000: 1 of 5*", "in the list a Milestone names nobody")
     same(Read.Challenge(odoba):match("How.*"), "How everyone is doing: 1. Hexla Madeup 6,000, 2. Ashka Madeup 5,500, 3. Borgul Madeup 5,000, "
         .. "4. Velka Shadowmoonvalley 4,500, 5. Odoba Madeup 4,000, 6. Kazgar Ironjaw 4,000, 4 more",
         "six of ten, he before another with as many; how many more there are")
@@ -454,14 +610,14 @@ do
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "F1", "GUILD", "Hexla Madeup")
     odoba.pass(2)
     Come(odoba)
-    same(Line(odoba, "Honorable kills"), "4,000 of 5,000: 1 of 5 | Ashka 5,500*", "who asked to be forgotten is gone")
+    same(Read.Challenge(odoba):match("1%. .-, 2%."), "1. Ashka Madeup 5,500, 2.", "who asked to be forgotten is gone")
     -- In the minimal view nobody stands there, and all of it begins under the menu.
     odoba.ns.db.minimal = true
     odoba.ns.Redraw()
     same(Stage(odoba):match("^[^|]+"), "Honorable kills 4,000 ", "the same words in the minimal view")
     Stands(odoba, "the minimal view")
     shape.Add("in the minimal view", odoba)
-    for _, its in ipairs(odoba.ns.Feats.All()) do
+    for _, its in ipairs(Every(odoba)) do
         Pick(odoba, its.feat.key)
         Stands(odoba, "the minimal view: " .. its.feat.key)
     end
@@ -483,7 +639,7 @@ do
     local ZONES, CLASSES = { 1446, 1452, 1434, 1424 }, { "MAGE", "ROGUE", "PRIEST", "WARRIOR", "HUNTER" }
     local MATES = { "Velka", "Skarn", "Drozz", "Hexla", "Moktar", "Brugg" }
     local function Life(w)
-        local its = { run = 0, ours = 0, won = 0, best = 0, alive = 0, guild = 0, streak = 0 }
+        local its = { run = 0, ours = 0, won = 0, best = 0, alive = 0, guild = 0, streak = 0, clean = 0, most = 0, three = 0, whole = 0 }
         for _, field in ipairs(FIELDS) do its["bg:" .. field] = 0 end
         local row, own, luck, mates = 0, 0, 0.35 + 0.6 * math.random(), {}
         local at = 30 * DAY
@@ -498,6 +654,16 @@ do
             Played(w, at, field, result, table.concat(names, " "))
             local entry = w.ns.char.log[#w.ns.char.log]
             entry.blows, entry.deaths, entry.guild = blows, deaths, ours or nil
+            -- What he was first in; how many flags he captured in Warsong; with how many he came.
+            local first, flags, many = math.random(3), math.random(0, 4), math.random() < 0.3 and 5 * math.random(3) or #names + 1
+            entry.place = math.random() < 0.7 and { damage = first == 1 and 1 or 4, healing = first == 2 and 1 or 5, of = 10 } or nil
+            entry.stats, entry.group = field == WARSONG and { { 42, flags }, { 44, 6 } } or { { 122, 5 } }, many
+            if deaths == 0 and result ~= "left" then its.clean = math.max(its.clean, blows) end
+            if field == WARSONG and flags >= 3 then its.three = its.three + 1 end
+            if result == "won" then
+                its.most = its.most + (entry.place and first < 3 and 1 or 0)
+                its.whole = its.whole + (many >= ({ [WARSONG] = 10, [ARATHI] = 15, [ALTERAC] = 5, [DARKSPEAR] = 15 })[field] and 1 or 0)
+            end
             row = result == "won" and row + 1 or 0
             if ours then own = result == "won" and own + 1 or 0 end
             its.run, its.ours, its.best = math.max(its.run, row), math.max(its.ours, own), math.max(its.best, blows)
@@ -518,7 +684,9 @@ do
         for _ = 1, math.random(0, 14) do
             local won, class = math.random() < luck, math.random() < 0.9 and CLASSES[math.random(5)] or nil
             Dueled(w, won and "won" or "lost", class)
-            now = won and now + 1 or 0
+            local duel = w.ns.char.duels[#w.ns.char.duels]
+            duel.even, duel.again = math.random() < 0.7 or nil, won and math.random() < 0.2 or nil
+            if not won then now = 0 elseif duel.even and not duel.again then now = now + 1 end
             its.streak, duels = math.max(its.streak, now), duels + (won and 1 or 0)
             if won and class then classes[class] = true end
         end
@@ -542,7 +710,10 @@ do
             for _, id in ipairs(numbers) do its[key] = its[key] + Counted(id, 0, key == "kills" and 30000 or 400) end
         end
         w.ns.char.wild.helped = math.random(0, 12)
-        its.world, its.arena, its.duels, its.helped, its.chests = kills, arena, duels, w.ns.char.wild.helped, 0
+        w.ns.char.wild.chests, w.ns.char.wild.longest = math.random(0, 14), math.random(0, 120)
+        w.ns.char.wild.spree = math.random(0, w.ns.char.wild.longest)
+        its.world, its.arena, its.duels, its.helped = kills, arena, duels, w.ns.char.wild.helped
+        its.chests, its.spree = w.ns.char.wild.chests, w.ns.char.wild.longest
         its.zones, its.classes, its.mates, its.weeks, its.exalted = 0, 0, 0, 0, 0
         for _ in pairs(zones) do its.zones = its.zones + 1 end
         for _ in pairs(classes) do its.classes = its.classes + 1 end
@@ -559,8 +730,9 @@ do
         Pass(net, 320)
         Open(odoba)
         local kinds = {}
-        for _, its in ipairs(odoba.ns.Challenges.Parts().list) do
-            if its.feat then
+        for part = 1, 2 do
+            Part(odoba, part)
+            for _, its in ipairs(odoba.ns.Challenges.Parts().list) do
                 local key, list, got = its.feat.key, {}, {}
                 for name, figures in pairs(want) do
                     if figures[key] > 0 then list[#list + 1] = { name = name, figure = figures[key] } end
@@ -579,7 +751,7 @@ do
                 kinds[#kinds + 1] = key
             end
         end
-        same(#kinds, 27, "random play: every one of them")
+        same(#kinds, 32, "random play: every one of them")
         for _ = 1, 6 do
             local key = kinds[math.random(#kinds)]
             Pick(odoba, key)

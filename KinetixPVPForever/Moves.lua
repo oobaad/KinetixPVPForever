@@ -82,13 +82,13 @@ function Moves.Next()
     local result, moves = Last(), ns.char.moves
     local done = moves.done
     moves.done = nil
-    if not result then return nil end
+    if not result or not ns.Wants("react") then return nil end
     return Move(result, done == result and moves[result] or Turn(result))
 end
 
 -- A battleground is over, with him in it; or, as won, something else, for as long as he is there: There().
 function Moves.Ended(result, There)
-    if not WORDS[result] or ns.db.emote == false then return end
+    if not WORDS[result] or not ns.Wants(There and "emote:run" or "emote:bg") then return end
     local from, fn = GetTime(), C_ChatInfo and C_ChatInfo.PerformEmote
     There = There or function() return ns.char.match ~= nil end
     local function Do()

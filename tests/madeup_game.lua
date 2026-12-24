@@ -18,6 +18,7 @@
 
 local Base = dofile("tests/madeup_frames.lua")
 local LETTERS = dofile("tests/letters.lua")
+local PIXELS = tonumber(os.getenv("PIXELS") or "")
 local ATLAS = dofile("tests/atlas.lua")
 local Tally = dofile("tests/tally.lua")
 local Kit, Keys = dofile("tests/madeup_kit.lua"), dofile("tests/madeup_keys.lua")
@@ -155,13 +156,15 @@ return function(addonDir, opt)
     function more.GetSize(self) return self.width or 0, self.height or 0 end
     env.UIParent:SetSize(SCREEN[1], SCREEN[2])
     env.UIParent.centerX, env.UIParent.centerY = SCREEN[1] / 2, SCREEN[2] / 2
-    -- The middle of a frame that has one, or that stands by its own middle from the screen's; kept on the screen, with its
-    -- margins, where it is to be. All in the frame's own units, which grow with it (SetScale).
+    -- The middle of a frame that has one, or that stands by its own middle from the screen's, or by the middle of its top from
+    -- that of the screen's; kept on the screen, with its margins, where it is to be. All in the frame's own units, which grow
+    -- with it (SetScale).
     function more.GetCenter(self)
         local p, size = self.points[1], self.scale or 1
-        if self.centerX or not (p and p[1] == "CENTER") then return self.centerX, self.centerY end
+        local hangs = p and p[1] == "TOP" and p[2] == env.UIParent and p[3] == "TOP"
+        if self.centerX or not (hangs or p and p[1] == "CENTER") then return self.centerX, self.centerY end
         local across, down = SCREEN[1] / size, SCREEN[2] / size
-        local x, y = across / 2 + (p[4] or 0), down / 2 + (p[5] or 0)
+        local x, y = across / 2 + (p[4] or 0), (hangs and down - self.height / 2 or down / 2) + (p[5] or 0)
         if self.clamped then
             local insets = self.insets or { 0, 0, 0, 0 }
             x = math.max(self.width / 2 + insets[1], math.min(across - self.width / 2 - insets[2], x))
@@ -288,17 +291,21 @@ return function(addonDir, opt)
     end
     function more.SetShadowOffset(self, x, y) self.shadowAt = { x, y } end
     function more.SetShadowColor(self, ...) self.shadow = { ... } end
+    -- PIXELS: so many pixels of the screen to one of the window's. The game writes with whole pixels alone: the size is the
+    -- next whole number of them, and each letter takes the pixels it has begun. Without it all are measured evenly.
     local function Long(text, letters, size)
         local sum, font, before = 0, LETTERS[letters], ""
+        local high = PIXELS and math.floor(size * PIXELS + 0.5) / 1000
         -- Letter by letter: one that is no plain one has more than one byte.
         -- The signs for a color take no room.
         text = tostring(text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
         for letter in text:gmatch("[\0-\x7F\xC2-\xF4][\x80-\xBF]*") do
-            sum = sum + (#letter == 1 and font[letter:byte() - 31] or letter == "\u{2013}" and font.dash or 560)
-                + (font.pairs and font.pairs[before .. letter] or 0)
+            local wide = #letter == 1 and font[letter:byte() - 31] or letter == "\u{2013}" and font.dash or 560
+            local near = font.pairs and font.pairs[before .. letter] or 0
+            sum = sum + (high and math.ceil(wide * high) + math.floor(near * high + 0.5) or wide + near)
             before = letter
         end
-        return sum * size / 1000
+        return high and sum / PIXELS or sum * size / 1000
     end
     w.long = Long
     -- As wide as the letters of its font are; six a letter where it is in none of the three.

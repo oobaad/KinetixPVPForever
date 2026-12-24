@@ -13,9 +13,10 @@ local PATIENCE = 20                     -- of whom nothing has come so long afte
 local AGAIN = 60                        -- who asks is answered once in so long at most
 local all = {}
 
--- its: from, the first version that hears them; Words(asks), the message, which asks for theirs; Has(its), whether there is
--- something of that kind of one, by what is kept of him. Given back: Tell(now), as something may have changed; and
--- Answer(name, how, to), as one has asked.
+-- its: from, the first version that hears them; Words(asks), the message, which asks for theirs, and is empty where he does
+-- not share that: so who has some of it from before has it no longer; Has(its), whether there is something of that kind of
+-- one, by what is kept of him. Given back: Tell(now), as something may have changed; and Answer(name, how, to), as one has
+-- asked.
 function ns.Telling(its)
     -- What he told all last and when, and each by himself: { text, at }; whom he has asked in this session.
     local sent, told, asked, waiting = nil, {}, {}, false
@@ -45,17 +46,25 @@ function ns.Telling(its)
         told[name] = { text = text, at = now }
         Share.Send(how, to, text)
     end
-    function telling.Answer(name, how, to) if Share.On() then Answer(name, how, to, true) end end
+    function telling.Answer(name, how, to) if Share.With(name) then Answer(name, how, to, true) end end
 
     function telling.Meet(name, how, to, version, hello)
-        if not (Share.On() and version) or Share.Above(its.from, version) then return end
+        if not (version and Share.With(name)) or Share.Above(its.from, version) then return end
         if hello then return Answer(name, how, to) end
         if asked[name] or its.Has(ns.char.people[name] or ns.EMPTY) then return end
         asked[name] = true
         ns.After(PATIENCE, function()
             local one = ns.char.people[name]
-            if one and not its.Has(one) and Share.On() and Share.There()[name] then Share.Send(how, to, its.Words(true)) end
+            if one and not its.Has(one) and Share.With(name) and Share.There()[name] then
+                Share.Send(how, to, its.Words(true))
+            end
         end)
+    end
+    -- What he shares was turned on or off; more: with some he had not told before, for whom the same words are news.
+    function telling.Anew(more)
+        told = {}
+        if more then sent = nil end
+        telling.Tell(true)
     end
     -- What it knows, for the tests.
     function telling.Parts() return { sent = sent, told = told, asked = asked } end
@@ -67,6 +76,11 @@ end
 -- whom the word to all has not reached.
 function ns.Tellings(name, how, to, version, hello)
     for _, telling in ipairs(all) do telling.Meet(name, how, to, version, hello) end
+end
+
+-- What he shares, or with whom, was turned on or off (Share.lua).
+function ns.TellAnew(more)
+    for _, telling in ipairs(all) do telling.Anew(more) end
 end
 
 -- A figure out of a message: a whole number, no more than that; else nil.

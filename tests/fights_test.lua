@@ -160,13 +160,13 @@ end
 -- His alerts for World PVP off: no card, the rest as before. Sharing off: nothing goes out, nothing is known.
 do
     local net, odoba, grim, zul = Afield({ HILLSBRAD, TANARIS, TANARIS, WINTERSPRING })
-    odoba.ns.db.quiet.world = true
+    C.Turn(odoba, "fight", false)
     Kill(net, grim, 2)
     Pass(net, 5)
     same(Alert(odoba), "none", "alerts off")
     same(Out(odoba), "Out there now | [Call for help]\nGrimtusk, Orc Rogue | Fighting in Tanaris, 2–0, 1 min | Invite",
         "it stands there all the same")
-    zul.ns.Share.Switch(false)
+    C.Turn(zul, "share", false)
     Pass(net, 10)
     local from = #zul.sent + 1
     Kill(net, zul, 3)
@@ -335,7 +335,7 @@ do
     same(tostring(fights.Can()) .. " " .. table.concat(fights.TellCall(), " | "), "false Call for help | Only out in "
         .. "the world, where someone can hear you: your guild, or anyone you share with.", "no spot known")
     odoba.game.noSpot = nil
-    odoba.ns.Share.Switch(false)
+    C.Turn(odoba, "share", false)
     Pass(net, 5)
     local from, said = #odoba.sent + 1, #odoba.told + 1
     fights.Call()
@@ -355,7 +355,7 @@ do
     net.login(alone)
     alone.travel(TANARIS)
     Pass(net, 20)
-    alone.ns.Share.Switch(false)
+    C.Turn(alone, "share", false)
     same(tostring(alone.ns.Fights.Can()), "false", "in no guild and sharing nothing")
     same(Out(alone), "Out there now\nNobody you share with is fighting right now.", "and nobody there")
     Fine(net, "alone")

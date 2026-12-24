@@ -354,7 +354,9 @@ end
 ------------------------------------------------------------------ whom they are for
 
 -- Whether one is for somebody of a level: its lowest level reached, and its highest not passed; the highest of all stays.
+-- Whether he has passed it.
 function Dungeons.Fits(its, level) return level >= its.low and level <= its.high end
+function Dungeons.Outgrown(its, level) return level > its.high end
 -- Its levels in words: what they are called, and from which one to which.
 function Dungeons.Levels(its)
     if its.low == its.high then return W.LEVEL, tostring(its.low) end

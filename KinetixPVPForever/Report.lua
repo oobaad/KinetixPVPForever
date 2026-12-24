@@ -6,7 +6,7 @@ local _, ns = ...
 
 local Report = {}
 ns.Report = Report
-local Game, Kit, Own = ns.Game, ns.Kit, ns.Own
+local Game, Kit, Switches = ns.Game, ns.Kit, ns.Switches
 local Ask, Text, Number = Game.Ask, Game.Text, ns.Number
 
 local ENTRIES = 8                                   -- so many of the log's last entries
@@ -37,22 +37,17 @@ local function Screen()
     local ok, wide, high = pcall(GetPhysicalScreenSize)
     if not ok then wide, high = nil, nil end
     return ("Screen %sx%s, interface %.0fx%.0f at %.2f, window %.0f%%"):format(Word(Number(wide)), Word(Number(high)),
-        UIParent:GetWidth(), UIParent:GetHeight(), UIParent:GetEffectiveScale(), Own.Size() * 100)
+        UIParent:GetWidth(), UIParent:GetHeight(), UIParent:GetEffectiveScale(), ns.Size() * 100)
 end
 
--- The options turned off, and whether he has the minimal view; of the communities only how many, as their names and numbers
--- are his.
+-- What he has turned off, by its key, and whether he has the minimal view; of the communities only how many, as their names
+-- and numbers are his.
 local function Options()
-    local off, clubs, seen = {}, 0, {}
-    for _, group in ipairs(Own.Groups(true)) do
-        for _, key in ipairs(group) do
-            local again = seen[key]
-            seen[key] = true
-            if again or key == "minimal" or Own.On(key) then
-                key = nil
-            elseif key:find("^club:") then
-                clubs, key = clubs + 1, nil
-            end
+    local off, clubs = {}, 0
+    for _, key in ipairs(Switches.Changed()) do
+        if key:find("^club:") then
+            clubs = clubs + 1
+        elseif Switches.Is(key) and key ~= "minimal" then
             off[#off + 1] = key
         end
     end

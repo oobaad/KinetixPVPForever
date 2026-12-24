@@ -12,7 +12,7 @@ OUT=${OUT:-$(mktemp -d)}; mkdir -p "$OUT"
 JOBS=("log" "macros" "keys" "groups" "macros:- pve" "gear" "pve" "seekers" "mates" "wins" "evenings:25 1" "stage" "evenings:25 26"
     "evenings:25 51" "evenings:25 76" "join" "evenings:25 101" "evenings:25 126" "evenings:25 151" "window" "people" "evenings:25 176"
     "evenings:25 201" "evenings:25 226" "clubs" "evenings:25 251" "evenings:25 276" "fields" "fellows" "feats" "minimal" "pages"
-    "after" "news" "rise" "fights" "runs" "wild" "members")
+    "switches:- 1" "switches:- 2" "trials" "after" "news" "rise" "switches:- 3" "fights" "runs" "wild" "members")
 mine=(); for i in "${!JOBS[@]}"; do
     p=$((i % (2 * OF))); [ $p -ge "$OF" ] && p=$((2 * OF - 1 - p))
     [ $((p + 1)) -eq "$PART" ] && mine+=("${JOBS[$i]}")

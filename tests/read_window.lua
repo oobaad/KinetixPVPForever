@@ -7,7 +7,7 @@
 -- Heads, Sum, List, Whole, Wanted, Piece, Match; a page over the Summary: Field, of the battlegrounds: Rewards, World:
 -- Places, Quests: Weeks, all three: Crews; Challenges: Challenges, Challenge; Ranks: Ranks, Signs, RankStage; Rise; Career:
 -- Career, Climb; Guild: People, PeopleStage; Groups: Groups, Fellows, GroupsStage; Gear: Gear, Feet, Doll, Slot, Goal;
--- Macros: Macros, Over, Picked; Settings: Settings, Addon, SettingsTop, Profiles, Told; the menu: Tabs, Menu; the question:
+-- Macros: Macros, Over, Picked; Settings: Settings, Told, Profiles; the menu: Tabs, Menu; the question:
 -- Asked; the card after a game: Card; the alert: Alert.
 
 local ATLAS, Places = dofile("tests/atlas.lua"), dofile("tests/places.lua")
@@ -680,6 +680,12 @@ local function Macros(w)
         return name .. (row.lit and "*" or "")
     end, true)
 end
+-- A box to tick: "on", "some", "off", with what is wrong in it.
+local function Box(box)
+    local state = box.state
+    if box.check.shown ~= (state == "on") or box.bar.shown ~= (state == "some") then state = state .. " half ticked" end
+    return state
+end
 -- What stands over that list, and the weapons on the stage: "[Basic] Advanced | Undo Replace all | stun x | [/startattack] |
 -- 272592 272591 272604": in parentheses what is dim, in brackets what is lit or ticked; nothing for what is not there, "-"
 -- for no plate under the weapons.
@@ -693,7 +699,7 @@ local function Over(w)
     words[3] = (text == "" and parts.field.hint.text or text) .. (parts.cross.shown and " x" or "")
     if parts.field.hint.shown ~= (text == "") then words[3] = words[3] .. " with its hint wrong" end
     if parts.box.shown then
-        local on = parts.box.check.shown
+        local on = Box(parts.box.box) == "on"
         words[#words + 1] = on and "[" .. parts.box.name.text .. "]" or parts.box.name.text
         if on ~= (Tone(parts.box.name) == CREAM) then words[#words] = words[#words] .. " in the wrong color" end
     end
@@ -732,7 +738,7 @@ local function Asked(w)
     local list = {}
     for i, line in ipairs(parts.lines) do
         if line.name.shown then list[i] = line.name.text .. (line.key.shown and " " .. line.key.text or "") end
-        if line.name.shown ~= line.rim.shown then list[#list + 1] = "half a line" end
+        if line.rim.shown ~= line.icon.shown or line.icon.shown and not line.name.shown then list[#list + 1] = "half a line" end
     end
     local words = { parts.plate.head.text, table.concat(list, ", "), parts.plate.note.text,
         parts.yes.text.text .. ", " .. parts.no.text.text }
@@ -740,24 +746,58 @@ local function Asked(w)
     return table.concat(words, " | ")
 end
 
--- The game's settings: "Enemy nameplates: Always show, [Class colors]"; in brackets what is on, "*" behind the one that is
--- explained on the stage. And the addon's own (Addon).
-local function Ticked(parts)
-    return function(row)
-        local on, name = row.check.shown, row.name.text
-        if on then name = "[" .. name .. "]" end
-        if on ~= (Tone(row.name) == CREAM) then name = name .. " in the wrong color" end
-        if (row.lit == true) ~= (parts.said ~= nil and parts.said.key == row.key) then name = name .. " half picked" end
-        return name .. (row.lit and "*" or "")
+-- The page Settings, a line each: its parts and the field to search in, "[Addon] Game Profiles | Search"; the groups, in
+-- brackets those that are all on, in parentheses those with nothing on, "Sharing 6 of 8" with some, a name alone for one
+-- without a box, "*" behind the one in view; the plate under them, "-" for none. Then what there is to set, under its small
+-- words "== With": "[Clicks]" on, "Clicks" off, "Card position <Move it>" with a plate, "Window size <90% [100%] 115%>",
+-- "[Clicks] at Sounds" for one that was found; "*" behind the one he was led to.
+local function Settings(w, only)
+    local parts = w.ns.Settings.Parts()
+    if not parts.page:IsVisible() then return "none" end
+    local text = parts.field:GetText()
+    local first = Choices(parts.parts) .. " | " .. (text == "" and parts.field.hint.text or text)
+        .. (parts.field.cross.shown and " x" or "")
+    if parts.field.hint.shown ~= (text == "") or parts.field.cross.shown == (text == "") then first = first .. " half a field" end
+    local groups, lines = {}, {}
+    for _, row in ipairs(parts.groups) do
+        if row.shown then
+            local words, state = row.name.text, row.tick.shown and Box(row.box) or nil
+            if state == "on" then words = "[" .. words .. "]" elseif state == "off" then words = "(" .. words .. ")"
+            elseif state then words = words .. " " .. row.many.text end
+            if row.many.shown ~= (state == "some") or state and #state > 4 then words = words .. " half a box" end
+            groups[#groups + 1] = words .. (row.its.key == parts.open and "*" or "")
+        end
     end
-end
-local function Settings(w)
-    local parts = w.ns.Settings.Parts()
-    return Grouped(parts.heads, parts.rows, Ticked(parts))
-end
-local function Addon(w)
-    local parts = w.ns.Settings.Parts()
-    return Grouped(parts.ownHeads, parts.own, Ticked(parts))
+    local list = {}
+    for _, head in ipairs(parts.heads) do if head.shown then list[#list + 1] = { -head.points[1][5], 0, "== " .. head.text } end end
+    for _, row in ipairs(parts.rows) do
+        if row.shown then
+            local words, state = Plain(row.name.text), row.box.state
+            if state then
+                state = Box(row.box)
+                if state == "on" then words = "[" .. words .. "]" elseif state ~= "off" then words = words .. " " .. state end
+                if (state == "on") ~= (Tone(row.name) == CREAM) then words = words .. " in the wrong color" end
+            elseif row.box.edge.shown then
+                words = words .. " half a box"
+            end
+            local sizes = Choices(row.pick)
+            if sizes ~= "" then words = words .. " <" .. sizes .. ">" end
+            if row.act.shown then words = words .. " <" .. Button(row.act) .. ">" end
+            if row.place.shown then words = words .. " at " .. row.place.text.text end
+            list[#list + 1] = { -row.points[1][5] + 5, row.points[1][4], words .. (row.lit and "*" or "") }
+        end
+    end
+    table.sort(list, function(a, b)
+        if math.abs(a[1] - b[1]) > 0.5 then return a[1] < b[1] end
+        return a[2] < b[2]
+    end)
+    for i, its in ipairs(list) do lines[i] = its[3] end
+    if only then return table.concat(lines, ", ") end
+    if parts.none.shown then table.insert(lines, 1, parts.none.text) end
+    if groups[1] then table.insert(lines, 1, table.concat(groups, ", ") .. " | " .. (parts.foot.shown and Button(parts.foot) or "-"))
+    elseif parts.foot.shown then table.insert(lines, 1, "a plate without groups") end
+    table.insert(lines, 1, first)
+    return table.concat(lines, "\n")
 end
 -- What is explained on the stage: "Always show | Nameplates over every enemy in sight, not only in combat."
 local function Told(w)
@@ -770,39 +810,26 @@ local function Told(w)
     end
     return table.concat(words, " | ")
 end
--- The profiles, line after line: "[PVE], PVP, +", those with a cross "PVP x", a field with its letters "|Raid|" ("|Raid!|"
--- where it is red), the plus in gray "(+)".
+-- The profiles, line after line: "[PVE], PVP, +", the one in use in brackets, "+" for the plate that makes one; where a name
+-- is written the field with its letters, "|Raid|", "|Raid!|" where it is red.
 local function Profiles(w)
     local parts, list = w.ns.Settings.Parts(), {}
-    local function Add(piece, words) list[#list + 1] = { piece.points[1][4], Round(-piece.points[1][5] + piece.height / 2), words } end
-    for _, name in ipairs(parts.names) do
-        if name.shown then
-            local words = name.text.text .. (name.cross.shown and " x" or "")
-            if name.line[1].shown ~= (name.lit == true) then words = words .. " half a line" end
-            Add(name, name.lit and "[" .. words .. "]" or words)
+    local name = parts.name
+    local typed = name.shown and "|" .. name:GetText() .. (name.tone ~= nil and "!" or "") .. "|" or nil
+    for _, card in ipairs(parts.cards) do
+        if card.shown then
+            local words = card.name.shown and card.name.text or typed or "no field"
+            if card.name.shown ~= card.does.shown or card.name.shown == card.keep.shown or card.keep.shown ~= card.leave.shown
+                or card.name.shown and card.use.shown ~= card.drop.shown then words = words .. " half a row" end
+            if card.check.shown == card.use.shown and card.name.shown then words = words .. " half in use" end
+            list[#list + 1] = card.check.shown and "[" .. words .. "]" or words
+            if not card.name.shown then typed = nil end
         end
     end
-    if parts.plus.shown then Add(parts.plus, Tone(parts.plus.text) == GRAY and "(+)" or parts.plus.text.text) end
-    if parts.field.shown then Add(parts.field, "|" .. parts.field:GetText() .. (parts.field.tone ~= nil and "!" or "") .. "|") end
-    table.sort(list, function(a, b)
-        if a[2] ~= b[2] then return a[2] < b[2] end
-        return a[1] < b[1]
-    end)
-    for i, its in ipairs(list) do list[i] = its[3] end
+    if parts.add.shown then list[#list + 1] = "+" end
+    if parts.add.shown == parts.add.keep.shown or parts.add.keep.shown ~= (typed ~= nil) then list[#list + 1] = "half a field" end
+    if typed then list[#list + 1] = typed end
     return table.concat(list, ", ")
-end
--- What stands around the settings: "Game | Profile | [PVE], PVP, + | Addon | 90% [100%] 115% | Turn all on | Version 1.0.0 |
--- Report a problem"; "-" for no plate.
-local function SettingsTop(w)
-    local parts = w.ns.Settings.Parts()
-    local words = { parts.game.text, parts.head.text, Profiles(w), parts.addon.text }
-    local sizes = Choices(parts.sizes)
-    if sizes ~= "" then words[#words + 1] = sizes end
-    if parts.size.shown ~= (sizes ~= "") then words[#words + 1] = "half the sizes" end
-    words[#words + 1] = parts.button.shown and Button(parts.button) or "-"
-    words[#words + 1] = parts.version.text
-    words[#words + 1] = parts.report.text.text
-    return table.concat(words, " | ")
 end
 
 ------------------------------------------------------------------ the page Gear
@@ -1334,20 +1361,25 @@ local function GroupsStage(w)
     return table.concat(words, " | ")
 end
 
--- The page Guild: its heads, "[To next rank], Kills, Epic", in brackets the one it goes by; then its rows in view, a line
--- each: "11 Zulgar Ironjaw: 940, 4,021, 4 | Online": the rank's number, what remains to the next one, the kills, the epic
--- pieces, "-" for none, and the state; "*" behind the one on the stage.
+-- The page Guild: its heads, "[To next rank], Kills, Epic, Legendary", in brackets the one it goes by, the last of them an orange
+-- plate; then its rows in view, a line each: "11 Zulgar Ironjaw: 940, 4,021, 4, 2! | Online": the rank's number, what remains
+-- to the next one, the kills, the epic pieces, "-" for none; in how many challenges he has a Legendary step, where he has
+-- any; and the state; "*" behind the one on the stage.
 local function People(w)
     local parts, heads, lines, list = w.ns.People.Parts(), {}, {}, {}
-    for _, key in ipairs({ "rank", "kills", "epic" }) do
+    for _, key in ipairs({ "rank", "kills", "epic", "legend" }) do
         local head = parts.heads[key]
-        if head:IsVisible() then heads[#heads + 1] = head.arrow.shown and "[" .. head.text.text .. "]" or head.text.text end
+        if head and head:IsVisible() then
+            local words = head.mark and head.mark.edge:IsVisible() and "Legendary" or head.text.text
+            heads[#heads + 1] = head.arrow.shown and "[" .. words .. "]" or words
+        end
     end
     lines[1] = table.concat(heads, ", ")
     for _, row in ipairs(parts.rows) do
         if row.shown and row:IsVisible() then
             local figures = {}
             for i, key in ipairs({ "rank", "kills", "epic" }) do figures[i] = row[key].shown and row[key].text or "-" end
+            if row.legend and row.legend.shown then figures[4] = row.legend.text .. "!" end
             local words = (row.number.shown and row.number.text .. " " or "") .. row.name.text .. ": " .. table.concat(figures, ", ")
                 .. " | " .. row.state.text
             local sign = Art(row.emblem)
@@ -1362,56 +1394,71 @@ local function People(w)
     if lines[1] == "" then table.remove(lines, 1) end
     return table.concat(lines, "\n")
 end
--- The page Challenges: its words, "[All], Battlegrounds, World PVP, Duels, Together, Season"; then its list from the top to its
--- end, a line each: "== Battlegrounds", "Best win streak, 11 of 15: 2 of 5 | Zulgar Ironjaw 15", how many of its steps are
--- reached and who has the most of it where there are others; "done" with the check, "*" for the one on the stage.
+-- The page Challenges: its words, "[Challenges], Milestones", and what orange means there, "| 2 Legendary"; the words over
+-- the columns; then its rows, a line each. A challenge's: "Win streak, 11: 5+ 10+ 15=20% 25! 50! | Zulgar 23!", its steps, those
+-- reached with "+", the next one with how far he is, a Legendary one, or a figure that is one, with "!", and who has the most
+-- of it where there are others. A Milestone's: "Warsong Gulch, 29 of 50: 2 of 5". "*" for the one on the stage.
+local ORANGE = 0.5
+local function Orange(text) return math.abs(text.color[2] - ORANGE) < 0.01 and text.color[3] < 0.01 end
 local function Challenges(w)
-    local parts, seen, found = w.ns.Challenges.Parts(), {}, {}
+    local parts = w.ns.Challenges.Parts()
     if not parts.page:IsVisible() then return "none" end
-    local pane, was = parts.pane, parts.pane.offset
-    local function Put(at, words)
-        if not seen[at] then seen[at], found[#found + 1] = true, { at, words } end
+    local first = Choices(parts.switch, ", ") .. (parts.legend:IsVisible() and " | " .. parts.legend.word.text or "")
+    local heads = (parts.mine.shown and parts.mine.text or "") .. (parts.most.shown and " " .. parts.most.text or "")
+    local lines = { first, heads ~= "" and heads or nil }
+    local function Ends(row, words)
+        if (row.lit == true) ~= (row.its == parts.shown) then words = words .. " half picked" end
+        lines[#lines + 1] = words .. (row.lit and "*" or "")
     end
-    pane.Set(pane.height, 0)
-    while true do
-        for _, head in ipairs(parts.heads) do
-            if head.shown and head:IsVisible() then Put(-head.points[1][5], "== " .. head.text) end
-        end
-        for _, row in ipairs(parts.rows) do
-            if row.shown and row:IsVisible() then
-                local many, lit = 0, 0
-                for _, mark in ipairs(row.marks) do
-                    if mark.shown then many, lit = many + 1, lit + (mark.color[4] == 1 and 1 or 0) end
+    for _, row in ipairs(parts.rows) do
+        if row.shown and row:IsVisible() then
+            local steps = {}
+            for _, plate in ipairs(row.plates) do
+                if plate.number.shown then
+                    local words = plate.number.text .. (plate.reached and "+" or "")
+                    if plate.share then words = words .. ("=%.0f%%"):format(plate.share * 100) end
+                    if plate.fill.shown ~= (plate.share ~= nil and plate.share > 0) then words = words .. " half filled" end
+                    steps[#steps + 1] = words .. (plate.orange and "!" or "")
                 end
-                local words = ("%s, %s: %d of %d"):format(row.name.text, row.far.text, lit, many)
-                if row.check.shown then words = words .. " done" end
-                if row.check.shown == row.back.shown or row.fill.shown and not row.back.shown then words = words .. " half a bar" end
-                if row.who.shown then words = words .. " | " .. row.who.text .. " " .. row.most.text end
-                if row.who.shown ~= row.most.shown then words = words .. " half a best one" end
-                if (row.lit == true) ~= (row.its == parts.shown) then words = words .. " half picked" end
-                Put(-row.points[1][5], words .. (row.lit and "*" or ""))
             end
+            local words = row.name.text .. (row.figure.shown and ", " .. row.figure.text .. (Orange(row.figure) and "!" or "") or "")
+                .. ": " .. table.concat(steps, " ")
+            if row.who.shown then words = words .. " | " .. row.who.text .. " " .. row.most.text .. (Orange(row.most) and "!" or "") end
+            if row.who.shown ~= row.most.shown then words = words .. " half a best one" end
+            Ends(row, words)
         end
-        local before = pane.offset
-        pane.Move(60)
-        if pane.offset == before then break end
     end
-    pane.Set(pane.height, was)
-    table.sort(found, function(a, b) return a[1] < b[1] end)
-    local lines = { Choices(parts.switch, ", ") }
-    for _, its in ipairs(found) do lines[#lines + 1] = its[2] end
+    for _, row in ipairs(parts.lows) do
+        if row.shown and row:IsVisible() then
+            local many, lit = 0, 0
+            for _, mark in ipairs(row.marks) do
+                if mark.shown then many, lit = many + 1, lit + (mark.color[4] == 1 and 1 or 0) end
+            end
+            Ends(row, ("%s, %s: %d of %d"):format(row.name.text, row.far.text, lit, many))
+        end
+    end
     return table.concat(lines, "\n")
 end
--- The one on its stage: "Best win streak 11, now 3 | Win games in a row. | 5 Dec 17* | ... | 15 4 to go | Among the others: 1.
--- Zulgar Ironjaw 15, 2. Odoba Madeup 11".
+-- The one on its stage: "Win streak 11, 3 right now | Battlegrounds won in a row. | Dec 17 5+ | ... | 4 to go 15 | Legendary
+-- 25! | How everyone is doing: 1. Zulgar Ironjaw 25!, 2. Odoba Madeup 11": its steps as in a row, each behind what stands
+-- under it.
 local function Challenge(w)
     local parts, words = w.ns.Challenges.Parts(), {}
-    words[1] = parts.name.text .. " " .. parts.figure.text .. (parts.left.shown and ", " .. parts.left.text or "")
+    local function Figure(text) return text.text .. (Orange(text) and "!" or "") end
+    words[1] = parts.name.text .. (parts.figure.shown and " " .. Figure(parts.figure) or "")
+        .. (parts.left.shown and ", " .. parts.left.text or "")
     words[2] = parts.tip.text
-    words[3] = Facts(parts.steps)
+    for i, step in ipairs(parts.shown.feat.steps) do
+        local cell, reached = parts.steps.cells[i], i <= parts.shown.reached
+        local orange = Orange(cell.figure) or Tone(cell.figure) == Tone({ color = w.ns.Look.EMBER })
+        words[#words + 1] = (cell.word.text ~= " " and cell.word.text .. " " or "") .. cell.figure.text
+            .. (reached and "+" or "") .. (orange and "!" or "")
+        if cell.figure.text ~= w.ns.Thousands(step) then words[#words] = words[#words] .. " of another step" end
+        if Tone(cell.word) == GOLD ~= reached and not orange then words[#words] = words[#words] .. " half in gold" end
+    end
     local others = {}
     for _, one in ipairs(parts.people) do
-        if one.shown then others[#others + 1] = one.name.text .. " " .. one.figure.text end
+        if one.shown then others[#others + 1] = one.name.text .. " " .. Figure(one.figure) end
     end
     if parts.more.shown then others[#others + 1] = parts.more.text end
     if others[1] then words[#words + 1] = parts.here.text .. ": " .. table.concat(others, ", ") end
@@ -1427,7 +1474,8 @@ local function PeopleStage(w)
 end
 
 -- The alert: "Zulgar +1 | queued for | Warsong Gulch | [Ask to join]", with "Call to Arms" after the battleground where it
--- says so; several names without their colors: "Zulgar, Velka +2"; "none" while there is none.
+-- says so; several names without their colors: "Zulgar, Velka +2"; "none" while there is none; "!" at the end of what is
+-- Legendary, by its edge.
 local function Alert(w)
     local frame = w.ns.Call.Parts().frame
     if not (frame and frame.shown) then return "none" end
@@ -1439,7 +1487,7 @@ local function Alert(w)
     local world = w.ns.Art.Face("world").file
     if not frame.painting.whole[1].shown then words[#words + 1] = "no picture" end
     if frame.dusk.shown ~= (frame.painting.whole[1].file == world) then words[#words + 1] = "half a night" end
-    return table.concat(words, " | ")
+    return table.concat(words, " | ") .. (Orange(frame.field) and "!" or "")
 end
 
 -- All the writing in view, line by line from the top, what stands on the stage before what stands at its right; what stands
@@ -1478,7 +1526,7 @@ return { Page = Page, Round = Round, Color = Color, Tone = Tone, Last = Last, Ar
     Heads = Heads, Pieces = Pieces, Words = Words, List = List, Piece = Piece, Whole = Whole, Wanted = Wanted,
     Kinds = Kinds, Sum = Sum, Match = Match, Price = Price, Gains = Gains, Shelf = Shelf, Ranks = Ranks, Signs = Signs,
     RankStage = RankStage, Rise = Rise, Card = Card, Macros = Macros, Over = Over, Picked = Picked, Macro = Macro,
-    Asked = Asked, Settings = Settings, Addon = Addon, Told = Told, Profiles = Profiles, SettingsTop = SettingsTop,
+    Asked = Asked, Settings = Settings, Told = Told, Profiles = Profiles, Box = Box,
     Gear = Gear, Steps = Steps, Slot = Slot, Goal = Goal, Feet = Feet, Doll = Doll, Career = Career, Climb = Climb,
     Field = Field, Rewards = Rewards, Places = Seats, Weeks = Weeks, Crews = Crews, Crew = Crew, Contact = Contact,
     Groups = Groups, Fellows = Fellows, GroupsStage = GroupsStage, People = People, PeopleStage = PeopleStage,

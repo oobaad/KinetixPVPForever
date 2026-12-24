@@ -70,7 +70,7 @@ local function TellRun(key)
     lines.long = true
     if how then lines[#lines + 1] = { W.LOOKING[mine.many > 1 and 2 or 1], Minutes(its.at) } end
     if its and its.listed then lines[#lines + 1] = W.LISTED end
-    if not Share.On() then
+    if not Share.On("queue") then
         lines[#lines + 1] = W.SHARES_NOTHING
     elseif Can(key) and not (its and its.listed and not ns.char.seeks) then
         lines[#lines + 1] = how and W.LOOK_OFF_TIP or W.LOOK_TIP
@@ -91,7 +91,7 @@ local function TellTile(tile)
     end
     lines[#lines + 1] = { W.LEVELS, size[2] < 60 and W.FROM_TO:format(size[2], 60) or "60" }
     if key == Game.WORLD then lines[2] = W.UP_WORLD else lines[#lines + 1] = { W.TOGETHER, tostring(size[1]) } end
-    if not Share.On() then
+    if not Share.On("queue") then
         lines[#lines + 1] = W.SHARES_NOTHING
     elseif Can(key) then
         lines[#lines + 1] = how == "look" and W.LOOK_OFF_TIP or W.LOOK_TIP
@@ -388,7 +388,7 @@ function Groups.Make(window)
     up = Look.Write(here, Look.SMALL, Look.COLD)
     up.over = Look.Over(here, function()
         local queued = not pve and (state == "queue" or state == "inside")
-        return { up:GetText(), not Share.On() and W.SHARES_NOTHING or pve and W.UP_RUN_TIP or queued and W.QUEUED_TIP
+        return { up:GetText(), not Share.On("queue") and W.SHARES_NOTHING or pve and W.UP_RUN_TIP or queued and W.QUEUED_TIP
             or W.UP_TIP, long = true }
     end)
     say = Look.Chip(here, function()
@@ -412,7 +412,7 @@ function Groups.Make(window)
         ns.Settings.Pick(pve and "dungeon" or Game.FIELDS[1])
         ns.Tabs.Open("settings")
         ns.Redraw()
-    end, function() return { W.QUIET, W.OWN_GROUP_TIPS[pve and "runs" or "calls"], W.QUIET_TIP, long = true } end)
+    end, function() return { W.QUIET, W.SWITCH_GROUPS.calls[2], W.QUIET_TIP, long = true } end)
     pane = ns.Pane(here, Look.LEFT, WIDE, WHEEL, Draw)
     nobody = ns.Nobody(here, W.NO_GROUPS, W.NO_GROUPS_HOW)
     nowhere = ns.Nobody(here, W.NO_SEEKERS, W.NO_SEEKERS_HOW)

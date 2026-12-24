@@ -355,7 +355,8 @@ local function DrawOver(its)
     PutSome(all, its.names, Look.RIGHT - games.wide - 8, Look.FIRST - 1)
     local many = #its.names + 1
     local long = Look.Say(title, (many > PARTY and W.RAID_OF or W.GROUP_OF):format(many), "LEFT", Look.LEFT, TITLE)
-    Look.Say(note, (pve and W.LAST_RUN or W.LAST_GAME):format(Totals.Ago(its.sum.last) or ""), "LEFT",
+    local ago = Totals.Ago(its.sum.last) or ""
+    Look.Say(note, (pve and W.LAST_RUN or W.LAST_GAME):format(ago == W.YESTERDAY and W.YESTERDAY_IN or ago), "LEFT",
         Look.LEFT + long + 12, TITLE + 1)
 end
 

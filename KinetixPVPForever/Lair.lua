@@ -2,7 +2,7 @@ local _, ns = ...
 
 -- A dungeon's or raid's own page (Field.lua): what there is to kill, what that has for him, and with whom. On the stage he
 -- stands in it; under him are its name, how often he has cleared it, how those it matters to think of him, or how many of a
--- raid's bosses are dead this week and until when; his times, his runs, his deaths, and whom it is for; and what lets him in
+-- raid's bosses are dead this week and until when; his times, his gold, his deaths, and whom it is for; and what lets him in
 -- or further in (Keys.lua), with how far he is with it, which a click opens on the page Attunements. At the right is
 -- a line for each boss: how often he has killed it, how many fights with it were lost, and what it has for his class and
 -- role, lit where that is better than what he wears; a mark before its name is lit where it is dead, this week or in the
@@ -18,10 +18,11 @@ local Dungeons, Count, Locks, Runs, Keys = ns.Dungeons, ns.Count, ns.Locks, ns.R
 local Paths, Goods, Kit, Crews, Queue = ns.Paths, ns.Goods, ns.Kit, ns.Crews, ns.Queue
 
 -- On the stage: the middles of the name and of the line under it; what stands at that one's right: its left and its right
--- end, the middle of its words; and the middle of the first line of figures, from line to line, so many to one.
+-- end, the middle of its words; and the middle of the first line of figures, from line to line, so many to one, and more
+-- where there would be a third line.
 local NAME, LINE = 382, 418
 local STANDS, FAR, BAR = 262, 462, 417
-local CELLS, DOWN, EACH = 474, 46, 4
+local CELLS, DOWN, EACH, LINES = 474, 46, 4, 2
 local THING = 22                                    -- the picture's size of the thing that lets him in, under the figures
 local WIDE = Look.END - Look.SIDE + 4
 -- At the right: the middle of the heading, the first line's top, how high one is; where a line's mark stands, and where its
@@ -99,8 +100,28 @@ local function DrawFacts()
             end)
         end
     end
+    if sum and sum.gold > 0 then
+        Add(Look.Gold(sum.gold / sum.golden), W.RUN_HEADS.gold, function()
+            return ns.Halves({ W.RUN_HEADS.gold, sum.golden > 1 and W.OF_RUNS:format(ns.Thousands(sum.golden)) or nil }, sum,
+                sum.golden)
+        end)
+        if sum.golden > 1 then
+            Add(Look.Gold(sum.most), W.MOST_GOLD, function()
+                local its = Count.Run(sum.richest)
+                local told = ns.Halves({ W.MOST_GOLD, Totals.On(its.at) }, its)
+                told[#told + 1] = W.OPEN_RUN
+                return told
+            end, function()
+                Look.Sound("IG_CHARACTER_INFO_TAB")
+                ns.Journal.Open(sum.richest)
+            end)
+        end
+    end
     if sum then
-        Add(sum.runs, W.RUNS, function() return { W.RUNS, W.SINCE:format(Totals.Date(ns.char.runs[1].day)) } end)
+        -- Where he has cleared it each time that is what stands over it already.
+        if sum.runs > sum.cleared then
+            Add(sum.runs, W.RUNS, function() return { W.RUNS, W.SINCE:format(Totals.Date(ns.char.runs[1].day)) } end)
+        end
         if sum.tries > 0 then Add(sum.tries, W.WIPES, function() return W.BOSS_HEAD_TIPS.lost end) end
         if sum.deaths > 0 then
             Add(sum.deaths, W.CAREER.deaths, function() return { W.CAREER.deaths,
@@ -111,8 +132,9 @@ local function DrawFacts()
     local levels, figure = Dungeons.Levels(its_)
     Add(figure, levels)
     if its_.many ~= Dungeons.PARTY then Add(its_.many, W.PLAYERS) end
-    local foot = facts.Put(list, Look.SIDE, CELLS, { each = EACH, wide = WIDE / EACH, high = DOWN, rows = true })
-    return ns.Minimal() and foot + THING or CELLS + math.ceil(#list / EACH) * DOWN
+    local each = math.max(EACH, math.ceil(#list / LINES))
+    local foot = facts.Put(list, Look.SIDE, CELLS, { each = each, wide = WIDE / each, high = DOWN, rows = true })
+    return ns.Minimal() and foot + THING or CELLS + math.ceil(#list / each) * DOWN
 end
 
 -- What lets him in, or further in: its picture, its name, and how far he is with it.

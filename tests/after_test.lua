@@ -88,7 +88,7 @@ do
     local words = Card(odoba)
     check(words:find("^Cleared / Scholomance, Cleared 7 times | Time %d+:%d%d | "), "cleared: " .. words)
     check(words:find("Tooth of Gnarr$") ~= nil, "what he got, by its name: " .. words)
-    same(Tip(odoba, Frame(odoba)), "Scholomance | Click: show it", "under the pointer")
+    same(Tip(odoba, Frame(odoba)), "Scholomance | Looted items: 1|cffffd27dg|r 21|cffc7ccd6s|r | Click: show it", "under the pointer")
     local at = Places(odoba)
     same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place or cut on it")
     Pass(net, 6)
@@ -202,7 +202,7 @@ do
     check(words:find("^Grimtusk: Cleared Scholomance in %d+ minutes with Zulgar, Odoba and Mortis!$") ~= nil, "one says it: " .. words)
     Out(net, all, 30)
     -- He wants none: the next by name; in a lower dungeon nobody of level 60.
-    grim.ns.db.wins = false
+    C.Turn(grim, "wins", false)
     Into(net, all, SCHOLO, 600)
     Kill(net, all, SCHOLO, 1, last, 60)
     Pass(net, 60)
@@ -341,7 +341,8 @@ do
     Pass(net, 70)
     same(Said(net), "", "a key that is found in a chest is no news")
     -- He wants neither.
-    odoba.ns.db.post, grim.ns.db.news = false, false
+    C.Turn(odoba, "post", false)
+    C.Turn(grim, "news", false)
     odoba.game.items[13704] = 1
     odoba.fire("BAG_UPDATE_DELAYED")
     Pass(net, 70)
@@ -387,7 +388,7 @@ do
     same(#(odoba.ns.Runs.Now() or { kills = {} }).kills, 2, "two of a raid's")
     odoba.ns.Tabs.Turned("pve")
     same(odoba.ns.Moves.Next(), nil, "a raid not cleared yet: nothing")
-    odoba.ns.Own.Switch("emote", false)
+    C.Turn(odoba, "emote", false)
     odoba.emotes = {}
     Kill(net, { odoba }, DEEPS, 3, Last(odoba, DEEPS))
     Pass(net, 10)

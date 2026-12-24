@@ -461,7 +461,8 @@ do
     local last = log[#log]
     local function CardWith(kills, blows, honor)
         last.kills, last.blows, last.honor = kills, blows, honor
-        Char(w).left, w.env.KinetixPVPForeverDB.card = { key = last.key, entry = #log, over = true, got = {} }, false
+        Char(w).left = { key = last.key, entry = #log, over = true, got = {} }
+        w.ns.Switches.Set({ "card:bg", "card:run" }, false)
         w.ns.Card.Switch()
         w.watch(5)
         local card = w.ns.Card.Frame()
@@ -522,7 +523,8 @@ do
     w = Scenes.week(addonDir)
     local log = Char(w).log
     log[#log].kills, log[#log].honor = 42, 1500
-    Char(w).left, w.env.KinetixPVPForeverDB.card = { key = log[#log].key, entry = #log, over = true, got = {} }, false
+    Char(w).left = { key = log[#log].key, entry = #log, over = true, got = {} }
+    w.ns.Switches.Set({ "card:bg", "card:run" }, false)
     w.ns.Card.Switch()
     w.watch(5)
     shape.Add("the card of a game with the most of something", w, w.ns.Card.Frame())

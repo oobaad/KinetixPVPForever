@@ -52,9 +52,20 @@ local function Same(a, b)
     return names[a] ~= nil and names[a] == names[b] and a:sub(1, 5) == "zone:" and b:sub(1, 5) == "zone:"
 end
 
+-- Where he does not want the places out in the world written down (Switches.lua: "log:world") what comes there is all of one
+-- row, without a place.
+local NOWHERE = "zone:?"
+function History.Placed(key)
+    return key ~= NOWHERE and (key == "arena" or key:sub(1, 5) == "zone:") and ns.Wants("log:world")
+end
+local function Row(key)
+    return (key == "arena" or key:sub(1, 5) == "zone:") and not ns.Wants("log:world") and NOWHERE or key
+end
+
 -- The entry of a row that has one a day, for a moment something came of it. On the day of the weekly reset there may be
 -- two, one for each week.
 function History.Daily(key, at)
+    key = Row(key)
     local log, day, week = ns.char.log, Game.DayOf(at), Game.WeekOf(at)
     for number = #log, 1, -1 do
         local entry = log[number]

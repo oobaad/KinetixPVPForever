@@ -13,8 +13,8 @@ local _, ns = ...
 
 local Macros = {}
 ns.Macros = Macros
-local W, Kit, Hands, Bars, MacroMake, Swap, Look, Art, Columns = ns.W, ns.Kit, ns.Hands, ns.Bars, ns.MacroMake, ns.Swap,
-    ns.Look, ns.Art, ns.Columns
+local W, Kit, Hands, Bars, MacroMake, Swap, Look, Columns = ns.W, ns.Kit, ns.Hands, ns.Bars, ns.MacroMake, ns.Swap,
+    ns.Look, ns.Columns
 
 local LINE = Look.FIRST                             -- the middle of the first line: the lists' names, and the field
 local TOP, END = 102, Look.FOOT + 2                 -- the list's top, and where it ends
@@ -23,7 +23,6 @@ local WIDE, ROW, LOW, WHEEL = 164, 24, 22, 72       -- a row, and the lowest it 
 local WORD, HEAD = 9, 19                            -- a group's word: its middle, and the room for it
 local APART, CLOSE = 7, 2                           -- the room after a group, and the least it may be
 local ICON, NAME, KEY = 21, 33, 158                 -- in a row: its picture, where the name begins, where the key ends
-local FIELD, INSET = 160, 12                        -- the field to search in, and where its first letter stands
 local X, FACE, FACE_Y = Look.SIDE, 44, 408          -- on the stage: its left, the picked one's picture, where that begins
 local TITLE, STATE, DOES, NEXT = 421, 445, 474, 17  -- the middles of its name, of whether he has it, of what it does; a line
 local TEXT, STEP, MOST = { 28, 21, 18 }, 16, 5       -- from there to its text, by how many lines it takes; the text's own
@@ -33,7 +32,7 @@ local FOOT = 567                                    -- the middle of the plates 
 local GROUPS = { "reach", "hold", "hit", "live", "stop", "team", "items", "aim", "lead", "other" }
 local FEW = { items = "other", aim = "other" }      -- in the short list the few of these stand with the others
 
-local window, page, caption, all, back, kinds, field, cross, box, pane, none
+local window, page, caption, all, back, kinds, field, box, pane, none
 local face, title, state, does, over, arms, heads
 local held, rows, lines = {}, {}, {}
 local open, done = {}, {}                           -- what there is to change on the bars, and what was changed
@@ -100,19 +99,6 @@ end
 
 ------------------------------------------------------------------ which of them
 
--- In small letters, with one space before each word and nothing else between them.
-local function Plain(text) return " " .. (text:lower():gsub("[%s%p]+", " ")) end
-
--- Whether each of the words is in a text, where a word of that begins: "sh" is in Shout and not in Crush. In a language with
--- other letters than these, which may write without spaces, it may be anywhere.
-local function Has(text, words)
-    text = Plain(text)
-    for word in Plain(words):gmatch("%S+") do
-        if not text:find(word:find("[\128-\255]") and word or " " .. word, 1, true) then return false end
-    end
-    return true
-end
-
 -- What one is found by: its name, its group's, and the abilities and things in its text. The game's own words for what a
 -- line does, and when, are in all of them; only whom it is for is of use, his focus or who is under the pointer.
 local WHOM = { focus = true, mouseover = true }
@@ -120,8 +106,6 @@ local function Words(its)
     local text = its.text:gsub("@(%a+)", function(whom) return WHOM[whom] and "] " .. whom .. " [" end)
     return its.name .. " " .. W.GROUPS[its.group] .. " " .. text:gsub("%b[]", " "):gsub("[/#]%a+", " ")
 end
-
-local function Searched() return field:GetText():find("%S") ~= nil end
 
 -- The list picked; or, while something is looked for, all that are found by it, and where there is none, those whose ability
 -- has it in what the game says of it: a word like "stun" is in no macro.
@@ -133,11 +117,11 @@ local function Pick(list)
         end
         return picked[1] ~= nil
     end
-    if not Searched() then
+    if not field.Sought() then
         local short = not ns.char.advanced
         Try(function(its) return its.basic == short end)
-    elseif not Try(function(its) return Has(Words(its), words) end) then
-        Try(function(its) return Has(Kit.SpellWords(its.id) or "", words) end)
+    elseif not Try(function(its) return Kit.HasWords(Words(its), words) end) then
+        Try(function(its) return Kit.HasWords(Kit.SpellWords(its.id) or "", words) end)
     end
     return picked
 end
@@ -329,17 +313,10 @@ function Macros.Make(its)
     kinds = Look.Switch(page, Look.PLAIN, Turn, function(advanced)
         return { advanced and W.ADVANCED or W.BASIC, advanced and W.ADVANCED_TIP or W.BASIC_TIP, long = true }
     end)
-    field = Look.Field(page, 24, INSET)
-    Look.Tip(field, function() return not field:HasFocus() and { W.SEARCH, W.SEARCH_TIP, long = true } or nil end)
-    ns.Script(field, "OnTextChanged", function()
+    field = Look.Search(page, 24, function() return { W.SEARCH, W.SEARCH_TIP, long = true } end, function()
         top = true
         ns.Soon(ns.Again)
     end)
-    cross = CreateFrame("Button", nil, field)
-    cross.art = Look.Picture(cross, Art.CROSS, "ARTWORK")
-    ns.Script(cross, "OnEnter", function() Look.Tint(cross.art, Look.WHITE) end)
-    ns.Script(cross, "OnLeave", function() Look.Tint(cross.art, Look.PALE) end)
-    ns.Script(cross, "OnClick", function() field:SetText("") end)
 
     pane = ns.Pane(page, Look.LEFT - BEFORE, Look.RIGHT - Look.LEFT + BEFORE, WHEEL, function() end)
     heads = Columns.Heads(pane.content, function(group) return { group.word, group.tip, long = true } end)
@@ -377,17 +354,10 @@ function Macros.Draw()
     local list = MacroMake.List()
     open, done = Swap.Open(list), Swap.Done()
     if half ~= ns.Pve() then top, half = true, ns.Pve() end
-    local searched = Searched()
     local lit
-    if not searched then lit = ns.char.advanced == true end
+    if not field.Sought() then lit = ns.char.advanced == true end
     kinds.Put({ { false, W.BASIC }, { true, W.ADVANCED } }, lit, "LEFT", Look.LEFT, LINE)
-    field.Put(Look.RIGHT - FIELD, LINE, FIELD)
-    Look.Say(field.hint, W.SEARCH_HERE, "LEFT", INSET, Look.PLATE / 2, FIELD - 2 * INSET, Look.SMALL)
-    field.hint:SetShown(field:GetText() == "")
-    cross:SetShown(field:GetText() ~= "")
-    Look.Place(cross, FIELD - Look.PLATE, 0, Look.PLATE, Look.PLATE)
-    Look.Around(cross.art, Look.PLATE / 2, Look.PLATE / 2, 4)
-    Look.Tint(cross.art, cross:IsMouseOver() and Look.WHITE or Look.PALE)
+    field.Stand(Look.RIGHT, LINE)
 
     local Key, found = Keys(), Pick(list)
     local by, groups, first = {}, {}, nil
@@ -439,12 +409,12 @@ end
 
 -- What the game says of an ability may come only after it was asked for.
 ns.On({ "SPELL_TEXT_UPDATE" }, function()
-    if shown and Searched() then ns.Soon(ns.Again) end
+    if shown and field.Sought() then ns.Soon(ns.Again) end
 end)
 
 -- Its pieces, for the tests.
 function Macros.Parts()
-    return { page = page, caption = caption, all = all, back = back, kinds = kinds, field = field, cross = cross, box = box,
-        held = held, pane = pane, none = none, heads = heads, rows = rows, face = face, title = title, state = state,
-        does = does, lines = lines, over = over, arms = arms, now = now }
+    return { page = page, caption = caption, all = all, back = back, kinds = kinds, field = field, cross = field.cross,
+        box = box, held = held, pane = pane, none = none, heads = heads, rows = rows, face = face, title = title,
+        state = state, does = does, lines = lines, over = over, arms = arms, now = now }
 end

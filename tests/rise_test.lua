@@ -7,6 +7,7 @@ local World = dofile("tests/madeup_game.lua")
 local Scenes = dofile("tests/scenes.lua")
 local Places = dofile("tests/places.lua")
 local Read = dofile("tests/read_window.lua")
+local Turn = dofile("tests/boxes.lua").Turn
 
 local count, failed = 0, 0
 local function check(ok, what)
@@ -353,7 +354,7 @@ end
 
 do
     local w = Near()
-    w.env.KinetixPVPForeverDB.card = false
+    Turn(w, "card", false)
     Win(w)
     same(tostring(Char(w).rise), "nil", "no cards after a game wanted: no screen kept")
     Out(w)
@@ -362,13 +363,13 @@ do
     -- Turned off only while it waits.
     w = Near()
     Win(w)
-    w.env.KinetixPVPForeverDB.card = false
+    Turn(w, "card", false)
     Out(w)
     w.watch(5)
     same(Shown(w) .. " " .. tostring(Char(w).rise), "none nil", "turned off while it waited: it does not come, then or later")
     -- Without the addon's sounds.
     w = Near()
-    w.env.KinetixPVPForeverDB.silent = true
+    Turn(w, "sound", false)
     Win(w)
     Out(w)
     w.watch(2)

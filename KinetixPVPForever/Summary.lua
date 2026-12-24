@@ -144,9 +144,8 @@ function Summary.Tell(its) return its.behind and Behind(its) or TellField(its) e
 local function Instead(its)
     local wins, losses = Summary.Games(its)
     if wins + losses > 0 then return nil end
-    if its.key == "world" and its.kills > 0 then
-        return its.kills == 1 and W.ONE_KILL or W.KILLS:format(ns.Thousands(its.kills)), true
-    end
+    local kills = its.key == "world" and Totals.InWorld(its.kills) or 0
+    if kills > 0 then return kills == 1 and W.ONE_KILL or W.KILLS:format(ns.Thousands(kills)), true end
     local played = its.games - its.left
     if played > 0 then return played == 1 and W.ONE_GAME or W.MANY_GAMES:format(ns.Thousands(played)) end
     if its.left > 0 then return W.MANY_LEFT:format(its.left) end

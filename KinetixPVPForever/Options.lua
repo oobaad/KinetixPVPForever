@@ -125,13 +125,13 @@ end
 
 ------------------------------------------------------------------ all of them
 
--- Those the game has that are of use in the half in view, by their groups: { key, list } each.
+-- Those the game has, by their groups: { key, list } each. The page Settings is the same one in both halves of the window.
 function Options.Groups()
-    local groups, half = {}, ns.Tabs.Side()
+    local groups = {}
     for _, group in ipairs(Options.GROUPS) do
         local list = {}
         for _, its in ipairs(group) do
-            if (its.half or half) == half and Options.Has(its) then list[#list + 1] = its end
+            if Options.Has(its) then list[#list + 1] = its end
         end
         if list[1] then groups[#groups + 1] = { key = group.key, list = list } end
     end
