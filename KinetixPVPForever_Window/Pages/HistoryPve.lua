@@ -78,7 +78,7 @@ local function Only() return W.ONLY_HERE[RunTotals.IsRaid(shown) and "raid" or "
 local function Pick(number)
     Look.Sound("IG_CHARACTER_INFO_TAB")
     picked = number
-    ns.Figure.Act(RunTotals.Run(number).cleared and ns.Moves.Of("won") or nil)
+    ns.Figure.Act(ns.Moves.OfRun(RunTotals.Run(number)))
     ns.Redraw()
 end
 

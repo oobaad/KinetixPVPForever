@@ -185,12 +185,13 @@ ns.W = {
             "A Gurubashi chest" },
         helped = { "Calls answered", "How often you went to someone who called for help.", "%s calls for help answered",
             "A call for help answered" },
-        duels = { "Duels won", "Every one you ever won.", "%s duels won" },
+        duels = { "Duels won", "Every one you ever won.", "%s duels won",
+            rule = "A duel against a lower level doesn't count." },
         streak = { "Duel streak", "Won in a row, against your level or higher.", "%s duels won in a row",
             rule = "The same player counts once a day. A duel won against a lower level doesn't count, nor does it end the "
                 .. "streak." },
         classes = { "Classes beaten", "In how many different classes you beat someone in a duel.",
-            "%s classes beaten in duels" },
+            "%s classes beaten in duels", rule = "A duel against a lower level doesn't count." },
         mates = { "Players won with", "How many different players queued and won with you.",
             "Wins with %s different players" },
         guild = { "Guild wins", "Battlegrounds won in a group with your guild.", "%s guild wins" },
@@ -206,7 +207,8 @@ ns.W = {
         three = { "All three flags", "Warsong games in which you captured all three.", "All three flags in %s games",
             "All three flags in one game" },
         spree = { "World kill streak", "Killing blows without a player killing you.", "%s world kills in a row",
-            rule = "Only out in the world, and only kills where the killing blow was yours." },
+            rule = "Only out in the world, where the killing blow was yours. The same player counts once a day, and one "
+                .. "of a lower level doesn't count." },
         whole = { "Full group wins", "Battlegrounds won in a full group of your own.", "%s wins in a full group",
             "A win in a full group", rule = "As many as may queue together: 10 for Warsong Gulch, 15 for Arathi Basin and "
                 .. "Darkspear Islands, 5 for Alterac Valley." },

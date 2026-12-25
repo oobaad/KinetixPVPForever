@@ -87,7 +87,8 @@ W.SWITCHES = {
     ["card:run"] = { "Dungeon and raid result", "A card with the time, bosses, gold and drops", find = "popup summary end" },
     rise = { "New rank", "A screen of its own, with what it unlocks", find = "popup" },
     ["emote:bg"] = { "Battleground emote", "You cheer if you won, and cry if you lost", find = "dance roar" },
-    ["emote:run"] = { "Dungeon and raid emote", "You cheer as the last boss dies", find = "dance roar" },
+    ["emote:run"] = { "Dungeon and raid emote", "You cheer as the last boss dies", find = "dance roar",
+        tip = "Not in a dungeon below the level of your group's highest player." },
 
     world = { "World PVP", tip = "When someone is up for fights out in the world.", find = "card alert popup" },
     dungeon = { "Dungeons", tip = "One of your level. Or a group that still needs one of your roles.",
@@ -132,7 +133,8 @@ W.SWITCHES = {
     ["post:raid"] = { "First raid clears", find = "post announce brag boss" },
     ["post:wins"] = { "Guild wins", find = "post announce brag", tip = "A battleground won with at least 3 of your guild." },
     ["post:clears"] = { "Guild clears", find = "post announce brag",
-        tip = "A dungeon or raid cleared with at least 3 of your guild." },
+        tip = "A dungeon or raid cleared with at least 3 of your guild. Not a dungeon below the level of your group's "
+            .. "highest player." },
 
     ["share:guild"] = { "Guild", find = "privacy", tip = "Those of your guild who run this addon." },
     ["share:friends"] = { "Friends", find = "privacy", tip = "Those of your friends who run this addon." },

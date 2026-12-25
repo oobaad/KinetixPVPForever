@@ -79,6 +79,8 @@ You win a battleground:
 
 Figures are never saved twice: only the entries are, and everything else is added up from them. So a new figure on a page works for all that was written down before, too.
 
+**What's trivial stays in the history, but nothing makes a fuss about it.** A run through a dungeon the group has outgrown is a row in History, with its gold. It's no step of a challenge, no record, no card, no line in guild chat. The one place that says what's trivial is `RunTotals.Trivial` in `Totals/RunTotals.lua`. Whatever you add that counts, praises or tells others asks it first.
+
 ## A page
 
 `Pages/Pages.lua` is the register. Each page says there what it is, in its own last line:

@@ -188,6 +188,9 @@ do
     Go(w, "challenges")
     w.ns.OpenChallenge("heads")
     Keep(w, "challenges, one picked")
+    w.click(w.ns.ChallengesPage.Parts().switch.choices[2])
+    Keep(w, "challenges, the Milestones")
+    w.click(w.ns.ChallengesPage.Parts().switch.choices[1])
     Go(w, "attune")
     for _, place in ipairs({ 2, 3, 4, 5, 9, 10 }) do
         w.ns.Page("attune", nil, w.ns.AttunementsPage.Pick, w.ns.Attunements.LIST[place])
@@ -237,7 +240,8 @@ do
     Fine(w, "the first look")
 end
 
-do
+-- No scene of its own (part.lua): each part has pages, and looks at those.
+local function Judged()
     local list = {}
     for _, name in ipairs(names) do list[#list + 1] = "== " .. name .. "\n" .. pages[name] end
     local now = table.concat(list, "\n") .. "\n"
@@ -268,6 +272,7 @@ do
         same(before[n + 1], nil, one .. ": no more")
     end
 end
+Judged()
 
 ------------------------------------------------------------------ gold
 
@@ -364,14 +369,6 @@ do
         Pictures(w)
     end
 end
-do
-    local list = {}
-    for name in pairs(missing) do list[#list + 1] = name end
-    table.sort(list)
-    check(asked > 1000, "enough pictures asked for: " .. asked)
-    same(table.concat(list, " "), "", "every picture is one the game has (tests/pictures.txt)")
-end
-
 ------------------------------------------------------------------ the settings of this half
 
 -- All the game's settings as words; which of them are others now.
@@ -1038,4 +1035,10 @@ for n = 1, LOGS do
     Fine(w, what)
 end
 
+-- Every picture any of them asked for is one the game has: in each part of the test those of its own scenes.
+local list = {}
+for name in pairs(missing) do list[#list + 1] = name end
+table.sort(list)
+check(asked > (_G.PART and 100 or 1000), "enough pictures asked for: " .. asked)
+same(table.concat(list, " "), "", "every picture is one the game has (tests/pictures.txt)")
 C.Done()

@@ -3,8 +3,8 @@ local _, ns = ...
 -- What the character does in the game itself, right as a battleground is over, or as the last boss of a dungeon or raid is
 -- dead, for all who are there to see, where he wants that (Switches.lua: "emote:bg", "emote:run"). Won: he cheers, flexes or
 -- roars; lost: he cries, drops to his knees or shakes his head; each of them in its turn. Not where he is dead, nor where he
--- is out of it before; where the game does not let the addon do that, it is not tried again (ns.Attempt). As the window
--- opens next he does the same there (Moves.lua).
+-- is out of it before, nor after a dungeon that was too easy for them; where the game does not let the addon do that, it is
+-- not tried again (ns.Attempt). As the window opens next he does the same there (Moves.lua).
 
 local Emotes = {}
 ns.Emotes = Emotes
@@ -43,5 +43,6 @@ end
 
 ns.Runs.Hear(function(what, run, id)
     local boss = what == "kill" and ns.Dungeons.Boss(id)
-    if boss and boss.last then Emotes.Ended("won", function() return ns.Runs.Now() == run end) end
+    if not (boss and boss.last) or ns.RunTotals.Trivial(run, boss.of.key) then return end
+    Emotes.Ended("won", function() return ns.Runs.Now() == run end)
 end)

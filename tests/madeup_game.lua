@@ -797,7 +797,7 @@ return function(addonDir, opt)
         for _, name in ipairs({ "C_DateAndTime", "GetServerTime", "issecretvalue", "BreakUpLargeNumbers", "Enum", "GetText",
             "UnitSex", "UnitFactionGroup", "C_CurrencyInfo", "C_MajorFactions", "GetPVPSessionStats",
             "GetPVPYesterdayStats", "GetPVPLifetimeStats", "GetBattlefieldArenaFaction", "GetInstanceInfo", "GetSubZoneText",
-            "GetRealZoneText", "C_Map", "C_PvP", "UnitGUID", "RequestBattlefieldScoreData", "GetNumBattlefieldScores",
+            "GetRealZoneText", "C_Map", "C_PvP", "UnitGUID", "UnitTokenFromGUID", "RequestBattlefieldScoreData", "GetNumBattlefieldScores",
             "GetCurrentArenaSeason", "C_Item", "C_UIWidgetManager", "HaveQuestData", "C_QuestLog", "PlaySound", "SOUNDKIT",
             "C_Reputation", "C_Texture", "GetStatistic", "UnitName", "UnitRace", "GetLocale", "GetPhysicalScreenSize",
             "GetBuildInfo", "IsMacClient", "debugstack",

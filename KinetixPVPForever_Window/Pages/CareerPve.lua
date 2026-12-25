@@ -266,29 +266,38 @@ end
 ------------------------------------------------------------------ at his feet
 
 -- The best there was in one run, or one after another: each with the run it was in, or that made it so many; no more of
--- them than there is room for.
+-- them than there is room for. A run that was too easy (RunTotals.Trivial) is among them only for what it gave.
 local KINDS, MOST = { "fastest", "gold", "bosses", "loot", "day", "streak", "xp" }, 6
 local function Most()
-    local most, days, streak, list = {}, {}, 0, {}
+    local most, streak, day, today, list = {}, 0, nil, {}, {}
     local function More(key, many, its)
         if many > 0 and (not most[key] or many > most[key].figure) then most[key] = { figure = many, its = its } end
     end
     for _, its in ipairs(RunTotals.Runs()) do
-        for _, key in ipairs({ "gold", "bosses", "loot" }) do More(key, its[key], its) end
-        More("xp", its.run.xp or 0, its)
-        streak = its.deaths == 0 and streak + (its.cleared and 1 or 0) or 0
-        More("streak", streak, its)
-        if its.cleared then
-            days[its.run.day] = (days[its.run.day] or 0) + 1
-            More("day", days[its.run.day], its)
+        local run = its.run
+        More("gold", its.gold, its)
+        More("loot", its.loot, its)
+        More("xp", run.xp or 0, its)
+        if run.day ~= day then day, today = run.day, {} end
+        if not (its.key and RunTotals.Trivial(run, its.key)) then
+            More("bosses", its.bosses, its)
+            -- The same one counts once a day, as in the challenges.
+            if its.deaths > 0 then
+                streak = 0
+            elseif its.cleared and not today[its.key] then
+                streak, today[its.key] = streak + 1, true
+                More("streak", streak, its)
+            end
+        end
+        for key, part in pairs(its.parts) do
+            if RunTotals.Timed(part) and not RunTotals.Trivial(run, key)
+                and (not most.fastest or part.took < most.fastest.figure) then
+                most.fastest = { figure = part.took, its = its, name = Dungeons.Name(key) }
+            end
         end
     end
-    for key in pairs(RunTotals.Seen()) do
-        local sum = RunTotals.Of(key)
-        if sum.best and (not most.fastest or sum.best < most.fastest.figure) then
-            most.fastest = { figure = sum.best, its = RunTotals.Run(sum.fastest), name = Dungeons.Name(key) }
-        end
-    end
+    local many, number = RunTotals.InADay(function() return true end)
+    if number then More("day", many, RunTotals.Run(number)) end
     for _, key in ipairs(KINDS) do
         local one = most[key]
         if one and #list < MOST then

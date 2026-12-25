@@ -48,37 +48,38 @@ W.KEY_ALL = "Everyone in the group needs it."
 W.KEY_ONE = "One in the group is enough."
 
 -- The challenges of this half.
-local FOR_LEVEL = "A dungeon below the level of your group's highest player doesn't count, nor one with less than half of "
-    .. "its bosses killed."
+local TOO_LOW = "A dungeon below the level of your group's highest player doesn't count"
+local NOT_LOW, FOR_LEVEL = TOO_LOW .. ".", TOO_LOW .. ", nor one with less than half of its bosses killed."
 local ALL_WEEK = "At least half of the bosses killed. A raid that takes several evenings counts as one."
 W.FEATS.few = { "Dungeons, 3 or fewer", "Different level 60 dungeons, with three players or fewer.",
     "%s level 60 dungeons with 3 or fewer", "A level 60 dungeon with 3 or fewer", rule = FOR_LEVEL }
 W.FEATS.solo = { "Dungeons alone", "Different level 60 dungeons you cleared alone.", "%s level 60 dungeons cleared alone",
     "A level 60 dungeon cleared alone", rule = FOR_LEVEL }
 W.FEATS.unhurt = { "Deathless dungeons", "Cleared in a row with nobody dying.", "%s deathless dungeons in a row",
-    "A dungeon with nobody dying", rule = FOR_LEVEL }
+    "A dungeon with nobody dying", rule = "The same dungeon counts once a day. " .. FOR_LEVEL }
 W.FEATS.wipeless = { "Raids without a wipe", "Raids cleared without a single wipe.", "%s raids cleared without a wipe",
     "A raid cleared without a wipe", rule = ALL_WEEK }
 W.FEATS.half = { "Raids at half size", "Raids cleared with half the players or fewer.", "%s raids cleared at half size",
     "A raid cleared at half size", rule = ALL_WEEK }
 W.FEATS.standing = { "Bosses, all alive", "Raid bosses killed with nobody dead at the end.",
     "%s raid bosses with everyone alive", "A raid boss with everyone alive" }
-W.FEATS.cleared = { "Dungeons cleared", "The last boss killed, in any dungeon.", "%s dungeons cleared" }
+W.FEATS.cleared = { "Dungeons cleared", "The last boss killed.", "%s dungeons cleared", rule = NOT_LOW }
 W.FEATS.kinds = { "Different dungeons", "Every wing counts by itself.", "%s different dungeons cleared" }
 W.FEATS.top = { "Level 60 dungeons", "Blackrock Depths and Spire, Dire Maul, Scholomance and Stratholme.",
     "%s level 60 dungeons cleared", "A level 60 dungeon cleared" }
 W.FEATS.flawless = { "Cleared without dying", "Dungeons cleared without a single death of yours.",
-    "%s dungeons cleared without dying", "A dungeon cleared without dying" }
+    "%s dungeons cleared without dying", "A dungeon cleared without dying", rule = NOT_LOW }
 W.FEATS.full = { "Full clears", "Every boss of a dungeon killed in one run.", "%s dungeons with every boss killed",
-    "A dungeon with every boss killed" }
-W.FEATS.day = { "Dungeons in a day", "The most you cleared in one day.", "%s dungeons cleared in one day" }
+    "A dungeon with every boss killed", rule = NOT_LOW }
+W.FEATS.day = { "Dungeons in a day", "The most different ones you cleared in one day.", "%s different dungeons in one day",
+    rule = NOT_LOW }
 W.FEATS.bosses = { "Raid bosses killed", "Every kill counts.", "%s raid bosses killed" }
 W.FEATS.heads = { "Raid bosses", "How many different ones you killed.", "%s different raid bosses killed" }
 W.FEATS.raids = { "Raids cleared", "The last boss killed, in any raid.", "%s raids cleared", "A raid cleared" }
 W.FEATS.guildruns = { "Guild runs", "Dungeons and raids cleared in a group with your guild.",
-    "%s guild runs cleared" }
+    "%s guild runs cleared", rule = NOT_LOW }
 W.FEATS.people = { "Players cleared with", "How many different players cleared a dungeon or raid with you.",
-    "Cleared with %s different players" }
+    "Cleared with %s different players", rule = NOT_LOW }
 W.FEATS.keys = { "Attunements and keys", "How many of them you have.", "%s attunements and keys", "An attunement or key" }
 W.FEATS.epics = { "Epic gear", "In how many places you have worn an epic piece.", "Epic gear in %s places",
     "Epic gear in one place" }

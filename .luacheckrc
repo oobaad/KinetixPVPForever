@@ -11,7 +11,7 @@ local GAME = {
         -- What the game tells of honor, the rank, kills, places, the resets and quests (Game.lua).
         "C_CurrencyInfo", "C_MajorFactions", "C_Map", "C_DateAndTime", "C_QuestLog", "Enum", "GetText", "UnitSex",
         "UnitFactionGroup", "GetPVPLifetimeStats", "GetCurrentArenaSeason", "ERR_CHAT_PLAYER_NOT_FOUND_S", "CanDualWield",
-        "GetBattlefieldArenaFaction", "C_PvP", "UnitGUID", "RequestBattlefieldScoreData", "GetNumBattlefieldScores",
+        "GetBattlefieldArenaFaction", "C_PvP", "UnitGUID", "UnitTokenFromGUID", "RequestBattlefieldScoreData", "GetNumBattlefieldScores",
         "SetBattlefieldScoreFaction", "C_SeasonInfo",
         "C_Item", "C_PlayerInfo", "C_UIWidgetManager", "GetInstanceInfo", "GetSubZoneText", "GetRealZoneText", "HaveQuestData",
         "GetNumSavedInstances", "GetSavedInstanceInfo", "GetSavedInstanceEncounterInfo", "RequestRaidInfo", "UnitXP", "UnitXPMax",

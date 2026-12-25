@@ -9,6 +9,8 @@ local _, ns = ...
 --   A day began at nine in the morning, with the game's own; now it begins at four (Game.DayOf).
 --   A battleground left before its match was over was no game; now it is one, left early.
 --   Versions up to 0.6.0 kept a game's final score only among what the game had told (char.raw), and showed it nowhere.
+--   Versions before 2.3.1 had everyone he killed out in the world in one row, however far below his level: how many of them
+--   were, nobody wrote down, so the row begins anew (WorldPvp.lua).
 
 local Repairs = {}
 ns.Repairs = Repairs
@@ -112,6 +114,8 @@ function Repairs.Mend(last)
         char.scored = true
         Scores(char)
     end
+    local wild = char.wild
+    if not wild.fair then wild.fair, wild.spree, wild.longest = true, nil, nil end
     if char.mended or char.season and not (Game.RankTotal(1) and (Known(char) or last)) then return end
     char.mended = true
     Ranks(char)

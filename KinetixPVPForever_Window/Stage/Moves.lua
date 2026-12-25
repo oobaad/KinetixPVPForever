@@ -37,12 +37,14 @@ local JUMPS = { [123410] = 2.67, [123418] = 2.67, [125546] = 2.73, [124696] = 3.
     [125715] = 4, [7958137] = 4.57, [7780798] = 4.57, [7704354] = 3.07, [7704356] = 3.07, [7704360] = 3.83,
     [7704362] = 3.83 }
 
+-- What a run through a dungeon or raid was, one of RunTotals.Runs: "won" where it was cleared and not too easy; else nil.
+local function Ran(one) return one.cleared and not ns.RunTotals.Trivial(one.run, one.key) and "won" or nil end
 -- How the last battleground ended: "won" or "lost"; nil after a draw, after one that was left or still goes on, and where
 -- there was none.
 local function Last()
     if ns.Pve() then
         local runs = ns.RunTotals.Runs()
-        return runs[1] and runs[#runs].cleared and "won" or nil
+        return runs[1] and Ran(runs[#runs])
     end
     local log = ns.char.log
     for number = #log, 1, -1 do
@@ -73,8 +75,9 @@ function Moves.Next()
     return Move(result, done == result and moves[result] or ns.Emotes.Turn(result))
 end
 
--- What he does for a game that ended so; nil for one that was neither won nor lost. And for a new rank.
+-- What he does for a game that ended so; nil for one that was neither won nor lost. For a run; and for a new rank.
 function Moves.Of(result) return TURNS[result] and Move(result, 1) or nil end
+function Moves.OfRun(one) return Moves.Of(Ran(one) or "") end
 local ROAR = 3
 function Moves.Rank() return Move("won", ROAR) end
 

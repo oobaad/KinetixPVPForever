@@ -1,6 +1,6 @@
--- The challenges of dungeons and raids (ChallengesPve.lua): what counts for each, by runs played through in the made-up game,
--- and by made-up lists of runs, all of them counted a second time here in a plainer way. Every name in it but the game's own
--- is made up.
+-- The challenges of dungeons and raids and their Milestones (ChallengesPve.lua), and the best there was on the page Career
+-- (CareerPve.lua): what counts for each, by runs played through in the made-up game, and by made-up lists of runs, all of them
+-- counted a second time here in a plainer way. Every name in it but the game's own is made up.
 -- usage (from the project's folder): lua tests/trials_test.lua KinetixPVPForever [stop|-] [random plays: 40]
 local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
@@ -77,7 +77,11 @@ do
     Out(w)
     Through(w, "run:797")
     Out(w)
-    same(Has(w), "few 1, solo 1, unhurt 2 (2)", "the same one again: it is not another one")
+    same(Has(w), "few 1, solo 1, unhurt 1 (1)", "the same one again that day: it is not another one, nor one more in a row")
+    w.pass(86400)
+    Through(w, "run:797")
+    Out(w)
+    same(Has(w), "few 1, solo 1, unhurt 2 (2)", "the day after it is one more in a row")
     With(w, 2)
     Through(w, "run:816")                       -- Stratholme, three of them
     Out(w)
@@ -143,6 +147,7 @@ do
     Through(w, "run:808")
     Out(w)
     same(Has(w), "unhurt 1 (1)", "at 48: in a row")
+    w.pass(86400)
     With(w, 1, 60)
     Through(w, "run:808")
     Out(w)
@@ -150,7 +155,7 @@ do
     With(w, 1, 54)
     Through(w, "run:808")
     Out(w)
-    same(Has(w), "unhurt 2 (2)", "with one of 54")
+    same(Has(w), "unhurt 2 (2)", "with one of 54, the same day: the other one had not counted")
     With(w, 0)
     Through(w, "run:811")                       -- Blackrock Depths begins at 52
     Out(w)
@@ -210,11 +215,12 @@ local Random = math.random
 local DUNGEONS = { "run:797", "run:816", "run:1603", "run:811", "run:812", "run:813", "run:814", "run:815", "run:837", "run:808", "run:809",
     "run:810", "run:798" }
 local RAIDS = { DEEPS, "run:2981", "run:838" }
-local function Entry(w, at)
-    local raid = Random(3) == 1
-    local key = raid and RAIDS[Random(#RAIDS)] or DUNGEONS[Random(#DUNGEONS)]
+local function Entry(w, at, last)
+    -- Now and then the same one once more.
+    local key = last and Random(3) == 1 and last or Random(3) == 1 and RAIDS[Random(#RAIDS)] or DUNGEONS[Random(#DUNGEONS)]
+    local raid = w.ns.Dungeons.Get(key).raid == true
     local its = w.ns.Dungeons.Get(key)
-    local run = { map = its.map, at = at, till = at + 3600, day = 20260000 + at // 86400, inside = 3600, level = Random(4) == 1 and 52 or 60,
+    local run = { map = its.map, at = at, till = at + 3600, day = w.ns.Game.DayOf(at), inside = 3600, level = Random(4) == 1 and 52 or 60,
         many = raid and Random(its.many) or Random(5), kills = {}, tries = {}, deaths = Random(3) == 1 and Random(3) or 0 }
     if Random(6) > 1 then run.high, run.fell = math.max(run.level, Random(50, 60)), Random(3) == 1 and Random(4) or 0 end
     if run.many == 1 and run.high then run.high = run.level end
@@ -228,7 +234,18 @@ local function Entry(w, at)
         end
     end
     if Random(4) == 1 then run.tries[1] = { its.bosses[1].id, 60, 40 } end
-    return run
+    -- Who was with him; whether they were a group of the guild; and what it gave.
+    for n = 1, #MATES do
+        if run.many > 1 and Random(4) == 1 then
+            run.with = run.with or {}
+            run.with[#run.with + 1] = n
+        end
+    end
+    run.guild = run.with and #run.with > 1 and Random(2) == 1 or nil
+    if Random(3) > 1 then run.coins, run.worth = Random(0, 90000), Random(0, 90000) end
+    if Random(3) == 1 then run.xp = Random(5000) end
+    if Random(3) == 1 then run.loot = { 13141, Random(2) == 1 and 13142 or nil } end
+    return run, key
 end
 -- What counts, in a plainer way: a dungeon by dungeon, a raid's week by the days since its first evening.
 local function Plain(w)
@@ -281,6 +298,7 @@ local function Plain(w)
             end
         end
     end
+    local counted = {}
     for _, one in ipairs(w.ns.RunTotals.Runs()) do
         local run = one.run
         local its, high = one.key and D.Get(one.key), run.high or run.many == 1 and run.level or nil
@@ -288,8 +306,8 @@ local function Plain(w)
             local usual, last = Killed(run, one.key)
             if run.fell > 0 or run.deaths > 0 then
                 row = 0
-            elseif last and (usual >= its.usual / 2 or its.tribute) then
-                row = row + 1
+            elseif last and (usual >= its.usual / 2 or its.tribute) and not counted[run.day .. one.key] then
+                row, counted[run.day .. one.key] = row + 1, true
                 sum.unhurt = math.max(sum.unhurt, row)
             end
         end
@@ -298,14 +316,105 @@ local function Plain(w)
     for _, on in pairs(solo) do sum.solo = sum.solo + (on and 1 or 0) end
     return sum, row
 end
+-- The same of what adds up, and of the best there was: nothing of a dungeon that somebody of the group had outgrown, but for
+-- how many different ones he has cleared, and what it gave.
+local function Adds(w)
+    local D = w.ns.Dungeons
+    local sum = { cleared = 0, kinds = 0, flawless = 0, full = 0, day = 0, guildruns = 0, people = 0 }
+    local best = { gold = 0, bosses = 0, loot = 0, day = 0, streak = 0, xp = 0 }
+    local kinds, days, all, met, row, counted = {}, {}, {}, {}, 0, {}
+    local function Silver(copper) return ((copper or 0) + 50) // 100 * 100 end
+    -- How many of a list there are, whose names are its keys.
+    local function Many(list)
+        local many = 0
+        for _ in pairs(list or {}) do many = many + 1 end
+        return many
+    end
+    for _, one in ipairs(w.ns.RunTotals.Runs()) do
+        local run, parts = one.run, {}
+        for _, kill in ipairs(run.kills) do
+            local boss = D.Boss(kill[1])
+            local part = parts[boss.of.key] or { dead = 0 }
+            parts[boss.of.key] = part
+            part.dead = part.dead + (boss.extra and 0 or 1)
+            if boss.last then part.took = kill[2] end
+        end
+        local function Low(key) return math.max(run.high or 0, run.level) > D.Get(key).high end
+        for key, part in pairs(parts) do
+            local its = D.Get(key)
+            if part.took then
+                if not its.raid then kinds[key] = true end
+                if not Low(key) then
+                    days[run.day], all[run.day] = days[run.day] or {}, all[run.day] or {}
+                    all[run.day][key] = true
+                    if not its.raid then
+                        sum.cleared = sum.cleared + 1
+                        days[run.day][key] = true
+                    end
+                    if its.tribute or part.dead * 2 >= its.usual then best.fastest = math.min(best.fastest or part.took, part.took) end
+                end
+            end
+        end
+        local own = one.key and parts[one.key]
+        if own and own.took and not Low(one.key) then
+            local its = D.Get(one.key)
+            sum.guildruns = sum.guildruns + (run.guild and 1 or 0)
+            for _, n in ipairs(run.with or {}) do met[n] = true end
+            if not its.raid then
+                sum.flawless = sum.flawless + (run.deaths == 0 and 1 or 0)
+                sum.full = sum.full + (own.dead >= its.usual and 1 or 0)
+            end
+        end
+        if not (one.key and Low(one.key)) then
+            best.bosses = math.max(best.bosses, #run.kills)
+            if run.deaths > 0 then
+                row = 0
+            elseif own and own.took and not counted[run.day .. one.key] then
+                row, counted[run.day .. one.key] = row + 1, true
+                best.streak = math.max(best.streak, row)
+            end
+        end
+        best.gold, best.xp = math.max(best.gold, Silver(run.coins) + Silver(run.worth)), math.max(best.xp, run.xp or 0)
+        best.loot = math.max(best.loot, #(run.loot or {}))
+    end
+    sum.kinds, sum.people = Many(kinds), Many(met)
+    for day in pairs(days) do sum.day, best.day = math.max(sum.day, Many(days[day])), math.max(best.day, Many(all[day])) end
+    return sum, best
+end
+-- What stands at his feet on the page Career: a figure and its word, of the six it has room for.
+local Letters = dofile("tests/read_window.lua").Plain
+local BEST = { { "fastest", "Fastest clear" }, { "gold", "Gold in one run" }, { "bosses", "Bosses in one run" }, { "loot", "Items in one run" },
+    { "day", "Cleared in a day" }, { "streak", "Deathless streak" }, { "xp", "Experience in one run" } }
+local function Best(w)
+    w.ns.OpenPlace("run:808")
+    w.ns.Page("career")
+    w.ns.Redraw()
+    local list = {}
+    for _, cell in ipairs(w.ns.CareerPve.Parts().facts.cells) do
+        if cell:IsVisible() then list[#list + 1] = cell.word.text .. " " .. Letters(cell.figure.text) end
+    end
+    return table.concat(list, ", ")
+end
+local function Wanted(w, best)
+    local list = {}
+    for _, its in ipairs(BEST) do
+        local figure = best[its[1]] or 0
+        if figure > 0 and #list < 6 then
+            list[#list + 1] = its[2] .. " " .. (its[1] == "fastest" and w.ns.RunText.Clock(figure)
+                or its[1] == "gold" and Letters(w.ns.Look.Gold(figure)) or w.ns.Thousands(figure))
+        end
+    end
+    return table.concat(list, ", ")
+end
 local some = {}
 for play = 1, tonumber(arg[3]) or 40 do
     math.randomseed(play)
     local w = New()
-    local at = w.server - 60 * 86400
+    local at, last = w.server - 60 * 86400, nil
+    for i, name in ipairs(MATES) do w.ns.char.met[i] = { name = name, class = CLASSES[i], last = at } end
     for _ = 1, Random(5, 40) do
-        at = at + Random(4) * 30000
-        w.ns.char.runs[#w.ns.char.runs + 1] = Entry(w, at)
+        at = at + Random(4) * (play % 2 == 0 and 30000 or 8000)
+        w.ns.char.runs[#w.ns.char.runs + 1], last = Entry(w, at, last)
     end
     w.ns.Runs.Turned()
     w.ns.Changed()
@@ -316,6 +425,13 @@ for play = 1, tonumber(arg[3]) or 40 do
         some[key] = math.max(some[key] or 0, figure)
     end
     same(w.ns.Challenges.Now(w.ns.Challenges.Get("unhurt")), row, "random play " .. play .. ": in a row now")
+    local sum, best = Adds(w)
+    for key, figure in pairs(sum) do
+        same(w.ns.Challenges.Figure(key), figure, "random play " .. play .. ": " .. key)
+        some[key] = math.max(some[key] or 0, figure)
+    end
+    same(Best(w), Wanted(w, best), "random play " .. play .. ": the best there was")
+    for key, figure in pairs(best) do some["best " .. key] = math.max(some["best " .. key] or 0, figure) end
     Fine(w, "random play " .. play)
 end
 for key, most in pairs(some) do check(most > 0, "random plays: enough of " .. key) end

@@ -4,7 +4,8 @@ local _, ns = ...
 -- the addon are. Each goes by one figure and has steps in it. A figure is the game's own count of all there ever was, where
 -- it keeps one; else it is the log's, and counts from when that began. A challenge takes skill; its hardest steps, from the
 -- one it names on (legend), are Legendary. What only adds up, however he plays, is none but a Milestone (quiet), and stands
--- in a list of its own after them.
+-- in a list of its own after them. Neither counts what was too easy: a dungeon the group had outgrown, a player of a lower
+-- level (RunTotals.Trivial, WorldPvp.lua).
 -- A step reached is told once (News.lua): one of a challenge to himself by a card; a Legendary one to his guild, communities
 -- and friends who run the addon by a card too, and to his guild in its chat; of a Milestone the last alone, and to himself.
 -- What he had reached before the addon counted it is no news.
@@ -23,7 +24,8 @@ local FROM = "1.2.0"                    -- the first version that hears them
 local RUNS = Teammates.STEPS
 -- In this order they are told to others: a new one comes after the last, and none is ever taken out or moved. key; steps;
 -- legend: the first of these that is Legendary; quiet: it is a Milestone; log: counted by the log alone; place: where he
--- stands on the stage with it.
+-- stands on the stage with it; fair: the first version that counts it as it is counted now, where older ones had another
+-- way, which let in what was too easy: what they had of it is looked at anew, and what they tell of it is not taken.
 local LIST = {
     { key = "run", steps = RUNS, legend = 4, log = true },
     { key = "ours", steps = RUNS, legend = 4, log = true },
@@ -44,9 +46,9 @@ local LIST = {
     { key = "arena", steps = { 10, 25, 50, 100, 250 }, quiet = true, log = true, place = "world" },
     { key = "chests", steps = { 1, 3, 6, 9, 12 }, legend = 5, place = "world" },
     { key = "helped", steps = { 1, 5, 10, 25, 50 }, quiet = true, log = true, place = "world" },
-    { key = "duels", steps = { 10, 25, 50, 100, 250 }, quiet = true, place = "world" },
-    { key = "streak", steps = { 3, 5, 10, 15, 25 }, legend = 5, log = true, place = "world" },
-    { key = "classes", steps = { 3, 5, 7, 9 }, quiet = true, log = true, place = "world" },
+    { key = "duels", steps = { 10, 25, 50, 100, 250 }, quiet = true, place = "world", fair = "2.3.1" },
+    { key = "streak", steps = { 3, 5, 10, 15, 25 }, legend = 5, log = true, place = "world", fair = "2.1.0" },
+    { key = "classes", steps = { 3, 5, 7, 9 }, quiet = true, log = true, place = "world", fair = "2.3.1" },
     { key = "mates", steps = { 5, 15, 30, 60, 100 }, quiet = true, log = true },
     { key = "guild", steps = { 5, 25, 50, 100, 250 }, quiet = true, log = true },
     { key = "weeks", steps = { 1, 4, 7, 10 }, quiet = true, place = "quest" },
@@ -55,13 +57,12 @@ local LIST = {
     { key = "clean", steps = { 5, 10, 15, 20, 25 }, legend = 3, log = true },
     { key = "most", steps = { 1, 3, 5, 10, 25 }, legend = 4, log = true },
     { key = "three", steps = { 1, 3, 5, 10, 25 }, legend = 4, log = true, place = "bg:489" },
-    { key = "spree", steps = { 5, 10, 25, 50, 100 }, legend = 4, log = true, place = "world" },
+    { key = "spree", steps = { 5, 10, 25, 50, 100 }, legend = 4, log = true, place = "world", fair = "2.3.1" },
     { key = "whole", steps = { 1, 5, 10, 25, 50 }, legend = 4, log = true },
 }
 -- The order the challenges have on the page, in either half; the Milestones have that of their list.
 local ORDER = { pvp = { "run", "ours", "best", "clean", "most", "three", "spree", "chests", "streak", "whole", "rank",
     "exalted" } }
-local FAIR = "2.1.0"                    -- the first version whose duels won in a row are those against his own level alone
 local FLAGS, ALL, WARSONG = 42, 3, "bg:489"     -- the scoreboard's number for the flags one has captured there, and how many
                                         -- win a game of it
 local BY = {}
@@ -144,15 +145,13 @@ local function Reckon()
     -- As many as his card tells the others.
     sum.kills = math.max(sum.kills, Game.Kills() or 0)
     local own, ours = Teammates.Runs()
-    local duels, by = WorldPvp.Duels()
     sum.run, sum.ours, sum.guild = own.best, ours.best, (Teammates.Guild() or ns.EMPTY).won
     sum.mates = 0
     for _, its in ipairs(Teammates.People()) do sum.mates = sum.mates + (its.won > 0 and 1 or 0) end
-    sum.chests, sum.helped, sum.duels = WorldPvp.Chests(), ns.char.wild.helped, duels.won
-    sum.classes, sum.now = 0, { run = own.now, ours = ours.now }
+    sum.chests, sum.helped, sum.now = WorldPvp.Chests(), ns.char.wild.helped, { run = own.now, ours = ours.now }
+    sum.duels, sum.classes = WorldPvp.Earned()
     sum.streak, sum.now.streak = WorldPvp.Fair()
     sum.spree, sum.now.spree = WorldPvp.Spree()
-    for _, its in pairs(by) do sum.classes = sum.classes + (its.won > 0 and 1 or 0) end
     sum.weeks, sum.exalted = 0, 0
     for _, its in ipairs(ns.PvpQuests.All()) do sum.weeks = sum.weeks + (its.state == "done" and 1 or 0) end
     for _, key in ipairs(Game.FIELDS) do
@@ -210,8 +209,6 @@ Share.Hear("T", function(name, text, how, to)
             feats[LIST[n - 3].key] = ns.SharedFigures.Bound(word, MOST)
         end
     end
-    -- An older version counts his duels in another way.
-    if not ns.GroupUp.Runs(name, FAIR) then feats.streak = nil end
     its.feats = feats
     its.at = at[1] and at[1] >= 1 and at[1] <= Game.WEEKS and at[3] and { week = at[1], have = at[2] or 0, need = at[3] }
         or nil
@@ -254,10 +251,12 @@ local function Look()
     for _, list in ipairs(lists) do for _, feat in ipairs(list) do
         local figure, its = Mine()[feat.key] or 0, kept[feat.key]
         local many = Reached(feat, figure)
-        if feat.key == "streak" and its and not its.fair then its = nil end
-        if not its then
-            -- Looked at for the first time: what there is by now is no news. Of the runs the log knows when.
-            its = { step = many, fair = feat.key == "streak" or nil }
+        if not its or feat.fair and not its.fair then
+            -- Looked at for the first time, or counted in another way until now: what there is by now is no news. A step he
+            -- still has keeps its day. Of the runs the log knows when.
+            local before = its or ns.EMPTY
+            its = { step = many, fair = feat.fair and true }
+            for i = 1, many do its[i] = before[i] end
             kept[feat.key] = its
         end
         for i = 1, many do its[i] = its[i] or (runs[feat.key] or ns.EMPTY)[feat.steps[i]] end
@@ -319,11 +318,13 @@ function Challenges.Number(number)
     return number and (LIST[number] or number > MORE and (lists[2] or ns.EMPTY)[number - MORE]) or nil
 end
 
--- What one has of a challenge, by what is known of him; of an older version's only his runs are.
+-- What one has of a challenge, by what is known of him; of an older version's only his runs are. Nothing of one that his
+-- version counts in another way.
 local function Has(its, key)
-    local feats = its.feats
-    if BY[key].pve then return ((its.pve or ns.EMPTY).feats or ns.EMPTY)[key] or 0 end
-    if feats and feats[key] then return feats[key] end
+    local feat = BY[key]
+    local figure = ((feat.pve and its.pve or its).feats or ns.EMPTY)[key]
+    if figure and feat.fair and Share.Above(feat.fair, its.version or "") then return 0 end
+    if figure or feat.pve then return figure or 0 end
     if key == "run" then return its.runs and its.runs.best or 0 end
     if key == "ours" then return its.ours and its.ours.best or 0 end
     if key == "kills" then return its.kills or 0 end

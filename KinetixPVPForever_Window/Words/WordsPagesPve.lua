@@ -163,12 +163,13 @@ W.DEED_TIPS = { entered = "How often you went into a new one.", cleared = "The l
     loot = "Those you got yourself.", xp = "Everything you earned in there.",
     TANK = "What your role was in the group.", HEALER = "What your role was in the group.",
     DAMAGER = "What your role was in the group." }
-W.DEED_BEST = { fastest = { "Fastest clear", "From going in to the last boss." },
+local NOT_LOW = " A dungeon below the level of your group's highest player doesn't count."
+W.DEED_BEST = { fastest = { "Fastest clear", "From going in to the last boss." .. NOT_LOW },
     gold = { "Gold in one run", "The coins, and what a vendor gives for everything you looted." },
-    bosses = { "Bosses in one run", "The most you killed without starting over." },
+    bosses = { "Bosses in one run", "The most you killed without starting over." .. NOT_LOW },
     loot = { "Items in one run", "Rare and epic pieces you got." },
-    day = { "Cleared in a day", "Dungeons and raids together." },
-    streak = { "Deathless streak", "Cleared one after another without dying." },
+    day = { "Cleared in a day", "Different dungeons and raids together." .. NOT_LOW },
+    streak = { "Deathless streak", "Cleared one after another without dying. The same one counts once a day." .. NOT_LOW },
     xp = { "Experience in one run", "The most you earned in a single run." } }
 
 -- The groups: what one plays, by the letters of Roles.lua, and what a group is short of; the line over the dungeons, with

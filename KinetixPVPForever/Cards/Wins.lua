@@ -9,7 +9,7 @@ local _, ns = ...
 -- a while after the one before him, and only where nobody of the group has said it by then. Not of whoever leads it: that
 -- may change in the game, and the game does not tell all of them who does.
 -- A guild clear, in such a group as well, once the last boss is dead: "Cleared Scholomance in 48 minutes with Grimtusk,
--- Zulgar and Mortis!", by the same rules, where he has not outgrown the dungeon; the time where he was in it from its
+-- Zulgar and Mortis!", by the same rules, where none of them has outgrown the dungeon; the time where he was in it from its
 -- beginning, as far as its bosses tell, and never of a raid, which may take several evenings.
 -- A win streak: as many battlegrounds in a row as a step of that challenge takes (Teammates.STEPS), "Won 10 battlegrounds
 -- in a row!"; not where the line of the guild win says that number already.
@@ -235,7 +235,8 @@ function Wins.Settled()
     for _, its in ipairs(slots) do if its.step then on[its.step] = true end end
     for i = #due, 1, -1 do
         local feat, step = ns.Challenges.Number(due[i][1]), due[i][2]
-        if not (feat and feat.steps[step]) then
+        -- One that an older version counted in another way he may not have any more.
+        if not (feat and feat.steps[step]) or feat.fair and ns.Challenges.Figure(feat.key) < feat.steps[step] then
             table.remove(due, i)
         elseif not on[Step(feat, step)] then
             Legend(feat, step)
@@ -303,7 +304,7 @@ ns.Runs.Hear(function(what, run, id)
     local at, number = GetTime(), select(2, ns.Runs.Now())
     Fresh()
     ns.After(FIRST, function()
-        if not (run.guild and ns.Wants("post:clears")) or Dungeons.Outgrown(boss.of, ns.Character.Level()) then return end
+        if not (run.guild and ns.Wants("post:clears")) or ns.RunTotals.Trivial(run, boss.of.key) then return end
         local names = ns.KnownPlayers.Named(run)
         Say(names, Wins.Cleared(number, boss.of.key), W.GUILD_RUN, Place(names, CLEARS), at, IsClear)
     end)

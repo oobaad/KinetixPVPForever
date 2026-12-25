@@ -1575,7 +1575,7 @@ words 683.94 22.5 735.57 37.5 [Groups] font=Fonts\FRIZQT__.TTF 15  color=0.81176
 words 767.99 22.5 802.02 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 834.44 22.5 886.97 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
-words 735 115.5 827.68 130.5 [Version (version)] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
+words 735 115.5 any 130.5 [Version (version)] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
 words 735 133 878.42 145 [No newer one seen so far] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
 words 735 155.5 857.61 170.5 [Report a problem] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580
 words 735 173 899.29 185 [A text to send, no names in it] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=706 108 1016 580

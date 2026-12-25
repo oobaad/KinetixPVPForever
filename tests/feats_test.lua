@@ -233,13 +233,14 @@ do
     Out(w, "zone:1424", nil)
     Out(w, "arena", 7)
     Out(w, "inst:230", 1)
-    -- Duels: result, class, against his own level or a higher one (even), the same one again that day (again).
+    -- Duels: result, class, against his own level or a higher one (even), the same one again that day (again), against a lower
+    -- one (low): these count for nothing.
     for _, its in ipairs({ { "won", "MAGE", true }, { "won", "MAGE", true, true }, { "won", "ROGUE" }, { "won", "ROGUE", true }, { "won", "MAGE",
-        true },
+        true }, { "won", "HUNTER", nil, nil, true }, { "won", "MAGE", nil, nil, true },
         { "lost", "PRIEST", true }, { "won" }, { "won", "PRIEST", true } }) do
         Dueled(w, its[1], its[2])
         local duel = w.ns.char.duels[#w.ns.char.duels]
-        duel.even, duel.again = its[3], its[4]
+        duel.even, duel.again, duel.low = its[3], its[4], its[5]
     end
     local wild = w.ns.char.wild
     wild.helped, wild.chests, wild.longest, wild.spree = 6, 2, 31, 4
@@ -396,14 +397,18 @@ do
         Pass(net, 3)
         same(Card(mortis), "none", "what can not be is no news: " .. words)
     end
-    -- From one with 2.0.0 the Legendary step of a challenge that is the same is; of duels in a row, counted in another way
-    -- there, is not.
-    mortis.ns.char.people["Zulgar Madeup"].version = "2.0.0"
-    for words, want in pairs({ ["c;21;5"] = "none", ["c;13;4"] = "Zulgar | Legendary challenge | 30 killing blows in one game | [Grats]!" }) do
+    -- From one with an older version the Legendary step of a challenge that is the same is; of one that is counted in another
+    -- way there, is not: duels in a row before 2.1.0, kills in a row and deathless dungeons before 2.3.1.
+    local unhurt = ("c;%d;4"):format(zul.ns.Challenges.Get("unhurt").number)
+    for _, its in ipairs({ { "2.0.0", "c;21;5" }, { "2.0.0", "c;13;4", "30 killing blows in one game" }, { "2.3.0", "c;31;4" }, { "2.3.0", unhurt },
+        { "2.3.0", "c;21;5", "25 duels won in a row" }, { "2.3.1", "c;31;4", "50 world kills in a row" },
+        { "2.3.1", unhurt, "10 deathless dungeons in a row" } }) do
+        mortis.ns.char.people["Zulgar Madeup"].version = its[1]
         Pass(net, 70)
-        zul.ns.News.Out(words)
+        zul.ns.News.Out(its[2])
         Pass(net, 3)
-        same(Card(mortis), want, "from one with 2.0.0: " .. words)
+        same(Card(mortis), its[3] and "Zulgar | Legendary challenge | " .. its[3] .. " | [Grats]!" or "none",
+            "from one with " .. its[1] .. ": " .. its[2])
     end
     Fine(net, "steps reached")
 end
@@ -475,7 +480,10 @@ do
         w.ns.Changed()
     end
     if old then net.login(old) end
-    if late then net.login(late) end
+    if late then
+        for _ = 1, 4 do Dueled(late, "won", "MAGE") end
+        net.login(late)
+    end
     Pass(net, 60)
     -- Each knows of the other just what that one has himself.
     local function Knows(w, other)
@@ -493,9 +501,14 @@ do
         same(Told(odoba, 1):find("Mortis", 1, true), nil, "and is told none: " .. Told(odoba, 1))
     end
     if late then
-        local its = odoba.ns.char.people["Drozz Madeup"].feats
-        same(("%s %s %s"):format(tostring(its.kills), tostring(its.streak), tostring(its.spree)), "7000 nil nil",
-            "one with 2.0.0 tells what he has; his duels in a row, counted in another way there, are left out")
+        local has_ = {}
+        for i, key in ipairs({ "kills", "streak", "duels" }) do
+            has_[i] = key .. ":"
+            for _, its in ipairs(odoba.ns.Challenges.Of(key)) do has_[i] = has_[i] .. " " .. Plain(its.name) end
+        end
+        same(table.concat(has_, ", ") .. " " .. odoba.ns.char.people["Drozz Madeup"].feats.duels, "kills: Grimtusk Drozz Odoba "
+            .. "Mortis, streak: Grimtusk Odoba, duels: Odoba Grimtusk 4",
+            "one with 2.0.0 tells what he has; what is counted in another way there is left out")
         local has = late.ns.char.people["Odoba Madeup"].feats
         same(("%s %s %d"):format(tostring(has.kills), tostring(has.streak), #late.errors), "4000 3 0", "and he reads ours, as far as he knows them")
     end
@@ -680,7 +693,7 @@ do
                 for _, name in ipairs(names) do mates[name] = true end
             end
         end
-        local kills, zones, arena, classes, duels, now = 0, {}, 0, {}, 0, 0
+        local kills, zones, arena, classes, duels, lower, now = 0, {}, 0, {}, 0, 0, 0
         for _ = 1, math.random(0, 12) do
             local n, map = math.random(0, 9), ZONES[math.random(4)]
             local inside = math.random() < 0.2
@@ -693,9 +706,11 @@ do
             Dueled(w, won and "won" or "lost", class)
             local duel = w.ns.char.duels[#w.ns.char.duels]
             duel.even, duel.again = math.random() < 0.7 or nil, won and math.random() < 0.2 or nil
+            -- Of who is not of his level or higher, the game may not have told it.
+            duel.low = not duel.even and math.random() < 0.6 or nil
             if not won then now = 0 elseif duel.even and not duel.again then now = now + 1 end
             its.streak, duels = math.max(its.streak, now), duels + (won and 1 or 0)
-            if won and class then classes[class] = true end
+            if won and duel.low then lower = lower + 1 elseif won and class then classes[class] = true end
         end
         -- What the game counts: all of it from the first day on, so at least as much; or it does not tell.
         local stats = {}
@@ -719,7 +734,7 @@ do
         w.ns.char.wild.helped = math.random(0, 12)
         w.ns.char.wild.chests, w.ns.char.wild.longest = math.random(0, 14), math.random(0, 120)
         w.ns.char.wild.spree = math.random(0, w.ns.char.wild.longest)
-        its.world, its.arena, its.duels, its.helped = kills, arena, duels, w.ns.char.wild.helped
+        its.world, its.arena, its.duels, its.helped = kills, arena, duels - lower, w.ns.char.wild.helped
         its.chests, its.spree = w.ns.char.wild.chests, w.ns.char.wild.longest
         its.zones, its.classes, its.mates, its.weeks, its.exalted = 0, 0, 0, 0, 0
         for _ in pairs(zones) do its.zones = its.zones + 1 end

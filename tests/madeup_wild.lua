@@ -1,28 +1,45 @@
 -- What the made-up game (madeup_game.lua) has of the world outside: where he stands on his zone's map, being killed there by
--- another player or by anything else, a duel, the player he has picked out, the reputation with a battleground's side, the
--- pictures a zone's map is made of, and the pin on it. Names, and what each is given and hands back, are the client's own
--- (Blizzard_APIDocumentationGenerated: MapDocumentation, MapExplorationDocumentation, SuperTrackManagerDocumentation,
--- DuelInfoDocumentation, ReputationInfoDocumentation).
+-- another player or by anything else, killing one, a duel, the player he has picked out, the reputation with a battleground's
+-- side, the pictures a zone's map is made of, and the pin on it. Names, and what each is given and hands back, are the
+-- client's own (Blizzard_APIDocumentationGenerated: MapDocumentation, MapExplorationDocumentation,
+-- SuperTrackManagerDocumentation, DuelInfoDocumentation, ReputationInfoDocumentation, UnitDocumentation).
 -- In the made-up game's figures (w.game): at: { x, y }, where he stands, as shares of his map; noSpot: the game does not tell;
--- foe: the one he has picked out, { name ("Grimtusk Ironjaw"), class, race, friend (one he cannot fight) }; slowCount: so many
--- seconds the game's statistics take to go up; noPins: no pin can be put on a map; mapless: it has no pictures of maps.
+-- foe: the one he has picked out, { name ("Grimtusk Ironjaw"), class, race, level (60), friend (one he cannot fight), dead };
+-- slowCount: so many seconds the game's statistics take to go up; silent: the game tells of nobody's blow; unseen: nor has it
+-- a word for one it tells of by its number; pet: the number of his own; noPins: no pin can be put on a map; mapless: it has no pictures
+-- of maps.
 -- It notes: w.pin: { map, x, y } or nil; w.tracked: the pin is the one the arrow leads to.
--- For the tests: w.die(by): he is killed, by another player ("player") or not; w.duel(result, foe): one ends; w.rep(id, by):
--- a faction thinks so much more of him.
-local DEATHS, WON, LOST, ALL = 1501, 319, 320, 1197
+-- For the tests: w.die(by): he is killed, by another player ("player") or not; w.slay(foe, by, picked): one is killed out
+-- there, by him or by the one with that number ("other": somebody of his group); picked false: he has not picked him out;
+-- w.duel(result, foe): one ends; w.rep(id, by): a faction thinks so much more of him.
+local DEATHS, WON, LOST, BLOWS, ALL = 1501, 319, 320, 1488, 1197
 
 return function(w, env, g)
     g.stats[ALL] = g.stats[ALL] or "4,812"
     local function Up(id)
-        local figure = tonumber((tostring(g.stats[id] or "0"):gsub("%D", ""))) or 0
         env.C_Timer.After(g.slowCount or 0.4, function()
-            g.stats[id] = tostring(figure + 1)
+            g.stats[id] = tostring((tonumber((tostring(g.stats[id] or "0"):gsub("%D", ""))) or 0) + 1)
             w.fire("CRITERIA_UPDATE")
         end)
     end
     function w.die(by)
         w.fire("PLAYER_DEAD")
         if by == "player" then Up(DEATHS) end
+    end
+    function w.slay(foe, by, picked)
+        local id = "Player-9-" .. foe.name:gsub(" ", "")
+        if picked ~= false then
+            g.foe = foe
+            w.fire("PLAYER_TARGET_CHANGED")
+            foe.dead = true
+        end
+        if not g.silent then w.fire("PARTY_KILL", by == "other" and "Player-9-Other" or by or env.UnitGUID("player"), id) end
+        w.kill()
+        if by ~= "other" then Up(BLOWS) end
+        if picked ~= false then
+            g.foe, foe.dead = nil, nil
+            w.fire("PLAYER_TARGET_CHANGED")
+        end
     end
     function w.duel(result, foe)
         g.foe = foe
@@ -65,8 +82,19 @@ return function(w, env, g)
         return its and (its.level or 60) or not its and Level(unit) or nil
     end
     env.UnitGUID = function(unit)
+        if unit == "pet" then return g.pet end
         local its = Foe(unit)
         return its and "Player-9-" .. its.name:gsub(" ", "") or not its and Guid(unit) or nil
+    end
+    env.UnitTokenFromGUID = function(guid)
+        if type(guid) ~= "string" then error("whose?") end
+        return not g.unseen and g.foe and env.UnitGUID("target") == guid and "target" or nil
+    end
+    local Dead = env.UnitIsDeadOrGhost
+    env.UnitIsDeadOrGhost = function(unit)
+        local its = Foe(unit)
+        if its then return its.dead == true end
+        return Dead ~= nil and Dead(unit)
     end
     env.UnitIsPlayer = function(unit) return unit == "player" or Foe(unit) ~= nil or w.unit(unit) ~= nil end
     env.UnitCanAttack = function(one, other) return one == "player" and Foe(other) ~= nil and not g.foe.friend end

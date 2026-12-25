@@ -70,11 +70,19 @@ local function Timed(part)
 end
 RunTotals.Timed = Timed
 
+-- Whether one was too easy: the highest there was in the group has outgrown that dungeon (or that part of one), by its key,
+-- as far as their levels were written down. It stays what it was in the History, on its card and on the dungeon's own page;
+-- but nothing that praises him or tells others of it counts it: the challenges and their Milestones, "Your best" on the page
+-- Career, the line in the guild's chat, the gesture after it. All of those ask here, and whatever comes to them has to.
+function RunTotals.Trivial(run, key)
+    return Dungeons.Outgrown(Dungeons.Get(key), math.max(run.high or 0, run.level or 0))
+end
+
 ------------------------------------------------------------------ all of them
 
 local function Sum(key)
-    return { key = key, runs = 0, cleared = 0, deaths = 0, tries = 0, timed = 0, seconds = 0, golden = 0, gold = 0,
-        coins = 0, worth = 0, kills = {}, lost = {}, rep = {}, loot = {} }
+    return { key = key, runs = 0, cleared = 0, trivial = 0, deaths = 0, tries = 0, timed = 0, seconds = 0, golden = 0,
+        gold = 0, coins = 0, worth = 0, kills = {}, lost = {}, rep = {}, loot = {} }
 end
 
 local function All()
@@ -89,7 +97,10 @@ local function All()
             local sum = kept.of[key] or Sum(key)
             kept.of[key] = sum
             sum.runs = sum.runs + 1
-            if part.cleared then sum.cleared = sum.cleared + 1 end
+            if part.cleared then
+                sum.cleared = sum.cleared + 1
+                if RunTotals.Trivial(run, key) then sum.trivial = sum.trivial + 1 end
+            end
             if part.key == its.key then
                 sum.deaths, sum.tries = sum.deaths + (run.deaths or 0), sum.tries + #(run.tries or ns.EMPTY)
                 for id, more in pairs(run.rep or ns.EMPTY) do sum.rep[id] = (sum.rep[id] or 0) + more end
@@ -158,11 +169,11 @@ function RunTotals.Days(Fits)
     return days
 end
 
--- What there is of a dungeon or raid: { runs, cleared, deaths, tries (fights with a boss lost), timed (how many of its times
--- count), seconds (all those together), best, fastest (the number of that run), kills and lost by the boss's place, rep by
--- the faction's number, loot (all the numbers of rare pieces), golden (how many of the runs have their gold written down),
--- gold, coins and worth (of those together, in copper), most, richest (the number of that run), last (when), latest (that
--- run's number) }; nil for none.
+-- What there is of a dungeon or raid: { runs, cleared, trivial (how many of those were too easy), deaths, tries (fights with
+-- a boss lost), timed (how many of its times count), seconds (all those together), best, fastest (the number of that run),
+-- kills and lost by the boss's place, rep by the faction's number, loot (all the numbers of rare pieces), golden (how many
+-- of the runs have their gold written down), gold, coins and worth (of those together, in copper), most, richest (the number
+-- of that run), last (when), latest (that run's number) }; nil for none.
 function RunTotals.Of(key) return All().of[key] end
 -- One of its bosses, by its place: { kills, lost (fights with it), closest (the least of its health that was left in one,
 -- out of a hundred; nil where it was not told), last (when it died last), latest (the number of that run) }.
@@ -198,6 +209,28 @@ function RunTotals.Cleared(key)
     local ever = its and its.count and Game.Statistic(its.count)
     if ever and ever >= own then return ever, true end
     return own, its and its.count ~= nil and Game.Counted() or false
+end
+-- How often he has earned it: all of those but the ones that were too easy, as far as the log knows of them. The game's own
+-- count does not tell at which level that was.
+function RunTotals.Earned(key)
+    local sum = All().of[key]
+    return (RunTotals.Cleared(key)) - (sum and sum.trivial or 0)
+end
+
+-- The most different ones he has cleared in one day, none of them too easy, each part of a dungeon by itself; Fits(its):
+-- whether one is among them. Given back with the number of the run that made it so many.
+function RunTotals.InADay(Fits)
+    local most, best, day, had, many = 0, nil, nil, {}, 0
+    for number, one in ipairs(All().one) do
+        if one.run.day ~= day then day, had, many = one.run.day, {}, 0 end
+        for key, part in pairs(one.parts) do
+            if part.cleared and not had[key] and Fits(Dungeons.Get(key)) and not RunTotals.Trivial(one.run, key) then
+                had[key], many = true, many + 1
+            end
+        end
+        if many > most then most, best = many, number end
+    end
+    return most, best
 end
 
 -- How many of its bosses he has killed, each time one counted: the last one as often as it was cleared.

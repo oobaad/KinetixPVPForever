@@ -102,6 +102,10 @@ In `KinetixPVPForever/Challenges`, `Challenges.lua` for PVP or `ChallengesPve.lu
 
 A challenge takes skill. What everyone gets sooner or later is a Milestone.
 
+What's trivial counts for neither. Leave out a run if `RunTotals.Trivial(run, key)` says so: the group has outgrown that dungeon. For duels and kills out in the world, `Log/WorldPvp.lua` already leaves out lower levels. `tests/trivial_test.lua` plays nothing but trivial things for days, asks every challenge there is, and fails if one of them moved.
+
+If you change how a challenge counts, add `fair = "<the next version>"` to its line. Everyone's steps are then counted again, without any news about it, and numbers from players with older versions are left out until they update.
+
 ### A switch in Settings
 
 1. Its key goes into a group of `GROUPS` in `Core/Switches.lua`.

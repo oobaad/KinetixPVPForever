@@ -388,7 +388,7 @@ tip 512 311 1016 349 [All three flags] color=1 1 1
     512 311 1016 349 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
 tip 512 349 1016 387 [World kill streak] color=1 1 1
     512 349 1016 387 [Killing blows without a player killing you.] color=1 0.82 0 wrap=true
-    512 349 1016 387 [Only out in the world, and only kills where the killing blow was yours.] color=1 0.82 0 wrap=true
+    512 349 1016 387 [Only out in the world, where the killing blow was yours. The same player counts once a day, and one of a lower level doesn't count.] color=1 0.82 0 wrap=true
     512 349 1016 387 [Next step] [5] color=1 0.82 0
     512 349 1016 387 [To go] [5] color=1 0.82 0
     512 349 1016 387 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
@@ -823,10 +823,12 @@ tip 384 442 437.41 480 [1,000 battlegrounds won] color=1 1 1
     384 442 437.41 480 [To go] [1,000] color=1 0.82 0
 tip 512 453 1016 476 [Duels won] color=1 1 1
     512 453 1016 476 [Every one you ever won.] color=1 0.82 0 wrap=true
+    512 453 1016 476 [A duel against a lower level doesn't count.] color=1 0.82 0 wrap=true
     512 453 1016 476 [Next step] [10] color=1 0.82 0
     512 453 1016 476 [To go] [10] color=1 0.82 0
 tip 512 476 1016 499 [Classes beaten] color=1 1 1
     512 476 1016 499 [In how many different classes you beat someone in a duel.] color=1 0.82 0 wrap=true
+    512 476 1016 499 [A duel against a lower level doesn't count.] color=1 0.82 0 wrap=true
     512 476 1016 499 [Next step] [3] color=1 0.82 0
     512 476 1016 499 [To go] [3] color=1 0.82 0
     512 476 1016 499 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
@@ -1250,7 +1252,7 @@ tip 512 311 1016 349 [All three flags] color=1 1 1
     512 311 1016 349 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
 tip 512 349 1016 387 [World kill streak] color=1 1 1
     512 349 1016 387 [Killing blows without a player killing you.] color=1 0.82 0 wrap=true
-    512 349 1016 387 [Only out in the world, and only kills where the killing blow was yours.] color=1 0.82 0 wrap=true
+    512 349 1016 387 [Only out in the world, where the killing blow was yours. The same player counts once a day, and one of a lower level doesn't count.] color=1 0.82 0 wrap=true
     512 349 1016 387 [Next step] [5] color=1 0.82 0
     512 349 1016 387 [To go] [5] color=1 0.82 0
     512 349 1016 387 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
@@ -1715,10 +1717,12 @@ tip 384 442 450.23 480 [50,000 honorable kills] color=1 1 1
     384 442 450.23 480 [To go] [46,000] color=1 0.82 0
 tip 512 453 1016 476 [Duels won] color=1 1 1
     512 453 1016 476 [Every one you ever won.] color=1 0.82 0 wrap=true
+    512 453 1016 476 [A duel against a lower level doesn't count.] color=1 0.82 0 wrap=true
     512 453 1016 476 [Next step] [10] color=1 0.82 0
     512 453 1016 476 [To go] [10] color=1 0.82 0
 tip 512 476 1016 499 [Classes beaten] color=1 1 1
     512 476 1016 499 [In how many different classes you beat someone in a duel.] color=1 0.82 0 wrap=true
+    512 476 1016 499 [A duel against a lower level doesn't count.] color=1 0.82 0 wrap=true
     512 476 1016 499 [Next step] [3] color=1 0.82 0
     512 476 1016 499 [To go] [3] color=1 0.82 0
     512 476 1016 499 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
@@ -2168,10 +2172,12 @@ tip 512 430 1016 453 [Calls answered] color=1 1 1
     512 430 1016 453 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true
 tip 512 453 1016 476 [Duels won] color=1 1 1
     512 453 1016 476 [Every one you ever won.] color=1 0.82 0 wrap=true
+    512 453 1016 476 [A duel against a lower level doesn't count.] color=1 0.82 0 wrap=true
     512 453 1016 476 [Next step] [10] color=1 0.82 0
     512 453 1016 476 [To go] [10] color=1 0.82 0
 tip 512 476 1016 499 [Classes beaten] color=1 1 1
     512 476 1016 499 [In how many different classes you beat someone in a duel.] color=1 0.82 0 wrap=true
+    512 476 1016 499 [A duel against a lower level doesn't count.] color=1 0.82 0 wrap=true
     512 476 1016 499 [Next step] [3] color=1 0.82 0
     512 476 1016 499 [To go] [3] color=1 0.82 0
     512 476 1016 499 [Counted since December 17.] color=0.56078 0.52941 0.60784 wrap=true

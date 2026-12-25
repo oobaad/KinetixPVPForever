@@ -206,12 +206,12 @@ Gold | 83g 56s | 71g 40s | 12g 16s
 Rare and epic items | 8 | 8
 Runs as tank | 13 | 12 | 1
 > Mount | The mount your character is shown with.
-> Stratholme Service Gate | Thursday, December 17 | From going in to the last boss. | Click: that run
+> Stratholme Service Gate | Thursday, December 17 | From going in to the last boss. A dungeon below the level of your group's highest player doesn't count. | Click: that run
 > Dire Maul North | Sunday, December 13 | The coins, and what a vendor gives for everything you looted. | Click: that run
-> Blackrock Depths | Wednesday, December 9 | The most you killed without starting over. | Click: that run
+> Blackrock Depths | Wednesday, December 9 | The most you killed without starting over. A dungeon below the level of your group's highest player doesn't count. | Click: that run
 > Dire Maul North | Sunday, December 13 | Rare and epic pieces you got. | Click: that run
-> Stratholme Service Gate | Friday, December 11 | Dungeons and raids together. | Click: that run
-> Stratholme Service Gate | Friday, December 11 | Cleared one after another without dying. | Click: that run
+> Stratholme Service Gate | Friday, December 11 | Different dungeons and raids together. A dungeon below the level of your group's highest player doesn't count. | Click: that run
+> Stratholme Service Gate | Friday, December 11 | Cleared one after another without dying. The same one counts once a day. A dungeon below the level of your group's highest player doesn't count. | Click: that run
 > The Barrow Deeps | Chillhowl: Once | Khalith the Dreadspinner: Once | Amethrax: Once | Ravus and Darlissa: Once | Elder Tangleclaw: Once | Well of Sorrow: Once | Del'lynar Songwood: Not yet | Sonya Darkhallow: Not yet | Umbrinoth: Not yet | Click: its page
 > Hyjal Summit | Bandalar: Not yet | Ancient of Decay: Not yet | Time-Lost Battalion: Not yet | Sylvestris Dusksong: Not yet | Old Gloomlurker: Not yet | Gharalis the Abyssal: Not yet | Kathris the Haunted: Not yet | Anara Chillwind: Not yet | Elder Minderel: Not yet | Tracker Stillwind: Not yet | Council of Thorns: Not yet | Nythus the Dreambound: Not yet | The Wild King: Not yet | Click: its page
 > Onyxia's Lair | Onyxia: Once | Click: its page
@@ -262,7 +262,7 @@ Raid bosses | 7 | 3 | 6 | 12 | 18 | 23 | Velka | 31
 > Legendary | The hardest steps. Everyone in your guild, communities and friends list who runs KinetixPVPForever hears when you reach one, and your guild chat does too.
 > Dungeons, 3 or fewer | Different level 60 dungeons, with three players or fewer. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step: 1 | To go: 1 | Velka Stormhoof: 8 | Grimtusk Ironjaw: 5 | Zulgar Plainstrider: 4 | Mortis Graves: 3 | Kazgar Skullsplitter: 2 | Counted since December 18.
 > Dungeons alone | Different level 60 dungeons you cleared alone. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step, Legendary: 1 | To go: 1 | Velka Stormhoof: 7 | Grimtusk Ironjaw: 4 | Zulgar Plainstrider: 4 | Mortis Graves: 3 | Kazgar Skullsplitter: 2 | Counted since December 18.
-> Deathless dungeons | Cleared in a row with nobody dying. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step: 3 | To go: 1 | Velka Stormhoof: 10 | Grimtusk Ironjaw: 6 | Zulgar Plainstrider: 5 | Mortis Graves: 4 | Kazgar Skullsplitter: 3 | Counted since December 18.
+> Deathless dungeons | Cleared in a row with nobody dying. | The same dungeon counts once a day. A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step: 3 | To go: 1 | Velka Stormhoof: 10 | Grimtusk Ironjaw: 6 | Zulgar Plainstrider: 5 | Mortis Graves: 4 | Kazgar Skullsplitter: 3 | Counted since December 18.
 > Raids without a wipe | Raids cleared without a single wipe. | At least half of the bosses killed. A raid that takes several evenings counts as one. | Next step: 1 | To go: 1 | Velka Stormhoof: 9 | Grimtusk Ironjaw: 5 | Zulgar Plainstrider: 5 | Mortis Graves: 3 | Kazgar Skullsplitter: 2 | Counted since December 18.
 > Raids at half size | Raids cleared with half the players or fewer. | At least half of the bosses killed. A raid that takes several evenings counts as one. | Next step: 1 | To go: 1 | Velka Stormhoof: 4 | Grimtusk Ironjaw: 3 | Zulgar Plainstrider: 2 | Kazgar Skullsplitter: 1 | Mortis Graves: 1 | Counted since December 18.
 > Bosses, all alive | Raid bosses killed with nobody dead at the end. | Next step: 1 | To go: 1 | Velka Stormhoof: 26 | Grimtusk Ironjaw: 16 | Zulgar Plainstrider: 14 | Mortis Graves: 10 | Kazgar Skullsplitter: 8 | Counted since December 18.
@@ -1097,6 +1097,30 @@ Raids without a wipe | 1 | 3 | 5 | 10 | 25 | Velka | 9
 Raids at half size | 1 | 2 | 3 | 5 | 10 | Velka | 4
 Bosses, all alive | 1 | 5 | 10 | 25 | 50 | Velka | 26
 Raid bosses | 7 | 3 | 6 | 12 | 18 | 23 | Velka | 31
+== challenges, the Milestones
+Dungeons cleared | 142
+The last boss killed.
+10 | 50 | 100 | 250 | 500
+Reached | Reached | Reached | 108 to go |  
+How everyone is doing | 1 more
+1. Velka Stormhoof | 216 | 4. Zulgar Plainstrider | 116
+2. Odoba Madeup | 142 | 5. Mortis Graves | 83
+3. Grimtusk Ironjaw | 133 | 6. Kazgar Skullsplitter | 66
+PVP | PVE | Summary | History | Attunements | Career | Challenges | Guild | Groups | Gear | Macros | Settings
+Challenges | Milestones
+Dungeons cleared | 142 of 250
+Different dungeons | 24 of 30
+Level 60 dungeons | 8 of 9
+Cleared without dying | 5 of 10
+Full clears | 9 of 10
+Dungeons in a day | 2 of 3
+Raid bosses killed | 7 of 25
+Raids cleared | 1 of 3
+Guild runs | 0 of 5
+Players cleared with | 6 of 10
+Attunements and keys | 4 of 5
+Epic gear | 5 of 8
+Exalted | 2 of 3
 == attune 2
 Upper Blackrock Spire
 0 of 2 steps
@@ -1844,7 +1868,7 @@ Raid bosses | 3 | 6 | 12 | 18 | 23
 > Legendary | The hardest steps. Everyone in your guild, communities and friends list who runs KinetixPVPForever hears when you reach one, and your guild chat does too.
 > Dungeons, 3 or fewer | Different level 60 dungeons, with three players or fewer. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step: 1 | To go: 1 | Counted since December 17.
 > Dungeons alone | Different level 60 dungeons you cleared alone. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step, Legendary: 1 | To go: 1 | Counted since December 17.
-> Deathless dungeons | Cleared in a row with nobody dying. | A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step: 1 | To go: 1 | Counted since December 17.
+> Deathless dungeons | Cleared in a row with nobody dying. | The same dungeon counts once a day. A dungeon below the level of your group's highest player doesn't count, nor one with less than half of its bosses killed. | Next step: 1 | To go: 1 | Counted since December 17.
 > Raids without a wipe | Raids cleared without a single wipe. | At least half of the bosses killed. A raid that takes several evenings counts as one. | Next step: 1 | To go: 1 | Counted since December 17.
 > Raids at half size | Raids cleared with half the players or fewer. | At least half of the bosses killed. A raid that takes several evenings counts as one. | Next step: 1 | To go: 1 | Counted since December 17.
 > Bosses, all alive | Raid bosses killed with nobody dead at the end. | Next step: 1 | To go: 1 | Counted since December 17.

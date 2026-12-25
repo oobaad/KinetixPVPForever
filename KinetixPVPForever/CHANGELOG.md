@@ -1,5 +1,18 @@
 # KinetixPVPForever
 
+## Version 2.3.1 (2026-12-24)
+
+### Changed
+- What's trivial no longer counts. A dungeon below the level of your group's highest player gives no steps in Milestones or challenges, and no record in "Your best" on Career. Those runs are still in your History, with their gold.
+- From now on, a duel or a world kill against a lower level doesn't count either.
+- Dungeons in a day: only different dungeons count.
+- Deathless dungeons, and the deathless streak on Career: the same dungeon counts once a day.
+- World kill streak: the same player counts once a day. The streak starts over for everyone, because the addon didn't keep the levels before.
+- No line in guild chat and no cheer after a trivial dungeon.
+
+### Fixed
+- Steps that came from trivial dungeons are taken back.
+
 ## Version 2.3.0 (2026-12-24)
 
 ### Added

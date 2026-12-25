@@ -6,7 +6,7 @@ local ADDON, ns = ...
 
 KinetixPVPForever = ns
 ns.NAME = "KinetixPVPForever"
-ns.VERSION = "2.3.0"
+ns.VERSION = "2.3.1"
 
 -- A list that stays empty: what a missing list reads as.
 ns.EMPTY = setmetatable({}, { __newindex = function() error("ns.EMPTY stays empty", 2) end })
@@ -155,13 +155,13 @@ end
 --            }; left: the one left last, and time, when (Recorder.lua)
 --   marks    how many marks of honor there were when they were last counted, by the number of their item
 --   feats    how many steps of each challenge he had as it was looked at last, and when each was reached; fair: true where
---            that is by the rules since 2.1.0 (Challenges.lua)
+--            that is by the rules that leave out what is too easy (Challenges.lua)
 --   esteem   what each battleground's side thought of him when it was last looked at, by the battleground's key
 --            (Recorder.lua)
 --   duels    his duels, one by one; wild: what the game's own statistics had of deaths, duels and killing blows when they
 --            were last looked at, the chests won in the Gurubashi Arena, the killing blows since a player killed him last,
---            the most of them, and whom he has beaten in a duel today (WorldPvp.lua), and helped: how many calls for help he
---            has answered (WorldFights.lua)
+--            the most of them, and whom he has beaten in a duel and whom killed today (WorldPvp.lua), and helped: how many
+--            calls for help he has answered (WorldFights.lua)
 --   runs     his runs through dungeons and raids, one by one, with the gold each gave: coins, and worth, what a vendor gives
 --            for what was looted; run: the one that may go on (Runs.lua)
 --   side     "pve" while the window shows its other half, the one for dungeons and raids (Tabs.lua)

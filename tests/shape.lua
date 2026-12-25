@@ -23,7 +23,10 @@ return function()
         -- A text of several lines is one here; and the addon's own version is none, or every new one would be a change.
         local version = w.ns and w.ns.VERSION:gsub("%.", "%%.") or "%z"
         local function Put(name, r, what, fields)
-            local words = { name, Word(at.Rect(r)), what }
+            local place = Word(at.Rect(r))
+            -- Nor does it count how wide its number is.
+            if name == "words" and what:find(version) then place = place:gsub("^(%S+ %S+) %S+", "%1 any") end
+            local words = { name, place, what }
             for _, field in ipairs(fields) do
                 local value = field[2]
                 if value ~= nil then words[#words + 1] = field[1] .. "=" .. Word(value) end

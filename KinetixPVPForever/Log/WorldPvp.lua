@@ -9,9 +9,12 @@ local _, ns = ...
 -- The duels have a list of their own, ns.char.duels, as older versions could not read them in the history: { at, day, result
 -- ("won" or "lost"), key (where), class and race (its number) of who he fought, nil where he had not picked him out, who
 -- (his name, only where he is of the guild, a community or a friend), even (true against his own level or a higher one),
--- again (true where he had beaten the same one that day already) } each; the last two since version 2.1.0.
+-- again (true where he had beaten the same one that day already) } each, the last two since version 2.1.0; and low (true
+-- against a lower level), since 2.3.1.
 -- How many players he has killed out there in a row, each with a blow of his own, since one of them killed him last: spree,
--- and the most it ever was: longest, both in ns.char.wild, since the same version.
+-- and the most it ever was: longest, both in ns.char.wild. Those of a lower level are none of them, nor the same one twice a
+-- day; fair: true since they are counted so, from 2.3.1 on (Repairs.lua). The game tells whom a blow finished (PARTY_KILL),
+-- and its statistic, that it was one out in the world.
 
 local WorldPvp = {}
 ns.WorldPvp = WorldPvp
@@ -24,11 +27,16 @@ local MANY = 20                                     -- nor does the one of his k
 local MOST = 200                                    -- so many dots a day's entry has at the most
 local KILL, DEATH = 1, 2                            -- what a dot is
 local AGES = 600                                    -- seconds an opponent once picked out may be the one of a duel
+local LATELY = 15                                   -- and one he has killed the one of a blow the statistic comes with
 -- What the arena's chest has for the one who opens it; and what so many of those make.
 WorldPvp.ARENA = { chest = 18706, grand = 19024, many = 12 }
 local TRINKET = WorldPvp.ARENA.chest
 
+
 local foe                                           -- the player he had picked out last whom he could fight
+local finished, tells = {}, false                   -- those no lower than he is whom a blow of his has killed, until the
+                                                    -- statistic has it: { sign, at (GetTime) } each; and whether the game
+                                                    -- tells of his blows
 
 ------------------------------------------------------------------ the statistics
 
@@ -70,14 +78,64 @@ local function Mark(entry, dot, map)
     if #entry.dots < MOST then entry.dots[#entry.dots + 1] = dot end
 end
 
--- His blows since they were last looked at.
+-- Who counts once a day, by no more than a number made of the game's own for him, gone the day after: whether he has
+-- counted today already among those of that kind ("beaten" in a duel, "killed").
+local PRIME, SIGNS = 31, 1000003
+local function Sign(guid)
+    local sum = guid and 0 or nil
+    for i = 1, guid and #guid or 0 do sum = (sum * PRIME + guid:byte(i)) % SIGNS end
+    return sum
+end
+local function Again(kind, sign, day)
+    local kept = ns.char.wild
+    if not kept[kind] or kept[kind].day ~= day then kept[kind] = { day = day } end
+    if not sign then return nil end
+    local again = kept[kind][sign] or nil
+    kept[kind][sign] = true
+    return again
+end
+-- Of somebody he stands before, by the game's word for him: whether he is of his own level or a higher one, and whether of a
+-- lower one; neither where the game does not tell. One so much higher that it does not tell by how much is below nothing
+-- there.
+local function Level(unit)
+    local its, own = ns.Number((Game.Ask(UnitLevel, unit))), ns.Number((Game.Ask(UnitLevel, "player")))
+    if not (its and own) then return nil, nil end
+    local even = its < 0 or its >= own
+    return even or nil, not even or nil
+end
+
+-- A player lies dead by a blow of his: whether he stands before one of the game's words for them (unit), or was picked out
+-- last, tells his level.
+local function Finished(sign, unit)
+    local even = unit and Level(unit) or foe and foe.sign == sign and foe.even
+    for _, one in ipairs(finished) do even = even and one.sign ~= sign end
+    if even then finished[#finished + 1] = { sign = sign, at = GetTime() } end
+end
+-- A blow of his, or of his pet's, has killed somebody; out in the world it may be a player.
+ns.On({ "PARTY_KILL" }, function(_, by, who)
+    by, who = Game.Text(by), Game.Text(who)
+    if not (ns.char and by and who) then return end
+    if by ~= Game.Text((Game.Ask(UnitGUID, "player"))) and by ~= Game.Text((Game.Ask(UnitGUID, "pet"))) then return end
+    tells = true
+    local place = who:find("^Player%-") and Game.Place()
+    if not place or Game.IsField(place) or place:sub(1, 5) == "inst:" then return end
+    Finished(Sign(who), Game.Text((Game.Ask(UnitTokenFromGUID, who))))
+end)
+
+-- His blows since they were last looked at: as many of those he has finished are in the row.
 local function Blows()
     local kept, now = ns.char.wild, Now("blows")
     local before = kept.blows
     if not now then return end
     kept.blows = now
+    while finished[1] and GetTime() - finished[1].at > LATELY do table.remove(finished, 1) end
     if not before or now <= before or now - before > MANY then return end
-    kept.spree = (kept.spree or 0) + now - before
+    local day, new = Game.DayOf(Game.Time()), 0
+    for _ = 1, math.min(now - before, #finished) do
+        if not Again("killed", table.remove(finished, 1).sign, day) then new = new + 1 end
+    end
+    if new == 0 then return end
+    kept.spree = (kept.spree or 0) + new
     kept.longest = math.max(kept.longest or 0, kept.spree)
     ns.Recorder.Note("%s blows in a row", kept.spree)
     ns.Challenges.Anew()
@@ -85,9 +143,14 @@ end
 -- The most of them in a row, and how many it is now.
 function WorldPvp.Spree() return ns.char.wild.longest or 0, ns.char.wild.spree or 0 end
 
--- A kill out in the world, of the day's entry there.
+-- A kill out in the world, of the day's entry there. As long as the game has told of none of his blows it is taken for one
+-- where the player he had picked out lies dead; whether it was, the statistic says.
 function WorldPvp.Kill(entry)
     Mark(entry, Dot(KILL, Game.Spot()))
+    if not tells and foe and Game.Ask(UnitIsDeadOrGhost, "target") == true
+        and Sign(Game.Text((Game.Ask(UnitGUID, "target")))) == foe.sign then
+        Finished(foe.sign)
+    end
     for _, seconds in ipairs(LATER) do ns.After(seconds, function() if ns.char then Blows() end end) end
 end
 
@@ -132,34 +195,15 @@ end)
 
 ------------------------------------------------------------------ duels
 
--- Whom he has beaten today, so that the same one counts once a day: by no more than a number made of the game's own for
--- him, gone the day after.
-local PRIME, SIGNS = 31, 1000003
-local function Sign(guid)
-    local sum = guid and 0 or nil
-    for i = 1, guid and #guid or 0 do sum = (sum * PRIME + guid:byte(i)) % SIGNS end
-    return sum
-end
-local function Again(sign, day)
-    local kept = ns.char.wild
-    if not kept.beaten or kept.beaten.day ~= day then kept.beaten = { day = day } end
-    if not sign then return nil end
-    local again = kept.beaten[sign] or nil
-    kept.beaten[sign] = true
-    return again
-end
-
 -- Whom he has picked out, where that is a player he can fight: in a duel, or an enemy.
 local function Pick()
     local Ask, unit = Game.Ask, "target"
     if Ask(UnitIsPlayer, unit) ~= true or Ask(UnitCanAttack, "player", unit) ~= true then return end
     local _, class = Ask(UnitClass, unit)
     local _, _, race = Ask(UnitRace, unit)
-    local level, own = ns.Number((Ask(UnitLevel, unit))), ns.Number((Ask(UnitLevel, "player")))
-    -- One so much higher that the game does not tell by how much is below nothing there.
     foe = { class = Game.Text(class), race = ns.Number(race), name = ns.Share.Full(Ask(UnitName, unit)), at = GetTime(),
-        even = level ~= nil and own ~= nil and (level < 0 or level >= own) or nil,
         sign = Sign(Game.Text((Ask(UnitGUID, unit)))) }
+    foe.even, foe.low = Level(unit)
 end
 ns.On({ "PLAYER_TARGET_CHANGED", "DUEL_INBOUNDS", "PLAYER_REGEN_DISABLED" }, function() if ns.char then Pick() end end)
 
@@ -175,8 +219,9 @@ ns.On({ "DUEL_FINISHED" }, function()
         if not ns.Wants("log:duels") then return true end
         if name then ns.char.names[key] = name end
         local duel = { at = at, day = Game.DayOf(at), result = won and "won" or "lost", key = key, class = its.class,
-            race = its.race, who = its.name and ns.Share.Tie(its.name) and its.name or nil, even = its.even }
-        if won then duel.again = Again(its.sign, duel.day) end
+            race = its.race, who = its.name and ns.Share.Tie(its.name) and its.name or nil, even = its.even,
+            low = its.low }
+        if won then duel.again = Again("beaten", its.sign, duel.day) end
         ns.char.duels[#ns.char.duels + 1] = duel
         ns.Recorder.Note("duel %s, %s", duel.result, tostring(duel.class))
         ns.Challenges.Anew()
@@ -198,6 +243,20 @@ function WorldPvp.Duels()
         end
     end
     return { won = math.max(won, mine.won), lost = math.max(lost, mine.lost) }, by
+end
+
+-- How many of the duels he has ever won he has earned: all but those the log knows were against a lower level; and how many
+-- classes he has beaten in one of them.
+function WorldPvp.Earned()
+    local won, classes, many = (WorldPvp.Duels()).won, {}, 0
+    for _, duel in ipairs(ns.char.duels) do
+        if duel.result == "won" and duel.low then
+            won = won - 1
+        elseif duel.result == "won" and duel.class and not classes[duel.class] then
+            classes[duel.class], many = true, many + 1
+        end
+    end
+    return won, many
 end
 
 -- The most duels won in a row that are a challenge, and how many it is now: against his own level or a higher one, the same

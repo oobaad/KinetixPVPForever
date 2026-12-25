@@ -266,7 +266,7 @@ function Scenes.runs(addonDir, opt)
         local feats = {}
         for i, feat in ipairs(ns.Challenges.Trials()) do feats[feat.key] = math.floor(feat.steps[3] * (its[6] - 50) / (5 + i % 4)) end
         char.people[name] = { class = its[1], race = its[2], sex = its[3], rank = its[4], points = 2000, kills = 900, items = {},
-            heard = w.server - 3600, seen = w.server - (its[5] or 0) * 86400, version = "2.0.0", via = "guild",
+            heard = w.server - 3600, seen = w.server - (its[5] or 0) * 86400, version = w.ns.VERSION, via = "guild",
             pve = { level = its[6], plays = its[7], keys = its[8], raids = its[9] or {}, feats = feats } }
     end
     local members = { { name = ns.Share.Me(), online = true, class = "WARRIOR", level = level } }

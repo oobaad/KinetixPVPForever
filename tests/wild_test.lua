@@ -267,53 +267,121 @@ do
     same(#Entry(w).dots, 200, "two hundred dots at the most")
 end
 
--- His own blows out there in a row, until a player kills him: by the game's own count of them, which comes a moment later.
+-- His own blows out there in a row, until a player kills him: by the game's own count of them, which comes a moment later;
+-- none of a lower level, and each player once a day.
 do
-    local w = New({ stats = { [1488] = "97", [1501] = "5" } })
+    local w = New({ level = 58, stats = { [1488] = "97", [1501] = "5" } })
     local function Row() return ("%d, now %d"):format(w.ns.WorldPvp.Spree()) end
-    local function Blow(many) w.game.stats[1488] = tostring(tonumber(w.game.stats[1488]) + (many or 1)) end
-    w.kill()
-    Blow()
+    local number = 0
+    -- One nobody has seen before, of this level.
+    local function One(level)
+        number = number + 1
+        return { name = "Gruntz" .. string.char(96 + number) .. " Nobody", class = "MAGE", level = level or 58 }
+    end
+    local function Slay(want, what, ...)
+        w.slay(...)
+        w.pass(10)
+        same(Row(), want, what)
+    end
+    Slay("1, now 1", "the first: what he had before counts for nothing", One())
+    Slay("1, now 1", "a kill with somebody else's blow", One(), "other")
+    Slay("1, now 1", "one of a lower level", One(57))
+    Slay("2, now 2", "one of a higher one, and the lower one ended nothing", One(60))
+    Slay("3, now 3", "one so high that the game does not tell how high", One(-1))
+    local again = One()
+    Slay("4, now 4", "another", again)
+    Slay("4, now 4", "the same one again that day", again)
+    for _ = 1, 3 do w.slay(One()) end
+    w.slay(One(20))
     w.pass(10)
-    same(Row(), "1, now 1", "the first: what he had before counts for nothing")
-    w.kill()
-    w.pass(10)
-    same(Row(), "1, now 1", "a kill with somebody else's blow")
-    w.kill(3)
-    Blow(3)
-    w.pass(10)
-    same(Row(), "4, now 4", "three at once")
+    same(Row(), "7, now 7", "three at once, and a low one with them")
+    -- By his pet; and by the pet of another one.
+    w.game.pet = "Pet-0-1-1-1-1-0000000001"
+    Slay("8, now 8", "his pet's blow is his", One(), w.game.pet)
+    Slay("8, now 8", "another one's pet is not his", One(), "Pet-0-1-1-1-1-0000000002")
+    -- One he has not before him: nobody knows how high he was, unless he had picked him out.
+    Slay("8, now 8", "one he never picked out", One(), nil, false)
+    local seen = One()
+    w.game.foe = seen
+    w.fire("PLAYER_TARGET_CHANGED")
+    w.game.foe = nil
+    Slay("9, now 9", "one he had picked out before", seen, nil, false)
+    w.game.unseen = true
+    Slay("10, now 10", "the game has no word for him, but he is the one picked out", One())
+    w.game.unseen = nil
     w.die()
     w.pass(10)
-    same(Row(), "4, now 4", "a fall ends nothing")
-    w.kill()
-    Blow()
+    same(Row(), "10, now 10", "a fall ends nothing")
+    w.slay(One())
     w.die("player")
     w.pass(10)
-    same(Row(), "5, now 0", "the last one he took with him is of the row that ends")
-    w.kill()
-    Blow()
-    w.pass(10)
-    same(Row(), "5, now 1", "it begins anew, and the most stays")
-    w = w.again({}, 5000):ready()
+    same(Row(), "11, now 0", "the last one he took with him is of the row that ends")
+    Slay("11, now 1", "it begins anew, and the most stays", One())
+    local many = 0
+    for sign, is in pairs(w.ns.char.wild.killed) do
+        many = many + 1
+        check(sign == "day" and type(is) == "number" or type(sign) == "number" and is == true, "of whom he killed a number alone is kept")
+    end
+    same(many, 13, "twelve of them, and the day")
+    w = w.again({}, 90000):ready()
     w.pass(20)
-    same(Row(), "5, now 1", "it goes on after a night")
+    same(Row(), "11, now 1", "it goes on after a night")
+    Slay("11, now 2", "and the same one counts again the day after", again)
     w.travel(489)
     w.pass(60)
-    w.kill()
+    w.slay(One())
     w.die("player")
     w.pass(10)
     w.travel(1446)
     w.pass(20)
-    same(Row(), "5, now 1", "what happens in a battleground is nothing to it")
-    Blow(50)
-    w.kill()
+    same(Row(), "11, now 2", "what happens in a battleground is nothing to it")
+    w.game.stats[1488] = tostring(tonumber(w.game.stats[1488]) + 50)
+    Slay("11, now 2", "a leap is a figure that came late", One())
+    Slay("11, now 3", "and it counts from there", One())
+    same(w.ns.Challenges.Figure("spree"), 11, "the challenge has the most")
+    -- What the game keeps from addons is nobody's blow.
+    local Id = w.env.UnitGUID("player")
+    w.fire("PARTY_KILL", w.secret(Id), "Player-9-Someone")
+    w.fire("PARTY_KILL", Id, w.secret("Player-9-Someone"))
+    w.fire("PARTY_KILL")
     w.pass(10)
-    same(Row(), "5, now 1", "a leap is a figure that came late")
-    w.kill()
-    Blow()
+    same(Row() .. " " .. #w.errors, "11, now 3 0", "nothing told, nothing counted, nothing red")
+end
+
+-- Where the game tells of nobody's blow, the one he has picked out and who lies dead is taken for the one it killed.
+do
+    local w = New({ level = 60, silent = true, stats = { [1488] = "97", [1501] = "5" } })
+    local function Slay(want, what, name, level, by, picked)
+        w.slay({ name = name .. " Nobody", class = "MAGE", level = level }, by, picked)
+        w.pass(10)
+        same(("%d, now %d"):format(w.ns.WorldPvp.Spree()), want, "silent: " .. what)
+    end
+    Slay("1, now 1", "one of his level", "Gruntz", 60)
+    Slay("1, now 1", "the same one again", "Gruntz", 60)
+    Slay("1, now 1", "a lower one", "Mateaa", 59)
+    Slay("1, now 1", "somebody else's blow: the game's count of his own stays", "Mateab", 60, "other")
+    w.pass(20)
+    Slay("1, now 1", "one he has not picked out", "Mateac", 60, nil, false)
+    Slay("2, now 2", "another", "Matead", 60)
+    -- Once it has told of one, what it tells is all there is.
+    w.game.silent = nil
+    Slay("3, now 3", "now it tells of him", "Mateae", 60)
+    w.game.silent = true
+    Slay("3, now 3", "and only of whom it tells", "Mateaf", 60)
+end
+
+-- What a version before 2.3.1 had in a row, whatever their level, is none; it is taken away once.
+do
+    local w = New({ level = 60, stats = { [1488] = "97" } })
+    w.ns.char.wild.fair, w.ns.char.wild.longest, w.ns.char.wild.spree = nil, 60, 12
+    w = w.again({}, 5000):ready()
+    w.pass(20)
+    same(("%d, now %d"):format(w.ns.WorldPvp.Spree()), "0, now 0", "counted in another way: it begins anew")
+    w.slay({ name = "Gruntz Nobody", class = "MAGE" })
     w.pass(10)
-    same(Row() .. " " .. w.ns.Challenges.Figure("spree"), "5, now 2 5", "and counts from there; the challenge has the most")
+    w = w.again({}, 5000):ready()
+    w.pass(20)
+    same(("%d, now %d"):format(w.ns.WorldPvp.Spree()), "1, now 1", "and from then on it stays")
 end
 
 ------------------------------------------------------------------ duels
@@ -381,6 +449,16 @@ do
     Duel("won", "Stranger", 60, "2, now 2", "the same one a day later")
     Duel("won", "Gruntz", 60, "3, now 3", "and another")
     same(w.ns.char.wild.beaten.day, w.ns.char.duels[#w.ns.char.duels].day, "those of the day before are gone")
+    -- How many he has won, and against how many classes, but for those against a lower level: one was.
+    same(("%d %d, %d in all"):format(w.ns.WorldPvp.Earned(), select(2, w.ns.WorldPvp.Earned()), w.ns.WorldPvp.Duels().won),
+        "16 1, 17 in all", "a lower one is none of them, whoever he had not picked out is")
+    w.duel("won", { name = "Mateab Nobody", class = "ROGUE", level = 30 })
+    w.pass(10)
+    same(("%d %d"):format(w.ns.WorldPvp.Earned()), "16 1", "nor is his class beaten")
+    w.duel("won", { name = "Mateac Nobody", class = "ROGUE", level = 60 })
+    w.pass(10)
+    same(("%d %d"):format(w.ns.WorldPvp.Earned()) .. " " .. w.ns.Challenges.Figure("duels") .. " " .. w.ns.Challenges.Figure("classes"),
+        "17 2 17 2", "now it is, and the Milestones have the same")
 end
 
 ------------------------------------------------------------------ the arena's chest

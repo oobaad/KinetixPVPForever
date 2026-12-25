@@ -32,7 +32,6 @@ local WAIT, APART = 5, 1.5          -- seconds: while the chat is held back, tri
 local MOST = 3                      -- so many he congratulates by name
 local COUNTED = 3                   -- so long after a raid's last boss the game's own count of it is asked for
 local LOOK = 2                      -- and so long after a quest or a new thing whether he has a key now
-local FAIR = "2.1.0"                -- the first version whose duels won in a row are those against one's own level alone
 -- What a message tells of what he shares (Switches.lua: "tell:" and that), by its first letter.
 local PART = { r = "rank", x = "rank", s = "feats", c = "feats", d = "runs", k = "runs" }
 local posting = false
@@ -232,7 +231,8 @@ local function Read(name, text)
     if what == "c" then
         local feat = ns.Challenges.Number(number)
         if not (feat and feat.steps[step] and ns.Challenges.Legendary(feat, feat.steps[step])) then return nil end
-        if feat.key == "streak" and not ns.GroupUp.Runs(name, FAIR) then return nil end
+        -- Nor one that his version counts in another way.
+        if feat.fair and not ns.GroupUp.Runs(name, feat.fair) then return nil end
         return { feat = feat, step = step }
     elseif what == "r" then
         return number >= 1 and number <= Game.LAST and { rank = number } or nil
