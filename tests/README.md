@@ -21,7 +21,7 @@ Four are good to know when you add something:
 | `structure` | the files: is each one in its `.toc`, does everything it uses exist, does a page have its name, tip and switch |
 | `loading` | the window's folder: nothing of it at login, and every way of opening it works |
 | `light` | memory at login, what runs while nothing happens, and how much work it is to draw each page |
-| `trivial` | somebody does nothing but what's too easy for them: no challenge, record, card or line in guild chat may come of it |
+| `trivial` | somebody does nothing but what's too easy for them: no challenge, no record and no line in guild chat may come of it |
 
 - **A page looks different because you meant it to.** The files `*_shape.txt`, `macro_texts*.txt` and `pve_pages.txt` hold what the pages looked like when they were last read through. Write them anew with `python tests/run.py --write groups` and look at what changed in the file: that's what a player will see.
 - **A new test** is found by itself if its name ends in `_test.lua`.
