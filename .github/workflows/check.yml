@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update -q && sudo apt-get install -y -q lua-check
-      - run: luacheck KinetixPVPForever tests
+      - run: luacheck KinetixPVPForever KinetixPVPForever_Window tests
       - run: python3 tools/pack.py --check
   tests:
     name: Tests
@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update -q && sudo apt-get install -y -q lua5.4
-      - run: bash tests/run.sh ${{ matrix.part }} 4
+      - run: python3 tests/run.py --part ${{ matrix.part }}/4
   all:
     name: All checks
     if: always()

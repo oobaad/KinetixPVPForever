@@ -26,7 +26,7 @@ function Boxes.Turn(w, name, on)
 end
 
 function Boxes.Row(w, key)
-    local settings = w.ns.Settings
+    local settings = w.ns.SettingsPage
     settings.Parts().Lead("addon", w.ns.Switches.Group(key).key)
     w.ns.Redraw()
     for _, row in ipairs(settings.Parts().rows) do
@@ -35,7 +35,7 @@ function Boxes.Row(w, key)
 end
 
 function Boxes.Every(w, fn)
-    local settings = w.ns.Settings
+    local settings = w.ns.SettingsPage
     local function Rows(name)
         w.ns.Redraw()
         w.watch(0.2)
@@ -44,7 +44,7 @@ function Boxes.Every(w, fn)
         end
         fn(name)
     end
-    for _, part in ipairs({ { "addon", w.ns.Switches.GROUPS }, { "game", w.ns.Options.Groups() } }) do
+    for _, part in ipairs({ { "addon", w.ns.Switches.GROUPS }, { "game", w.ns.GameSettings.Groups() } }) do
         for _, group in ipairs(part[2]) do
             settings.Parts().Lead(part[1], group.key)
             Rows(part[1] .. ", " .. group.key)

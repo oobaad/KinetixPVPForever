@@ -176,7 +176,7 @@ end
 
 local function Dots(w, entry)
     local words = {}
-    for _, dot in ipairs(w.ns.Wild.Dots(entry)) do
+    for _, dot in ipairs(w.ns.WorldPvp.Dots(entry)) do
         words[#words + 1] = ("%s %.2f %.2f"):format(dot.death and "death" or "kill", dot.x, dot.y)
     end
     return table.concat(words, ", ")
@@ -238,7 +238,7 @@ do
     w.travel(1446)
     w.kill()
     w.pass(5)
-    same(#w.ns.Wild.Dots(w.ns.char.log[1]), 4, "a kill the game tells no place of has no dot")
+    same(#w.ns.WorldPvp.Dots(w.ns.char.log[1]), 4, "a kill the game tells no place of has no dot")
     same(w.ns.char.log[1].kills, 3, "but is a kill")
 end
 
@@ -270,7 +270,7 @@ end
 -- His own blows out there in a row, until a player kills him: by the game's own count of them, which comes a moment later.
 do
     local w = New({ stats = { [1488] = "97", [1501] = "5" } })
-    local function Row() return ("%d, now %d"):format(w.ns.Wild.Spree()) end
+    local function Row() return ("%d, now %d"):format(w.ns.WorldPvp.Spree()) end
     local function Blow(many) w.game.stats[1488] = tostring(tonumber(w.game.stats[1488]) + (many or 1)) end
     w.kill()
     Blow()
@@ -313,7 +313,7 @@ do
     w.kill()
     Blow()
     w.pass(10)
-    same(Row() .. " " .. w.ns.Feats.Figure("spree"), "5, now 2 5", "and counts from there; the challenge has the most")
+    same(Row() .. " " .. w.ns.Challenges.Figure("spree"), "5, now 2 5", "and counts from there; the challenge has the most")
 end
 
 ------------------------------------------------------------------ duels
@@ -340,11 +340,11 @@ do
     w.duel()
     w.pass(10)
     same(#w.ns.char.duels, 3, "one that was called off is none")
-    local all, by = w.ns.Wild.Duels()
+    local all, by = w.ns.WorldPvp.Duels()
     same(all.won .. "-" .. all.lost, "2-1", "his record")
     same(by.MAGE.won .. " " .. by.ROGUE.lost, "1 1", "and against each class")
     w.game.stats[319] = "250"
-    same(w.ns.Wild.Duels().won, 250, "by the game's own count, which goes further back")
+    same(w.ns.WorldPvp.Duels().won, 250, "by the game's own count, which goes further back")
     w = w.again({}, 5000):ready()
     same(#w.ns.char.duels, 3, "saved")
     same(#w.ns.char.log, 0, "and nothing of them in the history older versions read")
@@ -353,7 +353,7 @@ end
 -- So many won in a row as a challenge: against his own level or a higher one, the same one once a day.
 do
     local w = New({ level = 60, stats = { [319] = "8", [320] = "3" } })
-    local function Row() return ("%d, now %d"):format(w.ns.Wild.Fair()) end
+    local function Row() return ("%d, now %d"):format(w.ns.WorldPvp.Fair()) end
     local function Duel(result, name, level, want, what)
         w.duel(result, name and { name = name .. " Nobody", class = "MAGE", level = level })
         w.pass(10)
@@ -367,7 +367,7 @@ do
     Duel("lost", "Comrade1", 40, "2, now 0", "lost to anyone: over")
     Duel("won", "Gruntz", 60, "2, now 0", "beaten that day already, whatever his level was then")
     Duel("won", "Comrade1", 61, "2, now 1", "it begins anew")
-    same(w.ns.Mates.Runs ~= nil and w.ns.Feats.Figure("streak"), 2, "the challenge has the most")
+    same(w.ns.Teammates.Runs ~= nil and w.ns.Challenges.Figure("streak"), 2, "the challenge has the most")
     local kept = 0
     for sign, is in pairs(w.ns.char.wild.beaten) do
         kept = kept + 1
@@ -387,16 +387,16 @@ end
 
 do
     local w = New({ items = { [18706] = 1 } })
-    same(w.ns.Wild.Chests(), 1, "one trinket in the bags is one chest at least")
+    same(w.ns.WorldPvp.Chests(), 1, "one trinket in the bags is one chest at least")
     w.travel(1434)
     w.walk(1434, "Gurubashi Arena")
     w.marks(18706, 1)
     w.pass(5)
     same(w.ns.char.wild.chests, 1, "one more won in the arena")
-    same(w.ns.Wild.Chests(), 2, "two in all")
+    same(w.ns.WorldPvp.Chests(), 2, "two in all")
     w.game.items[18706] = 0
     w.fire("BAG_UPDATE_DELAYED")
-    same(w.ns.Wild.Chests(), 1, "the one he saw won, once they are gone")
+    same(w.ns.WorldPvp.Chests(), 1, "the one he saw won, once they are gone")
     w.walk(1434, "Elsewhere")
     w.marks(18706, 1)
     w.pass(5)
@@ -415,7 +415,7 @@ do
         w.fire("UPDATE_FACTION")
         w.pass(30)
         same(#w.ns.char.log + #w.ns.char.duels, 0, "no game that tells anything")
-        same(w.ns.Wild.Chests(), 0, "no chest")
+        same(w.ns.WorldPvp.Chests(), 0, "no chest")
     end)
     check(ok, "a game that tells nothing at all: " .. tostring(why))
 end

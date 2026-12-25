@@ -60,11 +60,11 @@ local function Tip(w, piece)
     return table.concat(words, " | ") .. (clicks ~= "" and " " .. clicks or "")
 end
 local function TabOf(w, key)
-    if key == "mount" then return w.ns.Stable.Parts().button end
+    if key == "mount" then return w.ns.MountButton.Parts().button end
     for _, word in ipairs(w.ns.Tabs.Parts().words) do if word.key == key then return word end end
 end
 local function Click(w, piece, what) check(piece and w.click(piece), "a click on " .. what) end
-local function Pane(w) return w.ns.Days.Parts().pane end
+local function Pane(w) return w.ns.HistoryPvp.Parts().pane end
 local function Wheel(w, turn) Pane(w).scroll.scripts.OnMouseWheel(Pane(w).scroll, turn) end
 -- The row whose words begin so, the history scrolled to it where it is out of view.
 local function Row(w, begins, n)
@@ -97,7 +97,7 @@ local function CardOf(w, number)
     local char = Char(w)
     char.left = { key = char.log[number].key, entry = number, over = true, got = {} }
     w.ns.Switches.Set({ "card:bg", "card:run" }, false)
-    w.ns.Card.Switch()
+    w.ns.ResultCard.Switch()
     return w
 end
 
@@ -105,14 +105,13 @@ end
 
 do
     local w = New()
-    check(Frame(w) == nil, "no window before the world")
     w.ready()
+    check(Frame(w) == nil and not w.env.C_AddOns.IsAddOnLoaded("KinetixPVPForever_Window"), "nothing of the window until he opens it")
+    w.env.SlashCmdList.KINETIXPVPFOREVER("")
     local f = Frame(w)
-    check(f ~= nil and not f.shown, "built on the way into the world, and not shown")
     same(f.width .. "x" .. f.height, "1040x600", "its size")
     local function At() return ("%s %s %.5g %.5g"):format(f.points[1][1], f.points[1][3], f.points[1][4], f.points[1][5]) end
     same(At(), "CENTER CENTER 0 0", "in the middle of the screen")
-    w.env.SlashCmdList.KINETIXPVPFOREVER("")
     check(f.shown, "/kpp opens it")
     same(("%s %s %s"):format(w.env.SLASH_KINETIXPVPFOREVER1, w.env.SLASH_KINETIXPVPFOREVER2, w.env.SLASH_KINETIXPVPFOREVER3),
         "/kpp /kpvp /opl", "the command, and those it had before")
@@ -134,7 +133,7 @@ do
     w.ns.Toggle()
     w.drag(f, 100, -50)
     same(At() .. " " .. tostring(f.userPlaced), "CENTER CENTER 100 -50 false", "dragged, the game keeping no place of its own for it")
-    local over = w.ns.Person.Parts().block.overs[3]
+    local over = w.ns.RankCaption.Parts().block.overs[3]
     w.drag(over, -30.4, 20.2)
     same(At(), "CENTER CENTER 70 -30", "by a part that has a tooltip")
     same(table.concat(Char(w).place, " "), "70 -30", "kept with the character")
@@ -148,6 +147,7 @@ do
     same(At(), "CENTER CENTER 0 0", "and the mouse let go after that moves nothing")
     w.drag(f, 40, 10)
     local next = w.again().ready()
+    next.ns.Toggle()
     same(("%.5g %.5g"):format(Frame(next).points[1][4], Frame(next).points[1][5]), "40 10", "the same at the next login")
     same(#w.blocked + #next.blocked, 0, "nothing the game forbids")
 end
@@ -156,10 +156,11 @@ end
 for _, scene in ipairs({ "week", "odds" }) do
     for _, page in ipairs(PAGES) do
         local w, taken = Open(scene, page), 0
-        local macros, own = w.ns.Macros.Parts(), { [w.ns.Tabs.Parts().cross] = true }
+        local macros, own = w.ns.MacrosPage.Parts(), { [w.ns.Tabs.Parts().cross] = true }
         for _, its in pairs(w.ns) do
-            local pane = type(its) == "table" and its ~= w.ns.Switches and its.Parts and its.Parts().pane
-            if pane then own[pane.knob] = true end
+            -- One that was not in view yet has no pieces.
+            local there, parts = pcall(type(its) == "table" and its ~= w.ns.Switches and its.Parts or error)
+            if there and parts.pane then own[parts.pane.knob] = true end
         end
         w.dragged = { 0, 0 }
         own[select(2, w.ns.Figure.Scene())] = true
@@ -210,6 +211,7 @@ do
         w.drag(f, 60 - Char(w).place[1], -20 - Char(w).place[2])
     end
     local next = w.again().ready()
+    next.ns.Toggle()
     same(("%g %.0f %.0f"):format(Frame(next):GetScale(), next.ns.char.place[1], next.ns.char.place[2]), "1.15 60 -20",
         "size and place the same at the next login")
 end
@@ -218,7 +220,7 @@ end
 
 do
     local w = Open("day", "summary")
-    local parts = w.ns.Summary.Parts()
+    local parts = w.ns.SummaryPvp.Parts()
     local function Since() return Tip(w, parts.heads.honor.over) .. " / " .. Tip(w, parts.heads.points.over) end
     same(Since(), "Honor | Since December 18 / Rank Points | Since December 18 | They raise your rank.", "over the columns of the Summary")
     -- The game counts every game he ever played, of a battleground it tells of; what of those the log knows is told beside
@@ -236,7 +238,7 @@ do
     same(Read.All(w), "1–4, 20% won | Last 5: WLLLL | Honor, Rank Points", "a count that is behind the log's")
     same(Tip(w, parts.rows[1]) .. " / " .. Tip(w, parts.record.over), "Warsong Gulch / All battlegrounds | Played: 5 >", "nothing more of them")
     w = Open("empty", "summary")
-    parts = w.ns.Summary.Parts()
+    parts = w.ns.SummaryPvp.Parts()
     check(not (parts.heads.honor.shown or parts.heads.honor.over.shown or parts.heads.points.shown), "no head over nothing at all")
 end
 
@@ -244,7 +246,7 @@ end
 
 do
     local w = Open("day", "summary")
-    local block = w.ns.Person.Parts().block
+    local block = w.ns.RankCaption.Parts().block
     local HIM = "Stone Guard Odoba | 1,135 / 1,650 | 515 to Blood Guard, 6 wins | 8,177 honor | 2,190 kills | Icon-6"
     for _, page in ipairs(PAGES) do
         w.click(TabOf(w, page))
@@ -279,7 +281,7 @@ do
     -- and all he won and lost the Career; and nothing of that is left on the Summary.
     for _, its in ipairs({ { block.overs[1], "Ranks", "his medal" }, { block.overs[2], "Ranks", "his name" },
         { block.overs[3], "Ranks", "the bar" }, { block.facts[1].over, "Gear", "his honor" },
-        { block.facts[2].over, "Career", "his kills" }, { w.ns.Summary.Parts().record.over, "Career", "all he won and lost" } }) do
+        { block.facts[2].over, "Career", "his kills" }, { w.ns.SummaryPvp.Parts().record.over, "Career", "all he won and lost" } }) do
         Click(w, its[1], its[3])
         w.pass(1)
         same(Read.Tabs(w), its[2], "a click on " .. its[3])
@@ -292,7 +294,7 @@ do
     -- Rank Points that come while it is open move it at once.
     w.points(515)
     w.pass(5)
-    w.ns.Rise.Close()
+    w.ns.NewRankPage.Close()
     same(Read.Person(w) .. ", " .. Read.Filled(w, 1800),
         "Blood Guard Odoba | 0 / 1,800 | 1,800 to Legionnaire, 18 wins | 8,177 honor | 2,190 kills | Icon-7, none, none",
         "a rank reached: its emblem, and from nothing")
@@ -317,7 +319,7 @@ do
     w = New({ game = { total = 24750, limit = 14, topNeed = 2500 } }).ready()
     w.ns.Toggle()
     same(Read.Person(w), "High Warlord Odoba | Highest rank | 1,200 honor | 812 kills | Icon-14", "the highest, a threshold told")
-    same(Tip(w, w.ns.Person.Parts().block.overs[1]), "14 High Warlord | Rank Points: 24,750 >", "and no wins under the pointer")
+    same(Tip(w, w.ns.RankCaption.Parts().block.overs[1]), "14 High Warlord | Rank Points: 24,750 >", "and no wins under the pointer")
 
     -- Below the first rank, at the highest, with a single kill or none, and where the game tells of no rank.
     for _, its in ipairs({ { 100, "Odoba | 100 / 750 | 650 to Scout, 7 wins | 1,200 honor | 1 kill | Icon-Horde", "0-100, none", 750, 1 },
@@ -329,7 +331,7 @@ do
         w = New({ game = { total = its[1], limit = its[6] or 14, kills = its[5] or 812 } }).ready()
         w.ns.Toggle()
         same(Read.Person(w) .. ", " .. Read.Filled(w, its[4]), its[2] .. ", " .. its[3], "at " .. its[1] .. " Rank Points")
-        block = w.ns.Person.Parts().block
+        block = w.ns.RankCaption.Parts().block
         local medal = block.medal
         same(medal.number.shown and medal.number.text or "none", its[1] < 750 and "none" or its[1] < 24750 and "1" or "14",
             "the rank's number on its medal at " .. its[1])
@@ -345,9 +347,9 @@ do
     w.env.C_MajorFactions = nil
     w.ns.Toggle()
     same(Read.Person(w), "Odoba | 8,177 honor | 2,190 kills | Icon-Horde", "no rank told")
-    local medal = w.ns.Person.Parts().block.medal
+    local medal = w.ns.RankCaption.Parts().block.medal
     check(not (medal.number.shown or medal.rim.shown or medal.disc.shown), "and no number")
-    same(Tip(w, w.ns.Person.Parts().block.overs[1]), "", "nothing more of it")
+    same(Tip(w, w.ns.RankCaption.Parts().block.overs[1]), "", "nothing more of it")
     same(Stands(w, "no rank told"), "", "nothing cut")
     w = Scenes.day(addonDir, { game = { faction = "Alliance" } })
     w.env.C_MajorFactions = nil
@@ -358,7 +360,7 @@ do
     w.ns.Toggle()
     same(Read.Person(w), "Rank 6 Odoba | 1,135 / 1,650 | 515 to Rank 7, 6 wins | 8,177 honor | 2,190 kills | Icon-6",
         "no titles told: the ranks' numbers")
-    same(Tip(w, w.ns.Person.Parts().block.overs[1]), "6 Rank 6 | Rank Points: 7,885 | Weekly maximum: Rank 11"
+    same(Tip(w, w.ns.RankCaption.Parts().block.overs[1]), "6 Rank 6 | Rank Points: 7,885 | Weekly maximum: Rank 11"
         .. " | Warsong Gulch, Arathi Basin, Darkspear Islands: 6 wins, 100 each >", "under the pointer")
     w.ns.Page("ranks")
     same(Read.Ranks(w):match("^[^:]+") .. " / " .. Read.RankStage(w):match("^[^|]+"), "[7 Rank 7], 515 to go, 6 wins, 1,135 / 1,650 / Rank 7 ",
@@ -383,13 +385,13 @@ do
             12149, 12150, 14249, 14250, 16599, 16600, 19099, 19100, 21749, 21750, 24749, 24750 }) do
             s.game.total, Char(s).total = total, total
             s.ns.Redraw()
-            s.ns.Card.Switch()
-            s.ns.Card.Switch()
+            s.ns.ResultCard.Switch()
+            s.ns.ResultCard.Switch()
             s.watch(4)
             same(Stands(s, side .. " at " .. total), "", "room at " .. total)
-            same(Stands(s, side .. "'s card at " .. total, s.ns.Card.Frame()), "", "room on the card at " .. total)
+            same(Stands(s, side .. "'s card at " .. total, s.ns.ResultCard.Frame()), "", "room on the card at " .. total)
             -- "515 to Blood Guard, 6 wins" under him, and "6 wins to Blood Guard" on the card.
-            local words, card = s.ns.Person.Parts().block.rest, s.ns.Card.Frame().words
+            local words, card = s.ns.RankCaption.Parts().block.rest, s.ns.ResultCard.Frame().words
             local next, wins = words.text:match("^[%d,]+ to (.-), (.*wins?)$")
             same(card.text .. " " .. card.fontSize, (next and wins .. " to " .. next or words.text) .. " 12",
                 "the card says the same, in its own size")
@@ -398,7 +400,7 @@ do
         s.game.name, s.game.total = "Wwwwwwwwwwww", side == "Horde" and 16600 or 3900
         s.ns.Redraw()
         same(Stands(s, side .. ": a long name"), "", "nothing cut")
-        local p = s.ns.Person.Parts().block
+        local p = s.ns.RankCaption.Parts().block
         check(p.title.fontSize < 28 and p.title.fontSize >= 16 and math.abs(p.name.fontSize / p.title.fontSize - 18 / 28) < 0.01,
             "both smaller: " .. p.title.fontSize .. " and " .. p.name.fontSize)
         local at_ = Places(s)
@@ -416,9 +418,9 @@ do
         "a word for every page, the Summary first")
     local function Seen()
         local words = {}
-        for key, its in pairs({ summary = w.ns.Summary, history = w.ns.Days, ranks = w.ns.Ranks, career = w.ns.Career,
-            macros = w.ns.Macros, gear = w.ns.Gear, groups = w.ns.Groups, people = w.ns.People, settings = w.ns.Settings,
-            challenges = w.ns.Challenges, mount = w.ns.Stable, ["a battleground"] = w.ns.Field, ["a new rank"] = w.ns.Rise }) do
+        for key, its in pairs({ summary = w.ns.SummaryPvp, history = w.ns.HistoryPvp, ranks = w.ns.RanksPage, career = w.ns.CareerPvp,
+            macros = w.ns.MacrosPage, gear = w.ns.GearPage, groups = w.ns.GroupsPage, people = w.ns.GuildPage, settings = w.ns.SettingsPage,
+            challenges = w.ns.ChallengesPage, mount = w.ns.MountsPage, ["a battleground"] = w.ns.DetailPage, ["a new rank"] = w.ns.NewRankPage }) do
             local page = its.Parts().page
             if page:IsVisible() then words[#words + 1] = key end
             -- What a page writes on the stage comes and goes with it.
@@ -469,7 +471,7 @@ do
         "the History, with a sound")
     check(Under(TabOf(w, "history")), "and under the History")
     -- A page comes up softly, and all there after a moment.
-    local page = w.ns.Days.Parts().page
+    local page = w.ns.HistoryPvp.Parts().page
     same(page.alpha, 0, "not to be seen at first")
     w.watch(0.1)
     check(page.alpha > 0.5 and page.alpha < 0.8, "on its way: " .. page.alpha)
@@ -505,7 +507,7 @@ do
         end
     end
     Click(w, TabOf(w, "summary"), "Summary")
-    Click(w, w.ns.Summary.Parts().rows[1], "Warsong Gulch's row")
+    Click(w, w.ns.SummaryPvp.Parts().rows[1], "Warsong Gulch's row")
     same(Read.Tabs(w) .. " " .. Seen(), "Summary a battleground", "on a battleground's page the Summary's is lit")
     Click(w, TabOf(w, "summary"), "Summary")
     same(Seen(), "summary", "and leads back to it")
@@ -540,7 +542,7 @@ do
     same(Read.Tabs(next), "Summary", "closed after that: on Summary once more")
 
     -- The honor on hand, beside his kills, out of the most that can be held; spent it is less at once, and none is nothing.
-    local fact = next.ns.Person.Parts().block.facts[1]
+    local fact = next.ns.RankCaption.Parts().block.facts[1]
     same(Tip(next, fact.over), "Honor: 8,177 of 25,000 >", "under the pointer")
     next.honor(25000 - 8177)
     next.pass(1)
@@ -582,7 +584,7 @@ do
         .. "then the quests, of those since the log began")
     same(Read.All(w), "9–17, 35% won | Last 20: LLWLLWLLWLLWLLWWLLLL | Honor, Rank Points", "over them all games together, and the last ones")
     same(Stands(w, "the Summary"), "", "nothing cut")
-    local parts = w.ns.Summary.Parts()
+    local parts = w.ns.SummaryPvp.Parts()
     local tones, files = {}, {}
     for i, row in ipairs(parts.rows) do
         tones[i] = row.back.shown and Read.Tone(row.word) or "-"
@@ -606,7 +608,7 @@ do
     end
     for i = 5, 6 do check(not parts.rows[i].standing.shown, "no reputation there, row " .. i) end
     -- Over each figure what it is, and since when.
-    local since = w.ns.Totals.Date(w.ns.Game.DayOf(Char(w).since))
+    local since = w.ns.Dates.Date(w.ns.Game.DayOf(Char(w).since))
     local function Figures(i)
         local words = {}
         for _, key in ipairs({ "honor", "points", "marks" }) do
@@ -631,7 +633,7 @@ do
         w.leaveFrame(over)
         Click(w, over, "a figure or a reputation")
         same(Read.Field(w):match("^[^\n]+"), "Warsong Gulch 4–8, 33% won", "the row's own page")
-        Click(w, w.ns.Field.Parts().plate, "back")
+        Click(w, w.ns.DetailPage.Parts().plate, "back")
     end
     -- The row under the pointer is lit all over, and no longer than that.
     for i, row in ipairs(parts.rows) do
@@ -647,13 +649,13 @@ do
     for i, want in pairs({ [5] = "World PVP, 14 kills", [6] = "Week 8, Kill 25 players in the Battle Ring" }) do
         Click(w, parts.rows[i], "row " .. i)
         same(Read.Field(w):match("^[^\n]+"), want, "its own page, row " .. i)
-        Click(w, w.ns.Field.Parts().plate, "back")
+        Click(w, w.ns.DetailPage.Parts().plate, "back")
     end
     local many = #w.sounds
     Click(w, parts.rows[2], "a battleground's")
     check(not parts.page:IsVisible() and #w.sounds == many + 1 and w.sounds[many + 1] == w.env.SOUNDKIT.IG_CHARACTER_INFO_TAB,
         "its own page, with the sound of a page turned")
-    Click(w, w.ns.Field.Parts().plate, "back")
+    Click(w, w.ns.DetailPage.Parts().plate, "back")
     check(parts.page:IsVisible(), "and back")
     -- What comes while it is in view: marks, a reputation, a game.
     w.marks(20560, 3)
@@ -675,7 +677,7 @@ end
 -- or of one that was left; under the pointer which game it was, and a click opens it in the History.
 do
     local w = Open("week", "summary")
-    local parts, log = w.ns.Summary.Parts(), Char(w).log
+    local parts, log = w.ns.SummaryPvp.Parts(), Char(w).log
     local numbers = {}
     for number, entry in ipairs(log) do
         if entry.result == "won" or entry.result == "lost" then numbers[#numbers + 1] = number end
@@ -719,7 +721,7 @@ end
 do
     local function Down(w)
         local words = {}
-        for i, row in ipairs(w.ns.Summary.Parts().rows) do
+        for i, row in ipairs(w.ns.SummaryPvp.Parts().rows) do
             if row.shown then words[i] = ("%g+%g %.4g+%.4g"):format(row.points[1][4], row.width, -row.points[1][5], row.height) end
         end
         return table.concat(words, ", ")
@@ -728,7 +730,7 @@ do
     -- their picture belong together, and are looked at by themselves further down.
     local function Near(w)
         local near, at = math.huge, Places(w)
-        for _, row in ipairs(w.ns.Summary.Parts().rows) do
+        for _, row in ipairs(w.ns.SummaryPvp.Parts().rows) do
             if row.shown then
                 local spans = {}
                 local function Add(piece) if piece.shown then spans[#spans + 1] = at.Rect(piece) end end
@@ -755,7 +757,7 @@ do
         same(Read.Fields(w):match("^Warsong [^ ]+"), ("Warsong %d–%d"):format(its[1], its[2]), "its games")
         local at = Places(w)
         for i = 1, 2 do
-            local record = w.ns.Summary.Parts().rows[i].record
+            local record = w.ns.SummaryPvp.Parts().rows[i].record
             local middle = (at.Rect(record[1])[1] + at.Rect(record[3])[3]) / 2
             check(math.abs(middle - 765) < 2, ("%d–%d in their column, row %d: %.1f"):format(its[1], its[2], i, middle))
         end
@@ -764,7 +766,7 @@ do
     for _, many in ipairs({ 1, 24, 106, 1234 }) do
         local w = New({ game = { items = { [20558] = many } } }).ready()
         w.ns.Toggle()
-        local row, at = w.ns.Summary.Parts().rows[1], Places(w)
+        local row, at = w.ns.SummaryPvp.Parts().rows[1], Places(w)
         check(at.Rect(row.figures.marks)[1] >= at.Rect(row.mark)[3] + 1, many .. " marks clear of their picture")
     end
     -- All games together, over the rows: their share and the last games beside them, however many there were.
@@ -793,7 +795,7 @@ do
         same(Stands(w, "played: " .. many), "", "nothing cut")
         check(Near(w) >= 5, ("played %d: %.1f between two at the least"):format(many, Near(w)))
         for i = 1, 4 do
-            local row = w.ns.Summary.Parts().rows[i]
+            local row = w.ns.SummaryPvp.Parts().rows[i]
             same(row.name.text .. (row.none.shown and ", " .. row.none.text or Read.Record(row.record)),
                 names[i][2]:match("^%S+") .. (i > many and ", Not played" or " 1–0"), "row " .. i)
             same(Tip(w, row), names[i][2] .. (i == 3 and " | Rank Points: None" or ""),
@@ -802,7 +804,7 @@ do
                 .. "1,000 to Revered" or "-", "and over its reputation")
         end
         same(Read.Others(w), "World PVP, None yet\nQuests, None yet", "nothing in the world, no quest")
-        same(Tip(w, w.ns.Summary.Parts().rows[5]) .. " / " .. Tip(w, w.ns.Summary.Parts().rows[6]),
+        same(Tip(w, w.ns.SummaryPvp.Parts().rows[5]) .. " / " .. Tip(w, w.ns.SummaryPvp.Parts().rows[6]),
             "World PVP | Kills outside of battlegrounds. / Quests | PVP quests, the weekly Field of Honor among them.", "what they are of")
         table.insert(Char(w).log, { key = "zone:1446", at = w.server, day = w.ns.Game.DayOf(w.server), honor = 5, kills = 1 })
         w.ns.Redraw()
@@ -817,7 +819,7 @@ do
             -- What stands in the place of the games is of one size in all rows, but for the kills in the world, which are a
             -- figure; and none shows the end of a painting: the Darkspear Islands' ends at 0.84 of its file.
             local sizes = {}
-            for i, row in ipairs(w.ns.Summary.Parts().rows) do
+            for i, row in ipairs(w.ns.SummaryPvp.Parts().rows) do
                 if row.shown then
                     if row.none.shown and not row.none.text:find("kill") then sizes[row.none.fontSize] = true end
                     local foot = row.painting.whole[1].shown and row.painting.whole[1].coords[4] or 0
@@ -827,7 +829,7 @@ do
                 end
             end
             check(next(sizes) == nil or next(sizes, next(sizes)) == nil and next(sizes) >= 10, "all notes as large, " .. scene)
-            for _, row in ipairs(w.ns.Summary.Parts().rows) do
+            for _, row in ipairs(w.ns.SummaryPvp.Parts().rows) do
                 if row.its.key == "world" then
                     same(row.painting.whole[1].file, side == "Alliance" and 7963776 or 7963779, "the continent of his side")
                 end
@@ -837,7 +839,7 @@ do
     -- What is in the rows of the world, the quests and all else stands under the pointer, first what gave the most.
     local function Low(w)
         local words, all = {}, {}
-        for _, row in ipairs(w.ns.Summary.Parts().rows) do
+        for _, row in ipairs(w.ns.SummaryPvp.Parts().rows) do
             if row.shown and row.its.behind then words[#words + 1], all[#all + 1] = row.name.text, Tip(w, row) end
         end
         return table.concat(words, ", "), all
@@ -909,8 +911,8 @@ do
     local old = Open("veteran", "summary")
     same(Read.Fields(old), "Warsong 38–36\nArathi 33–28\nAlterac, Not played\nDarkspear, Not played", "played before the log, or never")
     same(Read.All(old), "71–64, 53% won | Honor, Rank Points", "all together; no last ones, as the log has none; the quests gave some")
-    same(Tip(old, old.ns.Summary.Parts().record.over), "All battlegrounds | Played: 135 >", "how many there were")
-    same(Tip(old, old.ns.Summary.Parts().rows[1]), "Warsong Gulch", "the log knows none of them")
+    same(Tip(old, old.ns.SummaryPvp.Parts().record.over), "All battlegrounds | Played: 135 >", "how many there were")
+    same(Tip(old, old.ns.SummaryPvp.Parts().rows[1]), "Warsong Gulch", "the log knows none of them")
     same(Stands(old, "a veteran's first day"), "", "nothing cut")
 
     local w = Open("empty", "summary")
@@ -934,15 +936,15 @@ do
     local others = none:match("\nArathi.*$")
     same(Read.Fields(w) .. "\n" .. Read.Others(w), "Warsong, 1 left early | honor 4" .. others
         .. "\nWorld PVP, None yet\nQuests | honor 75", "left early once")
-    same(Tip(w, w.ns.Summary.Parts().rows[1]), "Warsong Gulch | Left early: 1", "under the pointer too")
+    same(Tip(w, w.ns.SummaryPvp.Parts().rows[1]), "Warsong Gulch | Left early: 1", "under the pointer too")
     -- So too where nobody won or lost: a draw, and one whose end nobody told; those left early then count for nothing.
     table.insert(Char(w).log, { key = "bg:489", at = w.server, till = w.server, day = 20804, games = 1, result = "draw", honor = 1 })
     w.ns.Redraw()
     same(Read.Fields(w):match("^[^\n]+"), "Warsong, 1 game | honor 5", "a draw")
-    w.ns.Field.Pick("bg:489")
+    w.ns.DetailPage.Pick("bg:489")
     w.ns.Redraw()
     same(Read.Field(w):match("^[^\n]+"), "Warsong Gulch, 1 game", "and on its own page")
-    w.ns.Field.Pick(nil)
+    w.ns.DetailPage.Pick(nil)
     w.ns.Redraw()
     table.insert(Char(w).log, { key = "bg:489", at = w.server, till = w.server, day = 20804, games = 1, honor = 1 })
     w.ns.Redraw()
@@ -952,7 +954,7 @@ do
     Char(w).log[1].key, Char(w).names["bg:3001"] = "bg:3001", "The Second Battle for the Northern Gates of the Darkspear Islands"
     Char(w).log[1].honor, Char(w).log[1].points = 123456, 12345
     w.ns.Redraw()
-    local row = w.ns.Summary.Parts().rows[5]
+    local row = w.ns.SummaryPvp.Parts().rows[5]
     same(row.name.text .. " " .. row.name.fontSize .. (row.name.width > 0 and " cut" or ""),
         Char(w).names["bg:3001"] .. " 11 cut", "as large as can be read, and cut")
     same(Tip(w, row):match("^[^|]+"), Char(w).names["bg:3001"] .. " ", "whole under the pointer")
@@ -962,14 +964,14 @@ do
     w.ns.Redraw()
     same(Read.Fields(w) .. "\n" .. Read.Others(w), "Warsong 0–1 | honor 54 | points 25" .. others .. "\n" .. bare,
         "its games once one was played to its end")
-    check(not w.ns.Summary.Parts().rows[7].shown and not w.ns.Summary.Parts().rows[7].glow.shown, "and the seventh row is gone")
+    check(not w.ns.SummaryPvp.Parts().rows[7].shown and not w.ns.SummaryPvp.Parts().rows[7].glow.shown, "and the seventh row is gone")
     -- Won and lost stand in one size in all rows, one line between them under the other, as large as there is room for, and
     -- smaller only where the figures need that; the names and the figures keep their size, and each ends under its head.
     w = Open("week", "summary", { game = { items = { [20558] = 3, [20559] = 24, [20560] = 1, [274895] = 106 } } })
-    local Sum, before = w.ns.Totals.Summary, 28
+    local Sum, before = w.ns.PageTotals.Summary, 28
     for _, its in ipairs({ { 8, 11, 5058, 1075, 1 }, { 24, 36, 9150, 3810, 0.95 }, { 24, 36, 27150, 13810, 0.9 },
         { 124, 136, 127150, 23810, 0.6 }, { 1234, 1678, 1234567, 123456, 0.5 } }) do
-        w.ns.Totals.Summary = function()
+        w.ns.PageTotals.Summary = function()
             local fields, rest = Sum()
             for i, field in ipairs(fields) do
                 field.won, field.lost, field.honor, field.points = 8, 8, 1234, 560
@@ -978,7 +980,7 @@ do
             return fields, rest
         end
         w.ns.Redraw()
-        local at, all, sizes = Places(w), w.ns.Summary.Parts().rows, {}
+        local at, all, sizes = Places(w), w.ns.SummaryPvp.Parts().rows, {}
         local told, middle = ("%s–%s, %s, %s"):format(its[1], its[2], its[3], its[4]), nil
         for i = 1, 4 do
             local record = all[i].record
@@ -995,7 +997,7 @@ do
         check(Near(w) >= (its[5] > 0.6 and 7 or 2), ("%s: %.1f between two at the least"):format(told, Near(w)))
         check(size == 28 or Near(w) < 13, told .. ": and as large as there is room for")
         check(not Read.Fields(w):find("head"), told .. ": under their heads")
-        local heads = w.ns.Summary.Parts().heads
+        local heads = w.ns.SummaryPvp.Parts().heads
         check(at.Rect(heads.points)[1] - at.Rect(heads.honor)[3] >= 12, told .. ": two heads, not one of three words")
         before = size
     end
@@ -1009,7 +1011,7 @@ end
 -- Where the game speaks another language the names stand whole, and nothing lies over them, played or not.
 for _, scene in ipairs({ "empty", "week", "odds", "veteran" }) do
     local w = Open(scene, "summary", { game = { tongue = "deDE" } })
-    same(w.ns.Summary.Parts().rows[4].name.text, "Darkspear Islands", "the whole name, " .. scene)
+    same(w.ns.SummaryPvp.Parts().rows[4].name.text, "Darkspear Islands", "the whole name, " .. scene)
     same(Stands(w, "in another language, " .. scene), "", "nothing cut")
 end
 
@@ -1031,7 +1033,7 @@ for _, scene in ipairs({ "day", "week", "turnins", "long", "odds", "empty" }) do
             pane.Move(33)
             if pane.offset == before then break end
         end
-        local parts = w.ns.Days.Parts()
+        local parts = w.ns.HistoryPvp.Parts()
         check(#parts.rows <= 18 and #parts.days <= 6, "no more pieces than are in view: " .. #parts.rows .. " and " .. #parts.days)
         same(parts.nothing.shown, scene == "empty", "words for nothing, " .. scene)
     end
@@ -1109,7 +1111,7 @@ do
     same(Heads({ games = 1, result = "won", blows = 0, deaths = 0, damage = 0 }), "Rep", "a game in which nothing was done")
     local none, empty = Heads()
     same(none, "", "nothing at all")
-    local words = empty.ns.Days.Parts().nothing
+    local words = empty.ns.HistoryPvp.Parts().nothing
     same(("%s %s %g %g"):format(words.text, words.points[1][1], words.points[1][4], words.points[1][5]), "Your battlegrounds, duels and PVP "
         .. "quests will show up here CENTER 764 -300", "but words for it in the middle: what will stand there")
 
@@ -1119,7 +1121,7 @@ do
         for _, kind in ipairs({ "honor", "points" }) do
             local _, one = Heads({ key = "quest:8369", times = 1, [kind] = its[1] })
             local at, line = Places(one), nil
-            for _, row in ipairs(one.ns.Days.Parts().rows) do
+            for _, row in ipairs(one.ns.HistoryPvp.Parts().rows) do
                 if row:IsVisible() and row.row and row.clock.shown then line = row end
             end
             local figure = line.figures[kind]
@@ -1133,10 +1135,10 @@ do
     -- The longest name a day can have between its games and its sums: nothing over anything, and as large as any, beside
     -- more than any day can bring.
     local _, large = Heads({ games = 1, result = "won", honor = 5, points = 5, kills = 1, rep = 5 }, { key = "zone:1446", kills = 2 })
-    local History = large.ns.Totals.History
+    local History = large.ns.PageTotals.History
     for _, its in ipairs({ { 12, 13, 987, 88, 9999, 2400, "15" }, { 45, 45, 2468, 288, 24999, 16600, "15" },
         { 99, 99, 23456, 999, 99999, 24750, "15" } }) do
-        large.ns.Totals.History = function()
+        large.ns.PageTotals.History = function()
             local days = History()
             local day = days[1]
             day.name, day.won, day.lost, day.kills, day.honor, day.points = "Wednesday, Sep 30", its[1], its[2], its[3], its[5], its[6]
@@ -1144,7 +1146,7 @@ do
             return days
         end
         large.ns.Redraw()
-        local line, at = large.ns.Days.Parts().days[1], Places(large)
+        local line, at = large.ns.HistoryPvp.Parts().days[1], Places(large)
         same(line.name.fontSize .. (line.name.width > 0 and ", cut" or ""), its[7], "its name beside " .. its[5])
         local before = { at.Rect(line.record[3])[3], "the games lost" }
         for _, one in ipairs({ { line.name, "its name" }, { line.sums.kills, "the kills" }, { line.sums.honor, "the honor" },
@@ -1159,7 +1161,7 @@ do
         end
         same(table.concat(ends, " "), "318 372 450 494", "which end where their columns do")
     end
-    large.ns.Totals.History = History
+    large.ns.PageTotals.History = History
 
     -- The games of before the log, where the game's statistics tell of them; names cut short are whole under the pointer.
     w = Open("week", "history", { game = { played = "140", won = "80" } })
@@ -1181,7 +1183,7 @@ do
     local w = Open("week", "history")
     local pane = Pane(w)
     check(pane.line.shown and pane.knob.shown, "more than fits: a bar")
-    local items = w.ns.Days.Parts().items
+    local items = w.ns.HistoryPvp.Parts().items
     local high = items[#items].at + items[#items].high
     same(pane.content.height .. " " .. pane.height, high .. " " .. high, "what is scrolled is as high as all its rows")
     same(pane.offset, 0, "from the top")
@@ -1270,21 +1272,21 @@ do
     local log = Char(w).log
     local NEWEST = "Warsong Lost, 12:37 PM: 7 14 25 - red"
     local other = Open("week", "summary")
-    other.ns.Open(1)
+    other.ns.OpenGame(1)
     same(Lit(other), "Warsong Lost, 1:30 PM: 12 170 45 - red", "from the Summary, the History never looked at yet")
-    w.ns.Open(#log)
+    w.ns.OpenGame(#log)
     same(Read.Tabs(w), "History", "the History")
     same(Lit(w), NEWEST, "the last game, lit")
-    w.ns.Open(1)
+    w.ns.OpenGame(1)
     same(Lit(w), "Warsong Lost, 1:30 PM: 12 170 45 - red", "the first one, scrolled to")
     same(Read.Match(w):match("^[^\n]+"), "Defeat | Warsong Gulch | Dec 15, 1:30 PM, 14 minutes", "and on the stage")
     local pane = Pane(w)
     check(pane.offset > 500, "further down")
-    w.ns.Open(2)
+    w.ns.OpenGame(2)
     same(Lit(w), "Warsong Won, 2:00 PM: 12 170 45 - green", "a game won, in its own light")
-    w.ns.Open(9999)
+    w.ns.OpenGame(9999)
     same(Lit(w), NEWEST, "one that is not there: the newest")
-    w.ns.Open(3)
+    w.ns.OpenGame(3)
     w.ns.Toggle()
     w.ns.Toggle()
     Click(w, TabOf(w, "history"), "History")
@@ -1296,7 +1298,7 @@ end
 do
     local w = Open("week", "history")
     w.watch(1)
-    local match = w.ns.Days.Parts().match
+    local match = w.ns.HistoryPvp.Parts().match
     same(Read.Match(w), "Defeat | Warsong Gulch | Dec 18, 12:37 PM, 7 minutes\nHonor 14 | Rank Points 25 | Kills 7 | "
         .. "Killing blows 0 | Deaths 5", "the newest game by itself")
     local pane, many = Pane(w), #w.sounds
@@ -1335,7 +1337,7 @@ do
         check(row == nil or not Read.Words(w, row):find(" lit"), "nor lit")
     end
     -- With Shift: into the chat box, and what was picked stays.
-    w.ns.Open(1)
+    w.ns.OpenGame(1)
     before = Read.Match(w)
     pane.Set(pane.height, 0)
     w.shift = true
@@ -1348,7 +1350,7 @@ do
     w.watch(1)
     check(Read.Match(w):find("Best honor 18,887*", 1, true) ~= nil, "his most honor")
     local gold = 0
-    for _, cell in ipairs(w.ns.Days.Parts().match.facts.cells) do
+    for _, cell in ipairs(w.ns.HistoryPvp.Parts().match.facts.cells) do
         if cell.shown and cell.word.text:find("^Best ") then
             gold = gold + 1
             same(Read.Tone(cell.figure), "ffd27d", "in gold: " .. cell.word.text)
@@ -1356,7 +1358,7 @@ do
     end
     same(gold, 3, "his bests")
     for number = 1, 12 do
-        w.ns.Open(#Char(w).log + 1 - number)
+        w.ns.OpenGame(#Char(w).log + 1 - number)
         w.watch(0.5)
         Stands(w, "a long game, " .. number)
     end
@@ -1379,12 +1381,12 @@ do
     same(Read.Signs(w), "1 2 3 4 5 6*", "those he has over them, his own bright")
     same(Read.RankStage(w), "Blood Guard | Battle Standard", "and what the next one unlocks on the stage")
     same(Stands(w, "the Ranks"), "", "nothing cut")
-    local parts = w.ns.Ranks.Parts()
+    local parts = w.ns.RanksPage.Parts()
     -- The figures of the small rows stand in columns, a head over each that tells what they are; the next rank says its own
     -- in words, over the heads.
     local function Heads(one)
         local list, at = {}, Places(one)
-        local its = one.ns.Ranks.Parts()
+        local its = one.ns.RanksPage.Parts()
         for _, key in ipairs({ "left", "wins", "opens" }) do
             local head, under = its.heads[key], 0
             same(head.over.shown == true, head.shown == true, "to be pointed at as long as it is there: " .. key)
@@ -1457,7 +1459,7 @@ do
     -- A rank reached goes up among those he has, and the next one is lit.
     w.points(515)
     w.pass(5)
-    w.ns.Rise.Close()
+    w.ns.NewRankPage.Close()
     same(Read.Signs(w) .. " / " .. Read.Ranks(w):match("^[^\n]+"), "1 2 3 4 5 6 7* / [8 Legionnaire], 1,800 to go, 18 wins, 0 / 1,800: 272511 272512",
         "a rank reached moves the light")
     -- As he climbs there are fewer rows, never less than three, and none stands over another; up to two he has are rows too.
@@ -1465,8 +1467,8 @@ do
         { 10200, 8, 6 }, { 12150, 9, 5 }, { 14250, 10, 4 }, { 16600, 11, 3 }, { 19100, 11, 3 }, { 21750, 11, 3 }, { 24750, 11, 3 } }) do
         local one = Open("day", "ranks", { game = { total = its[1], limit = 14 } })
         local signs, rows = 0, 0
-        for _, sign in ipairs(one.ns.Ranks.Parts().signs) do if sign.shown then signs = signs + 1 end end
-        for _, row in ipairs(one.ns.Ranks.Parts().rows) do if row.shown then rows = rows + 1 end end
+        for _, sign in ipairs(one.ns.RanksPage.Parts().signs) do if sign.shown then signs = signs + 1 end end
+        for _, row in ipairs(one.ns.RanksPage.Parts().rows) do if row.shown then rows = rows + 1 end end
         same(signs .. " " .. rows, its[2] .. " " .. its[3], "insignias and rows at rank " .. rank)
         check((Heads(one) ~= "") == (rank < 9), "heads as long as the rows are small ones, at rank " .. rank)
         same(Stands(one, "the Ranks at " .. rank), "", "nothing cut at " .. rank)
@@ -1476,11 +1478,11 @@ do
     same(Read.Ranks(w):match("^[^\n]+\n[^\n]+"), "[1 Private], 650 to go, 7 wins, 100 / 750: Faction Tabard\n"
         .. "2 Corporal, 1,550 to go, 16 wins: 274445", "the Alliance's, none reached")
     same(Read.Signs(w), "", "and none over them")
-    same(Tip(w, w.ns.Ranks.Parts().rows[1]), "1 Private | Unlocks: Faction Tabard | Rank Points it takes: 750 | Season total: 750 | "
+    same(Tip(w, w.ns.RanksPage.Parts().rows[1]), "1 Private | Unlocks: Faction Tabard | Rank Points it takes: 750 | Season total: 750 | "
         .. "To go: 650 | Wins: 7", "one to come")
     same(Stands(w, "the Alliance's ranks"), "", "nothing cut")
     w = Open("day", "ranks", { game = { total = 749, limit = 3 } })
-    same(Tip(w, w.ns.Ranks.Parts().rows[1]), "1 Scout | Unlocks: Faction Tabard | Rank Points it takes: 750 | Season total: 750 | "
+    same(Tip(w, w.ns.RanksPage.Parts().rows[1]), "1 Scout | Unlocks: Faction Tabard | Rank Points it takes: 750 | Season total: 750 | "
         .. "To go: 1 | Wins: 1", "a single win")
     same(Read.Ranks(w):match("^[^:]+"), "[1 Scout], 1 to go, 1 win, 749 / 750", "in its row too")
     w.ns.Page("summary")
@@ -1498,7 +1500,7 @@ do
             last = day
         end
         same(table.concat(days, ", "), want, "with " .. limit .. " as the highest this week")
-        local past = Tip(w, w.ns.Ranks.Parts().rows[14]):match("[^|]+$")
+        local past = Tip(w, w.ns.RanksPage.Parts().rows[14]):match("[^|]+$")
         same(past:find("Opens: ") ~= nil, want ~= "", "told in the tooltip: " .. past)
         same(past == " Past this week's maximum", limit == 10, "or that it is not to be had yet: " .. past)
         same(Stands(w, "the ranks open up to " .. limit), "", "nothing cut")
@@ -1509,7 +1511,7 @@ do
     same(Read.Ranks(w):match("^[^\n]+"), "[12 General], 2,400 to go, 24 wins, Opens December 22: 272509 272508", "the day it opens in its row")
     w.ns.Page("summary")
     check(Read.Person(w):find("| 2,400 to General, opens December 22 |", 1, true), "not in so many games: " .. Read.Person(w))
-    local function Over() return Tip(w, w.ns.Person.Parts().block.overs[1]) end
+    local function Over() return Tip(w, w.ns.RankCaption.Parts().block.overs[1]) end
     same(Over(), "11 Lieutenant General | Rank Points: 16,700 | Weekly maximum: Lieutenant General >",
         "nor any wins under the pointer: none give Rank Points till it opens")
     -- Where the day it opens is not known, nothing in its place.
@@ -1532,20 +1534,20 @@ do
         w.ns.Page("ranks")
         local one = its[2]:match("%d+ (%u%l+)")
         local general
-        for _, row in ipairs(w.ns.Ranks.Parts().rows) do if row.shown and row.its.rank == 12 then general = row end end
+        for _, row in ipairs(w.ns.RanksPage.Parts().rows) do if row.shown and row.its.rank == 12 then general = row end end
         same(Tip(w, general), "12 General | Unlocks: Elite Legs and Shoulders | Rank Points it takes: 2,500 | Season total: 19,100 | "
             .. "To go: 2,400 | Wins: " .. its[2]:match("%d+") .. (one and " in " .. one or ""), "and on the Ranks")
     end
     w.ns.Page("summary")
     same(Read.Fields(w):match("Arathi[^|]+"), "Arathi 0–1, Call to Arms ", "and on the Summary, over the battleground's painting")
-    same(Tip(w, w.ns.Summary.Parts().rows[2]), "Arathi Basin | Call to Arms: 150 Rank Points a win this week, 35 a loss.", "and under the pointer")
+    same(Tip(w, w.ns.SummaryPvp.Parts().rows[2]), "Arathi Basin | Call to Arms: 150 Rank Points a win this week, 35 a loss.", "and under the pointer")
     -- When the season ends is told of every rank to come, where the game tells it; nowhere else.
     w.ns.Page("ranks")
-    local row = w.ns.Ranks.Parts().rows[3]
+    local row = w.ns.RanksPage.Parts().rows[3]
     check(not Tip(w, row):find("Season ends", 1, true), "not told")
     w.env.C_SeasonInfo = { GetTimeUntilCurrentPVPSeasonEnd = function() return 35 * 86400 end }
     same(Tip(w, row):match("| (Season ends.*)$"), "Season ends: Friday, January 22", "in five weeks")
-    check(not Tip(w, w.ns.Ranks.Parts().signs[3]):find("Season ends", 1, true), "not of one he has")
+    check(not Tip(w, w.ns.RanksPage.Parts().signs[3]):find("Season ends", 1, true), "not of one he has")
     w.env.C_SeasonInfo.GetTimeUntilCurrentPVPSeasonEnd = function() return 0 end
     check(not Tip(w, row):find("Season ends", 1, true), "nor where it tells of none")
     w.game.total, w.game.call = 19099, 2
@@ -1565,7 +1567,7 @@ do
     w.ns.Page("ranks")
     same(Read.Ranks(w):match("^[^\n]+"), "[1 Scout]: -", "a rank's name alone")
     same(Read.RankStage(w), "Scout", "on the stage too")
-    same(Tip(w, w.ns.Ranks.Parts().rows[6]), "", "nothing under the pointer")
+    same(Tip(w, w.ns.RanksPage.Parts().rows[6]), "", "nothing under the pointer")
     same(Stands(w, "ranks nothing is told of"), "", "nothing cut")
 end
 
@@ -1590,12 +1592,12 @@ do
     local w = New({ game = { total = 1000, limit = 11 } }).ready()
     Game(w, 0, 600, 100)
     w.pass(1)
-    check(w.ns.Card.Frame() == nil, "no card in the battleground")
+    check(w.ns.ResultCard.Frame() == nil, "no card in the battleground")
     w.travel(1446)
     w.pass(4)
     same(Card(w), "Victory / Warsong Gulch | Kills 1 | Honor 610 | Rank Points 100 | 250 / 900 | 7 wins to Grunt",
         "there, its bar where it stood before the game")
-    local card = w.ns.Card.Frame()
+    local card = w.ns.ResultCard.Frame()
     same(card.parent == w.env.UIParent and table.concat({ card.points[1][1], card.points[1][4], card.points[1][5], card.width,
         card.height }, " "), "TOP 0 -14 440 150", "at the top of the screen")
     same(card.strata, "HIGH", "above the game's windows")
@@ -1688,7 +1690,7 @@ do
     Game(w, 0, 600, 100)
     w.pass(4)
     w.travel(1446)
-    local card = w.ns.Card.Frame()
+    local card = w.ns.ResultCard.Frame()
     check(card.shown, "its reward there already: it waits behind the loading screen")
     w.watch(2.9)
     same(card.alpha .. " " .. Card(w), "0 Victory / Warsong Gulch | Kills 1 | Honor 610 | Rank Points 100 | 100 / 1,500 | 14 wins to Stone Guard",
@@ -1715,11 +1717,11 @@ do
     w.pass(8)
     same(Card(w), "", "no card")
     same(Read.Rise(w):match("^[^|]+"), "Rank 7 Blood Guard ", "the screen for the rank")
-    w.ns.Rise.Close()
+    w.ns.NewRankPage.Close()
     w.watch(20)
     same(Card(w), "", "nor one once that was closed")
     w.ns.Switches.Set({ "card:bg", "card:run" }, false)
-    w.ns.Card.Switch()
+    w.ns.ResultCard.Switch()
     w.watch(1.2)
     same(Card(w):match("[^|]+|[^|]+$") .. ", " .. Filled(w, 1650, true), " 1,644 / 1,650 | 1 win to Blood Guard, 0-1644, 1610-1644", "on its way")
     w.watch(0.2)
@@ -1742,9 +1744,9 @@ do
     w.pass(5)
     w.travel(1446)
     w.pass(8)
-    w.ns.Rise.Close()
+    w.ns.NewRankPage.Close()
     w.ns.Switches.Set({ "card:bg", "card:run" }, false)
-    w.ns.Card.Switch()
+    w.ns.ResultCard.Switch()
     w.watch(5)
     same(Card(w), "Victory / Warsong Gulch | Kills 0 | Honor 600 | Rank Points 100 | 60 / 1,800 | 1,740 to Legionnaire", "the week's maximum reached")
 end
@@ -1813,11 +1815,11 @@ do
     w.watch(12)
 
     -- Off, and on again.
-    local card = w.ns.Card.Frame()
+    local card = w.ns.ResultCard.Frame()
     local slash = w.env.SlashCmdList.KINETIXPVPFOREVER
     slash("card")
     same(w.said[#w.said], "KinetixPVPForever: The result card is off. /kpp card turns it on again.", "said in the chat")
-    check(not card.shown and not Frame(w).shown, "gone at once, and the window stays closed")
+    check(not card.shown and not w.ns.IsOpen(), "gone at once, and the window stays closed")
     Game(w, 0, 600, 100)
     w.travel(1446)
     None("turned off")
@@ -1862,7 +1864,7 @@ do
         w.travel(1446)
         w.pass(1)
         same(Card(w), want, what)
-        same(Stands(w, what, w.ns.Card.Frame()), "", "nothing cut")
+        same(Stands(w, what, w.ns.ResultCard.Frame()), "", "nothing cut")
         return w
     end
     After({ total = 5350, limit = 11 }, 30, 300, "Victory / Alterac Valley | Kills 0 | Honor 300 | Alterac Valley gives no Rank Points",
@@ -1878,7 +1880,7 @@ do
     w.pass(5)
     same(Card(w), "Victory / Warsong Gulch | Kills 1 | Honor At cap | Rank Points 100 | 100 / 1,500 | 14 wins to Stone Guard",
         "Rank Points, and no room for honor")
-    same(Stands(w, "no honor", w.ns.Card.Frame()), "", "nothing cut")
+    same(Stands(w, "no honor", w.ns.ResultCard.Frame()), "", "nothing cut")
 end
 
 -- What a card looks like: a draw, the other side's, another battleground's, without a rank, at the highest, with the game's
@@ -1889,7 +1891,7 @@ do
         if change then change(w) end
         CardOf(w, number).watch(5)
         same(Card(w), want, what)
-        return w, w.ns.Card.Frame(), Stands(w, what, w.ns.Card.Frame())
+        return w, w.ns.ResultCard.Frame(), Stands(w, what, w.ns.ResultCard.Frame())
     end
     local w, card = Look("day", 1, "Victory / Warsong Gulch | Kills 18 | Honor 565 | Rank Points 100 | 1,035 / 1,650 | 7 wins to Blood Guard",
         "a game won, others after it")
@@ -1906,7 +1908,7 @@ do
         w = Scenes.week(addonDir)
         for number, entry in ipairs(Char(w).log) do
             if entry.key == its[1] then
-                whole = CardOf(w, number).ns.Card.Frame().painting.whole[1]
+                whole = CardOf(w, number).ns.ResultCard.Frame().painting.whole[1]
                 break
             end
         end
@@ -1982,6 +1984,8 @@ end
 
 do
     local w = Scenes.week(addonDir)
+    w.ns.Toggle()
+    w.ns.Toggle()
     local f = Frame(w)
     -- Whether the game hears of the key too.
     local function Type(key)
@@ -2011,20 +2015,28 @@ do
     w.watch(1)
     w.fire("UNIT_MODEL_CHANGED", "player")
     w.watch(1)
-    w.ns.Open(3)
+    w.ns.OpenGame(3)
     w.ns.Toggle()
     w.peace()
     same(#w.blocked, 0, "nothing the game forbids in a fight")
-    -- Into the world in the middle of a fight: built at the first call for it, and the keyboard left alone.
-    local late = New({ inFight = true }).ready()
-    check(Frame(late) == nil, "not built in a fight")
-    late.ns.Toggle()
-    check(Frame(late).shown and not Frame(late).keyboard, "built when called for, without the keyboard")
-    same(#late.blocked, 0, "nothing forbidden asked")
-    late.peace()
-    check(Frame(late).keyboard and Frame(late).passing, "the keyboard once the fight is over")
-    late.fire("PLAYER_ENTERING_WORLD", false, false)
-    check(Frame(late).shown, "another arrival leaves it as it is")
+    -- Into the world in the middle of a fight: the window, whose files are not loaded in one, opens right after it. Loaded by
+    -- the game's own list of addons before that, it is built at the first call for it, and the keyboard left alone.
+    for _, loaded in ipairs({ false, true }) do
+        local late = New({ inFight = true }).ready()
+        if loaded then late.env.C_AddOns.LoadAddOn("KinetixPVPForever_Window") end
+        check(Frame(late) == nil, "not built in a fight")
+        late.ns.Toggle()
+        if loaded then
+            check(Frame(late).shown and not Frame(late).keyboard, "built when called for, without the keyboard")
+        else
+            check(Frame(late) == nil, "not loaded in a fight")
+        end
+        same(#late.blocked, 0, "nothing forbidden asked")
+        late.peace()
+        check(Frame(late).shown and Frame(late).keyboard and Frame(late).passing, "the keyboard once the fight is over")
+        late.fire("PLAYER_ENTERING_WORLD", false, false)
+        check(Frame(late).shown, "another arrival leaves it as it is")
+    end
 end
 
 -- A game that tells nothing: the window opens all the same, on every page, and so does the button's tooltip.
@@ -2039,9 +2051,9 @@ do
             .. "Alterac Valley, Not played\nDarkspear Islands, Not played\nWorld PVP, None yet\nQuests, None yet", "nothing on " .. key)
         same(Stands(w, key), "", "nothing cut")
     end
-    check(w.ns.Days.Parts().nothing.shown, "but words for it")
+    check(w.ns.HistoryPvp.Parts().nothing.shown, "but words for it")
     for i = 1, 4 do
-        local row = w.ns.Summary.Parts().rows[i]
+        local row = w.ns.SummaryPvp.Parts().rows[i]
         Click(w, TabOf(w, "summary"), "Summary")
         Click(w, row, "row " .. i)
         same(Read.Field(w), row.its.name .. ", Not played", "its own page")
@@ -2076,8 +2088,8 @@ end
 -- What comes many times at once is drawn once, a moment later; nothing while the window is closed.
 do
     local w, drawn = Open("week", "summary"), 0
-    local Draw = w.ns.Person.Draw
-    w.ns.Person.Draw = function() drawn = drawn + 1 return Draw() end
+    local Draw = w.ns.RankCaption.Draw
+    w.ns.RankCaption.Draw = function() drawn = drawn + 1 return Draw() end
     local function All()
         for _, event in ipairs({ "CURRENCY_DISPLAY_UPDATE", "UPDATE_FACTION", "UPDATE_MACROS", "SPELLS_CHANGED", "PLAYER_EQUIPMENT_CHANGED",
             "BAG_UPDATE_DELAYED", "GET_ITEM_INFO_RECEIVED", "ITEM_DATA_LOAD_RESULT" }) do
@@ -2100,7 +2112,7 @@ end
 -- What a column or a group is stands under the pointer at its head; on the page Settings on the stage (keys_test.lua).
 do
     local w = Open("week", "summary")
-    local PARTS = { summary = "Summary", history = "Days", macros = "Macros", mount = "Stable" }
+    local PARTS = { summary = "SummaryPvp", history = "HistoryPvp", macros = "MacrosPage", mount = "MountsPage" }
     local TOLD = {
         summary = { "Honor | Since December 14", "Rank Points | Since December 14 | They raise your rank." },
         history = { "Kills | Every kill you had a part in. ^", "Honor | All it gave, your kills included. ^",
@@ -2127,8 +2139,8 @@ end
 -- An hour with a page in view: it is not drawn more and more often, and no more and more waits to be done.
 for _, page in ipairs(PAGES) do
     local w, drawn = Open("week", page), 0
-    local Draw = w.ns.Person.Draw
-    w.ns.Person.Draw = function() drawn = drawn + 1 return Draw() end
+    local Draw = w.ns.RankCaption.Draw
+    w.ns.RankCaption.Draw = function() drawn = drawn + 1 return Draw() end
     for _ = 1, 60 do if drawn < 300 then w.pass(60) end end
     check(drawn <= 200 and #w.timers <= 3, ("an hour on %s: drawn %d times, %d waiting"):format(page, drawn, #w.timers))
 end
@@ -2254,7 +2266,7 @@ do
     for line in io.lines(addonDir .. "/KinetixPVPForever.toc") do
         line = line:gsub("\r", "")
         local key, value = line:match("^## ([%w%-]+): (.*)$")
-        if key then toc[key] = value elseif line ~= "" then listed[#listed + 1] = line end
+        if key then toc[key] = value elseif line ~= "" and line:sub(1, 1) ~= "#" then listed[#listed + 1] = line end
     end
     same(toc.Title, "KinetixPVPForever", "the addon's name in the game's list")
     same(toc.SavedVariablesPerCharacter, "KinetixPVPForeverChar", "each character's own record")
@@ -2264,12 +2276,13 @@ do
     same(toc.OptionalDeps, nil, "leaning on no other addon")
     local there = {}
     for _, name in ipairs(listed) do
+        name = name:gsub("\\", "/")
         local file = io.open(addonDir .. "/" .. name)
         check(file ~= nil, "listed and there: " .. name)
+        check(not there[name], "listed once: " .. name)
         if file then file:close() end
         there[name] = true
     end
-    same(#listed, 116, "every file listed once")
     -- The words of dungeons and raids come on top of the others, and take the place of none of them.
     do
         local ns, was, twice = {}, {}, {}
@@ -2280,11 +2293,11 @@ do
                 if type(word) == "table" then Each(word, at .. ".", Take) else Take(at, word) end
             end
         end
-        Words("Words.lua")
+        Words("Words/Words.lua")
         local whole = {}
         for key, word in pairs(ns.W) do whole[key] = word end
         Each(ns.W, "", function(path, word) was[path] = word end)
-        Words("WordsPve.lua")
+        Words("Words/WordsPve.lua")
         for key, word in pairs(whole) do if ns.W[key] ~= word then twice[#twice + 1] = key end end
         local now = {}
         Each(ns.W, "", function(path, word) now[path] = word end)
@@ -2331,7 +2344,7 @@ do
     w.enterFrame(TabOf(w, "ranks"))
     Shape("the History, a word under the pointer", w)
     w.leaveFrame(TabOf(w, "ranks"))
-    w.ns.Open(8)
+    w.ns.OpenGame(8)
     Shape("a game looked for", w)
     Pane(w).Move(9999)
     Shape("its end", w)
@@ -2359,7 +2372,7 @@ do
         { "odds", 5, "a game that gave nothing" }, { "odds", 10, "a draw" }, { "long", 4, "a game of a battleground with a long name" } }) do
         w = Scenes[its[1]](addonDir)
         CardOf(w, its[2]).watch(5)
-        Shape("the card of " .. its[3], w, w.ns.Card.Frame())
+        Shape("the card of " .. its[3], w, w.ns.ResultCard.Frame())
     end
 
     shape.Compare(same, "tests/window_shape.txt", arg[2] == "write")

@@ -1,7 +1,7 @@
--- What comes after a run through a dungeon or raid: the card, as he is out of it (Card.lua); the line a group of the guild has
--- in its chat for one cleared (Wins.lua); the news of a raid cleared for the first time and of an attunement (News.lua), with
--- the cards the others get of it (Call.lua); and what his character does (Moves.lua). Several made-up games, each a player
--- with the addon (company.lua). Every name in it is made up.
+-- What comes after a run through a dungeon or raid: the card, as he is out of it (ResultCard.lua); the line a group of the
+-- guild has in its chat for one cleared (Wins.lua); the news of a raid cleared for the first time and of an attunement
+-- (News.lua), with the cards the others get of it (Alerts.lua); and what his character does (Moves.lua). Several made-up
+-- games, each a player with the addon (company.lua). Every name in it is made up.
 -- usage (from the project's folder): lua tests/after_test.lua KinetixPVPForever [stop|-]
 local C = dofile("tests/company.lua")("pvp after a run")
 local Places, Read, Plain, check, same = C.Places, C.Read, C.Plain, C.check, C.same
@@ -30,7 +30,7 @@ local function Watch(net, w, seconds, steps)
     end
     return table.concat(seen, " / ")
 end
-local function Frame(w) return (w.ns.Card.Frame()) end
+local function Frame(w) return (w.ns.ResultCard.Frame()) end
 -- What was said in the guild's chat since it was asked last: "Grimtusk: Cleared ...".
 local marks = {}
 local function Said(net)
@@ -117,7 +117,7 @@ do
     odoba.click(Frame(odoba))
     Come(odoba)
     same(odoba.ns.Tabs.Side() .. " " .. tostring(odoba.ns.Tabs.Picked()), "pve history", "a click: the History of that half")
-    same(odoba.ns.Journal.Parts().picked, 2, "that run")
+    same(odoba.ns.HistoryPve.Parts().picked, 2, "that run")
     same(Card(odoba), "", "and the card is gone")
     Fine(net, "the card")
 end
@@ -148,13 +148,13 @@ do
     local words = Card(odoba)
     check(words:find("^%d of %d+ bosses / Scholomance | Time %d+:%d%d | Wipes 1 | Deaths 2") ~= nil, "alive outside: " .. words)
     -- Turned off, and on again: the last one's.
-    odoba.ns.Card.Switch()
+    odoba.ns.ResultCard.Switch()
     same(Card(odoba), "", "turned off: it goes")
     Into(net, { odoba }, SCHOLO)
     Kill(net, { odoba }, SCHOLO, 4, 4)
     Out(net, { odoba })
     same(Card(odoba), "", "off: none")
-    odoba.ns.Card.Switch()
+    odoba.ns.ResultCard.Switch()
     check(Card(odoba):find("bosses / Scholomance") ~= nil, "on again: the last run's")
     Pass(net, 20)
     -- Nothing killed: none.

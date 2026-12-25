@@ -93,7 +93,7 @@ do
         "what was before the log: the games first, then the quests, those of one name and of one series in one row")
     same(w.days(), "Before December 17 0W 0L 3145/5350 (7)", "in a group of its own")
     same(w.summary(), "Quests (7) 3145/4500", "the Summary has all the quests ever gave: the weeks, and what they gave before the log")
-    local earlier, day = w.ns.Totals.Earlier()
+    local earlier, day = w.ns.PageTotals.Earlier()
     same(("%s %s/%s %s"):format(earlier.times, earlier.honor, earlier.points, day), "16 3145/4500 December 17",
         "what they gave before it stands by itself too")
     for _, tab in ipairs({ "today", "week" }) do
@@ -465,7 +465,7 @@ do
         same(entry.games .. " " .. entry.kills .. " " .. entry.till - off, "1 2 0", "one game, ended as he went: " .. case[1])
         same(#Char(w).log, 1, "and nothing beside it: " .. case[1])
         same(Char(w).left.over == true, case[4]:sub(1, 4) ~= "left", "whether it is over: " .. case[1])
-        same(w.ns.Totals.Recorded() + w.ns.Record.Before(Char(w).total, w.ns.Totals.Recorded()), w.game.total,
+        same(w.ns.Totals.Recorded() + w.ns.Recorder.Before(Char(w).total, w.ns.Totals.Recorded()), w.game.total,
             "the sum is the season's: " .. case[1])
         -- What comes next is itself.
         w.pass(100)
@@ -1161,7 +1161,7 @@ do
     n.ns.Changed = changed
     check(drawn > 0, "the page on screen is told of its name")
     same(n.line("today"), "quest:Field of Honor: Week 4 300/750", "and with its name")
-    local earlier = n.ns.Totals.Earlier()
+    local earlier = n.ns.PageTotals.Earlier()
     same(("%d/%d %d"):format(earlier.honor, earlier.points, earlier.times), "300/500 1", "those from before the log as they were")
     same(n.summary(), "Quests (2) 600/1250", "on the Summary, beside the one from before")
     local _, all = n.rows("all")
@@ -1173,10 +1173,10 @@ do
     Whole(n, 489, 0, 100, 250, 0)
     Whole(n, 489, 0, 100, 250, 0)
     local days = {}
-    for _, its in ipairs(n.ns.Totals.Ranks()) do
-        if its.reached then days[#days + 1] = its.rank .. (its.day and " " .. n.ns.Totals.DayName(its.day) or "") end
+    for _, its in ipairs(n.ns.PageTotals.Ranks()) do
+        if its.reached then days[#days + 1] = its.rank .. (its.day and " " .. n.ns.Dates.DayName(its.day) or "") end
     end
-    same(table.concat(days, ", "), "1, 2, 3, 4, 5, 6 " .. n.ns.Totals.DayName(n.ns.Game.DayOf(n.ns.Game.Time())), "a rank reached after it")
+    same(table.concat(days, ", "), "1, 2, 3, 4, 5, 6 " .. n.ns.Dates.DayName(n.ns.Game.DayOf(n.ns.Game.Time())), "a rank reached after it")
 end
 -- More Rank Points at once than anything gives: no row has them, and it is kept that they came unseen.
 do
@@ -1196,7 +1196,7 @@ do
     w.answer()
     w.pass(5)
     local function Words(world)
-        local earlier = world.ns.Totals.Earlier()
+        local earlier = world.ns.PageTotals.Earlier()
         return ("%d of %d before, today: %s"):format(earlier.honor, earlier.times, world.line("today"))
     end
     same(Words(w) .. " " .. tostring(Char(w).walked), "40 of 1 before, today:  true", "answered in the second session: from before the log")
@@ -1252,8 +1252,8 @@ end
 do
     local function Days(w)
         local words = {}
-        for _, its in ipairs(w.ns.Totals.Ranks()) do
-            if its.reached then words[#words + 1] = its.rank .. " " .. (its.day and w.ns.Totals.DayName(its.day) or "-") end
+        for _, its in ipairs(w.ns.PageTotals.Ranks()) do
+            if its.reached then words[#words + 1] = its.rank .. " " .. (its.day and w.ns.Dates.DayName(its.day) or "-") end
         end
         return table.concat(words, ", ")
     end
@@ -1934,7 +1934,7 @@ do
     w.honor(8, 6)
     w.pass(5)
     same(w.line("week") .. " | " .. w.line("today"), "world:Tanaris 8/0 | world:Tanaris 15/0", "each week has its own, the day both")
-    same(#w.ns.Totals.History()[1].rows .. " " .. #Char(w).log, "1 3", "in one row of the day, from two entries")
+    same(#w.ns.PageTotals.History()[1].rows .. " " .. #Char(w).log, "1 3", "in one row of the day, from two entries")
     same(w.days(), "Tuesday, Dec 22 0W 0L 15/0 (1); Thursday, Dec 17 0W 0L 10/0 (1); Before December 17 0W 0L 0/5350 (1)",
         "one row of one day in the history")
     -- A moment before or after the reset, as the countdown is off by: never another week but by those seconds.
@@ -2029,19 +2029,19 @@ do
         .. "Today: Conflict at Darkspear Islands x2 150/0, 0 kills\nToday: For Great Honor 500/0, 0 kills\n"
         .. "Today: Conflict at Darkspear Islands x9 900/0, 0 kills\nToday: Warsong Gulch 565/100, 18 kills, won", "each run of them a row")
     w = Scenes.empty(addonDir)
-    same(w.summary() .. "|" .. #w.ns.Totals.History(), "|0", "nothing at all")
+    same(w.summary() .. "|" .. #w.ns.PageTotals.History(), "|0", "nothing at all")
 end
 
 -- The two pages agree with each other and with the tests' own tally, in every scene.
 for _, name in ipairs({ "day", "week", "turnins", "empty", "long", "odds" }) do
     local w = Scenes[name](addonDir)
     local _, found = w.list()
-    local fields, lines = w.ns.Totals.Summary()
+    local fields, lines = w.ns.PageTotals.Summary()
     local page, book = { honor = 0, points = 0 }, { honor = 0, points = 0, games = 0 }
     for _, list in ipairs({ fields, lines }) do
         for _, its in ipairs(list) do page.honor, page.points = page.honor + its.honor, page.points + its.points end
     end
-    for _, day in ipairs(w.ns.Totals.History()) do
+    for _, day in ipairs(w.ns.PageTotals.History()) do
         local sum = { honor = 0, points = 0, won = 0, lost = 0 }
         for _, row in ipairs(day.rows) do
             for field in pairs(sum) do sum[field] = sum[field] + row[field] end
@@ -2051,7 +2051,7 @@ for _, name in ipairs({ "day", "week", "turnins", "empty", "long", "odds" }) do
             day.honor .. "/" .. day.points .. " " .. day.won .. ":" .. day.lost, name .. ": the rows of " .. day.name)
         book.honor, book.points = book.honor + day.honor, book.points + day.points
     end
-    local logged, earlier = { honor = 0, points = 0 }, w.ns.Totals.Earlier()
+    local logged, earlier = { honor = 0, points = 0 }, w.ns.PageTotals.Earlier()
     for _, entry in ipairs(Char(w).log) do
         logged.honor, logged.points = logged.honor + (entry.honor or 0), logged.points + (entry.points or 0)
     end
@@ -2070,12 +2070,12 @@ do
     local names = Char(w).names
     local function Cards()
         local words = {}
-        for i, its in ipairs((w.ns.Totals.Summary())) do words[i] = its.short .. " " .. its.games end
+        for i, its in ipairs((w.ns.PageTotals.Summary())) do words[i] = its.short .. " " .. its.games end
         return table.concat(words, ", ")
     end
     local function Names()
         local words = {}
-        for i, its in ipairs((w.ns.Totals.Summary())) do words[i] = its.key .. " " .. its.name end
+        for i, its in ipairs((w.ns.PageTotals.Summary())) do words[i] = its.key .. " " .. its.name end
         return table.concat(words, ", ")
     end
     for _, key in ipairs(w.ns.Game.FIELDS) do same(names[key], nil, "unknown to the log: " .. key) end
@@ -2182,7 +2182,7 @@ end
 do
     local w = New().ready()
     local function Words(key)
-        local words, found = {}, w.ns.Totals.Averages(key)
+        local words, found = {}, w.ns.PageTotals.Averages(key)
         for _, result in ipairs({ "won", "lost" }) do
             local its = found[result]
             if its then words[#words + 1] = ("%s %d %s"):format(result, its.games, its.honor and ("%g"):format(its.honor) or "?") end
@@ -2213,13 +2213,13 @@ do
     -- One whose honor filled up what there was room for gave more than came.
     local f = New({ game = { honor = 24000, limit = 12 } }).ready()
     for _ = 1, 5 do Whole(f, 489, 0, 300, 100, 0) end
-    local won, honor = f.ns.Totals.Averages("bg:489").won, {}
+    local won, honor = f.ns.PageTotals.Averages("bg:489").won, {}
     for i, entry in ipairs(Char(f).log) do honor[i] = entry.honor or 0 end
     same(table.concat(honor, " ") .. ": " .. won.games .. " won, " .. ("%g"):format(won.honor),
         "300 300 300 100 0: 5 won, 300", "up to the most there can be")
     -- The damage and the healing he did in a game: of those whose scoreboard told it, one left before its end not among them.
     local function Did(key)
-        local its, games = w.ns.Totals.Each(key)
+        local its, games = w.ns.PageTotals.Each(key)
         local function One(what) return its[what] and ("%g in %d"):format(its[what], games[what]) or "none" end
         return One("damage") .. ", " .. One("healing")
     end
@@ -2236,9 +2236,9 @@ do
     for _, entry in ipairs(log) do
         if entry.key == "bg:489" and entry.games and entry.result ~= "left" then kills = kills + 1 end
     end
-    same(w.ns.Totals.Each("bg:489").kills .. " " .. select(2, w.ns.Totals.Each("bg:489")).kills, "0.0 " .. kills + 1, "no kills in any")
+    same(w.ns.PageTotals.Each("bg:489").kills .. " " .. select(2, w.ns.PageTotals.Each("bg:489")).kills, "0.0 " .. kills + 1, "no kills in any")
     log[1].kills = 10
-    same(("%g"):format(w.ns.Totals.Each("bg:489").kills), ("%g"):format(10 / (kills + 1)), "ten in one of them")
+    same(("%g"):format(w.ns.PageTotals.Each("bg:489").kills), ("%g"):format(10 / (kills + 1)), "ten in one of them")
 end
 
 -- The week's Call to Arms. The game in Forever never tells it (isHoliday): it comes from the game's own table of holidays,
@@ -2412,11 +2412,11 @@ do
     for _, its in ipairs({ { "Chicago", 21600, "Tuesday, December 22" }, { "Sydney", -39600, "Wednesday, December 23" },
         { "Brisbane", -36000, "Wednesday, December 23" }, { "Honolulu", 36000, "Tuesday, December 22" } }) do
         local w = New({ game = { total = 5350, limit = 5 }, behind = function() return its[2] end }).ready()
-        local Game, Totals = w.ns.Game, w.ns.Totals
-        same(Totals.DayName(Game.Opens(6)), its[3], "rank 6 opens, by the clock of " .. its[1])
+        local Game, Dates = w.ns.Game, w.ns.Dates
+        same(Dates.DayName(Game.Opens(6)), its[3], "rank 6 opens, by the clock of " .. its[1])
         same(Game.SeasonEnds(), nil, "no word of the season's end")
         w.game.seasonLeft = Game.Week() + 604800 - Game.Time()
-        same(Totals.DayName(Game.SeasonEnds()), its[3], "a season that ends with the week, by the clock of " .. its[1])
+        same(Dates.DayName(Game.SeasonEnds()), its[3], "a season that ends with the week, by the clock of " .. its[1])
         w.game.seasonLeft = 0
         same(Game.SeasonEnds(), nil, "none told")
     end
@@ -2428,7 +2428,7 @@ do
     local w = New({ game = { total = 5350, limit = 7 } }).ready()
     local function Words(from, to)
         local words = {}
-        for rank, its in ipairs(w.ns.Totals.Ranks()) do
+        for rank, its in ipairs(w.ns.PageTotals.Ranks()) do
             if rank >= from and rank <= to then
                 words[#words + 1] = ("%d %s%s%s"):format(its.rank, its.reached and "reached" or its.left or "?",
                     its.wins and " in " .. its.wins or "", its.beyond and " beyond" or "")
@@ -2456,7 +2456,7 @@ do
     w.game.limit = 0
     same(Words(14, 14), "14 16350 in 164", "no limit told")
     local gifts, totals, now = {}, {}, {}
-    for rank, its in ipairs(w.ns.Totals.Ranks()) do
+    for rank, its in ipairs(w.ns.PageTotals.Ranks()) do
         gifts[rank], totals[rank] = its.words, its.total
         if its.now then now[#now + 1] = rank .. " " .. its.name end
     end
@@ -2465,10 +2465,10 @@ do
         .. "Elite Legs and Shoulders, Elite Chest and Helmet, Weapon Arsenal", "what they unlock, what both sides have once")
     same(table.concat(totals, " "), "750 1650 2700 3900 5250 6750 8400 10200 12150 14250 16600 19100 21750 24750", "what they take in all")
     local takes = {}
-    for rank, its in ipairs(w.ns.Totals.Ranks()) do takes[rank] = its.takes end
+    for rank, its in ipairs(w.ns.PageTotals.Ranks()) do takes[rank] = its.takes end
     same(table.concat(takes, " "), "750 900 1050 1200 1350 1500 1650 1800 1950 2100 2350 2500 2650 3000", "each from the one before")
     w.game.total, w.game.limit, w.game.call = 8400, 9, 2
-    local function Where(rank) return tostring(w.ns.Totals.Ranks()[rank].where) end
+    local function Where(rank) return tostring(w.ns.PageTotals.Ranks()[rank].where) end
     same(Where(7) .. " " .. Where(8) .. " " .. Where(9) .. " " .. Where(10), "nil Warsong Warsong nil",
         "where its wins are fewest, for one this week lets him have")
     w.game.call, w.game.limit = nil, 0
@@ -2479,7 +2479,7 @@ do
     w.game.total = 900
     w.env.C_MajorFactions.GetTotalReputationForRenownLevel = nil
     w.env.C_MajorFactions.GetRenownRewardsForLevel = nil
-    local first = w.ns.Totals.Ranks()[1]
+    local first = w.ns.PageTotals.Ranks()[1]
     same(Words(1, 2) .. " " .. first.words .. " " .. tostring(first.icon), "1 reached, 2 ?  nil", "nothing of the ranks")
 end
 
@@ -2927,7 +2927,7 @@ do
     -- A day's rows, the newest first: the name's first word, how often, what it gave. ago: so many days.
     local function Rows(ago)
         local words = {}
-        for _, day in ipairs(w.ns.Totals.History()) do
+        for _, day in ipairs(w.ns.PageTotals.History()) do
             if day.day == w.ns.Game.DayOf(w.ns.Game.Time()) - (ago or 0) then
                 for i, row in ipairs(day.rows) do
                     words[i] = ("%s %dx %d/%d"):format(row.name:match("%a+"), row.times or 0, row.honor, row.points)
@@ -2979,7 +2979,7 @@ do
     w.honor(8, 6)
     w.pass(60)
     same(Rows():sub(1, 51), "Tanaris 0x 17/0, Field 2x 600/500, Arathi 0x 4/0, F", "the next one is no longer between")
-    local day = w.ns.Totals.History()[1]
+    local day = w.ns.PageTotals.History()[1]
     same(day.honor .. "/" .. day.points, "2771/2000", "the day's sums have all")
     -- A night between.
     w.nextDay()
@@ -3000,7 +3000,7 @@ do
     end
     Char(w).names["bg:489"] = "Unknown"
     local words = {}
-    for i, row in ipairs(w.ns.Totals.History()[1].rows) do words[i] = row.kind .. " " .. row.honor end
+    for i, row in ipairs(w.ns.PageTotals.History()[1].rows) do words[i] = row.kind .. " " .. row.honor end
     same(table.concat(words, ", "), "bg 10, quest 20, other 20, quest 10, bg 10, bg 10",
         "quests alone are put together in a row; the rest of a day by name, at its last")
 end
@@ -3245,8 +3245,8 @@ Both(function(w)
     w.honor(9, 6)
 end, "a game left before its end")
 
--- Where the leap was too great to be recorded (a rank of 2,100 by a quest of 500): the quest has what it gives, whether or not the
--- game knows of it as the log is opened, and one before it that had its own is not counted again.
+-- Where the leap was too great to be recorded (a rank of 2,100 by a quest of 500): the quest has what it gives, whether or not
+-- the game knows of it as the log is opened, and one before it that had its own is not counted again.
 for _, known in ipairs({ true, false }) do
     Both(function(w)
         w.handIn(96913)
@@ -3479,7 +3479,7 @@ do
                     end
                 end
             end
-            local told = Totals.Records(name or nil)
+            local told = w.ns.PageTotals.Records(name or nil)
             rows = math.max(rows, best)
             for _, field in ipairs({ "kills", "blows", "honor" }) do
                 if told[field] ~= most[field] then wrong[#wrong + 1] = ("round %d, %s, %s: %s, not %s"):format(round, tostring(name), field,
@@ -3566,7 +3566,7 @@ do
     local _, found = w.rows("all")
     same(found.honor, 10, "the one gain it told of")
     same(select(2, w.list("today")).honor, 10, "the day by the clock")
-    same(#w.ns.Totals.Ranks() .. " " .. tostring(w.ns.Totals.Ranks()[1].left), "14 nil", "nothing of the ranks")
+    same(#w.ns.PageTotals.Ranks() .. " " .. tostring(w.ns.PageTotals.Ranks()[1].left), "14 nil", "nothing of the ranks")
 end
 
 -- A saved table that is none, or has parts that are none, is made whole.
@@ -3607,7 +3607,7 @@ end
 -- It looks only when something happened.
 do
     local w = New({ game = { total = false } }).ready()
-    -- Half a minute after logging in it is looked at once whether there is a newer version (Release.lua).
+    -- Half a minute after logging in it is looked at once whether there is a newer version (NewVersion.lua).
     same(#w.timers, 1, "that alone is left to do once settled, no rank told")
     w.pass(40)
     same(#w.timers, 0, "then nothing is")
@@ -4557,7 +4557,7 @@ do
         w.honor(30, 7)
         w.pass(5400)
     end
-    local rows = w.ns.Totals.History()[1].rows
+    local rows = w.ns.PageTotals.History()[1].rows
     same(#Char(w).log .. " " .. #rows .. " " .. rows[1].honor .. " " .. rows[1].kills, "2 1 82 2", "added up")
 end
 
@@ -4833,8 +4833,8 @@ do
     local own = {}
     for name in pairs(w.env) do if not before[name] then own[#own + 1] = name end end
     table.sort(own)
-    same(table.concat(own, " "), "BINDING_NAME_KINETIXPVPFOREVER_HELP BINDING_NAME_KINETIXPVPFOREVER_TOGGLE KinetixPVPForeverChar "
-        .. "KinetixPVPForeverDB KinetixPVPForeverFrame KinetixPVPForeverMinimapButton KinetixPVPForever_Help "
+    same(table.concat(own, " "), "BINDING_NAME_KINETIXPVPFOREVER_HELP BINDING_NAME_KINETIXPVPFOREVER_TOGGLE KinetixPVPForever "
+        .. "KinetixPVPForeverChar KinetixPVPForeverDB KinetixPVPForeverFrame KinetixPVPForeverMinimapButton KinetixPVPForever_Help "
         .. "KinetixPVPForever_Toggle SLASH_KINETIXPVPFOREVER1 SLASH_KINETIXPVPFOREVER2 "
         .. "SLASH_KINETIXPVPFOREVER3", "its own names")
 end

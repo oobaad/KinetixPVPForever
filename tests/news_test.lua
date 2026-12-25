@@ -31,7 +31,7 @@ local RANKS = { 750, 1650, 2700, 3900, 5250, 6750, 8400, 10200, 12150, 14250, 16
 -- Those a battleground is fought for, Horde's: Warsong Outriders, The Defilers, Frostwolf Clan; another faction.
 local WARSONG, DEFILERS, FROSTWOLF, OTHER = 889, 510, 729, 1234
 
-local function Card(w) return w.ns.Call.Parts().frame end
+local function Card(w) return w.ns.Alerts.Parts().frame end
 -- The emblem on the card: the rank of the art it shows, by the art's file and part; "none" where it shows none.
 local function Emblem(w)
     local picture = Card(w) and Card(w).emblem
@@ -84,12 +84,12 @@ local function Stand(w, id, level, quietly)
     if not quietly then w.fire("UPDATE_FACTION") end
 end
 -- Rank Points to reach that rank, or a few more in the one he has.
--- The log believes a new rank a moment after the game tells it (Record.lua): the tests wait 4 seconds for it. So many
+-- The log believes a new rank a moment after the game tells it (Recorder.lua): the tests wait 4 seconds for it. So many
 -- points into it as into the one before, it can not tell them from those for a while: each rank gets another number.
 local function RankUp(w, rank) w.points(RANKS[rank] + 3 + rank - w.game.total) end
--- The screen for his own new rank (Rise.lua): "Rank 10 Champion"; "none" while it is not in view. A click closes it.
+-- The screen for his own new rank (NewRankPage.lua): "Rank 10 Champion"; "none" while it is not in view. A click closes it.
 local function Rise(w) return (Read.Rise(w):match("^[^|]+"):gsub("%s+$", "")) end
-local function Close(w) w.click(w.ns.Rise.Parts().click) end
+local function Close(w) w.click(w.ns.NewRankPage.Parts().click) end
 -- The cards one sees in so many seconds, each once, in their order.
 local function Watch(net, w, seconds)
     local seen, before = {}, nil

@@ -1,10 +1,10 @@
 == the page Mount, on foot
 picture 3 3 1037 597 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1
-picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418
 picture 3 3 75.9 597 2130707 part=0.10547 0.11328 0.16309 0.53418
+picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418
 picture 416.1 3 489 597 2130707 part=0.5625 0.57031 0.16309 0.53418
-picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418 blend=ADD alpha=0.5
 picture 3 3 75.9 597 2130707 part=0.10547 0.11328 0.16309 0.53418 blend=ADD alpha=0.5
+picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418 blend=ADD alpha=0.5
 picture 416.1 3 489 597 2130707 part=0.5625 0.57031 0.16309 0.53418 blend=ADD alpha=0.5
 picture -4 -7 496 493 Interface\AddOns\KinetixPVPForever\Glow.tga color=1 0.67 0.43 0.26
 picture 3 3 73 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 0.85 0.05098 0.039216 0.078431 0
@@ -15,32 +15,30 @@ picture 3 367 489 505 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216
 picture 3 505 489 597 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0.94
 picture 54 394 414 460 Interface\AddOns\KinetixPVPForever\Glow.tga color=1 0.55 0.27 0.34
 picture 109.06 423.88 358.67 468.55 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.62
-picture 138.72 436.59 249.65 456.4 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.9
 picture 213.15 435.93 332.85 455.45 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.9
+picture 138.72 436.59 249.65 456.4 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.9
 picture 1018 111 1021 580 Interface\Buttons\WHITE8X8 color=1 1 1 0.06
 picture 512 70 574 96 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1
 picture 512 70 574 70.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
-picture 512 95.467 574 96 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 512 70.533 512.53 95.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 573.47 70.533 574 95.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 512 95.467 574 96 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 154 19 155 41 Interface\Buttons\WHITE8X8 color=1 1 1 0.16
 picture 1018 111 1021 577.67 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.55
 words 526.29 75.5 559.71 90.5 [Back] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false
 picture 32 17 84 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.16471 0.12549 0.086275 1 0.2902 0.22745 0.14118 1
 picture 88 17 140 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1
 picture 32 17 84 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
-picture 32 42.467 84 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 88 17 140 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 32 17.533 32.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
 picture 83.467 17.533 84 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
-picture 88 17 140 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
-picture 88 42.467 140 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 88 17.533 88.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 139.47 17.533 140 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 32 42.467 84 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 88 42.467 140 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 999.5 23.5 1012.5 36.5 Interface\AddOns\KinetixPVPForever\Cross.tga color=0.81176 0.77647 0.84706 1
 picture 159 44 201.85 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 0 1 0.8 0.47 1
 picture 201.85 44 244.69 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 1 1 0.8 0.47 0
-picture 999.5 23.5 1012.5 36.5 Interface\AddOns\KinetixPVPForever\Cross.tga color=0.81176 0.77647 0.84706 1
-words 512 110 565.44 122 [Collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
-words 512 282.12 587.71 294.12 [Not collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
 words 44.432 22.5 71.567 37.5 [PVP] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=CENTER wrap=false
 words 100.64 22.5 127.37 37.5 [PVE] font=Fonts\FRIZQT__.TTF 15  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=CENTER wrap=false
 words 168 22.5 235.69 37.5 [Summary] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
@@ -53,6 +51,8 @@ words 683.94 22.5 735.57 37.5 [Groups] font=Fonts\FRIZQT__.TTF 15  color=0.81176
 words 767.99 22.5 802.02 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 834.44 22.5 886.97 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 512 110 565.44 122 [Collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
+words 512 282.12 587.71 294.12 [Not collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
 picture 512 130 674.67 266.12 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 512 302.12 674.67 438.24 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 682.67 302.12 845.33 438.24 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
@@ -60,29 +60,29 @@ picture 853.33 302.12 1016 438.24 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 i
 picture 512 446.24 674.67 582.36 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 682.67 446.24 845.33 582.36 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 512 130 674.67 130.53 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 512 265.59 674.67 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 130.53 512.53 265.59 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 674.13 130.53 674.67 265.59 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 512 265.59 674.67 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 302.12 674.67 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 512 437.71 674.67 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 302.12 845.33 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 302.12 1016 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 302.65 512.53 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 674.13 302.65 674.67 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 302.12 845.33 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 437.71 845.33 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 682.67 302.65 683.2 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 844.8 302.65 845.33 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 302.12 1016 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 437.71 1016 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 853.33 302.65 853.87 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 1015.5 302.65 1016 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 512 437.71 674.67 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 437.71 845.33 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 437.71 1016 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 446.24 674.67 446.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 512 581.83 674.67 582.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 446.24 845.33 446.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 446.77 512.53 581.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 674.13 446.77 674.67 581.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 446.24 845.33 446.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 581.83 845.33 582.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 682.67 446.77 683.2 581.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 844.8 446.77 845.33 581.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 512 581.83 674.67 582.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 581.83 845.33 582.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 words 563.8 249.12 622.87 261.12 [Black Wolf] font=Fonts\FRIZQT__.TTF 12  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false in=512 108 1016 580
 words 551.12 421.24 635.55 433.24 [Black War Wolf] font=Fonts\FRIZQT__.TTF 12  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false in=512 108 1016 580
 words 719.82 421.24 808.18 433.24 [Black War Kodo] font=Fonts\FRIZQT__.TTF 12  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false in=512 108 1016 580
@@ -95,19 +95,12 @@ figure 683.67 303.12 844.33 419.24  in=512 108 1016 580
 figure 854.33 303.12 1015 419.24  in=512 108 1016 580
 figure 513 447.24 673.67 563.36  in=512 108 1016 580
 figure 683.67 447.24 844.33 563.36  in=512 108 1016 580
-picture 80.5 506.5 208.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 80.5 -6.5 208.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 207.5 506.5 335.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 207.5 -6.5 335.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 334.5 506.5 462.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 334.5 -6.5 462.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 461.5 506.5 589.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 461.5 -6.5 589.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 588.5 506.5 716.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 588.5 -6.5 716.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 715.5 506.5 843.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 715.5 -6.5 843.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 842.5 506.5 959.5 606.5 8069118 part=0 0.91406 0.0019531 0.39258
 picture 842.5 -6.5 959.5 93.5 8069118 part=0 0.91406 0.39258 0.0019531
 picture -13.5 92.5 81.5 220.5 8069114 part=0.0019531 0.37305 0 1
 picture 958.5 92.5 1053.5 220.5 8069114 part=0.37305 0.0019531 0 1
@@ -117,10 +110,17 @@ picture -13.5 346.5 81.5 474.5 8069114 part=0.0019531 0.37305 0 1
 picture 958.5 346.5 1053.5 474.5 8069114 part=0.37305 0.0019531 0 1
 picture -13.5 473.5 81.5 507.5 8069114 part=0.0019531 0.37305 0 0.26562
 picture 958.5 473.5 1053.5 507.5 8069114 part=0.37305 0.0019531 0 0.26562
-picture -13.5 506.5 81.5 606.5 8069116 part=0.00097656 0.18652 0.0019531 0.39258
+picture 80.5 506.5 208.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 207.5 506.5 335.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 334.5 506.5 462.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 461.5 506.5 589.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 588.5 506.5 716.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 715.5 506.5 843.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 842.5 506.5 959.5 606.5 8069118 part=0 0.91406 0.0019531 0.39258
 picture -13.5 -6.5 81.5 93.5 8069116 part=0.00097656 0.18652 0.39258 0.0019531
-picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
 picture 958.5 -6.5 1053.5 93.5 8069116 part=0.18652 0.00097656 0.39258 0.0019531
+picture -13.5 506.5 81.5 606.5 8069116 part=0.00097656 0.18652 0.0019531 0.39258
+picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
 picture 512 550 1016 580 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0
 figure -40 3 529 597 
 picture 23 522 59.188 524 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 0 1 0.8 0.47 1
@@ -129,11 +129,6 @@ words 32 500.5 86.375 515.5 [On foot] font=Fonts\FRIZQT__.TTF 15  color=1 0.8745
 words 108.38 500.5 155.53 515.5 [Beside] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 177.53 500.5 242.95 515.5 [Mounted] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 mouse 0 0 1040 600 Frame
-mouse 512 70 574 96 Button clicks=LeftButtonUp enabled=true
-mouse 512 108 1016 580 ScrollFrame wheel=true
-mouse 1013.5 111 1025.5 577.67 Button enabled=true
-mouse 32 17 84 43 Button clicks=LeftButtonUp enabled=true
-mouse 88 17 140 43 Button clicks=LeftButtonUp enabled=true
 mouse 159 12 244.69 48 Button clicks=LeftButtonUp enabled=true
 mouse 259.11 12 328.4 48 Button clicks=LeftButtonUp enabled=true
 mouse 342.82 12 402.71 48 Button clicks=LeftButtonUp enabled=true
@@ -144,24 +139,24 @@ mouse 674.94 12 744.57 48 Button clicks=LeftButtonUp enabled=true
 mouse 758.99 12 811.02 48 Button clicks=LeftButtonUp enabled=true
 mouse 825.44 12 895.97 48 Button clicks=LeftButtonUp enabled=true
 mouse 910.39 12 985 48 Button clicks=LeftButtonUp enabled=true
+mouse 32 17 84 43 Button clicks=LeftButtonUp enabled=true
+mouse 88 17 140 43 Button clicks=LeftButtonUp enabled=true
 mouse 993 17 1019 43 Button enabled=true
+mouse 512 70 574 96 Button clicks=LeftButtonUp enabled=true
 mouse 107 86.012 361 454.01 Frame
-mouse 23 490 95.375 526 Button clicks=LeftButtonUp enabled=true
-mouse 99.375 490 164.53 526 Button clicks=LeftButtonUp enabled=true
-mouse 168.53 490 251.95 526 Button clicks=LeftButtonUp enabled=true
 mouse 512 106 565.44 126 Frame
-mouse 512 278.12 587.71 298.12 Frame
+mouse 512 108 1016 580 ScrollFrame wheel=true
+mouse 1013.5 111 1025.5 577.67 Button enabled=true
 mouse 512 130 674.67 266.12 Button clicks=LeftButtonUp enabled=true
+mouse 512 278.12 587.71 298.12 Frame
 mouse 512 302.12 674.67 438.24 Button clicks=LeftButtonUp enabled=true
 mouse 682.67 302.12 845.33 438.24 Button clicks=LeftButtonUp enabled=true
 mouse 853.33 302.12 1016 438.24 Button clicks=LeftButtonUp enabled=true
 mouse 512 446.24 674.67 582.36 Button clicks=LeftButtonUp enabled=true
 mouse 682.67 446.24 845.33 582.36 Button clicks=LeftButtonUp enabled=true
-tip 512 70 574 96 [Click: back to Summary] color=1 1 1
-tip 32 17 84 43 [PVP] color=1 1 1
-    32 17 84 43 [Battlegrounds, World PVP, duels and ranks.] color=1 0.82 0
-tip 88 17 140 43 [PVE] color=1 1 1
-    88 17 140 43 [Dungeons, raids and attunements.] color=1 0.82 0
+mouse 23 490 95.375 526 Button clicks=LeftButtonUp enabled=true
+mouse 99.375 490 164.53 526 Button clicks=LeftButtonUp enabled=true
+mouse 168.53 490 251.95 526 Button clicks=LeftButtonUp enabled=true
 tip 159 12 244.69 48 [Where your honor and Rank Points come from.] color=1 1 1
 tip 259.11 12 328.4 48 [Every game, quest and kill, day by day.] color=1 1 1
 tip 342.82 12 402.71 48 [What each rank takes and unlocks.] color=1 1 1
@@ -172,30 +167,35 @@ tip 674.94 12 744.57 48 [Who's up for a battleground or World PVP right now.] co
 tip 758.99 12 811.02 48 [Your gear, and the next upgrade for every slot.] color=1 1 1
 tip 825.44 12 895.97 48 [PVP macros for your class. Drag them onto your bars.] color=1 1 1
 tip 910.39 12 985 48 [The game's PVP settings, your profiles, and this addon's options.] color=1 1 1
+tip 32 17 84 43 [PVP] color=1 1 1
+    32 17 84 43 [Battlegrounds, World PVP, duels and ranks.] color=1 0.82 0
+tip 88 17 140 43 [PVE] color=1 1 1
+    88 17 140 43 [Dungeons, raids and attunements.] color=1 0.82 0
+tip 512 70 574 96 [Click: back to Summary] color=1 1 1
+tip 512 106 565.44 126 [Collected] color=1 1 1
+    512 106 565.44 126 [Click one to see your character with it.] color=1 0.82 0
+tip 512 130 674.67 266.12 [Black Wolf] color=1 1 1
+tip 512 278.12 587.71 298.12 [Not collected] color=1 1 1
+    512 278.12 587.71 298.12 [PVP mounts you can still get. Click one to try it.] color=1 0.82 0
+tip 512 302.12 674.67 438.24 [Horn of the Black War Wolf] color=1 1 1
+tip 682.67 302.12 845.33 438.24 [Black War Kodo] color=1 1 1
+tip 853.33 302.12 1016 438.24 [Whistle of the Black War Raptor] color=1 1 1
+tip 512 446.24 674.67 582.36 [Red Skeletal Warhorse] color=1 1 1
+tip 682.67 446.24 845.33 582.36 [Horn of the Frostwolf Howler] color=1 1 1
 tip 23 490 95.375 526 [On foot] color=1 1 1
     23 490 95.375 526 [Your character without a mount.] color=1 0.82 0
 tip 99.375 490 164.53 526 [Beside] color=1 1 1
     99.375 490 164.53 526 [The mount stands next to your character.] color=1 0.82 0
 tip 168.53 490 251.95 526 [Mounted] color=1 1 1
     168.53 490 251.95 526 [Your character sits on it.] color=1 0.82 0
-tip 512 106 565.44 126 [Collected] color=1 1 1
-    512 106 565.44 126 [Click one to see your character with it.] color=1 0.82 0
-tip 512 278.12 587.71 298.12 [Not collected] color=1 1 1
-    512 278.12 587.71 298.12 [PVP mounts you can still get. Click one to try it.] color=1 0.82 0
-tip 512 130 674.67 266.12 [Black Wolf] color=1 1 1
-tip 512 302.12 674.67 438.24 [Horn of the Black War Wolf] color=1 1 1
-tip 682.67 302.12 845.33 438.24 [Black War Kodo] color=1 1 1
-tip 853.33 302.12 1016 438.24 [Whistle of the Black War Raptor] color=1 1 1
-tip 512 446.24 674.67 582.36 [Red Skeletal Warhorse] color=1 1 1
-tip 682.67 446.24 845.33 582.36 [Horn of the Frostwolf Howler] color=1 1 1
 camera 12.177 0.073 0.373, he 1.000 turned 0.419, the mount at 0.000 0.000 turned 0.000
 == the page Mount, on a mount
 picture 3 3 1037 597 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1
-picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418
 picture 3 3 75.9 597 2130707 part=0.10547 0.11328 0.16309 0.53418
+picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418
 picture 416.1 3 489 597 2130707 part=0.5625 0.57031 0.16309 0.53418
-picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418 blend=ADD alpha=0.5
 picture 3 3 75.9 597 2130707 part=0.10547 0.11328 0.16309 0.53418 blend=ADD alpha=0.5
+picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418 blend=ADD alpha=0.5
 picture 416.1 3 489 597 2130707 part=0.5625 0.57031 0.16309 0.53418 blend=ADD alpha=0.5
 picture -4 -7 496 493 Interface\AddOns\KinetixPVPForever\Glow.tga color=1 0.67 0.43 0.26
 picture 3 3 73 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 0.85 0.05098 0.039216 0.078431 0
@@ -210,27 +210,25 @@ picture 142.48 418.96 370.52 464.56 Interface\AddOns\KinetixPVPForever\Glow.tga 
 picture 1018 111 1021 580 Interface\Buttons\WHITE8X8 color=1 1 1 0.06
 picture 512 70 574 96 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1
 picture 512 70 574 70.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
-picture 512 95.467 574 96 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 512 70.533 512.53 95.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 573.47 70.533 574 95.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 512 95.467 574 96 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 154 19 155 41 Interface\Buttons\WHITE8X8 color=1 1 1 0.16
 picture 1018 111 1021 577.67 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.55
 words 526.29 75.5 559.71 90.5 [Back] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false
 picture 32 17 84 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.16471 0.12549 0.086275 1 0.2902 0.22745 0.14118 1
 picture 88 17 140 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1
 picture 32 17 84 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
-picture 32 42.467 84 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 88 17 140 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 32 17.533 32.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
 picture 83.467 17.533 84 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
-picture 88 17 140 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
-picture 88 42.467 140 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 88 17.533 88.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 139.47 17.533 140 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 32 42.467 84 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 88 42.467 140 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 999.5 23.5 1012.5 36.5 Interface\AddOns\KinetixPVPForever\Cross.tga color=0.81176 0.77647 0.84706 1
 picture 159 44 201.85 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 0 1 0.8 0.47 1
 picture 201.85 44 244.69 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 1 1 0.8 0.47 0
-picture 999.5 23.5 1012.5 36.5 Interface\AddOns\KinetixPVPForever\Cross.tga color=0.81176 0.77647 0.84706 1
-words 512 110 565.44 122 [Collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
-words 512 282.12 587.71 294.12 [Not collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
 words 44.432 22.5 71.567 37.5 [PVP] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=CENTER wrap=false
 words 100.64 22.5 127.37 37.5 [PVE] font=Fonts\FRIZQT__.TTF 15  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=CENTER wrap=false
 words 168 22.5 235.69 37.5 [Summary] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
@@ -243,6 +241,8 @@ words 683.94 22.5 735.57 37.5 [Groups] font=Fonts\FRIZQT__.TTF 15  color=0.81176
 words 767.99 22.5 802.02 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 834.44 22.5 886.97 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 512 110 565.44 122 [Collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
+words 512 282.12 587.71 294.12 [Not collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
 picture 512 130 674.67 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.18 in=512 108 1016 580
 picture 512 302.12 674.67 438.24 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 682.67 302.12 845.33 438.24 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
@@ -250,29 +250,29 @@ picture 853.33 302.12 1016 438.24 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 i
 picture 512 446.24 674.67 582.36 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 682.67 446.24 845.33 582.36 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 512 130 674.67 130.53 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.85 in=512 108 1016 580
-picture 512 265.59 674.67 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.85 in=512 108 1016 580
 picture 512 130.53 512.53 265.59 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.85 in=512 108 1016 580
 picture 674.13 130.53 674.67 265.59 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.85 in=512 108 1016 580
+picture 512 265.59 674.67 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.85 in=512 108 1016 580
 picture 512 302.12 674.67 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 512 437.71 674.67 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 302.12 845.33 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 302.12 1016 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 302.65 512.53 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 674.13 302.65 674.67 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 302.12 845.33 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 437.71 845.33 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 682.67 302.65 683.2 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 844.8 302.65 845.33 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 302.12 1016 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 437.71 1016 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 853.33 302.65 853.87 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 1015.5 302.65 1016 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 512 437.71 674.67 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 437.71 845.33 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 437.71 1016 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 446.24 674.67 446.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 512 581.83 674.67 582.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 446.24 845.33 446.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 446.77 512.53 581.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 674.13 446.77 674.67 581.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 446.24 845.33 446.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 581.83 845.33 582.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 682.67 446.77 683.2 581.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 844.8 446.77 845.33 581.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 512 581.83 674.67 582.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 581.83 845.33 582.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 words 563.8 249.12 622.87 261.12 [Black Wolf] font=Fonts\FRIZQT__.TTF 12  color=1 0.82353 0.4902 shadow=0.9 1 -1 side=CENTER wrap=false in=512 108 1016 580
 words 551.12 421.24 635.55 433.24 [Black War Wolf] font=Fonts\FRIZQT__.TTF 12  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false in=512 108 1016 580
 words 719.82 421.24 808.18 433.24 [Black War Kodo] font=Fonts\FRIZQT__.TTF 12  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false in=512 108 1016 580
@@ -285,19 +285,12 @@ figure 683.67 303.12 844.33 419.24  in=512 108 1016 580
 figure 854.33 303.12 1015 419.24  in=512 108 1016 580
 figure 513 447.24 673.67 563.36  in=512 108 1016 580
 figure 683.67 447.24 844.33 563.36  in=512 108 1016 580
-picture 80.5 506.5 208.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 80.5 -6.5 208.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 207.5 506.5 335.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 207.5 -6.5 335.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 334.5 506.5 462.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 334.5 -6.5 462.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 461.5 506.5 589.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 461.5 -6.5 589.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 588.5 506.5 716.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 588.5 -6.5 716.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 715.5 506.5 843.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 715.5 -6.5 843.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 842.5 506.5 959.5 606.5 8069118 part=0 0.91406 0.0019531 0.39258
 picture 842.5 -6.5 959.5 93.5 8069118 part=0 0.91406 0.39258 0.0019531
 picture -13.5 92.5 81.5 220.5 8069114 part=0.0019531 0.37305 0 1
 picture 958.5 92.5 1053.5 220.5 8069114 part=0.37305 0.0019531 0 1
@@ -307,10 +300,17 @@ picture -13.5 346.5 81.5 474.5 8069114 part=0.0019531 0.37305 0 1
 picture 958.5 346.5 1053.5 474.5 8069114 part=0.37305 0.0019531 0 1
 picture -13.5 473.5 81.5 507.5 8069114 part=0.0019531 0.37305 0 0.26562
 picture 958.5 473.5 1053.5 507.5 8069114 part=0.37305 0.0019531 0 0.26562
-picture -13.5 506.5 81.5 606.5 8069116 part=0.00097656 0.18652 0.0019531 0.39258
+picture 80.5 506.5 208.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 207.5 506.5 335.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 334.5 506.5 462.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 461.5 506.5 589.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 588.5 506.5 716.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 715.5 506.5 843.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 842.5 506.5 959.5 606.5 8069118 part=0 0.91406 0.0019531 0.39258
 picture -13.5 -6.5 81.5 93.5 8069116 part=0.00097656 0.18652 0.39258 0.0019531
-picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
 picture 958.5 -6.5 1053.5 93.5 8069116 part=0.18652 0.00097656 0.39258 0.0019531
+picture -13.5 506.5 81.5 606.5 8069116 part=0.00097656 0.18652 0.0019531 0.39258
+picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
 picture 512 550 1016 580 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0
 figure -40 3 529 597 
 words 32 460 169.82 488 [Black Wolf] font=Fonts\FRIZQT__.TTF 28  color=1 0.82353 0.4902 shadow=0.9 1 -2 side=LEFT wrap=false
@@ -320,11 +320,6 @@ words 32 500.5 86.375 515.5 [On foot] font=Fonts\FRIZQT__.TTF 15  color=0.81176 
 words 108.38 500.5 155.53 515.5 [Beside] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 177.53 500.5 242.95 515.5 [Mounted] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
 mouse 0 0 1040 600 Frame
-mouse 512 70 574 96 Button clicks=LeftButtonUp enabled=true
-mouse 512 108 1016 580 ScrollFrame wheel=true
-mouse 1013.5 111 1025.5 577.67 Button enabled=true
-mouse 32 17 84 43 Button clicks=LeftButtonUp enabled=true
-mouse 88 17 140 43 Button clicks=LeftButtonUp enabled=true
 mouse 159 12 244.69 48 Button clicks=LeftButtonUp enabled=true
 mouse 259.11 12 328.4 48 Button clicks=LeftButtonUp enabled=true
 mouse 342.82 12 402.71 48 Button clicks=LeftButtonUp enabled=true
@@ -335,24 +330,24 @@ mouse 674.94 12 744.57 48 Button clicks=LeftButtonUp enabled=true
 mouse 758.99 12 811.02 48 Button clicks=LeftButtonUp enabled=true
 mouse 825.44 12 895.97 48 Button clicks=LeftButtonUp enabled=true
 mouse 910.39 12 985 48 Button clicks=LeftButtonUp enabled=true
+mouse 32 17 84 43 Button clicks=LeftButtonUp enabled=true
+mouse 88 17 140 43 Button clicks=LeftButtonUp enabled=true
 mouse 993 17 1019 43 Button enabled=true
+mouse 512 70 574 96 Button clicks=LeftButtonUp enabled=true
 mouse 39 86.012 429 454.01 Frame
-mouse 23 490 95.375 526 Button clicks=LeftButtonUp enabled=true
-mouse 99.375 490 164.53 526 Button clicks=LeftButtonUp enabled=true
-mouse 168.53 490 251.95 526 Button clicks=LeftButtonUp enabled=true
 mouse 512 106 565.44 126 Frame
-mouse 512 278.12 587.71 298.12 Frame
+mouse 512 108 1016 580 ScrollFrame wheel=true
+mouse 1013.5 111 1025.5 577.67 Button enabled=true
 mouse 512 130 674.67 266.12 Button clicks=LeftButtonUp enabled=true
+mouse 512 278.12 587.71 298.12 Frame
 mouse 512 302.12 674.67 438.24 Button clicks=LeftButtonUp enabled=true
 mouse 682.67 302.12 845.33 438.24 Button clicks=LeftButtonUp enabled=true
 mouse 853.33 302.12 1016 438.24 Button clicks=LeftButtonUp enabled=true
 mouse 512 446.24 674.67 582.36 Button clicks=LeftButtonUp enabled=true
 mouse 682.67 446.24 845.33 582.36 Button clicks=LeftButtonUp enabled=true
-tip 512 70 574 96 [Click: back to Summary] color=1 1 1
-tip 32 17 84 43 [PVP] color=1 1 1
-    32 17 84 43 [Battlegrounds, World PVP, duels and ranks.] color=1 0.82 0
-tip 88 17 140 43 [PVE] color=1 1 1
-    88 17 140 43 [Dungeons, raids and attunements.] color=1 0.82 0
+mouse 23 490 95.375 526 Button clicks=LeftButtonUp enabled=true
+mouse 99.375 490 164.53 526 Button clicks=LeftButtonUp enabled=true
+mouse 168.53 490 251.95 526 Button clicks=LeftButtonUp enabled=true
 tip 159 12 244.69 48 [Where your honor and Rank Points come from.] color=1 1 1
 tip 259.11 12 328.4 48 [Every game, quest and kill, day by day.] color=1 1 1
 tip 342.82 12 402.71 48 [What each rank takes and unlocks.] color=1 1 1
@@ -363,30 +358,35 @@ tip 674.94 12 744.57 48 [Who's up for a battleground or World PVP right now.] co
 tip 758.99 12 811.02 48 [Your gear, and the next upgrade for every slot.] color=1 1 1
 tip 825.44 12 895.97 48 [PVP macros for your class. Drag them onto your bars.] color=1 1 1
 tip 910.39 12 985 48 [The game's PVP settings, your profiles, and this addon's options.] color=1 1 1
+tip 32 17 84 43 [PVP] color=1 1 1
+    32 17 84 43 [Battlegrounds, World PVP, duels and ranks.] color=1 0.82 0
+tip 88 17 140 43 [PVE] color=1 1 1
+    88 17 140 43 [Dungeons, raids and attunements.] color=1 0.82 0
+tip 512 70 574 96 [Click: back to Summary] color=1 1 1
+tip 512 106 565.44 126 [Collected] color=1 1 1
+    512 106 565.44 126 [Click one to see your character with it.] color=1 0.82 0
+tip 512 130 674.67 266.12 [Black Wolf] color=1 1 1
+tip 512 278.12 587.71 298.12 [Not collected] color=1 1 1
+    512 278.12 587.71 298.12 [PVP mounts you can still get. Click one to try it.] color=1 0.82 0
+tip 512 302.12 674.67 438.24 [Horn of the Black War Wolf] color=1 1 1
+tip 682.67 302.12 845.33 438.24 [Black War Kodo] color=1 1 1
+tip 853.33 302.12 1016 438.24 [Whistle of the Black War Raptor] color=1 1 1
+tip 512 446.24 674.67 582.36 [Red Skeletal Warhorse] color=1 1 1
+tip 682.67 446.24 845.33 582.36 [Horn of the Frostwolf Howler] color=1 1 1
 tip 23 490 95.375 526 [On foot] color=1 1 1
     23 490 95.375 526 [Your character without a mount.] color=1 0.82 0
 tip 99.375 490 164.53 526 [Beside] color=1 1 1
     99.375 490 164.53 526 [The mount stands next to your character.] color=1 0.82 0
 tip 168.53 490 251.95 526 [Mounted] color=1 1 1
     168.53 490 251.95 526 [Your character sits on it.] color=1 0.82 0
-tip 512 106 565.44 126 [Collected] color=1 1 1
-    512 106 565.44 126 [Click one to see your character with it.] color=1 0.82 0
-tip 512 278.12 587.71 298.12 [Not collected] color=1 1 1
-    512 278.12 587.71 298.12 [PVP mounts you can still get. Click one to try it.] color=1 0.82 0
-tip 512 130 674.67 266.12 [Black Wolf] color=1 1 1
-tip 512 302.12 674.67 438.24 [Horn of the Black War Wolf] color=1 1 1
-tip 682.67 302.12 845.33 438.24 [Black War Kodo] color=1 1 1
-tip 853.33 302.12 1016 438.24 [Whistle of the Black War Raptor] color=1 1 1
-tip 512 446.24 674.67 582.36 [Red Skeletal Warhorse] color=1 1 1
-tip 682.67 446.24 845.33 582.36 [Horn of the Frostwolf Howler] color=1 1 1
 camera 12.487 0.010 0.347, he 0.833 turned 0.000, the mount at 0.000 0.000 turned 0.593
 == the page Mount, beside it
 picture 3 3 1037 597 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1
-picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418
 picture 3 3 75.9 597 2130707 part=0.10547 0.11328 0.16309 0.53418
+picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418
 picture 416.1 3 489 597 2130707 part=0.5625 0.57031 0.16309 0.53418
-picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418 blend=ADD alpha=0.5
 picture 3 3 75.9 597 2130707 part=0.10547 0.11328 0.16309 0.53418 blend=ADD alpha=0.5
+picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418 blend=ADD alpha=0.5
 picture 416.1 3 489 597 2130707 part=0.5625 0.57031 0.16309 0.53418 blend=ADD alpha=0.5
 picture -4 -7 496 493 Interface\AddOns\KinetixPVPForever\Glow.tga color=1 0.67 0.43 0.26
 picture 3 3 73 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 0.85 0.05098 0.039216 0.078431 0
@@ -396,35 +396,33 @@ picture 489 3 1037 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039
 picture 3 367 489 505 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 0.94 0.05098 0.039216 0.078431 0
 picture 3 505 489 597 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0.94
 picture 54 394 414 460 Interface\AddOns\KinetixPVPForever\Glow.tga color=1 0.55 0.27 0.34
-picture 22.292 423.88 271.9 468.55 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.62
-picture 51.498 436.59 162.43 456.4 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.9
-picture 127.22 435.93 246.92 455.45 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.9
 picture 230.9 423.18 417.15 460.43 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.85
+picture 22.292 423.88 271.9 468.55 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.62
 picture 263.47 428.37 402.41 456.16 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.75
+picture 127.22 435.93 246.92 455.45 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.9
+picture 51.498 436.59 162.43 456.4 Interface\AddOns\KinetixPVPForever\Glow.tga color=0 0 0 0.9
 picture 1018 111 1021 580 Interface\Buttons\WHITE8X8 color=1 1 1 0.06
 picture 512 70 574 96 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1
 picture 512 70 574 70.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
-picture 512 95.467 574 96 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 512 70.533 512.53 95.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 573.47 70.533 574 95.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 512 95.467 574 96 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 154 19 155 41 Interface\Buttons\WHITE8X8 color=1 1 1 0.16
 picture 1018 111 1021 577.67 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.55
 words 526.29 75.5 559.71 90.5 [Back] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false
 picture 32 17 84 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.16471 0.12549 0.086275 1 0.2902 0.22745 0.14118 1
 picture 88 17 140 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1
 picture 32 17 84 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
-picture 32 42.467 84 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 88 17 140 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 32 17.533 32.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
 picture 83.467 17.533 84 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
-picture 88 17 140 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
-picture 88 42.467 140 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 88 17.533 88.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 139.47 17.533 140 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 32 42.467 84 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 88 42.467 140 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 999.5 23.5 1012.5 36.5 Interface\AddOns\KinetixPVPForever\Cross.tga color=0.81176 0.77647 0.84706 1
 picture 159 44 201.85 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 0 1 0.8 0.47 1
 picture 201.85 44 244.69 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 1 1 0.8 0.47 0
-picture 999.5 23.5 1012.5 36.5 Interface\AddOns\KinetixPVPForever\Cross.tga color=0.81176 0.77647 0.84706 1
-words 512 110 565.44 122 [Collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
-words 512 282.12 587.71 294.12 [Not collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
 words 44.432 22.5 71.567 37.5 [PVP] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=CENTER wrap=false
 words 100.64 22.5 127.37 37.5 [PVE] font=Fonts\FRIZQT__.TTF 15  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=CENTER wrap=false
 words 168 22.5 235.69 37.5 [Summary] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
@@ -437,6 +435,8 @@ words 683.94 22.5 735.57 37.5 [Groups] font=Fonts\FRIZQT__.TTF 15  color=0.81176
 words 767.99 22.5 802.02 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 834.44 22.5 886.97 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 512 110 565.44 122 [Collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
+words 512 282.12 587.71 294.12 [Not collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
 picture 512 130 674.67 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.18 in=512 108 1016 580
 picture 512 302.12 674.67 438.24 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 682.67 302.12 845.33 438.24 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
@@ -444,29 +444,29 @@ picture 853.33 302.12 1016 438.24 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 i
 picture 512 446.24 674.67 582.36 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 682.67 446.24 845.33 582.36 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 512 130 674.67 130.53 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.85 in=512 108 1016 580
-picture 512 265.59 674.67 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.85 in=512 108 1016 580
 picture 512 130.53 512.53 265.59 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.85 in=512 108 1016 580
 picture 674.13 130.53 674.67 265.59 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.85 in=512 108 1016 580
+picture 512 265.59 674.67 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.85 in=512 108 1016 580
 picture 512 302.12 674.67 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 512 437.71 674.67 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 302.12 845.33 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 302.12 1016 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 302.65 512.53 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 674.13 302.65 674.67 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 302.12 845.33 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 437.71 845.33 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 682.67 302.65 683.2 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 844.8 302.65 845.33 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 302.12 1016 302.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 437.71 1016 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 853.33 302.65 853.87 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 1015.5 302.65 1016 437.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 512 437.71 674.67 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 437.71 845.33 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 437.71 1016 438.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 446.24 674.67 446.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 512 581.83 674.67 582.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 446.24 845.33 446.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 446.77 512.53 581.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 674.13 446.77 674.67 581.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 446.24 845.33 446.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 581.83 845.33 582.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 682.67 446.77 683.2 581.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 844.8 446.77 845.33 581.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 512 581.83 674.67 582.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 581.83 845.33 582.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 words 563.8 249.12 622.87 261.12 [Black Wolf] font=Fonts\FRIZQT__.TTF 12  color=1 0.82353 0.4902 shadow=0.9 1 -1 side=CENTER wrap=false in=512 108 1016 580
 words 551.12 421.24 635.55 433.24 [Black War Wolf] font=Fonts\FRIZQT__.TTF 12  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false in=512 108 1016 580
 words 719.82 421.24 808.18 433.24 [Black War Kodo] font=Fonts\FRIZQT__.TTF 12  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false in=512 108 1016 580
@@ -479,19 +479,12 @@ figure 683.67 303.12 844.33 419.24  in=512 108 1016 580
 figure 854.33 303.12 1015 419.24  in=512 108 1016 580
 figure 513 447.24 673.67 563.36  in=512 108 1016 580
 figure 683.67 447.24 844.33 563.36  in=512 108 1016 580
-picture 80.5 506.5 208.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 80.5 -6.5 208.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 207.5 506.5 335.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 207.5 -6.5 335.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 334.5 506.5 462.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 334.5 -6.5 462.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 461.5 506.5 589.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 461.5 -6.5 589.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 588.5 506.5 716.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 588.5 -6.5 716.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 715.5 506.5 843.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 715.5 -6.5 843.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 842.5 506.5 959.5 606.5 8069118 part=0 0.91406 0.0019531 0.39258
 picture 842.5 -6.5 959.5 93.5 8069118 part=0 0.91406 0.39258 0.0019531
 picture -13.5 92.5 81.5 220.5 8069114 part=0.0019531 0.37305 0 1
 picture 958.5 92.5 1053.5 220.5 8069114 part=0.37305 0.0019531 0 1
@@ -501,10 +494,17 @@ picture -13.5 346.5 81.5 474.5 8069114 part=0.0019531 0.37305 0 1
 picture 958.5 346.5 1053.5 474.5 8069114 part=0.37305 0.0019531 0 1
 picture -13.5 473.5 81.5 507.5 8069114 part=0.0019531 0.37305 0 0.26562
 picture 958.5 473.5 1053.5 507.5 8069114 part=0.37305 0.0019531 0 0.26562
-picture -13.5 506.5 81.5 606.5 8069116 part=0.00097656 0.18652 0.0019531 0.39258
+picture 80.5 506.5 208.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 207.5 506.5 335.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 334.5 506.5 462.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 461.5 506.5 589.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 588.5 506.5 716.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 715.5 506.5 843.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 842.5 506.5 959.5 606.5 8069118 part=0 0.91406 0.0019531 0.39258
 picture -13.5 -6.5 81.5 93.5 8069116 part=0.00097656 0.18652 0.39258 0.0019531
-picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
 picture 958.5 -6.5 1053.5 93.5 8069116 part=0.18652 0.00097656 0.39258 0.0019531
+picture -13.5 506.5 81.5 606.5 8069116 part=0.00097656 0.18652 0.0019531 0.39258
+picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
 picture 512 550 1016 580 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0
 figure -40 3 529 597 
 words 32 460 169.82 488 [Black Wolf] font=Fonts\FRIZQT__.TTF 28  color=1 0.82353 0.4902 shadow=0.9 1 -2 side=LEFT wrap=false
@@ -514,11 +514,6 @@ words 32 500.5 86.375 515.5 [On foot] font=Fonts\FRIZQT__.TTF 15  color=0.81176 
 words 108.38 500.5 155.53 515.5 [Beside] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
 words 177.53 500.5 242.95 515.5 [Mounted] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 mouse 0 0 1040 600 Frame
-mouse 512 70 574 96 Button clicks=LeftButtonUp enabled=true
-mouse 512 108 1016 580 ScrollFrame wheel=true
-mouse 1013.5 111 1025.5 577.67 Button enabled=true
-mouse 32 17 84 43 Button clicks=LeftButtonUp enabled=true
-mouse 88 17 140 43 Button clicks=LeftButtonUp enabled=true
 mouse 159 12 244.69 48 Button clicks=LeftButtonUp enabled=true
 mouse 259.11 12 328.4 48 Button clicks=LeftButtonUp enabled=true
 mouse 342.82 12 402.71 48 Button clicks=LeftButtonUp enabled=true
@@ -529,24 +524,24 @@ mouse 674.94 12 744.57 48 Button clicks=LeftButtonUp enabled=true
 mouse 758.99 12 811.02 48 Button clicks=LeftButtonUp enabled=true
 mouse 825.44 12 895.97 48 Button clicks=LeftButtonUp enabled=true
 mouse 910.39 12 985 48 Button clicks=LeftButtonUp enabled=true
+mouse 32 17 84 43 Button clicks=LeftButtonUp enabled=true
+mouse 88 17 140 43 Button clicks=LeftButtonUp enabled=true
 mouse 993 17 1019 43 Button enabled=true
+mouse 512 70 574 96 Button clicks=LeftButtonUp enabled=true
 mouse 39 86.012 429 454.01 Frame
-mouse 23 490 95.375 526 Button clicks=LeftButtonUp enabled=true
-mouse 99.375 490 164.53 526 Button clicks=LeftButtonUp enabled=true
-mouse 168.53 490 251.95 526 Button clicks=LeftButtonUp enabled=true
 mouse 512 106 565.44 126 Frame
-mouse 512 278.12 587.71 298.12 Frame
+mouse 512 108 1016 580 ScrollFrame wheel=true
+mouse 1013.5 111 1025.5 577.67 Button enabled=true
 mouse 512 130 674.67 266.12 Button clicks=LeftButtonUp enabled=true
+mouse 512 278.12 587.71 298.12 Frame
 mouse 512 302.12 674.67 438.24 Button clicks=LeftButtonUp enabled=true
 mouse 682.67 302.12 845.33 438.24 Button clicks=LeftButtonUp enabled=true
 mouse 853.33 302.12 1016 438.24 Button clicks=LeftButtonUp enabled=true
 mouse 512 446.24 674.67 582.36 Button clicks=LeftButtonUp enabled=true
 mouse 682.67 446.24 845.33 582.36 Button clicks=LeftButtonUp enabled=true
-tip 512 70 574 96 [Click: back to Summary] color=1 1 1
-tip 32 17 84 43 [PVP] color=1 1 1
-    32 17 84 43 [Battlegrounds, World PVP, duels and ranks.] color=1 0.82 0
-tip 88 17 140 43 [PVE] color=1 1 1
-    88 17 140 43 [Dungeons, raids and attunements.] color=1 0.82 0
+mouse 23 490 95.375 526 Button clicks=LeftButtonUp enabled=true
+mouse 99.375 490 164.53 526 Button clicks=LeftButtonUp enabled=true
+mouse 168.53 490 251.95 526 Button clicks=LeftButtonUp enabled=true
 tip 159 12 244.69 48 [Where your honor and Rank Points come from.] color=1 1 1
 tip 259.11 12 328.4 48 [Every game, quest and kill, day by day.] color=1 1 1
 tip 342.82 12 402.71 48 [What each rank takes and unlocks.] color=1 1 1
@@ -557,30 +552,35 @@ tip 674.94 12 744.57 48 [Who's up for a battleground or World PVP right now.] co
 tip 758.99 12 811.02 48 [Your gear, and the next upgrade for every slot.] color=1 1 1
 tip 825.44 12 895.97 48 [PVP macros for your class. Drag them onto your bars.] color=1 1 1
 tip 910.39 12 985 48 [The game's PVP settings, your profiles, and this addon's options.] color=1 1 1
+tip 32 17 84 43 [PVP] color=1 1 1
+    32 17 84 43 [Battlegrounds, World PVP, duels and ranks.] color=1 0.82 0
+tip 88 17 140 43 [PVE] color=1 1 1
+    88 17 140 43 [Dungeons, raids and attunements.] color=1 0.82 0
+tip 512 70 574 96 [Click: back to Summary] color=1 1 1
+tip 512 106 565.44 126 [Collected] color=1 1 1
+    512 106 565.44 126 [Click one to see your character with it.] color=1 0.82 0
+tip 512 130 674.67 266.12 [Black Wolf] color=1 1 1
+tip 512 278.12 587.71 298.12 [Not collected] color=1 1 1
+    512 278.12 587.71 298.12 [PVP mounts you can still get. Click one to try it.] color=1 0.82 0
+tip 512 302.12 674.67 438.24 [Horn of the Black War Wolf] color=1 1 1
+tip 682.67 302.12 845.33 438.24 [Black War Kodo] color=1 1 1
+tip 853.33 302.12 1016 438.24 [Whistle of the Black War Raptor] color=1 1 1
+tip 512 446.24 674.67 582.36 [Red Skeletal Warhorse] color=1 1 1
+tip 682.67 446.24 845.33 582.36 [Horn of the Frostwolf Howler] color=1 1 1
 tip 23 490 95.375 526 [On foot] color=1 1 1
     23 490 95.375 526 [Your character without a mount.] color=1 0.82 0
 tip 99.375 490 164.53 526 [Beside] color=1 1 1
     99.375 490 164.53 526 [The mount stands next to your character.] color=1 0.82 0
 tip 168.53 490 251.95 526 [Mounted] color=1 1 1
     168.53 490 251.95 526 [Your character sits on it.] color=1 0.82 0
-tip 512 106 565.44 126 [Collected] color=1 1 1
-    512 106 565.44 126 [Click one to see your character with it.] color=1 0.82 0
-tip 512 278.12 587.71 298.12 [Not collected] color=1 1 1
-    512 278.12 587.71 298.12 [PVP mounts you can still get. Click one to try it.] color=1 0.82 0
-tip 512 130 674.67 266.12 [Black Wolf] color=1 1 1
-tip 512 302.12 674.67 438.24 [Horn of the Black War Wolf] color=1 1 1
-tip 682.67 302.12 845.33 438.24 [Black War Kodo] color=1 1 1
-tip 853.33 302.12 1016 438.24 [Whistle of the Black War Raptor] color=1 1 1
-tip 512 446.24 674.67 582.36 [Red Skeletal Warhorse] color=1 1 1
-tip 682.67 446.24 845.33 582.36 [Horn of the Frostwolf Howler] color=1 1 1
 camera 10.147 0.559 0.311, he 0.833 turned 0.419, the mount at -0.856 1.056 turned 0.140
 == the page Mount, with many
 picture 3 3 1037 597 Interface\Buttons\WHITE8X8 color=0.05098 0.039216 0.078431 1
-picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418
 picture 3 3 75.9 597 2130707 part=0.10547 0.11328 0.16309 0.53418
+picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418
 picture 416.1 3 489 597 2130707 part=0.5625 0.57031 0.16309 0.53418
-picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418 blend=ADD alpha=0.5
 picture 3 3 75.9 597 2130707 part=0.10547 0.11328 0.16309 0.53418 blend=ADD alpha=0.5
+picture 75.9 3 416.1 597 2130707 part=0.11328 0.5625 0.16309 0.53418 blend=ADD alpha=0.5
 picture 416.1 3 489 597 2130707 part=0.5625 0.57031 0.16309 0.53418 blend=ADD alpha=0.5
 picture -4 -7 496 493 Interface\AddOns\KinetixPVPForever\Glow.tga color=1 0.67 0.43 0.26
 picture 3 3 73 597 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 0.05098 0.039216 0.078431 0.85 0.05098 0.039216 0.078431 0
@@ -595,26 +595,25 @@ picture 142.48 418.96 370.52 464.56 Interface\AddOns\KinetixPVPForever\Glow.tga 
 picture 1018 111 1021 580 Interface\Buttons\WHITE8X8 color=1 1 1 0.06
 picture 512 70 574 96 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1
 picture 512 70 574 70.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
-picture 512 95.467 574 96 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 512 70.533 512.53 95.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 573.47 70.533 574 95.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 512 95.467 574 96 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 154 19 155 41 Interface\Buttons\WHITE8X8 color=1 1 1 0.16
 picture 1018 111 1021 143.61 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0.55
 words 526.29 75.5 559.71 90.5 [Back] font=Fonts\FRIZQT__.TTF 15  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false
 picture 32 17 84 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.16471 0.12549 0.086275 1 0.2902 0.22745 0.14118 1
 picture 88 17 140 43 Interface\Buttons\WHITE8X8 color=1 1 1 1 shade=VERTICAL 0.086275 0.070588 0.11373 1 0.14118 0.12157 0.16863 1
 picture 32 17 84 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
-picture 32 42.467 84 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 88 17 140 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 32 17.533 32.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
 picture 83.467 17.533 84 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
-picture 88 17 140 17.533 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
-picture 88 42.467 140 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 88 17.533 88.533 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
 picture 139.47 17.533 140 42.467 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 32 42.467 84 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.95
+picture 88 42.467 140 43 Interface\Buttons\WHITE8X8 color=0.54118 0.41569 0.26275 0.6
+picture 999.5 23.5 1012.5 36.5 Interface\AddOns\KinetixPVPForever\Cross.tga color=0.81176 0.77647 0.84706 1
 picture 159 44 201.85 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 0 1 0.8 0.47 1
 picture 201.85 44 244.69 46 Interface\Buttons\WHITE8X8 shade=HORIZONTAL 1 0.8 0.47 1 1 0.8 0.47 0
-picture 999.5 23.5 1012.5 36.5 Interface\AddOns\KinetixPVPForever\Cross.tga color=0.81176 0.77647 0.84706 1
-words 512 110 565.44 122 [Collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
 words 44.432 22.5 71.567 37.5 [PVP] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=CENTER wrap=false
 words 100.64 22.5 127.37 37.5 [PVE] font=Fonts\FRIZQT__.TTF 15  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=CENTER wrap=false
 words 168 22.5 235.69 37.5 [Summary] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
@@ -627,6 +626,7 @@ words 683.94 22.5 735.57 37.5 [Groups] font=Fonts\FRIZQT__.TTF 15  color=0.81176
 words 767.99 22.5 802.02 37.5 [Gear] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 834.44 22.5 886.97 37.5 [Macros] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 919.39 22.5 976 37.5 [Settings] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
+words 512 110 565.44 122 [Collected] font=Fonts\FRIZQT__.TTF 12  color=0.6902 0.65882 0.74118 shadow=0.9 1 -1 side=LEFT wrap=false in=512 108 1016 580
 picture 512 130 674.67 266.12 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 682.67 130 845.33 266.12 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 853.33 130 1016 266.12 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
@@ -640,53 +640,53 @@ picture 512 562.36 674.67 698.48 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in
 picture 682.67 562.36 845.33 698.48 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 853.33 562.36 1016 698.48 Interface\Buttons\WHITE8X8 color=1 1 1 0.035 in=512 108 1016 580
 picture 512 130 674.67 130.53 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 512 265.59 674.67 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 130 845.33 130.53 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 130 1016 130.53 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 130.53 512.53 265.59 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 674.13 130.53 674.67 265.59 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 130 845.33 130.53 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 265.59 845.33 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 682.67 130.53 683.2 265.59 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 844.8 130.53 845.33 265.59 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 130 1016 130.53 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 265.59 1016 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 853.33 130.53 853.87 265.59 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 1015.5 130.53 1016 265.59 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 512 265.59 674.67 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 265.59 845.33 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 265.59 1016 266.12 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 274.12 674.67 274.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 512 409.71 674.67 410.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 274.12 845.33 274.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 274.12 1016 274.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 274.65 512.53 409.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 674.13 274.65 674.67 409.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 274.12 845.33 274.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 409.71 845.33 410.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 682.67 274.65 683.2 409.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 844.8 274.65 845.33 409.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 274.12 1016 274.65 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 409.71 1016 410.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 853.33 274.65 853.87 409.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 1015.5 274.65 1016 409.71 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 512 409.71 674.67 410.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 409.71 845.33 410.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 409.71 1016 410.24 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 418.24 674.67 418.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 512 553.83 674.67 554.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 418.24 845.33 418.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 418.24 1016 418.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 418.77 512.53 553.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 674.13 418.77 674.67 553.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 418.24 845.33 418.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 553.83 845.33 554.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 682.67 418.77 683.2 553.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 844.8 418.77 845.33 553.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 418.24 1016 418.77 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 553.83 1016 554.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 853.33 418.77 853.87 553.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 1015.5 418.77 1016 553.83 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 512 553.83 674.67 554.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 553.83 845.33 554.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 553.83 1016 554.36 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 562.36 674.67 562.89 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 512 697.95 674.67 698.48 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 562.36 845.33 562.89 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 562.36 1016 562.89 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 512 562.89 512.53 697.95 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 674.13 562.89 674.67 697.95 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 562.36 845.33 562.89 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 682.67 697.95 845.33 698.48 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 682.67 562.89 683.2 697.95 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 844.8 562.89 845.33 697.95 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 562.36 1016 562.89 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
-picture 853.33 697.95 1016 698.48 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 853.33 562.89 853.87 697.95 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 picture 1015.5 562.89 1016 697.95 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 512 697.95 674.67 698.48 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 682.67 697.95 845.33 698.48 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
+picture 853.33 697.95 1016 698.48 Interface\Buttons\WHITE8X8 color=1 0.82353 0.4902 0 in=512 108 1016 580
 words 562.21 249.12 624.46 261.12 [Arctic Wolf] font=Fonts\FRIZQT__.TTF 12  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false in=512 108 1016 580
 words 713.46 249.12 814.54 261.12 [Black Battlestrider] font=Fonts\FRIZQT__.TTF 12  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false in=512 108 1016 580
 words 871.76 249.12 997.57 261.12 [Black Devilsaur Mount] font=Fonts\FRIZQT__.TTF 12  color=0.96471 0.92549 0.85098 shadow=0.9 1 -1 side=CENTER wrap=false in=512 108 1016 580
@@ -711,19 +711,12 @@ figure 854.33 419.24 1015 535.36  in=512 108 1016 580
 figure 513 563.36 673.67 679.48  in=512 108 1016 580
 figure 683.67 563.36 844.33 679.48  in=512 108 1016 580
 figure 854.33 563.36 1015 679.48  in=512 108 1016 580
-picture 80.5 506.5 208.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 80.5 -6.5 208.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 207.5 506.5 335.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 207.5 -6.5 335.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 334.5 506.5 462.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 334.5 -6.5 462.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 461.5 506.5 589.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 461.5 -6.5 589.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 588.5 506.5 716.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 588.5 -6.5 716.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 715.5 506.5 843.5 606.5 8069118 part=0 1 0.0019531 0.39258
 picture 715.5 -6.5 843.5 93.5 8069118 part=0 1 0.39258 0.0019531
-picture 842.5 506.5 959.5 606.5 8069118 part=0 0.91406 0.0019531 0.39258
 picture 842.5 -6.5 959.5 93.5 8069118 part=0 0.91406 0.39258 0.0019531
 picture -13.5 92.5 81.5 220.5 8069114 part=0.0019531 0.37305 0 1
 picture 958.5 92.5 1053.5 220.5 8069114 part=0.37305 0.0019531 0 1
@@ -733,10 +726,17 @@ picture -13.5 346.5 81.5 474.5 8069114 part=0.0019531 0.37305 0 1
 picture 958.5 346.5 1053.5 474.5 8069114 part=0.37305 0.0019531 0 1
 picture -13.5 473.5 81.5 507.5 8069114 part=0.0019531 0.37305 0 0.26562
 picture 958.5 473.5 1053.5 507.5 8069114 part=0.37305 0.0019531 0 0.26562
-picture -13.5 506.5 81.5 606.5 8069116 part=0.00097656 0.18652 0.0019531 0.39258
+picture 80.5 506.5 208.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 207.5 506.5 335.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 334.5 506.5 462.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 461.5 506.5 589.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 588.5 506.5 716.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 715.5 506.5 843.5 606.5 8069118 part=0 1 0.0019531 0.39258
+picture 842.5 506.5 959.5 606.5 8069118 part=0 0.91406 0.0019531 0.39258
 picture -13.5 -6.5 81.5 93.5 8069116 part=0.00097656 0.18652 0.39258 0.0019531
-picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
 picture 958.5 -6.5 1053.5 93.5 8069116 part=0.18652 0.00097656 0.39258 0.0019531
+picture -13.5 506.5 81.5 606.5 8069116 part=0.00097656 0.18652 0.0019531 0.39258
+picture 958.5 506.5 1053.5 606.5 8069116 part=0.18652 0.00097656 0.0019531 0.39258
 picture 512 550 1016 580 Interface\Buttons\WHITE8X8 shade=VERTICAL 0.05098 0.039216 0.078431 1 0.05098 0.039216 0.078431 0
 figure -40 3 529 597 
 words 32 460 169.82 488 [Black Wolf] font=Fonts\FRIZQT__.TTF 28  color=1 0.82353 0.4902 shadow=0.9 1 -2 side=LEFT wrap=false
@@ -746,11 +746,6 @@ words 32 500.5 86.375 515.5 [On foot] font=Fonts\FRIZQT__.TTF 15  color=0.81176 
 words 108.38 500.5 155.53 515.5 [Beside] font=Fonts\FRIZQT__.TTF 15  color=0.81176 0.77647 0.84706 shadow=0.9 1 -1 side=LEFT wrap=false
 words 177.53 500.5 242.95 515.5 [Mounted] font=Fonts\FRIZQT__.TTF 15  color=1 0.87451 0.60392 shadow=0.9 1 -1 side=LEFT wrap=false
 mouse 0 0 1040 600 Frame
-mouse 512 70 574 96 Button clicks=LeftButtonUp enabled=true
-mouse 512 108 1016 580 ScrollFrame wheel=true
-mouse 1013.5 111 1025.5 143.61 Button enabled=true
-mouse 32 17 84 43 Button clicks=LeftButtonUp enabled=true
-mouse 88 17 140 43 Button clicks=LeftButtonUp enabled=true
 mouse 159 12 244.69 48 Button clicks=LeftButtonUp enabled=true
 mouse 259.11 12 328.4 48 Button clicks=LeftButtonUp enabled=true
 mouse 342.82 12 402.71 48 Button clicks=LeftButtonUp enabled=true
@@ -761,12 +756,14 @@ mouse 674.94 12 744.57 48 Button clicks=LeftButtonUp enabled=true
 mouse 758.99 12 811.02 48 Button clicks=LeftButtonUp enabled=true
 mouse 825.44 12 895.97 48 Button clicks=LeftButtonUp enabled=true
 mouse 910.39 12 985 48 Button clicks=LeftButtonUp enabled=true
+mouse 32 17 84 43 Button clicks=LeftButtonUp enabled=true
+mouse 88 17 140 43 Button clicks=LeftButtonUp enabled=true
 mouse 993 17 1019 43 Button enabled=true
+mouse 512 70 574 96 Button clicks=LeftButtonUp enabled=true
 mouse 39 86.012 429 454.01 Frame
-mouse 23 490 95.375 526 Button clicks=LeftButtonUp enabled=true
-mouse 99.375 490 164.53 526 Button clicks=LeftButtonUp enabled=true
-mouse 168.53 490 251.95 526 Button clicks=LeftButtonUp enabled=true
 mouse 512 106 565.44 126 Frame
+mouse 512 108 1016 580 ScrollFrame wheel=true
+mouse 1013.5 111 1025.5 143.61 Button enabled=true
 mouse 512 130 674.67 266.12 Button clicks=LeftButtonUp enabled=true
 mouse 682.67 130 845.33 266.12 Button clicks=LeftButtonUp enabled=true
 mouse 853.33 130 1016 266.12 Button clicks=LeftButtonUp enabled=true
@@ -776,14 +773,12 @@ mouse 853.33 274.12 1016 410.24 Button clicks=LeftButtonUp enabled=true
 mouse 512 418.24 674.67 554.36 Button clicks=LeftButtonUp enabled=true
 mouse 682.67 418.24 845.33 554.36 Button clicks=LeftButtonUp enabled=true
 mouse 853.33 418.24 1016 554.36 Button clicks=LeftButtonUp enabled=true
+mouse 23 490 95.375 526 Button clicks=LeftButtonUp enabled=true
+mouse 99.375 490 164.53 526 Button clicks=LeftButtonUp enabled=true
+mouse 168.53 490 251.95 526 Button clicks=LeftButtonUp enabled=true
 mouse 512 562.36 674.67 698.48 Button clicks=LeftButtonUp enabled=true
 mouse 682.67 562.36 845.33 698.48 Button clicks=LeftButtonUp enabled=true
 mouse 853.33 562.36 1016 698.48 Button clicks=LeftButtonUp enabled=true
-tip 512 70 574 96 [Click: back to Summary] color=1 1 1
-tip 32 17 84 43 [PVP] color=1 1 1
-    32 17 84 43 [Battlegrounds, World PVP, duels and ranks.] color=1 0.82 0
-tip 88 17 140 43 [PVE] color=1 1 1
-    88 17 140 43 [Dungeons, raids and attunements.] color=1 0.82 0
 tip 159 12 244.69 48 [Where your honor and Rank Points come from.] color=1 1 1
 tip 259.11 12 328.4 48 [Every game, quest and kill, day by day.] color=1 1 1
 tip 342.82 12 402.71 48 [What each rank takes and unlocks.] color=1 1 1
@@ -794,12 +789,11 @@ tip 674.94 12 744.57 48 [Who's up for a battleground or World PVP right now.] co
 tip 758.99 12 811.02 48 [Your gear, and the next upgrade for every slot.] color=1 1 1
 tip 825.44 12 895.97 48 [PVP macros for your class. Drag them onto your bars.] color=1 1 1
 tip 910.39 12 985 48 [The game's PVP settings, your profiles, and this addon's options.] color=1 1 1
-tip 23 490 95.375 526 [On foot] color=1 1 1
-    23 490 95.375 526 [Your character without a mount.] color=1 0.82 0
-tip 99.375 490 164.53 526 [Beside] color=1 1 1
-    99.375 490 164.53 526 [The mount stands next to your character.] color=1 0.82 0
-tip 168.53 490 251.95 526 [Mounted] color=1 1 1
-    168.53 490 251.95 526 [Your character sits on it.] color=1 0.82 0
+tip 32 17 84 43 [PVP] color=1 1 1
+    32 17 84 43 [Battlegrounds, World PVP, duels and ranks.] color=1 0.82 0
+tip 88 17 140 43 [PVE] color=1 1 1
+    88 17 140 43 [Dungeons, raids and attunements.] color=1 0.82 0
+tip 512 70 574 96 [Click: back to Summary] color=1 1 1
 tip 512 106 565.44 126 [Collected] color=1 1 1
     512 106 565.44 126 [Click one to see your character with it.] color=1 0.82 0
 tip 512 130 674.67 266.12 [Arctic Wolf] color=1 1 1
@@ -811,6 +805,12 @@ tip 853.33 274.12 1016 410.24 [Black Ram] color=1 1 1
 tip 512 418.24 674.67 554.36 [Black Skeletal Horse] color=1 1 1
 tip 682.67 418.24 845.33 554.36 [Black Stallion] color=1 1 1
 tip 853.33 418.24 1016 554.36 [Black War Kodo] color=1 1 1
+tip 23 490 95.375 526 [On foot] color=1 1 1
+    23 490 95.375 526 [Your character without a mount.] color=1 0.82 0
+tip 99.375 490 164.53 526 [Beside] color=1 1 1
+    99.375 490 164.53 526 [The mount stands next to your character.] color=1 0.82 0
+tip 168.53 490 251.95 526 [Mounted] color=1 1 1
+    168.53 490 251.95 526 [Your character sits on it.] color=1 0.82 0
 tip 512 562.36 674.67 698.48 [Black War Ram] color=1 1 1
 tip 682.67 562.36 845.33 698.48 [Black War Raptor] color=1 1 1
 tip 853.33 562.36 1016 698.48 [Black War Steed] color=1 1 1

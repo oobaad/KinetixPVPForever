@@ -14,7 +14,7 @@
 -- it had before; "none": none of it), noScene (it makes no scene for a figure), shared (the saved table all characters have in
 -- common).
 -- What he fights with - class, abilities, items, macros - and the statistics are madeup_kit.lua's; the action bars, the keys
--- and the game's settings madeup_keys.lua's.
+-- and the game's settings madeup_keys.lua's; how it loads the addon and its window madeup_addons.lua's.
 
 local Base = dofile("tests/madeup_frames.lua")
 local LETTERS = dofile("tests/letters.lua")
@@ -25,7 +25,7 @@ local Kit, Keys = dofile("tests/madeup_kit.lua"), dofile("tests/madeup_keys.lua"
 local Scene = dofile("tests/madeup_scene.lua")
 local Share, Group = dofile("tests/madeup_share.lua"), dofile("tests/madeup_group.lua")
 local Meet, Wild = dofile("tests/madeup_meet.lua"), dofile("tests/madeup_wild.lua")
-local Runs = dofile("tests/madeup_runs.lua")
+local Runs, Addons = dofile("tests/madeup_runs.lua"), dofile("tests/madeup_addons.lua")
 -- The addon's name and that of its messages. In the builds from before it was called so (to 0.12.1) both are what their
 -- folder is called.
 local NAME, PREFIX = "KinetixPVPForever", "KinetixPVP"
@@ -63,7 +63,8 @@ local FONTS = { GameFontNormal = { "Fonts\\FRIZQT__.TTF", 12, "" }, QuestTitleFo
     NumberFontNormal = { "Fonts\\ARIALN.TTF", 14, "OUTLINE" } }
 local LAYERS = { BACKGROUND = true, BORDER = true, ARTWORK = true, OVERLAY = true, HIGHLIGHT = true }
 
--- One of those builds: what it keeps, makes and tells is found under the names of today all the same.
+-- One of the builds from before it was called so: what it keeps, makes and tells is found under the names of today all
+-- the same.
 local function Earlier(w, before)
     local env, Fire = w.env, w.fire
     local function Its(key) return type(key) == "string" and key:find("^" .. NAME) and (key:gsub("^" .. NAME, before)) or nil end
@@ -402,6 +403,7 @@ return function(addonDir, opt)
             local timer = table.remove(w.timers, first)
             To(math.max(w.now, timer.at))
             timer.fn()
+            if w.after then w.after(w, "a timer") end
         end
         To(till)
     end
@@ -822,14 +824,17 @@ return function(addonDir, opt)
         end
     end
 
+    local window = Addons.Calls(w, addonDir, NAME)
+    if opt.bare then env.C_AddOns = { LoadAddOn = env.C_AddOns.LoadAddOn } end
     -- addonDir "none": he plays without the addon.
     function w.load()
         local ns = {}
-        w.ns = ns
         if addonDir == "none" then
             ns.char = { people = {} }
+            w.ns = ns
             return w
         end
+        w.own, w.ns = ns, Addons.Seen(w, ns, addonDir, window)
         local called, toc = NAME, io.open(addonDir .. "/" .. NAME .. ".toc")
         if toc then
             toc:close()
@@ -837,14 +842,7 @@ return function(addonDir, opt)
             called = addonDir:match("[^/]+$")
             Earlier(w, called)
         end
-        for line in io.lines(addonDir .. "/" .. called .. ".toc") do
-            line = line:gsub("\r", "")
-            if line ~= "" and line:sub(1, 2) ~= "##" then
-                local chunk, why = loadfile(addonDir .. "/" .. line, "t", env)
-                if not chunk then error(why) end
-                chunk(called, ns)
-            end
-        end
+        Addons.Run(addonDir, called, ns, env)
         w.fire("ADDON_LOADED", "SomeoneElses")
         -- The game puts the saved table in place once the addon's files have run, just before it says so.
         if opt.saved then env.KinetixPVPForeverChar = opt.saved end
@@ -896,7 +894,7 @@ return function(addonDir, opt)
         local saved, shared = w.logout((gap or 100) > 60)
         local next = dofile("tests/madeup_game.lua")(other or addonDir,
             { saved = saved, shared = shared, game = game, behind = w.behind })
-        next.now, next.server = w.now + (gap or 100), w.server + (gap or 100)
+        next.now, next.server, next.after = w.now + (gap or 100), w.server + (gap or 100), w.after
         return next.load()
     end
 
@@ -925,11 +923,11 @@ return function(addonDir, opt)
         end
         return rows, found
     end
-    -- The history as its page has it (Totals.History), a line for each row, the newest first: "Friday, December 18: Warsong
+    -- The history as its page has it (PageTotals.History), a line for each row, the newest first: "Friday, December 18: Warsong
     -- Gulch 565/100, 18 kills, won"; with its days alone: w.days().
     function w.history()
         local lines = {}
-        for _, day in ipairs(w.ns.Totals.History()) do
+        for _, day in ipairs(w.ns.PageTotals.History()) do
             for _, row in ipairs(day.rows) do
                 local e = row.entry
                 local how = row.kind ~= "bg" and "" or row.on and ", on" or ", " .. (e.result or e.games and "over" or "lost sight of")
@@ -942,15 +940,15 @@ return function(addonDir, opt)
     end
     function w.days()
         local words = {}
-        for i, day in ipairs(w.ns.Totals.History()) do
+        for i, day in ipairs(w.ns.PageTotals.History()) do
             words[i] = ("%s %dW %dL %d/%d (%d)"):format(day.name, day.won, day.lost, day.honor, day.points, #day.rows)
         end
         return table.concat(words, "; ")
     end
-    -- The Summary as its page has it (Totals.Summary), without what had nothing yet: "Warsong Gulch 1W 4L 635/200, World PVP
+    -- The Summary as its page has it (PageTotals.Summary), without what had nothing yet: "Warsong Gulch 1W 4L 635/200, World PVP
     -- 118/0, Quests (7) 2100/4500", with the quests the weeks of the Field of Honor.
     function w.summary()
-        local fields, others = w.ns.Totals.Summary()
+        local fields, others = w.ns.PageTotals.Summary()
         local words = {}
         for _, its in ipairs(fields) do
             local figures = ("%s %dW %dL %d/%d"):format(its.name, its.won, its.lost, its.honor, its.points)

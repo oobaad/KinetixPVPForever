@@ -1,6 +1,6 @@
--- The challenges of dungeons and raids (Trials.lua): what counts for each, by runs played through in the made-up game, and by
--- made-up lists of runs, all of them counted a second time here in a plainer way. Every name in it but the game's own is
--- made up.
+-- The challenges of dungeons and raids (ChallengesPve.lua): what counts for each, by runs played through in the made-up game,
+-- and by made-up lists of runs, all of them counted a second time here in a plainer way. Every name in it but the game's own
+-- is made up.
 -- usage (from the project's folder): lua tests/trials_test.lua KinetixPVPForever [stop|-] [random plays: 40]
 local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
@@ -26,11 +26,11 @@ end
 -- many dungeons in a row right now.
 local SKILL = { "few", "solo", "unhurt", "wipeless", "half", "standing", "heads" }
 local function Has(w)
-    local Feats, list = w.ns.Feats, {}
+    local Challenges, list = w.ns.Challenges, {}
     for _, key in ipairs(SKILL) do
-        local figure = Feats.Figure(key)
+        local figure = Challenges.Figure(key)
         if figure > 0 then
-            local now = key == "unhurt" and Feats.Now(Feats.Get(key)) or 0
+            local now = key == "unhurt" and Challenges.Now(Challenges.Get(key)) or 0
             list[#list + 1] = key .. " " .. figure .. (now > 0 and " (" .. now .. ")" or "")
         end
     end
@@ -281,7 +281,7 @@ local function Plain(w)
             end
         end
     end
-    for _, one in ipairs(w.ns.Count.Runs()) do
+    for _, one in ipairs(w.ns.RunTotals.Runs()) do
         local run = one.run
         local its, high = one.key and D.Get(one.key), run.high or run.many == 1 and run.level or nil
         if its and not its.raid and high and high <= its.high and run.fell then
@@ -312,10 +312,10 @@ for play = 1, tonumber(arg[3]) or 40 do
     w.pass(3)
     local want, row = Plain(w)
     for key, figure in pairs(want) do
-        same(w.ns.Feats.Figure(key), figure, "random play " .. play .. ": " .. key)
+        same(w.ns.Challenges.Figure(key), figure, "random play " .. play .. ": " .. key)
         some[key] = math.max(some[key] or 0, figure)
     end
-    same(w.ns.Feats.Now(w.ns.Feats.Get("unhurt")), row, "random play " .. play .. ": in a row now")
+    same(w.ns.Challenges.Now(w.ns.Challenges.Get("unhurt")), row, "random play " .. play .. ": in a row now")
     Fine(w, "random play " .. play)
 end
 for key, most in pairs(some) do check(most > 0, "random plays: enough of " .. key) end

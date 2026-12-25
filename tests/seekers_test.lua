@@ -1,7 +1,7 @@
--- KinetixPVPForever's groups for dungeons and raids (Seek.lua): who says what he is up for and what he plays, how the others'
--- addons hear it and show it (Groups.lua, Crews.lua, Band.lua), what ends it, the alerts for it (Call.lua), and those he did
--- them with before (Mates.lua, Fellows.lua, Journal.lua). Several made-up games, each a player with the addon, and what goes
--- between them (network.lua). Every name in it is made up.
+-- KinetixPVPForever's groups for dungeons and raids (DungeonGroups.lua): who says what he is up for and what he plays, how the
+-- others' addons hear it and show it (GroupsPage.lua, GroupRows.lua, GroupCaption.lua), what ends it, the alerts for it
+-- (Alerts.lua), and those he did them with before (Teammates.lua, PastGroups.lua, HistoryPve.lua). Several made-up games, each
+-- a player with the addon, and what goes between them (network.lua). Every name in it is made up.
 -- usage (from the project's folder): lua tests/seekers_test.lua KinetixPVPForever [stop|-] [random plays: 12]
 --   [other ones: 1, 2, ...]
 local C = dofile("tests/company.lua")("pvp seekers")
@@ -51,20 +51,20 @@ local function Tail(w)
     end
 end
 local function Tile(w, name)
-    for _, tile in ipairs(w.ns.Groups.Parts().tiles) do
+    for _, tile in ipairs(w.ns.GroupsPage.Parts().tiles) do
         if tile:IsVisible() and tile.name.text .. (tile.rest.shown and " " .. tile.rest.text or "") == name then return tile end
     end
     error("no tile " .. name .. " in " .. Top(w))
 end
 local function Sign(w, role)
-    for _, sign in ipairs(w.ns.Groups.Parts().signs) do
+    for _, sign in ipairs(w.ns.GroupsPage.Parts().signs) do
         if sign.role == role and sign.shown then return sign end
     end
     error("no sign " .. role .. " in " .. Top(w))
 end
 local function Row(w, name)
-    local now = w.ns.Groups.Parts().view == "now"
-    for _, row in ipairs((now and w.ns.Groups or w.ns.Fellows).Parts().rows) do
+    local now = w.ns.GroupsPage.Parts().view == "now"
+    for _, row in ipairs((now and w.ns.GroupsPage or w.ns.PastGroups).Parts().rows) do
         if row.shown and Plain(Read.Plain(row.name.text)):find(name, 1, true) == 1 then return row end
     end
     error("no row of " .. name .. " in\n" .. (now and Rows(w) or Plain(Read.Fellows(w))))
@@ -93,7 +93,7 @@ do
         .. "friends you're up for it", "a tile")
     same(Tip(odoba, Sign(odoba, "T")), "Tank | Click: one of my roles | Your guild, communities and friends see it next "
         .. "to your name.", "a sign of a role")
-    same(Tip(odoba, odoba.ns.Groups.Parts().up.over), "I'm up for | Click one to show your guild, communities and "
+    same(Tip(odoba, odoba.ns.GroupsPage.Parts().up.over), "I'm up for | Click one to show your guild, communities and "
         .. "friends you're up for it. It ends once your group is full or has killed a boss.", "what these are")
     Stands(odoba, "nobody up")
     odoba.click(Sign(odoba, "T"))
@@ -121,7 +121,7 @@ do
     same(Rows(grim), "(T) Odoba, Warrior, item level 61 | Scholomance, Strat Main, Looking for group | [Invite]\n"
         .. "(Shaman) Zulgar, item level 63 | In Orgrimmar, Online | Invite\n(D) Mortis, item level 55 | In "
         .. "Orgrimmar, Online | Invite", "as a rogue sees it")
-    same(grim.ns.Groups.Parts().view, "now", "his page")
+    same(grim.ns.GroupsPage.Parts().view, "now", "his page")
     same(Tip(grim, Row(grim, "Odoba")), "Odoba | Orc Warrior | Level: 60 | Item level: 61 | Plays: tank | Looking for "
         .. "group | Scholomance: <1 min | Stratholme Main Gate: <1 min | Right-click: whisper or invite", "under the pointer")
     same(Tip(odoba, Tile(odoba, "Scholomance")), "Scholomance | Levels: 58–60 | Looking for group: <1 min | Click: not "
@@ -148,7 +148,7 @@ do
     grim.ns.Page("summary")
     Come(grim)
     local numbers, his = {}, nil
-    for _, one in ipairs(grim.ns.Overview.Parts().rows) do
+    for _, one in ipairs(grim.ns.SummaryPve.Parts().rows) do
         if one:IsVisible() and one.many.shown then
             numbers[#numbers + 1] = one.its.key .. " " .. one.many.many.text
             his = his or one
@@ -160,7 +160,7 @@ do
     Stands(grim, "the numbers on the Summary")
     grim.ns.Page("groups")
     Come(grim)
-    grim.ns.Badge()
+    grim.ns.MinimapButton.Count()
     same(Tip(grim, grim.env.KinetixPVPForeverMinimapButton), "KinetixPVPForever | Drag to move | Mortis: Warsong Gulch "
         .. "| Odoba: Scholomance, Strat Main", "both at the minimap's button")
     -- Off again.
@@ -179,8 +179,8 @@ end
 
 do
     local net, odoba, grim, zul, mortis = Team()
-    odoba.ns.Seek.Role("T")
-    zul.ns.Seek.Role("H")
+    odoba.ns.DungeonGroups.Role("T")
+    zul.ns.DungeonGroups.Role("H")
     Up(odoba, SCHOLO)
     Up(zul, SCHOLO, DEPTHS)
     Pass(net, SETTLE)
@@ -218,7 +218,7 @@ do
         "no damage any more: nothing for a rogue, he may ask all the same")
     -- The line in the guild's chat.
     same(odoba.ns.Queue.Words(true), "Up for Scholomance with Zulgar. Looking for a healer, whisper me \"inv\".", "what the guild is told")
-    odoba.click(odoba.ns.Groups.Parts().say)
+    odoba.click(odoba.ns.GroupsPage.Parts().say)
     same(odoba.told[#odoba.told][1], odoba.ns.Queue.Words(true), "in its chat")
     -- All three of them are nothing to name: they look for more.
     for _, role in ipairs({ "T", "D" }) do odoba.click(Sign(odoba, role)) end
@@ -349,10 +349,10 @@ do
     for _, tail in ipairs({ ";;;;TD;", ";;;;TD;x,797", ";;;;TD;" .. now + 5000 .. ",797", ";;;;TD;" .. now - 200000 .. ",797",
         ";;;;TD;" .. now .. ",1,2,3", ";;;;;" .. now .. ",", ";;;;XYZ;" .. now .. ",99999999999999999999" }) do
         Says("Q1;60;1;Grimtusk Madeup" .. tail)
-        same(#odoba.ns.Seek.Held("Grimtusk Madeup"), 0, "nothing in it: " .. tail:gsub("%d%d%d%d%d%d+", "N"))
+        same(#odoba.ns.DungeonGroups.Held("Grimtusk Madeup"), 0, "nothing in it: " .. tail:gsub("%d%d%d%d%d%d+", "N"))
     end
     Says("Q1;60;1;Grimtusk Madeup;;;;;DTTQ;" .. now .. ",797,797,816," .. ("1984,"):rep(20))
-    same(#odoba.ns.Seek.Held("Grimtusk Madeup"), 3, "each once")
+    same(#odoba.ns.DungeonGroups.Held("Grimtusk Madeup"), 3, "each once")
     same(odoba.ns.Queue.Heard("Grimtusk Madeup").roles, "TD", "the roles in their order")
     Pass(net, 1)
     same(Rows(odoba):match("[^\n]*Grimtusk[^\n]*"), "(TD) Grimtusk, Rogue, item level 57 | Scholomance, 2 more, Looking "
@@ -419,15 +419,15 @@ end
 
 do
     local net, odoba, grim, zul, mortis = Team()
-    odoba.ns.Seek.Role("T")
+    odoba.ns.DungeonGroups.Role("T")
     odoba.ns.Toggle()
     Up(zul, SCHOLO, MAIN)
-    zul.ns.Seek.Role("H")
+    zul.ns.DungeonGroups.Role("H")
     Pass(net, SETTLE)
     same(Alert(odoba), "Zulgar | is up as healer for | Scholomance, Strat Main | [Invite]", "one alone is up")
-    same(Tip(odoba, odoba.ns.Call.Parts().frame.chip), "Click: invite them to your group", "its button")
+    same(Tip(odoba, odoba.ns.Alerts.Parts().frame.chip), "Click: invite them to your group", "its button")
     odoba.ns.char.side = nil
-    odoba.click(odoba.ns.Call.Parts().frame)
+    odoba.click(odoba.ns.Alerts.Parts().frame)
     same(tostring(odoba.ns.IsOpen()) .. " " .. odoba.ns.Tabs.Side() .. " " .. odoba.ns.Tabs.Picked(), "true pve groups",
         "a click opens the half it is about")
     odoba.ns.Toggle()
@@ -436,7 +436,7 @@ do
     mortis.ns.Queue.Look("bg:489")
     Pass(net, SETTLE)
     same(Alert(odoba), "Mortis | is up for | Warsong Gulch | [Invite]", "one for a battleground")
-    odoba.click(odoba.ns.Call.Parts().frame)
+    odoba.click(odoba.ns.Alerts.Parts().frame)
     same(odoba.ns.Tabs.Side() .. " " .. odoba.ns.Tabs.Picked(), "pvp groups", "a click opens that half")
     odoba.ns.Toggle()
     Pass(net, PACE)
@@ -444,14 +444,14 @@ do
     net.group({ grim, mortis })
     Pass(net, PACE)
     Up(grim, DEPTHS)
-    grim.ns.Seek.Role("T")
-    grim.ns.Seek.Role("D")
+    grim.ns.DungeonGroups.Role("T")
+    grim.ns.DungeonGroups.Role("D")
     Pass(net, SETTLE)
     same(Alert(odoba), "none", "a healer is what they need, and he tanks: no alert")
     Up(grim, DEPTHS)
     Pass(net, 1900)
     Up(grim, DEPTHS)
-    grim.ns.Seek.Role("D")
+    grim.ns.DungeonGroups.Role("D")
     Pass(net, SETTLE)
     same(Alert(odoba), "Grimtusk +1 | need a tank and a healer for | Blackrock Depths | [Ask to join]", "they need a tank")
     Fine(net, "alerts")
@@ -492,7 +492,7 @@ local function Ran(w, ago, key, dead, names)
     local its, with = w.ns.Dungeons.Get(key), {}
     for name in (names or ""):gmatch("%S+") do
         local full = name .. " Madeup"
-        with[#with + 1] = w.ns.Met.Keep(full, "Player-1-" .. name, { class = name == "Drozz" and "PRIEST" or nil }, true)
+        with[#with + 1] = w.ns.KnownPlayers.Keep(full, "Player-1-" .. name, { class = name == "Drozz" and "PRIEST" or nil }, true)
     end
     local at = math.floor(w.server) - ago
     local run = { map = its.map, day = w.ns.Game.DayOf(at), at = at, till = at + 1800, inside = 1800, level = 60,
@@ -511,15 +511,15 @@ do
         Ran(w, 100000, DEPTHS, { 1, 2, Last(DEPTHS) }, "Grimtusk Zulgar Drozz")
         Ran(w, 50000, SCHOLO, { 1, Last(SCHOLO) }, "Grimtusk")
         Ran(w, 40000, MAIN, { 1, Last(MAIN) })
-        w.ns.Count.Anew()
+        w.ns.RunTotals.Anew()
     end)
-    local views = odoba.ns.Groups.Parts().views.choices
+    local views = odoba.ns.GroupsPage.Parts().views.choices
     odoba.click(views[2])
     Come(odoba)
     same(Plain(Read.Fellows(odoba)), "Cleared, [Last run]\nGrimtusk | 1 | 13 hours ago | [Invite] ›*\nGrimtusk, "
         .. "Drozz, Zulgar | 2 | Yesterday | [Invite 2] ›\nAlone | 1 | 10 hours ago", "past groups: how many they cleared together")
     same(Stage(odoba), "Odoba, (D) Grimtusk 3 clears | Cleared 1", "the one with his last run, on the stage")
-    same(Tip(odoba, odoba.ns.Fellows.Parts().heads.record), "Cleared | Dungeons and raids you cleared together. Sorted "
+    same(Tip(odoba, odoba.ns.PastGroups.Parts().heads.record), "Cleared | Dungeons and raids you cleared together. Sorted "
         .. "by it, the most come first. | Click: sort by it", "the head of the clears")
     Stands(odoba, "past groups")
     odoba.click(Row(odoba, "Grimtusk, Drozz"))
@@ -530,24 +530,24 @@ do
     same(Stage(odoba), "Odoba, (D) Grimtusk 3 clears, Drozz (an emblem) 2 clears, Zulgar 2 clears | Cleared 2 | Runs 3 "
         .. "| BRD 1 | Scholomance 1", "the group on the stage")
     Stands(odoba, "a group open")
-    odoba.click(odoba.ns.Fellows.Parts().games)
+    odoba.click(odoba.ns.PastGroups.Parts().games)
     Come(odoba)
-    same(odoba.ns.Tabs.Picked() .. " " .. odoba.ns.Journal.Parts().plate.text.text, "history with |cfffff569Grimtusk|r, "
+    same(odoba.ns.Tabs.Picked() .. " " .. odoba.ns.HistoryPve.Parts().plate.text.text, "history with |cfffff569Grimtusk|r, "
         .. "|cffffffffDrozz|r and |cff4195e6Zulgar|r  ×", "their runs in the History")
     local rows = {}
-    for _, row in ipairs(odoba.ns.Journal.Parts().rows) do if row:IsVisible() and row.its and row.its.run then rows[#rows + 1] = 1 end end
+    for _, row in ipairs(odoba.ns.HistoryPve.Parts().rows) do if row:IsVisible() and row.its and row.its.run then rows[#rows + 1] = 1 end end
     same(#rows, 3, "three of them")
     Stands(odoba, "the runs with a group")
-    same(Tip(odoba, odoba.ns.Journal.Parts().plate), "Runs together | Grimtusk | Drozz | Zulgar | Click: back to all", "what the plate says")
+    same(Tip(odoba, odoba.ns.HistoryPve.Parts().plate), "Runs together | Grimtusk | Drozz | Zulgar | Click: back to all", "what the plate says")
     -- The names under a run lead back to the group.
-    same(Tip(odoba, odoba.ns.Journal.Parts().over), "With | Grimtusk | Zulgar | Drozz | Click: their group, to invite "
+    same(Tip(odoba, odoba.ns.HistoryPve.Parts().over), "With | Grimtusk | Zulgar | Drozz | Click: their group, to invite "
         .. "them again", "the names under the run")
-    odoba.click(odoba.ns.Journal.Parts().over)
+    odoba.click(odoba.ns.HistoryPve.Parts().over)
     Come(odoba)
-    same(odoba.ns.Tabs.Picked() .. " " .. tostring(odoba.ns.Fellows.Parts().opened ~= nil), "groups true", "their group, open")
+    same(odoba.ns.Tabs.Picked() .. " " .. tostring(odoba.ns.PastGroups.Parts().opened ~= nil), "groups true", "their group, open")
     same(Plain(Read.Fellows(odoba)):match("^[^\n]*"), "Back | Group of 4, Last run yesterday | [Invite 2] | Your runs", "the same one")
-    odoba.click(odoba.ns.Fellows.Parts().plate)
-    odoba.click(odoba.ns.Groups.Parts().views.choices[3])
+    odoba.click(odoba.ns.PastGroups.Parts().plate)
+    odoba.click(odoba.ns.GroupsPage.Parts().views.choices[3])
     Come(odoba)
     same(Plain(Read.Fellows(odoba)), "Cleared, [Last run]\n(D) Grimtusk, Online | 3 | 13 hours ago | [Invite]*\n"
         .. "(Shaman) Zulgar, Online | 2 | Yesterday | [Invite]\n(Priest) Drozz | 2 | Yesterday | Invite", "the players")
@@ -556,13 +556,13 @@ do
     -- In the other half these lists are those of the battlegrounds.
     odoba.ns.Tabs.Turned("pvp")
     odoba.ns.Redraw()
-    odoba.click(odoba.ns.Groups.Parts().views.choices[3])
+    odoba.click(odoba.ns.GroupsPage.Parts().views.choices[3])
     Come(odoba)
     same(Plain(Read.Fellows(odoba)), "No players yet | Everyone you queue with from now on shows up here, | with your "
         .. "record together.", "none of them here")
     odoba.ns.Tabs.Turned("pve")
     odoba.ns.Redraw()
-    odoba.click(odoba.ns.Groups.Parts().views.choices[1])
+    odoba.click(odoba.ns.GroupsPage.Parts().views.choices[1])
     Pass(net, SETTLE)
     same(Rows(odoba), "(Shaman) Zulgar, item level 63 | In Orgrimmar, Online | Invite\n(D) Grimtusk, item level 57 | In "
         .. "Orgrimmar, Online | Invite\n(D) Mortis, item level 55 | In Orgrimmar, Online | Invite",
@@ -570,9 +570,9 @@ do
     same(Tip(odoba, Row(odoba, "Grimtusk")), "Grimtusk | Orc Rogue | Level: 60 | Item level: 57 | Plays: damage | "
         .. "Together: 3 clears | Where: Orgrimmar | Right-click: whisper or invite", "so")
     -- On a dungeon's page: who cleared it with him and is online.
-    odoba.ns.Field.Open(SCHOLO)
+    odoba.ns.OpenPlace(SCHOLO)
     Come(odoba)
-    local crews = odoba.ns.Lair.Parts().crews
+    local crews = odoba.ns.DungeonPage.Parts().crews
     local words = {}
     for _, row in ipairs(crews.rows) do if row.shown and row:IsVisible() then words[#words + 1] = Plain(Read.Crew(row)) end end
     same(table.concat(words, "\n"), "(D) Grimtusk, Rogue, item level 57 | 2 clears with you, Online | Invite\n(Shaman) "
@@ -625,7 +625,7 @@ for play = 1, plays do
         if what <= 3 then
             w.ns.Queue.Look(KEYS[math.random(#KEYS)])
         elseif what == 4 then
-            w.ns.Seek.Role(({ "T", "H", "D" })[math.random(3)])
+            w.ns.DungeonGroups.Role(({ "T", "H", "D" })[math.random(3)])
         elseif what == 5 and not Of(w) then
             local other = worlds[math.random(#worlds)]
             if other ~= w and not Of(other) then Regroup({ w, other }) end

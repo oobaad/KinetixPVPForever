@@ -17,7 +17,7 @@
 local THINGS, MOUNTS = dofile("tests/things.lua"), dofile("tests/mounts.lua")
 local SECRET = setmetatable({}, { __eq = function() error("a secret value compared") end })
 
--- The settings as a fresh game might have them, those of the addon's list (Options.lua) and one more; which of them are
+-- The settings as a fresh game might have them, those of the addon's list (GameSettings.lua) and one more; which of them are
 -- secure is as the wiki lists them (warcraft.wiki.gg, Console variables).
 local function Settings()
     return { nameplateShowAll = { "0", "0" }, nameplateShowEnemies = { "1", "1" },

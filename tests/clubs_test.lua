@@ -31,7 +31,7 @@ local RANKS = { 750, 1650, 2700, 3900, 5250, 6750, 8400, 10200, 12150, 14250, 16
 local function RankUp(w, rank) w.points(RANKS[rank] + 3 + rank - w.game.total) end
 local WARSONG = "Warsong Gulch"
 
-local function Card(w) return w.ns.Call and w.ns.Call.Parts().frame end
+local function Card(w) return w.ns.Alerts and w.ns.Alerts.Parts().frame end
 local function Pass(net, seconds)
     local step = seconds > 100 and 1 or 0.1
     for _ = 1, math.floor(seconds / step + 0.5) do
@@ -120,7 +120,7 @@ local function Open(w, page)
     opened[w] = true
 end
 local function RowOf(w, name)
-    for _, row in ipairs(w.ns.People.Parts().rows) do
+    for _, row in ipairs(w.ns.GuildPage.Parts().rows) do
         if row.shown and row.name:IsShown() and Plain(row.name:GetText()) == name then return row end
     end
 end
@@ -130,7 +130,7 @@ end
 local Boxes = dofile("tests/boxes.lua")
 local function Box(w, name)
     Boxes.Row(w, "share:guild")
-    for _, row in ipairs(w.ns.Settings.Parts().rows) do
+    for _, row in ipairs(w.ns.SettingsPage.Parts().rows) do
         if row.shown and row.name.text == name then return row end
     end
 end
@@ -140,11 +140,11 @@ local function Sharing(w)
 end
 local function Clubs(w) return (Sharing(w):match("%[?Friends%]?, (.-), == What they see") or "none") end
 
--- Odoba, a warrior at Centurion, and Grimtusk in the guild; the community Made Up Arena with both of them, with Kazgar and Drozz, who run
--- the addon and are in no guild, Velka, Odoba's friend, who runs it too, Skarn, who runs 0.14.0, and five who play without
--- it: Gorm in the game, Ashka away, Hexla offline, Brugg in the game's app alone, Moktar of the Alliance. A Battle.net
--- community with Thrallin, who runs the addon and is nobody else of Odoba's; the guild, as the game lists it among the
--- communities too. All but Odoba in the world and settled. game: more of Odoba's figures.
+-- Odoba, a warrior at Centurion, and Grimtusk in the guild; the community Made Up Arena with both of them, with Kazgar and
+-- Drozz, who run the addon and are in no guild, Velka, Odoba's friend, who runs it too, Skarn, who runs 0.14.0, and five who
+-- play without it: Gorm in the game, Ashka away, Hexla offline, Brugg in the game's app alone, Moktar of the Alliance. A
+-- Battle.net community with Thrallin, who runs the addon and is nobody else of Odoba's; the guild, as the game lists it among
+-- the communities too. All but Odoba in the world and settled. game: more of Odoba's figures.
 local function Setup(game)
     local net = Network()
     local mine = { total = 12300, kills = 812, class = "WARRIOR", raceID = 2 }
@@ -291,7 +291,7 @@ do
     local tone, hex, colored = odoba.ns.Share.Tone({ class = "WARRIOR" }), {}, nil
     same(tone ~= odoba.ns.Look.CREAM, true, "a warrior has a color of his own in the made-up game")
     for i = 1, 3 do hex[i] = ("%02x"):format(math.floor(tone[i] * 255 + 0.5)) end
-    for _, row in ipairs(odoba.ns.Groups.Parts().rows) do
+    for _, row in ipairs(odoba.ns.GroupsPage.Parts().rows) do
         if row.shown and row.name.text:find("Gorm", 1, true) then
             colored = row.name.text:find("|cff" .. table.concat(hex) .. "Gorm", 1, true)
         end
@@ -322,7 +322,7 @@ do
     same(#p.kaz.told, told, "Kazgar, in no guild: no line in any chat")
     same(Read.Rise(odoba):match("^[^|]+") .. "| " .. Read.Alert(odoba), "Rank 10 Champion | none", "Odoba's own new rank has the screen "
         .. "to itself, until he closes it")
-    odoba.ns.Rise.Close()
+    odoba.ns.NewRankPage.Close()
     Pass(net, 4)
     same(Read.Alert(odoba), "Kazgar | reached | Legionnaire (Rank 8) | [Grats]", "then Kazgar's card")
     Fine(net, "the news")
@@ -378,7 +378,7 @@ do
     -- By the switch of the whole group.
     local function All()
         Sharing(odoba)
-        for _, row in ipairs(odoba.ns.Settings.Parts().groups) do
+        for _, row in ipairs(odoba.ns.SettingsPage.Parts().groups) do
             if row.shown and row.its.key == "share" then return odoba.click(row.tick) end
         end
     end
@@ -622,7 +622,7 @@ for _, many in ipairs({ 0, 1, 5, 20 }) do
     local names = {}
     for i = 1, many do names[i] = "[Made Up " .. i .. "]" end
     same(Clubs(w), many > 0 and table.concat(names, ", ") or "none", "a switch for each, on" .. how)
-    local parts = w.ns.Settings.Parts()
+    local parts = w.ns.SettingsPage.Parts()
     local pane = parts.pane
     same(tostring(pane.line:IsVisible()) .. " " .. tostring(pane.knob:IsVisible()), many > 5 and "true true" or "false false",
         "a bar where they scroll, else none" .. how)
@@ -670,7 +670,7 @@ end
 do
     local w = InClubs(20, 9100)
     Boxes.Row(w, "share:guild")
-    local parts = w.ns.Settings.Parts()
+    local parts = w.ns.SettingsPage.Parts()
     local pane = parts.pane
     local function Beside()
         local at, words = Places(w), {}

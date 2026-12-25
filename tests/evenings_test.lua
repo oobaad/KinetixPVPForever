@@ -115,18 +115,71 @@ local function Evening(seed, anew)
     -- What the addon keeps of his runs of games won and of his games with others and alone is what it comes to, reckoned
     -- anew: nothing changes a game in the log unnoticed.
     local function Kept(what)
-        local Mates = w.ns.Mates
-        if not Mates then return end
+        local Teammates = w.ns.Teammates
+        if not Teammates then return end
         local function All()
-            local own, ours = Mates.Runs()
-            local alone, guild = Mates.Alone() or {}, Mates.Guild() or {}
-            return table.concat({ own.now, own.best, ours.now, ours.best, #Mates.People(), #Mates.Groups(), alone.won or 0,
+            local own, ours = Teammates.Runs()
+            local alone, guild = Teammates.Alone() or {}, Teammates.Guild() or {}
+            return table.concat({ own.now, own.best, ours.now, ours.best, #Teammates.People(), #Teammates.Groups(), alone.won or 0,
                 alone.lost or 0, alone.games or 0, guild.games or 0 }, " ")
         end
         local kept = All()
-        Mates.Anew()
+        Teammates.Anew()
         Compare("the records kept, " .. what, kept, All())
     end
+    -- What the window keeps of the log's sums (PageTotals.lua), and the challenges of theirs, is what they come to, added up
+    -- anew, after each single thing that happens. In one evening of four, as it takes its time.
+    local function Text(value)
+        if type(value) ~= "table" then return tostring(value) end
+        local words = {}
+        for key, its in pairs(value) do
+            -- An entry of the log is itself, however much of it is known by now: only how many there are is told.
+            local list = key == "parts" or key == "all" or key == "entries"
+            words[#words + 1] = tostring(key) .. "=" .. (key == "entry" and "." or list and #its or Text(its))
+        end
+        table.sort(words)
+        return "{" .. table.concat(words, " ") .. "}"
+    end
+    -- The first of it that is not the same.
+    local function Unlike(kept, now)
+        local at = 1
+        while kept:sub(at, at) == now:sub(at, at) do at = at + 1 end
+        while at > 1 and not kept:sub(at, at):find("[{ ]") do at = at - 1 end
+        return kept:sub(at, at + 60), now:sub(at, at + 60)
+    end
+    local function Added(world, after)
+        -- By the addon's own table: the tests' (madeup_addons.lua) makes a page he never opened as soon as it is asked for.
+        local own = world.own
+        if not own.char or wrong.kept then return end
+        if not own.Window then world.env.C_AddOns.LoadAddOn("KinetixPVPForever_Window") end
+        local Page = own.PageTotals
+        local function All()
+            local words = {}
+            for _, only in ipairs({ "all", "bg:489", "bg:529", "world", "quest", "duel" }) do
+                words[#words + 1] = Text(Page.History(only ~= "all" and only or nil))
+            end
+            for _, field in ipairs({ "all", "bg:489", "bg:2997" }) do
+                field = field ~= "all" and field or nil
+                words[#words + 1] = Text({ Page.Records(field), Page.Averages(field), Page.Queued(field), { Page.Each(field) } })
+            end
+            words[#words + 1] = Text({ { Page.Summary() }, Page.Has(), Page.Places() })
+            return words
+        end
+        local kept = All()
+        Page.Forget()
+        for i, words in ipairs(All()) do
+            if kept[i] ~= words then
+                wrong.kept = true
+                Compare(("the sums kept (%d), after %s"):format(i, after), Unlike(kept[i], words))
+            end
+        end
+        local had, now = own.Challenges.Parts().Logged()
+        if had and Text(had) ~= Text(now) then
+            wrong.kept = true
+            Compare("the challenges' sums kept, after " .. after, Unlike(Text(had), Text(now)))
+        end
+    end
+    if seed % 4 == 0 and (not old or anew) then w.after = Added end
     if Runs() then Met() end
     local function Again(change, gap, must)
         local update = old and (must or R(2) == 1)
@@ -134,7 +187,7 @@ local function Evening(seed, anew)
         while w.game.stale do w.pass(1) end
         fresh = true
         -- A new rank's screen in view has been seen.
-        local seen = Runs() and w.ns.Rise.Picked()
+        local seen = Runs() and w.ns.NewRankPage.Picked()
         if seen then known, either = seen, false end
         local begun = update and not anew
         if update then
@@ -207,7 +260,7 @@ local function Evening(seed, anew)
                 list[#list + 1] = "Alterac Valley gives no Rank Points"
             end
             words = table.concat(list, " | ")
-            local places = Places(w, w.ns.Card.Frame())
+            local places = Places(w, w.ns.ResultCard.Frame())
             for _, faults in ipairs({ places.wrong, places.cut }) do
                 for _, fault in ipairs(faults) do wrong[#wrong + 1] = "the card: " .. fault end
             end
@@ -226,12 +279,12 @@ local function Evening(seed, anew)
     local function Risen()
         w.pass(3)
         if not Runs() then return end
-        local rank, shown = Rank(), w.ns.Rise.Picked()
+        local rank, shown = Rank(), w.ns.NewRankPage.Picked()
         if rank > known or either and shown then
             Compare("the screen for a new rank", (Read.Rise(w):gsub(" | .*", "")),
                 ("Rank %d %s"):format(rank, w.env[("PVP_RANK_%d_0"):format(rank + 4)]))
             Stands("the screen for a new rank")
-            if shown then w.click(w.ns.Rise.Parts().click) end
+            if shown then w.click(w.ns.NewRankPage.Parts().click) end
             Say("rank %d", rank)
         elseif shown then
             Compare("the screen for a new rank", "of rank " .. shown, "none")
@@ -706,7 +759,7 @@ local function Evening(seed, anew)
         for i, one in ipairs(truth) do truth[i] = ("%s x%d %d/%d/%d"):format(one.name, one.times, one.honor, one.points, one.rep) end
         return ("%dW %dL %d/%d/%d: "):format(sum.won, sum.lost, sum.honor, sum.points, sum.rep) .. table.concat(truth, ", ")
     end
-    local shown, history = {}, w.ns.Totals.History()
+    local shown, history = {}, w.ns.PageTotals.History()
     for i, day in ipairs(history) do
         if day.day then
             local got = {}
@@ -731,7 +784,7 @@ local function Evening(seed, anew)
 
     local function Page(key)
         for _, word in ipairs(w.ns.Tabs.Parts().words) do if word.key == key then w.click(word) end end
-        local button = w.ns.Stable.Parts().button
+        local button = w.ns.MountButton.Parts().button
         if key == "mount" and button:IsVisible() then w.click(button) end
     end
     local function Tip(piece)
@@ -808,7 +861,7 @@ local function Evening(seed, anew)
     Compare("the battlegrounds", Read.Fields(w), table.concat(cards, "\n"))
     Compare("the world and the quests", Read.Others(w), table.concat(others, "\n"))
     Stands("the Summary")
-    for i, words in ipairs(tips) do Compare("under the pointer", Tip(w.ns.Summary.Parts().rows[i]), words) end
+    for i, words in ipairs(tips) do Compare("under the pointer", Tip(w.ns.SummaryPvp.Parts().rows[i]), words) end
 
     -- Who he is now.
     local rank = Rank()
@@ -857,7 +910,7 @@ local function Evening(seed, anew)
     -- rewards what one won gives and one lost, and how long it takes, and how far the next standing is.
     local COLUMNS = { "kills", "deaths", "damage", "honor", "points", "rep" }
     local function PageOf(name, words)
-        for _, row in ipairs(w.ns.Summary.Parts().rows) do if row.shown and row.its.name == name then w.click(row) end end
+        for _, row in ipairs(w.ns.SummaryPvp.Parts().rows) do if row.shown and row.its.name == name then w.click(row) end end
         Compare("the page of " .. name, Read.Field(w), table.concat(words, "\n"))
         Stands("the page of " .. name)
     end
@@ -917,13 +970,13 @@ local function Evening(seed, anew)
         if sum.row > 1 then over[2] = "Best win streak: " .. sum.row end
         if sum.left > 0 then over[#over + 1] = "Left early: " .. sum.left end
         if not field[4] then over[#over + 1] = "Rank Points: None" end
-        Compare("over its name", (Tip(w.ns.Field.Parts().over):gsub(" | Levels: .*", "")), table.concat(over, " | "))
+        Compare("over its name", (Tip(w.ns.DetailPage.Parts().over):gsub(" | Levels: .*", "")), table.concat(over, " | "))
 
         -- A click on History there leads to its games alone, by their days, the newest first; any of them can be picked.
-        local past = w.ns.Field.Parts().past
+        local past = w.ns.DetailPage.Parts().past
         Compare("whether there is a way to them", tostring(past:IsVisible()), tostring(its[1] ~= nil))
-        if its[1] then w.click(past) else w.ns.Days.Only("bg:" .. field[1]) Page("history") end
-        local parts, shows = w.ns.Days.Parts(), {}
+        if its[1] then w.click(past) else w.ns.HistoryPvp.Only("bg:" .. field[1]) Page("history") end
+        local parts, shows = w.ns.HistoryPvp.Parts(), {}
         Compare("its games alone", tostring(parts.only) .. " " .. w.ns.Tabs.Picked(), (its[1] and "bg:" .. field[1] or "nil") .. " history")
         for _, key in ipairs(COLUMNS) do
             shows[key] = parts.heads[key].shown
@@ -969,7 +1022,7 @@ local function Evening(seed, anew)
         if whole and its[1] then
             Compare("the games of " .. name, Read.Whole(w), List(1))
             local rows_ = {}
-            for _, row in ipairs(w.ns.Days.Parts().rows) do if row:IsVisible() and row.row.entry then rows_[#rows_ + 1] = row end end
+            for _, row in ipairs(w.ns.HistoryPvp.Parts().rows) do if row:IsVisible() and row.row.entry then rows_[#rows_ + 1] = row end end
             local row = rows_[1] and rows_[R(#rows_)]
             if row then
                 local at = 1
@@ -981,7 +1034,7 @@ local function Evening(seed, anew)
         end
         Stands("the games of " .. name)
         Page("summary")
-        if w.ns.Field.Picked() then wrong[#wrong + 1] = "the word Summary does not lead back" end
+        if w.ns.DetailPage.Picked() then wrong[#wrong + 1] = "the word Summary does not lead back" end
     end
 
     -- World PVP's: the kills, what one gave, the most in a day, his deaths; the places by their kills; his duels, by the
@@ -1007,12 +1060,12 @@ local function Evening(seed, anew)
         for _, its in pairs(by) do lands[#lands + 1] = its end
         table.sort(lands, function(a, b) return a.kills > b.kills or a.kills == b.kills and a.at > b.at end)
         local words = { "World PVP, " .. (sum.kills > 0 and Count(sum.kills, "kill") or "No kills yet") }
-        local each = sum.kills > 0 and w.ns.Totals.PerKill(sum.killHonor, sum.kills)
+        local each = sum.kills > 0 and w.ns.PageTotals.PerKill(sum.killHonor, sum.kills)
         if told ~= 1 then each = nil end             -- what a match gave just after a kill can be told by its source alone
         if each then words[2] = "Honor a kill " .. each end
         if sum.best > 0 then words[#words + 1] = "Most kills in a day " .. sum.best end
         if sum.kills + sum.deaths > 0 then words[#words + 1] = "Kills\u{2013}deaths" .. Record(sum.kills, sum.deaths) end
-        for _, row in ipairs(w.ns.Summary.Parts().rows) do if row.shown and row.its.key == "world" then w.click(row) end end
+        for _, row in ipairs(w.ns.SummaryPvp.Parts().rows) do if row.shown and row.its.key == "world" then w.click(row) end end
         Compare("the page of World PVP", told == 1 and Read.Field(w) or (Read.Field(w):gsub("\nHonor a kill [%d.,]+", "")),
             table.concat(words, "\n"))
         Stands("the page of World PVP")
@@ -1042,7 +1095,7 @@ local function Evening(seed, anew)
         list[#list + 1] = "Duels" .. Record(count_.won, count_.lost) .. (against[1] and ": " .. table.concat(against, ", ") or "")
         Compare("the places of World PVP", said, table.concat(list, "\n"))
         -- Each place on its map: as many dots as there were kills and deaths there of which the game told where.
-        for i, row in ipairs(w.ns.Field.Parts().rows) do
+        for i, row in ipairs(w.ns.DetailPage.Parts().rows) do
             if row:IsVisible() then
                 local its = lands[i]
                 w.click(row)
@@ -1056,7 +1109,7 @@ local function Evening(seed, anew)
 
     -- The quests': the marks he has, and what they can be handed in for now.
     do
-        for _, row in ipairs(w.ns.Summary.Parts().rows) do if row.shown and row.its.key == "quest" then w.click(row) end end
+        for _, row in ipairs(w.ns.SummaryPvp.Parts().rows) do if row.shown and row.its.key == "quest" then w.click(row) end end
         local cells, least = {}, nil
         for i, field in ipairs(FIELDS) do
             local many = w.game.items[field[3]] or 0
@@ -1112,13 +1165,13 @@ local function Evening(seed, anew)
     Compare("the Career", Read.Career(w), Table(true))
     Stands("the Career")
     if columns[1] then
-        for _, choice in ipairs(w.ns.Career.Parts().views.choices) do if choice.key == "all" then w.click(choice) end end
+        for _, choice in ipairs(w.ns.CareerPvp.Parts().views.choices) do if choice.key == "all" then w.click(choice) end end
         Compare("the Career in all", Read.Career(w), Table(false))
         Stands("the Career in all")
     end
     if whole then
         local bars, sum, high = 0, 0, 0
-        for _, bar in ipairs(w.ns.Career.Parts().climb.shown and w.ns.Career.Parts().bars or {}) do
+        for _, bar in ipairs(w.ns.CareerPvp.Parts().climb.shown and w.ns.CareerPvp.Parts().bars or {}) do
             if bar.shown then bars, sum, high = bars + 1, sum + bar.its.points, math.max(high, bar.its.rank or 0) end
         end
         Compare("the climb", Figure(sum) .. " up to rank " .. high, Figure(recorded) .. " up to rank " .. (rank > started and rank or 0))
@@ -1130,8 +1183,8 @@ local function Evening(seed, anew)
     -- under each what it unlocks, what it takes, and how many wins it still is.
     Page("ranks")
     local signs, lines = {}, {}
-    for _, sign in ipairs(w.ns.Ranks.Parts().signs) do if sign.shown then signs[#signs + 1] = sign end end
-    for _, row in ipairs(w.ns.Ranks.Parts().rows) do if row.shown then lines[#lines + 1] = row end end
+    for _, sign in ipairs(w.ns.RanksPage.Parts().signs) do if sign.shown then signs[#signs + 1] = sign end end
+    for _, row in ipairs(w.ns.RanksPage.Parts().rows) do if row.shown then lines[#lines + 1] = row end end
     Compare("the ranks", #signs .. " and " .. #lines, rank < 3 and "0 and 14" or math.min(rank, 11) .. " and " .. 14 - math.min(rank, 11))
     for n = 1, 14 do
         local piece = signs[n] or lines[n - #signs]
@@ -1150,7 +1203,7 @@ local function Evening(seed, anew)
 
     -- The History, every row as the figures have it, the newest game picked and on the stage; then the pages, the wheel, the
     -- pointer and a look for some game in any order, each piece in its place and no word cut short.
-    w.ns.Days.Reset()
+    w.ns.HistoryPvp.Reset()
     Page("history")
     local plain, lit = Read.Whole(w):gsub(" lit", "")
     Compare("the History", plain, Read.Wanted(w))
@@ -1162,7 +1215,7 @@ local function Evening(seed, anew)
     end
     -- And of each kind alone.
     for _, key in ipairs({ "bg:489", "bg:529", "bg:30", "bg:2997", "world", "duel", "quest" }) do
-        for _, choice in ipairs(w.ns.Days.Parts().switch.choices) do
+        for _, choice in ipairs(w.ns.HistoryPvp.Parts().switch.choices) do
             if choice.key == key and choice:IsVisible() then
                 w.click(choice)
                 Compare("the History of " .. key, (Read.Whole(w):gsub(" lit", "")), Read.Wanted(w, key))
@@ -1178,7 +1231,7 @@ local function Evening(seed, anew)
         w.fire("GUILD_ROSTER_UPDATE", false)
         for n = 2, #members do
             local class, high, items = CLASSES[R(#CLASSES)], R(0, 14), {}
-            local set = w.ns.Wares.Sets(class)[1]
+            local set = w.ns.HonorGear.Sets(class)[1]
             for i = 1, #Share.SLOTS do
                 local piece = set[R(#set)]
                 items[i] = R(3) == 1 and tostring(R(2) == 1 and piece.epic or piece.blue) or ""
@@ -1195,15 +1248,15 @@ local function Evening(seed, anew)
             Page(({ "summary", "history", "ranks", "career", "challenges", "macros", "gear", "mount", "settings", "people",
                 "groups" })[R(11)])
         elseif act == 2 then
-            for _, name in ipairs({ "Days", "Field", "Career", "Challenges", "People", "Groups", "Fellows", "Slot", "Macros", "Settings",
-                "Stable" }) do
+            for _, name in ipairs({ "HistoryPvp", "DetailPage", "CareerPvp", "ChallengesPage", "GuildPage", "GroupsPage", "PastGroups",
+                "SlotView", "MacrosPage", "SettingsPage", "MountsPage" }) do
                 local pane = w.ns[name].Parts().pane
                 if pane and pane.scroll:IsVisible() then pane.scroll.scripts.OnMouseWheel(pane.scroll, R(2) == 1 and 1 or -1) end
             end
         elseif act == 3 and #char.log > 0 then
-            w.ns.Open(R(#char.log))
+            w.ns.OpenGame(R(#char.log))
         elseif act == 4 then
-            for _, piece in ipairs(w.ns.Days.Parts().rows) do if piece:IsVisible() then Tip(piece) end end
+            for _, piece in ipairs(w.ns.HistoryPvp.Parts().rows) do if piece:IsVisible() then Tip(piece) end end
         else
             -- Anything there is to click, or to drag: a card, a row with Shift held, a piece of gear, a set, a macro.
             local any = {}
@@ -1220,7 +1273,7 @@ local function Evening(seed, anew)
             w.pass(R(0, 4) / 10)
             if not w.env.KinetixPVPForeverFrame.shown then w.ns.Toggle() end
         end
-        Stands("the page " .. tostring(w.ns.Stable.Picked() and "mount" or w.ns.Field.Picked() or w.ns.Tabs.Picked()))
+        Stands("the page " .. tostring(w.ns.MountsPage.Picked() and "mount" or w.ns.DetailPage.Picked() or w.ns.Tabs.Picked()))
     end
     w.env.KinetixPVPForeverDB.minimal = nil              -- that view has no paintings (its box may have been ticked)
     Page("history")

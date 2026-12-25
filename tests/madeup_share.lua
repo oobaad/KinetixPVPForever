@@ -12,16 +12,17 @@
 -- again (w.comes); of one who has just become a member it knows nothing until then (w.unlisted: { [name] = true });
 -- friends: { { name ("Name Surname"), connected, class, level (60), area ("") } }; bnet: { { title: whether he is a friend in
 -- this game alone, whom the game whispers to by his name and no game account is told anything of; the game accounts of one
--- Battle.net friend, each as the game tells it: characterName, realmName, isOnline, clientProgram, wowProjectID, gameAccountID, playerGuid, ... } };
--- clubs: { { id, name, type (Enum.ClubType: 1 a WoW community, the default; 0 one of Battle.net, 2 the guild), members:
--- { { name: as the game writes it, presence (Enum.ClubMemberPresence: 1 in the game, 2 in the app alone, 3 offline, 4 away,
--- 5 busy), faction (0 Horde, the default, 1 Alliance; false: not told), race (2 an orc, the default; false: not told),
--- class, level, area, guid, removed: no longer in it, missing: the game tells nothing of him, noname: nothing of his name }
--- }, each one's number its place there; both: open to both sides } }, the same tables in the games of all who are in one
--- (network.lua); clubsLate: the game knows of none until it has told so (w.clubsLoaded: INITIAL_CLUBS_LOADED). Who is in one
--- it has only once it was asked for its members (C_Club.FocusMembers), a moment later (CLUB_MEMBERS_UPDATED); nobodyComes: of
--- who comes and goes after that it tells nothing, and says of each what it said then. What it tells while the chat is held
--- back is hidden in the real game: w.clubHeld counts the calls then, which the addon makes none of.
+-- Battle.net friend, each as the game tells it: characterName, realmName, isOnline, clientProgram, wowProjectID,
+-- gameAccountID, playerGuid, ... } }; clubs: { { id, name, type (Enum.ClubType: 1 a WoW community, the default; 0 one of
+-- Battle.net, 2 the guild), members: { { name: as the game writes it, presence (Enum.ClubMemberPresence: 1 in the game, 2 in
+-- the app alone, 3 offline, 4 away, 5 busy), faction (0 Horde, the default, 1 Alliance; false: not told), race (2 an orc, the
+-- default; false: not told), class, level, area, guid, removed: no longer in it, missing: the game tells nothing of him,
+-- noname: nothing of his name } }, each one's number its place there; both: open to both sides } }, the same tables in the
+-- games of all who are in one (network.lua); clubsLate: the game knows of none until it has told so (w.clubsLoaded:
+-- INITIAL_CLUBS_LOADED). Who is in one it has only once it was asked for its members (C_Club.FocusMembers), a moment later
+-- (CLUB_MEMBERS_UPDATED); nobodyComes: of who comes and goes after that it tells nothing, and says of each what it said then.
+-- What it tells while the chat is held back is hidden in the real game: w.clubHeld counts the calls then, which the addon
+-- makes none of.
 -- lockdown: the game sends no addon's messages now; throttle: so many messages more are refused as too many at once;
 -- tellsAway: a whisper to one who is not in the game is refused (else, as in the network, a line in the chat says so).
 -- w.system(text): a line of the game's own in his two chat windows: heard as an event, and shown (w.chat) where no addon's

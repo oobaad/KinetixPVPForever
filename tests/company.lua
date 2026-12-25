@@ -30,13 +30,13 @@ end
 local DAY = 86400
 local MAPS = { ["Warsong Gulch"] = 489, ["Arathi Basin"] = 529, ["Alterac Valley"] = 30, ["Darkspear Islands"] = 2997 }
 
-local function Card(w) return w.ns.Call.Parts().frame end
+local function Card(w) return w.ns.Alerts.Parts().frame end
 local function Pass(net, seconds)
     local step = seconds > 100 and 1 or 0.1
     for _ = 1, math.floor(seconds / step + 0.5) do
         for _, w in ipairs(net.worlds) do
             w.pass(step)
-            for _, card in pairs({ call = Card(w), game = (w.ns.Card.Frame()) }) do
+            for _, card in pairs({ call = Card(w), game = (w.ns.ResultCard.Frame()) }) do
                 for _ = 1, step * 10 do
                     if card:IsVisible() then card.scripts.OnUpdate(card, 0.1) end
                 end
@@ -94,7 +94,7 @@ end
 local CLASSES = { Velka = "PRIEST", Skarn = "HUNTER", Drozz = "MAGE", Ulgra = "WARLOCK", Hexla = "DRUID", Moktar = "WARRIOR",
     Brugg = "ROGUE", Gorm = "SHAMAN" }
 local function Played(w, ago, field, result, names, did)
-    local with, met = {}, w.ns.Met
+    local with, met = {}, w.ns.KnownPlayers
     for name in (names or ""):gmatch("%S+") do
         local full = name .. " Madeup"
         with[#with + 1] = met.Keep(full, met.Of(full) and met.Of(full).guid or "Player-7-" .. name,

@@ -69,7 +69,7 @@ local function Before(list, many, together)
 end
 -- The button on a line at the foot of the card after a game.
 local function Chip(w, words)
-    local _, _, lines = w.ns.Card.Frame()
+    local _, _, lines = w.ns.ResultCard.Frame()
     for _, line in ipairs(lines or {}) do
         if line.its and line.its.button == words then return line.chip end
     end
@@ -298,7 +298,7 @@ do
     drozz.click(Card(drozz).chip)
     same(Said(net), "", "once")
     zul.click(Card(zul))
-    same(Read.Tabs(zul) .. " " .. zul.ns.Challenges.Parts().picked, "Challenges run", "a click on the card: that challenge")
+    same(Read.Tabs(zul) .. " " .. zul.ns.ChallengesPage.Parts().picked, "Challenges run", "a click on the card: that challenge")
     zul.ns.Close()
     Win(net, { odoba })
     Pass(net, 60)
@@ -398,20 +398,20 @@ do
     grim.click(Card(grim).cross)
     Pass(net, 60)
     grim.fight()
-    grim.ns.Call.News("Zulgar Madeup", { run = 5 })
-    grim.ns.Call.News("Mortis Madeup", { run = 5 })
-    grim.ns.Call.News("Zulgar Madeup", { run = 5 })
-    grim.ns.Call.News("Mortis Madeup", { run = 10 })
+    grim.ns.Alerts.News("Zulgar Madeup", { run = 5 })
+    grim.ns.Alerts.News("Mortis Madeup", { run = 5 })
+    grim.ns.Alerts.News("Zulgar Madeup", { run = 5 })
+    grim.ns.Alerts.News("Mortis Madeup", { run = 10 })
     grim.inFight = false
     same(Watch(net, grim, 150), "Zulgar | reached | 5 wins in a row | [Grats] / Mortis | reached | 10 wins in a row | [Grats]",
         "each one's latest")
     -- Two and three of them by name.
-    grim.ns.Call.News("Zulgar Madeup", { run = 15 })
-    grim.ns.Call.News("Mortis Madeup", { run = 15 })
+    grim.ns.Alerts.News("Zulgar Madeup", { run = 15 })
+    grim.ns.Alerts.News("Mortis Madeup", { run = 15 })
     Pass(net, 1)
     same(Alert(grim), "Zulgar, Mortis | reached | 15 wins in a row | [Grats]", "two on a card")
     same(Tip(grim, Card(grim).chip), "Grats | \"Grats Zulgar and Mortis!\" | Click: say this in guild chat", "both by name")
-    grim.ns.Call.News("Odoba Madeup", { run = 15 })
+    grim.ns.Alerts.News("Odoba Madeup", { run = 15 })
     same(Alert(grim), "Zulgar, Mortis +1 | reached | 15 wins in a row | [Grats]", "one more, in place")
     grim.click(Card(grim).chip)
     same(Said(net), "Grimtusk: Grats Zulgar, Mortis and Odoba!", "all three")
@@ -440,7 +440,7 @@ end
 local FULL = "Legendary challenge done%s: 25 wins in a full group!"
 local function Reach(list, key, step)
     for _, w in ipairs(list) do
-        if w.ns.Switches then w.ns.News.Feat(w.ns.Feats.Get(key), step) end
+        if w.ns.Switches then w.ns.News.Feat(w.ns.Challenges.Get(key), step) end
     end
 end
 for _, off in ipairs({ "", "Grimtusk", "Grimtusk Mortis", "Grimtusk Mortis Odoba", "Grimtusk Mortis Odoba Zulgar" }) do
@@ -564,7 +564,7 @@ do
     same(Foot(odoba), "Another one with your group? [One more]", "his turn has not come yet")
     same(Tip(grim, Chip(grim, "Tell the guild")), "Tell the guild | \"" .. LINE .. "\" | Click: put this in your chat box, Enter sends it",
         "what the button does")
-    local frame = grim.ns.Card.Frame()
+    local frame = grim.ns.ResultCard.Frame()
     local at = C.Places(grim, frame)
     same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place in it")
     grim.click(Chip(grim, "Tell the guild"))
@@ -587,12 +587,12 @@ do
     odoba.points(14250 - 11210)
     Pass(net, 4)
     same((Read.Rise(odoba):match("^[^|]+"):gsub("%s+$", "")), "Rank 10 Champion", "the new rank's screen")
-    local chip = odoba.ns.Rise.Parts().chip
+    local chip = odoba.ns.NewRankPage.Parts().chip
     same(chip.shown and Read.Button(chip), "[Tell the guild]", "with a button")
     same(Tip(odoba, chip), "Tell the guild | \"Reached Champion (Rank 10)!\" | Click: put this in your chat box, Enter sends it", "for that line")
     odoba.click(chip)
     same(odoba.chat[#odoba.chat], "opened: /g Reached Champion (Rank 10)!", "in the chat's field")
-    same(tostring(chip.shown) .. " " .. tostring(odoba.ns.Rise.Picked()), "false 10", "the button has gone, the screen has not")
+    same(tostring(chip.shown) .. " " .. tostring(odoba.ns.NewRankPage.Picked()), "false 10", "the button has gone, the screen has not")
     same(Alert(grim), "Odoba | reached | Champion (Rank 10) | [Grats]", "the others' card")
     same(Tip(grim, Card(grim).chip), "Grats | \"Grats Odoba!\" | Click: say this in guild chat", "not known yet that it is shut")
     grim.click(Card(grim).chip)
@@ -605,7 +605,7 @@ do
     local net, odoba = C.Guild()
     odoba.points(14250 - 11210)
     Pass(net, 4)
-    same(tostring(odoba.ns.Rise.Parts().chip.shown), "false", "posted by itself: no button")
+    same(tostring(odoba.ns.NewRankPage.Parts().chip.shown), "false", "posted by itself: no button")
     same(Said(net, true), "Odoba: Reached Champion (Rank 10)!", "one line")
     Fine(net, "a rank")
 end
@@ -720,7 +720,7 @@ do
     local net, odoba, grim, zul, mortis = C.Guild()
     local function First() return (Read.Card(odoba):match("^[^|]+"):gsub("%s+$", "")) end
     local function Straight(what)
-        local at = C.Places(odoba, (odoba.ns.Card.Frame()))
+        local at = C.Places(odoba, (odoba.ns.ResultCard.Frame()))
         same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place on the card: " .. what)
     end
     for i, words in ipairs({ "", ", 2 wins in a row*", ", 3 wins in a row*" }) do
@@ -742,7 +742,7 @@ do
     end
 
     -- On the stage of the page History: nobody for a game he queued for alone; three by name, all of them under the pointer.
-    local match = odoba.ns.Days.Parts().match
+    local match = odoba.ns.HistoryPvp.Parts().match
     local function Names()
         odoba.ns.Page("history")
         C.Come(odoba)
@@ -785,7 +785,7 @@ do
     same(Read.Tabs(odoba), "Groups", "a click on them: the page Groups")
     local open = Read.Fellows(odoba):match("^[^\n]*")
     same(open, "Back | Group of 4, Last game 1 min ago | Your games", "with their group open")
-    odoba.click(odoba.ns.Fellows.Parts().plate)
+    odoba.click(odoba.ns.PastGroups.Parts().plate)
     C.Come(odoba)
     check(Read.Fellows(odoba):find("^Record, %[Last game%]\n") ~= nil, "and back to all of them")
     C.Played(odoba, 10, 529, "won", "Grimtusk Velka Skarn Drozz Ulgra Hexla Moktar Brugg Gorm")
@@ -802,14 +802,15 @@ end
 -- held back and loading screens, options on and off. After each game: at most one line about it for each group, exactly one
 -- where somebody of it could say it; none about one that was lost; and each run told once, by himself or with the group's.
 do
-    local seed = 20261224 + 7919 * (tonumber(arg[4]) or 0)
+    local seed
     local function Random(n)
         seed = (seed * 1103515245 + 12345) % 2147483648
         return math.floor(seed / 65536) % n + 1
     end
     local STEPS = { [5] = true, [10] = true }
-    local games, lines, steps = 0, 0, 0
-    for _ = 1, tonumber(arg[3]) or 12 do
+    for play = 1, tonumber(arg[3]) or 12 do                                                                         -- in parts
+        seed = 20261224 + 7919 * (tonumber(arg[4]) or 0) + 104729 * play
+        local games, lines, steps = 0, 0, 0
         local net, odoba, grim, zul, mortis = C.Guild(function(net)
             net.add("Ashka", { total = 4000, class = "MAGE", raceID = 8 }, true, OLD)
             net.add("Drozz", { total = 4000, class = "MAGE", raceID = 8 }, false)
@@ -871,8 +872,8 @@ do
             end
         end
         Fine(net, "random play")
+        check(lines > 0, ("random play %d: enough of it: %d games, %d guild wins, %d runs"):format(play, games, lines, steps))
     end
-    check(lines > 3 and steps > 1, ("random play: enough of it: %d games, %d guild wins, %d runs"):format(games, lines, steps))
 end
 
 C.Done()

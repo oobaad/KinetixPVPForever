@@ -2,6 +2,7 @@
 -- them in, and what is wrong with them. For the window's tests and for draw.lua, which draws it.
 -- usage (from the project's folder): local at = dofile("tests/places.lua")(w[, frame])   -- the window by default
 --   at.pieces   { r = the picture, the writing or the scene of the figure }, from the back to the front
+--   at.Before(r, other)  which of two one reads first
 --   at.Rect(r)  its left, top, right and bottom from the window's top left, in the window's units; at.Clip(frame): the part
 --               of the window it is seen in, nil for all of it; at.Alpha(r)
 --   at.wrong    in words: pieces of one height that lie over each other and do not look the same whichever is first (the
@@ -54,6 +55,12 @@ return function(w, window)
         return rect
     end
     at.Rect = Rect
+    -- Which of two one reads first: the higher one, then the one further left, then the smaller one.
+    function at.Before(a, b)
+        local one, other = Rect(a), Rect(b)
+        for _, n in ipairs({ 2, 1, 4, 3 }) do if math.abs(one[n] - other[n]) > 0.001 then return one[n] < other[n] end end
+        return false
+    end
 
     function at.Clip(frame)
         local clip
@@ -102,15 +109,16 @@ return function(w, window)
         end
     end
     table.sort(pieces, function(a, b)
-        for _, key in ipairs({ "level", "layer", "sub", "kind", "frame" }) do
+        for _, key in ipairs({ "level", "layer", "sub", "kind" }) do
             if a[key] ~= b[key] then return a[key] < b[key] end
         end
-        -- The writing of one frame, whose order says nothing, as one reads it: the code may make it in any.
-        if a.kind == 2 then
-            local one, other = Rect(a.r), Rect(b.r)
-            for _, n in ipairs({ 2, 1 }) do if math.abs(one[n] - other[n]) > 0.001 then return one[n] < other[n] end end
+        -- Those of one height as one reads them: the code may make them in any order, and a page is made as it is needed.
+        -- Where two of them lie over each other and do not look the same whichever is first, that is told below.
+        if at.Before(a.r, b.r) then return true elseif at.Before(b.r, a.r) then return false end
+        for _, key in ipairs({ "frame", "number" }) do
+            if a[key] ~= b[key] then return a[key] < b[key] end
         end
-        return a.number < b.number
+        return false
     end)
 
     ------------------------------------------------------------------ what is wrong with them

@@ -1,6 +1,6 @@
--- KinetixPVPForever's memory of whom he played with: who queued with him (Waits.lua, Met.lua), what the scoreboard and a look
--- at them tell, and what is reckoned from it (Mates.lua): records with each of them and with the groups, alone, with the
--- guild, and runs of games won. One made-up game; every name in it is made up.
+-- KinetixPVPForever's memory of whom he played with: who queued with him (QueueTimes.lua, KnownPlayers.lua), what the
+-- scoreboard and a look at them tell, and what is reckoned from it (Teammates.lua): records with each of them and with the
+-- groups, alone, with the guild, and runs of games won. One made-up game; every name in it is made up.
 -- usage (from the project's folder): lua tests/mates_test.lua KinetixPVPForever [stop] [how many random plays: 60]
 local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
@@ -111,7 +111,7 @@ local function Lost(w, field, result)
     w = w.again({ total = w.game.total + (won and 100 or 25), honor = w.game.honor + 90, items = items, field = false, map = 1446,
         queues = {} }, 300)
     w.enter(true)
-    same((w.ns.Mates.Runs()).now, 0, "left early, as it seems at first")
+    same((w.ns.Teammates.Runs()).now, 0, "left early, as it seems at first")
     w.pass(30)
     return w
 end
@@ -235,7 +235,7 @@ do
     for name in pairs(Char(w).left.near) do near[#near + 1] = name:gsub(" Madeup", "") end
     table.sort(near)
     same(table.concat(near, " "), "Gorm Hexla Kazgar", "but were there: for the card after the game")
-    same(Record(w.ns.Mates.With("Kazgar Madeup")), "none", "and he has no record with them")
+    same(Record(w.ns.Teammates.With("Kazgar Madeup")), "none", "and he has no record with them")
 end
 
 -- A group of the guild: three of it at least, and more than half.
@@ -255,16 +255,16 @@ do
     same(Guild("Grimtusk Zulgar"), "true", "three are")
     same(Guild("Grimtusk Zulgar Velka Skarn"), "true", "three of five: more than half")
     same(Guild("Grimtusk Zulgar Velka Skarn Ashka"), "nil", "three of six: not more than half")
-    local own, ours = w.ns.Mates.Runs()
+    local own, ours = w.ns.Teammates.Runs()
     same(own.now .. " " .. own.best .. ", " .. ours.now .. " " .. ours.best, "4 4, 2 2", "four in a row, two of them with the guild")
-    same(Record(w.ns.Mates.Guild()), "2-0-0 of 2", "his record with the guild")
+    same(Record(w.ns.Teammates.Guild()), "2-0-0 of 2", "his record with the guild")
     -- He leaves one early with the guild: both runs are over.
     w.joins(nil)
     w.joins(Party("Grimtusk Zulgar"), true)
     Play(w, WARSONG, "left")
-    own, ours = w.ns.Mates.Runs()
+    own, ours = w.ns.Teammates.Runs()
     same(own.now .. " " .. own.best .. ", " .. ours.now .. " " .. ours.best, "0 4, 0 2", "left early: both runs are over")
-    same(Record(w.ns.Mates.Guild()), "2-0-0 of 2", "and it is on no record")
+    same(Record(w.ns.Teammates.Guild()), "2-0-0 of 2", "and it is on no record")
     w.game.guild = nil
     w.fire("PLAYER_GUILD_UPDATE", "player")
     same(Guild("Grimtusk Zulgar"), "nil", "in no guild: none of it")
@@ -274,8 +274,8 @@ end
 
 do
     local w = New()
-    local Mates = w.ns.Mates
-    same(#Mates.People() .. " " .. #Mates.Groups() .. " " .. tostring(Mates.Alone()), "0 0 nil", "nothing yet")
+    local Teammates = w.ns.Teammates
+    same(#Teammates.People() .. " " .. #Teammates.Groups() .. " " .. tostring(Teammates.Alone()), "0 0 nil", "nothing yet")
     Play(w, WARSONG, "won")
     Play(w, WARSONG, "lost")
     w.joins(Party("Grimtusk Zulgar Mortis"), true)
@@ -284,35 +284,35 @@ do
     -- One in four is another: the same group, of those who were in it last.
     w.joins(Party("Grimtusk Zulgar Velka"), true)
     Play(w, WARSONG, "lost")
-    same(#Mates.Groups(), 1, "one of four changed: one group")
-    same(Names(w, Mates.Groups()[1].with) .. ", " .. Record(Mates.Groups()[1]), "Grimtusk Zulgar Velka, 2-1-0 of 3", "its record together")
+    same(#Teammates.Groups(), 1, "one of four changed: one group")
+    same(Names(w, Teammates.Groups()[1].with) .. ", " .. Record(Teammates.Groups()[1]), "Grimtusk Zulgar Velka, 2-1-0 of 3", "its record together")
     -- One more than one in four: another group.
     w.joins(Party("Grimtusk Skarn Velka Ashka"), true)
     Play(w, WARSONG, "won")
-    same(#Mates.Groups(), 2, "another group")
-    same(Names(w, Mates.Groups()[1].with) .. ", " .. Record(Mates.Groups()[1]), "Grimtusk Skarn Velka Ashka, 1-0-0 of 1", "the latest first")
+    same(#Teammates.Groups(), 2, "another group")
+    same(Names(w, Teammates.Groups()[1].with) .. ", " .. Record(Teammates.Groups()[1]), "Grimtusk Skarn Velka Ashka, 1-0-0 of 1", "the latest first")
     -- Two of them: a group of two is another as soon as one is another.
     w.joins(Party("Grimtusk"), true)
     Play(w, WARSONG, "won")
     w.joins(Party("Zulgar"), true)
     Play(w, WARSONG, "draw")
-    same(#Mates.Groups(), 4, "a pair is its own")
-    same(Record(Mates.With("Grimtusk Madeup")), "4-1-0 of 5", "with one of them")
-    same(Record(Mates.With("Zulgar Madeup")), "2-1-1 of 4", "a draw is a draw")
-    same(Record(Mates.With("Grimtusk Madeup").fields["bg:529"]) .. ", " .. Record(Mates.With("Grimtusk Madeup").fields["bg:489"]),
+    same(#Teammates.Groups(), 4, "a pair is its own")
+    same(Record(Teammates.With("Grimtusk Madeup")), "4-1-0 of 5", "with one of them")
+    same(Record(Teammates.With("Zulgar Madeup")), "2-1-1 of 4", "a draw is a draw")
+    same(Record(Teammates.With("Grimtusk Madeup").fields["bg:529"]) .. ", " .. Record(Teammates.With("Grimtusk Madeup").fields["bg:489"]),
         "1-0-0 of 1, 3-1-0 of 4", "by battleground")
-    same(Record(Mates.Alone()), "1-1-0 of 2", "alone")
+    same(Record(Teammates.Alone()), "1-1-0 of 2", "alone")
     local names = {}
-    for i, its in ipairs(Mates.People()) do names[i] = Char(w).met[its.n].name:gsub(" Madeup", "") end
+    for i, its in ipairs(Teammates.People()) do names[i] = Char(w).met[its.n].name:gsub(" Madeup", "") end
     same(table.concat(names, " "), "Zulgar Grimtusk Velka Skarn Ashka Mortis", "everyone, the latest first")
-    same(#Mates.People(), 6, "each once")
-    local known = Mates.Known({ "Grimtusk Madeup", "Zulgar Madeup", "Mortis Madeup" })
+    same(#Teammates.People(), 6, "each once")
+    local known = Teammates.Known({ "Grimtusk Madeup", "Zulgar Madeup", "Mortis Madeup" })
     same(known and Record(known), "2-1-0 of 3", "the group those names are")
-    same(tostring(Mates.Known({ "Grimtusk Madeup", "Nobody Madeup" })), "nil", "none for a pair he never queued with")
+    same(tostring(Teammates.Known({ "Grimtusk Madeup", "Nobody Madeup" })), "nil", "none for a pair he never queued with")
     -- All of it is there after a reload, and after a login.
     w = w.again()
     w.ready()
-    same(Record(w.ns.Mates.With("Grimtusk Madeup")) .. ", " .. #w.ns.Mates.Groups(), "4-1-0 of 5, 4", "kept over a login")
+    same(Record(w.ns.Teammates.With("Grimtusk Madeup")) .. ", " .. #w.ns.Teammates.Groups(), "4-1-0 of 5, 4", "kept over a login")
 end
 
 -- Runs: only games won, one after the other; a draw or a loss ends one; each step's date is that of the first time.
@@ -320,29 +320,29 @@ do
     local w = New()
     local function Won(many) for _ = 1, many do Play(w, WARSONG, "won") end end
     Won(4)
-    local own = w.ns.Mates.Runs()
+    local own = w.ns.Teammates.Runs()
     same(own.now .. " " .. tostring(own.steps[5]), "4 nil", "four")
     Won(1)
-    own = w.ns.Mates.Runs()
+    own = w.ns.Teammates.Runs()
     local first = own.steps[5]
     same(own.now .. " " .. tostring(first == w.ns.History.When(Last(w))), "5 true", "five: with its date")
-    same(w.ns.Mates.Streak(#Char(w).log), 5, "as that game ended")
+    same(w.ns.Teammates.Streak(#Char(w).log), 5, "as that game ended")
     Play(w, WARSONG, "draw")
-    own = w.ns.Mates.Runs()
+    own = w.ns.Teammates.Runs()
     same(own.now .. " " .. own.best, "0 5", "a draw ends it")
     Won(6)
-    own = w.ns.Mates.Runs()
+    own = w.ns.Teammates.Runs()
     same(own.now .. " " .. own.best .. " " .. tostring(own.steps[5] == first), "6 6 true", "again five: the first date stays")
     w.joins(Party("Grimtusk Zulgar"), true)
     Won(2)
-    same(w.ns.Mates.Row(#Char(w).log), 2, "the group's own run")
+    same(w.ns.Teammates.Row(#Char(w).log), 2, "the group's own run")
     w.joins(nil)
     Won(1)
     w.joins(Party("Grimtusk Zulgar"), true)
     Won(1)
-    same(w.ns.Mates.Row(#Char(w).log), 3, "goes on whatever was in between without it")
+    same(w.ns.Teammates.Row(#Char(w).log), 3, "goes on whatever was in between without it")
     Play(w, WARSONG, "lost")
-    same(w.ns.Mates.Row(#Char(w).log), 0, "and ends as it loses")
+    same(w.ns.Teammates.Row(#Char(w).log), 0, "and ends as it loses")
 end
 
 -- The guild's list comes only after the game is over, and the scoreboard is read again: it is a win with the guild from then
@@ -360,7 +360,7 @@ do
     w.matchOver(0, 600)
     w.scored(w.game.score)
     w.pass(3)
-    same(tostring(w.ns.Mates.Guild() ~= nil and w.ns.Mates.Guild().won or 0), "0", "nobody is known to be of the guild yet")
+    same(tostring(w.ns.Teammates.Guild() ~= nil and w.ns.Teammates.Guild().won or 0), "0", "nobody is known to be of the guild yet")
     for _, name in ipairs({ "Grimtusk", "Zulgar", "Mortis" }) do
         table.insert(w.game.members, { name = name .. " Madeup", online = true, class = "WARRIOR", guid = "Player-7-" .. name })
     end
@@ -368,7 +368,7 @@ do
     w.scored(w.game.score)
     w.pass(3)
     same(tostring(Last(w).guild), "true", "a group of the guild")
-    same((w.ns.Mates.Guild() or { won = 0 }).won, 1, "and a win with it")
+    same((w.ns.Teammates.Guild() or { won = 0 }).won, 1, "and a win with it")
 end
 
 -- He loses the connection in a match that ends without him, and it was won: one more in a row, alone and in a group.
@@ -377,10 +377,10 @@ for _, party in ipairs({ "", "Grimtusk Zulgar" }) do
     if party ~= "" then w.joins(Party(party), true) end
     Play(w, WARSONG, "won")
     Play(w, WARSONG, "won")
-    same((w.ns.Mates.Runs()).now, 2, "two in a row")
+    same((w.ns.Teammates.Runs()).now, 2, "two in a row")
     w = Lost(w, WARSONG, "won")
     same(Last(w).result, "won", "it was won")
-    same((w.ns.Mates.Runs()).now, 3, "and is the third in a row" .. (party ~= "" and ", in a group" or ""))
+    same((w.ns.Teammates.Runs()).now, 3, "and is the third in a row" .. (party ~= "" and ", in a group" or ""))
 end
 
 ------------------------------------------------------------------ a look at his group
@@ -435,7 +435,7 @@ do
     w.leaves()
     w.queue(WARSONG, nil, nil, true)
     w.pass(60)
-    check(Char(w).met[w.ns.Met.Number("Skarn Madeup")].items ~= nil, "one the game does not answer for does not hold up the rest")
+    check(Char(w).met[w.ns.KnownPlayers.Number("Skarn Madeup")].items ~= nil, "one the game does not answer for does not hold up the rest")
     local before = #w.looked
     w.pass(4000)
     check(#w.looked - before <= 20, "and he is not asked for without end")
@@ -609,16 +609,16 @@ do
     Play(w, WARSONG, "won", { Line(w, "Grimtusk", 10, 0, 1, { rank = 10 }) })
     same(("%s %s %s %s"):format(tostring(its.rank), tostring(its.of), tostring(its.blows), tostring(its.damage)), "nil nil nil nil",
         "and nothing is learned of him again")
-    same(Record(w.ns.Mates.With("Grimtusk Madeup")), "2-0-0 of 2", "the games with him are his own history")
+    same(Record(w.ns.Teammates.With("Grimtusk Madeup")), "2-0-0 of 2", "the games with him are his own history")
     -- One he has not played with yet: known as such from then on.
     table.insert(w.game.members, { name = "Zulgar Madeup", online = true, class = "SHAMAN", guid = "Player-7-Zulgar" })
     w.fire("GUILD_ROSTER_UPDATE")
     w.fire("CHAT_MSG_ADDON", "KinetixPVP", "F1", "GUILD", "Zulgar Madeup")
     w.joins(nil)
     Play(w, WARSONG, "won", { Line(w, "Zulgar", 900, 0, 3, { rank = 7, class = "SHAMAN" }) })
-    local zul = Char(w).met[w.ns.Met.Number("Zulgar Madeup")]
+    local zul = Char(w).met[w.ns.KnownPlayers.Number("Zulgar Madeup")]
     same(("%s %s %s"):format(zul.class, tostring(zul.rank), tostring(zul.out)), "SHAMAN nil true", "one who asked before they met")
-    same(#w.ns.Met.Others(), 0, "and he stands on no list")
+    same(#w.ns.KnownPlayers.Others(), 0, "and he stands on no list")
 end
 
 -- The game tells nothing at all: nothing goes wrong.
@@ -629,7 +629,7 @@ do
     w.fire("GROUP_ROSTER_UPDATE")
     w.fire("INSPECT_READY", "Player-1-1")
     w.pass(60)
-    same(#w.ns.Mates.People() .. #w.ns.Mates.Groups(), "00", "an empty game")
+    same(#w.ns.Teammates.People() .. #w.ns.Teammates.Groups(), "00", "an empty game")
 end
 
 ------------------------------------------------------------------ random plays, against a tally of their own
@@ -668,7 +668,7 @@ for play = 1, PLAYS do
         else
             Play(w, field, result, lines)
         end
-        same((w.ns.Mates.Runs()).now, result == "won" and own[1] + 1 or 0, "play " .. play .. ", the run after each")
+        same((w.ns.Teammates.Runs()).now, result == "won" and own[1] + 1 or 0, "play " .. play .. ", the run after each")
         if math.random(6) == 1 then
             w = w.again(nil, math.random(2) == 1 and 5 or 500)
             w.ready()
@@ -711,17 +711,17 @@ for play = 1, PLAYS do
             end
         end
     end
-    local Mates = w.ns.Mates
+    local Teammates = w.ns.Teammates
     for _, name in ipairs(ALL) do
-        same(Record(Mates.With(name .. " Madeup")), Of(people[name]), "play " .. play .. ", with " .. name)
+        same(Record(Teammates.With(name .. " Madeup")), Of(people[name]), "play " .. play .. ", with " .. name)
     end
-    same(Record(Mates.Alone()), Of(alone.games and alone), "play " .. play .. ", alone")
-    local a, b = Mates.Runs()
+    same(Record(Teammates.Alone()), Of(alone.games and alone), "play " .. play .. ", alone")
+    local a, b = Teammates.Runs()
     same(("%d %d, %d %d"):format(a.now, a.best, b.now, b.best), ("%d %d, %d %d"):format(own[1], own[2], ours[1], ours[2]),
         "play " .. play .. ", runs")
     table.sort(groups, function(x, y) return x.at > y.at end)
     local got, want = {}, {}
-    for i, group in ipairs(Mates.Groups()) do got[i] = Names(w, group.with) .. " " .. Record(group) end
+    for i, group in ipairs(Teammates.Groups()) do got[i] = Names(w, group.with) .. " " .. Record(group) end
     for i, group in ipairs(groups) do want[i] = table.concat(group.names, " ") .. " " .. Of(group) end
     same(table.concat(got, "; "), table.concat(want, "; "), "play " .. play .. ", the groups")
 end

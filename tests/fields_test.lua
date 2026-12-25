@@ -1,7 +1,7 @@
--- KinetixPVPForever's pages over the Summary (Field.lua): a battleground's own (Ground.lua), that of World PVP (Outside.lua)
--- and that of the quests (Quests.lua): what stands on the stage and at the right, what is under the pointer and what a click
--- does. The logs are those of scenes.lua; every name in it is made up. Who else is out there or up for something is looked at
--- in fights_test.lua.
+-- KinetixPVPForever's pages over the Summary (DetailPage.lua): a battleground's own (BattlegroundPage.lua), that of World PVP
+-- (WorldPvpPage.lua) and that of the quests (QuestsPage.lua): what stands on the stage and at the right, what is under the
+-- pointer and what a click does. The logs are those of scenes.lua; every name in it is made up. Who else is out there or up
+-- for something is looked at in fights_test.lua.
 -- usage (from the project's folder): lua tests/fields_test.lua KinetixPVPForever [stop|write]
 local C = dofile("tests/company.lua")("pvp fields")
 local Scenes = dofile("tests/scenes.lua")
@@ -15,12 +15,12 @@ local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "
 ------------------------------------------------------------------ what the tests do and look at
 
 local function Char(w) return w.env.KinetixPVPForeverChar end
-local function Parts(w) return w.ns.Field.Parts() end
+local function Parts(w) return w.ns.DetailPage.Parts() end
 -- One of the logs of scenes.lua with one of the three pages open; game: the made-up game's figures.
 local function Open(scene, key, game, change)
     local w = Scenes[scene](C.addonDir, { game = game })
     if change then change(w) end
-    w.ns.Field.Open(key)
+    w.ns.OpenPlace(key)
     C.Come(w)
     return w
 end
@@ -75,7 +75,7 @@ do
     same(Read.Crews(w), "Play it with\nNobody you share with right now.", "and nobody to play it with")
     same(Stands(w, "Warsong Gulch"), "", "nothing cut")
     shape.Add("Warsong Gulch, a week", w)
-    check(In(w, "Field") and not In(w, "Summary"), "in the place of the Summary")
+    check(In(w, "DetailPage") and not In(w, "SummaryPvp"), "in the place of the Summary")
     same(Read.Tabs(w), "Summary", "the Summary's still")
 
     -- Its reputation: with each line of the rewards what is still to come to that, with the next one how far it is; and with
@@ -111,7 +111,7 @@ do
     same(Tells(w, "Kills a game", "Deaths a game"), "Kills a game | Games: 12 | Your best: 18, Dec 18\nDeaths a game | "
         .. "Games: 4", "on his own figures")
     Click(w, Cell(w, "Kills a game"), "a figure")
-    check(In(w, "Field"), "which leads nowhere")
+    check(In(w, "DetailPage"), "which leads nowhere")
 
     -- Honored, and the last there is.
     w.game.reputation = { [889] = { 11999, 6, 0, 12000 } }
@@ -138,13 +138,13 @@ do
     same(Tip(w, Piece(w, 19550)), "Legionnaire's Sword |   | Warsong Gulch: Honored, 500 of 12,000 | Kelm Hargunth: "
         .. "Mor'shan Base Camp | Click: try it on", "and a sword he can't have yet")
     w.click(Piece(w, 19510))
-    same(#w.sounds .. " " .. tostring(next(w.ns.Field.Stage().wear or {})), many .. " nil", "so no click there")
+    same(#w.sounds .. " " .. tostring(next(w.ns.DetailPage.Stage().wear or {})), many .. " nil", "so no click there")
     Click(w, Piece(w, 19550), "a sword")
     same(#w.sounds, many + 1, "with a sound")
-    local worn = w.ns.Field.Stage()
+    local worn = w.ns.DetailPage.Stage()
     local function Wears()
         local list = {}
-        for slot, its in pairs(w.ns.Field.Stage().wear or {}) do
+        for slot, its in pairs(w.ns.DetailPage.Stage().wear or {}) do
             list[#list + 1] = slot .. ":" .. tostring(type(its) == "table" and (its.id or its[1]) or its)
         end
         table.sort(list)
@@ -161,8 +161,8 @@ do
     Click(w, Piece(w, 19542), "the same")
     same(Wears(), "", "off again")
     Click(w, TabOf(w, "summary"), "Summary")
-    check(In(w, "Summary") and not In(w, "Field"), "back to the Summary")
-    w.ns.Field.Open("bg:489")
+    check(In(w, "SummaryPvp") and not In(w, "DetailPage"), "back to the Summary")
+    w.ns.OpenPlace("bg:489")
     same(Wears(), "", "and he wears his own again")
 end
 
@@ -178,22 +178,22 @@ do
     same(Read.Button(past) .. ": " .. Tip(w, past), "History: History | Every game in Alterac Valley.", "and the other one")
     local many = #w.sounds
     Click(w, plate, "Back")
-    check(In(w, "Summary") and not In(w, "Field") and #w.sounds == many + 1, "back on the Summary, with a sound")
-    w.ns.Field.Open("bg:30")
+    check(In(w, "SummaryPvp") and not In(w, "DetailPage") and #w.sounds == many + 1, "back on the Summary, with a sound")
+    w.ns.OpenPlace("bg:30")
     Click(w, Parts(w).past, "History")
     same(Read.Tabs(w) .. " / " .. Read.Kinds(w), "History / All, Warsong, Arathi, [Alterac], Darkspear, World PVP, "
         .. "Quests", "its games alone in the History")
     Click(w, TabOf(w, "summary"), "Summary")
-    check(In(w, "Summary"), "the Summary")
-    w.ns.Field.Open("bg:529")
+    check(In(w, "SummaryPvp"), "the Summary")
+    w.ns.OpenPlace("bg:529")
     same(Read.Field(w) .. "\n" .. Read.Rewards(w):match("\n([^\n]+)"), "Arathi Basin 0–1, 0% won\nKills a game 28.0\n"
         .. "Deaths a game 8.0\nLoss: 212 honor, 25 rank points, 18 min", "one game, and nothing of one won")
     w.ns.Toggle()
     w.ns.Toggle()
-    check(In(w, "Summary") and not In(w, "Field"), "also after the window was closed")
-    w.ns.Field.Open("bg:529")
-    w.ns.Open(1)
-    check(In(w, "Days") and not In(w, "Field"), "a game looked for in the History leaves it")
+    check(In(w, "SummaryPvp") and not In(w, "DetailPage"), "also after the window was closed")
+    w.ns.OpenPlace("bg:529")
+    w.ns.OpenGame(1)
+    check(In(w, "HistoryPvp") and not In(w, "DetailPage"), "a game looked for in the History leaves it")
 end
 
 -- His games by the game's own count where that has more; then what there was since the log began is under the pointer.
@@ -286,7 +286,7 @@ do
     for level = 8, 60 do
         w.game.level = level
         local list = {}
-        for _, key in ipairs(FIELDS) do list[#list + 1] = tostring(w.ns.Weekly.Gives(key) or "-") end
+        for _, key in ipairs(FIELDS) do list[#list + 1] = tostring(w.ns.PvpQuests.Gives(key) or "-") end
         local words = table.concat(list, " ")
         if words ~= gives.last then gives[#gives + 1], gives.last = level .. ": " .. words, words end
     end
@@ -312,9 +312,9 @@ do
     shape.Add("a battleground with its week", w)
     local many = #w.sounds
     Click(w, Line(w, "Week 2"), "the week")
-    same(w.ns.Field.Picked() .. " " .. #w.sounds - many, "quest 1", "its own page, with a sound")
+    same(w.ns.DetailPage.Picked() .. " " .. #w.sounds - many, "quest 1", "its own page, with a sound")
     w.game.finished[96913], w.game.taken = true, {}
-    w.ns.Field.Open("bg:489")
+    w.ns.OpenPlace("bg:489")
     same(Read.Rewards(w):match("Week[^\n]+"), "Week 3, Kill 25 players in Warsong Gulch: Not accepted, 300 honor, 500 "
         .. "Rank Points", "and the next one")
 end
@@ -328,7 +328,7 @@ do
             local w = Open("empty", FIELDS[1], { faction = side, class = class, items = { [20558] = 30, [20559] = 30, [20560] = 30,
                 [274895] = 30 }, finished = { [96912] = true }, taken = { [96913] = { 1, 3 } } })
             for _, key in ipairs(FIELDS) do
-                w.ns.Field.Open(key)
+                w.ns.OpenPlace(key)
                 local what = ("%s, %s %s"):format(key, side, class)
                 same(Stands(w, what), "", "nothing cut: " .. what)
                 local many = {}
@@ -388,7 +388,7 @@ do
     local w = Open("empty", "world", {})
     for _, its in ipairs({ { 23, 36, "0.6" }, { 118, 16, "7.4" }, { 98, 14, "7" }, { 236, 10, "24" }, { 12000, 5, "2,400" },
         { 1, 30, "nil" }, { 0, 5, "nil" }, { 5, 0, "nil" }, { 199, 20, "10" } }) do
-        same(w.ns.Totals.PerKill(its[1], its[2]), its[3] ~= "nil" and its[3] or nil, its[1] .. " honor for " .. its[2])
+        same(w.ns.PageTotals.PerKill(its[1], its[2]), its[3] ~= "nil" and its[3] or nil, its[1] .. " honor for " .. its[2])
     end
     same(Read.Field(w) .. "\n" .. Read.Places(w), "World PVP, No kills yet\nYour places: No kills or deaths out in the "
         .. "world yet.", "one who has never fought out there")
@@ -490,7 +490,7 @@ do
     -- Another page, and back: nothing is picked any more.
     Click(w, Row("Tanaris"), "a place")
     Click(w, TabOf(w, "summary"), "Summary")
-    w.ns.Field.Open("world")
+    w.ns.OpenPlace("world")
     same(Read.Field(w):match("^[^\n]+"), "World PVP, 4 kills", "begun anew")
 end
 
@@ -556,7 +556,7 @@ do
         .. "2,100 | Rank Points 4,500 | Legacy Points 2 of 3", "one of which nobody knows yet what it gives")
     same(Stands(w, "one still to come"), "", "nothing cut")
     Click(w, TabOf(w, "summary"), "Summary")
-    w.ns.Field.Open("quest")
+    w.ns.OpenPlace("quest")
     same(Read.Field(w):match("^[^\n]+"), "Week 8, Kill 25 players in the Battle Ring", "begun anew at the one he is at")
 end
 
@@ -599,6 +599,18 @@ do
     w.game.level = 45
     Again(w)
     check(Tip(w, Parts(w).weeks[2]):find(w.ns.W.WEEK_LEVEL, 1, true) ~= nil, "what level they ask for: " .. Tip(w, Parts(w).weeks[2]))
+end
+
+-- Handed in one after the other while the game says of none that it is done, as it may for a moment: the log has them.
+do
+    local w = Open("empty", "quest")
+    w.env.C_QuestLog.IsQuestFlaggedCompleted = function() return false end
+    for week = 1, 4 do
+        w.handIn(96911 + week)
+        w.honor(300)
+        w.pass(5)
+        same(Read.Field(w):match("Weeks done [^|]+"), ("Weeks done %d of 10 "):format(week), "by the log alone")
+    end
 end
 
 -- Every one of them done; and the weeks of later: the ninth and the tenth open on their days.
@@ -708,7 +720,7 @@ for _, scene in ipairs({ "day", "week", "turnins", "long", "odds", "veteran" }) 
         end
         for _, key in ipairs({ "world", "quest", "bg:489", "bg:529", "bg:30", "bg:2997" }) do
             local what = ("%s, %s, %s"):format(scene, how, key)
-            w.ns.Field.Open(key)
+            w.ns.OpenPlace(key)
             C.Come(w)
             Uncut(what)
             for i, row in ipairs(key == "world" and Parts(w).rows or key == "quest" and Parts(w).weeks or {}) do
@@ -718,9 +730,9 @@ for _, scene in ipairs({ "day", "week", "turnins", "long", "odds", "veteran" }) 
                 end
             end
         end
-        for _, field in ipairs((w.ns.Totals.Summary())) do
-            if w.ns.Field.Has(field) then
-                w.ns.Field.Open(field.key)
+        for _, field in ipairs((w.ns.PageTotals.Summary())) do
+            if w.ns.DetailPage.Has(field) then
+                w.ns.OpenPlace(field.key)
                 Uncut(("%s, %s, %s"):format(scene, how, field.name))
             end
         end
@@ -730,7 +742,7 @@ end
 do
     local w = Open("week", "bg:489", { reputation = { [889] = { 2950, 5, 0, 6000 } } }, function(w) w.env.KinetixPVPForeverDB.minimal = true end)
     for _, key in ipairs({ "bg:489", "world", "quest" }) do
-        w.ns.Field.Open(key)
+        w.ns.OpenPlace(key)
         C.Come(w)
         same(tostring(w.ns.Stage.Shown and w.ns.Stage.Shown()), "nil", "nobody asked for")
         shape.Add("the minimal view, " .. key, w)
@@ -768,16 +780,16 @@ do
     ns.Page("summary")
     C.Come(w)
     local row
-    for _, one in ipairs(ns.Summary.Parts().rows) do if one.shown and one.its.key == "bg:2106" then row = one end end
+    for _, one in ipairs(ns.SummaryPvp.Parts().rows) do if one.shown and one.its.key == "bg:2106" then row = one end end
     Click(w, row, "the new battleground")
     C.Come(w)
-    same(ns.Tabs.Picked() .. " " .. tostring(ns.Field.Picked()), "summary nil", "no page of its own")
+    same(ns.Tabs.Picked() .. " " .. tostring(ns.DetailPage.Picked()), "summary nil", "no page of its own")
     -- Its games alone in the History, as from anywhere else.
-    ns.Days.Only("bg:2106")
+    ns.HistoryPvp.Only("bg:2106")
     ns.Page("history")
     C.Come(w)
     Every("its games")
-    same(ns.Feats.Figure("won") .. " " .. ns.Feats.Figure("whole"), "1 0", "a win; how many fill a group there is not known")
+    same(ns.Challenges.Figure("won") .. " " .. ns.Challenges.Figure("whole"), "1 0", "a win; how many fill a group there is not known")
     C.Fine(net, "a new battleground")
 end
 

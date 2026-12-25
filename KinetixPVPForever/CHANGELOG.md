@@ -1,5 +1,19 @@
 # KinetixPVPForever
 
+## Version 2.3.0 (2026-12-24)
+
+### Added
+- For anyone who wants to help on GitHub: a guide that goes step by step through adding a macro, a drop, a challenge, a setting or a whole page, a map of the code, and one command that runs every test.
+
+### Changed
+- Much lighter. While you play, only the part that logs your games and talks to your guild, communities and friends is loaded, about a quarter of what it was. The window loads the first time you open it. If you're in a fight right then, it opens as soon as the fight is over.
+- Faster pages. A long history used to slow them down, and hardly does now.
+- Less work after every kill, battleground and honor gain.
+- The addon is two folders now, KinetixPVPForever and KinetixPVPForever_Window. CurseForge installs both by itself. If you copy them by hand, copy both.
+
+### Fixed
+- A battleground you left early could stay "In progress" on an open page until something else happened.
+
 ## Version 2.2.0 (2026-12-24)
 
 ### Added

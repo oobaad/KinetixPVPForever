@@ -1,6 +1,6 @@
--- The screen for a new rank (Rise.lua): when it comes and when it does not, what is on it for each rank, how it goes, and that
--- neither a fight, a loading screen, a reload nor another day takes it from him. What the guild is told of the rank is
--- news_test.lua's, and that another one's news waits behind the screen.
+-- The screen for a new rank (NewRankPage.lua): when it comes and when it does not, what is on it for each rank, how it goes,
+-- and that neither a fight, a loading screen, a reload nor another day takes it from him. What the guild is told of the rank
+-- is news_test.lua's, and that another one's news waits behind the screen.
 -- usage (from the project's folder): lua tests/rise_test.lua KinetixPVPForever [stop]
 local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
@@ -44,7 +44,7 @@ local function Char(w) return w.env.KinetixPVPForeverChar end
 local function Frame(w) return w.env.KinetixPVPForeverFrame end
 -- "Rank 12 General" where it is in view, "none" where not.
 local function Shown(w) return (Read.Rise(w):match("^[^|]+"):gsub("%s+$", "")) end
-local function Close(w) w.click(w.ns.Rise.Parts().click) end
+local function Close(w) w.click(w.ns.NewRankPage.Parts().click) end
 local function Heard(w)
     local many = 0
     for _, id in ipairs(w.sounds) do if id == SOUND then many = many + 1 end end
@@ -127,7 +127,7 @@ do
     Win(w)
     Out(w)
     w.watch(1.05)
-    local rooms = w.ns.Rise.Parts().rooms
+    local rooms = w.ns.NewRankPage.Parts().rooms
     local function Seen()
         local words = {}
         for i, room in ipairs(rooms) do words[i] = ("%.1f"):format(room.alpha) end
@@ -441,7 +441,7 @@ for _, side in ipairs({ "Horde", "Alliance" }) do
             w.ns.Toggle()
             for rank = 1, 14 do
                 Char(w).rise = rank
-                w.ns.Rise.Come()
+                w.ns.NewRank.Come()
                 w.watch(2.6)
                 local what = ("%s, %s, rank %d"):format(side, class, rank)
                 same(Shown(w):match("^Rank %d+"), "Rank " .. rank, what)
@@ -451,7 +451,7 @@ for _, side in ipairs({ "Horde", "Alliance" }) do
                 same(table.concat(at.wrong, ", ") .. table.concat(at.cut, ", "), "", what .. ": each in its place")
                 -- A click on a piece is one like any other: it closes.
                 if rank % 5 == 0 then
-                    for _, piece in ipairs(w.ns.Rise.Parts().pieces) do
+                    for _, piece in ipairs(w.ns.NewRankPage.Parts().pieces) do
                         if piece.icon:IsVisible() then
                             w.point(piece.icon)
                             check(w.tooltip.shown, what .. ": a piece tells what it is")

@@ -7,9 +7,8 @@
 -- how large a mount is, "none": nothing), races (another race asked for in the player's place: "none": it gives his own all the
 -- same, "error": it does not take that) }; mounts: { [its number] = true, or "favorite" }, those he has; journal: false, the
 -- game has none; hidden: { [its number] = true }, those the journal does not show to him.
--- An actor notes: model (of: the one of his group it is of), animation (what it does now), does (all it was told to do, in order), size,
--- place, yaw, seated (the
--- mount it sits on), sheathed.
+-- An actor notes: model (of: the one of his group it is of), animation (what it does now), does (all it was told to do, in
+-- order), size, place, yaw, seated (the mount it sits on), sheathed.
 
 local MOUNTS = dofile("tests/mounts.lua")
 local SEAT = 91
@@ -80,10 +79,10 @@ return function(w, env, g)
         self.times = (self.times or 0) + 1
         return true
     end
-    -- A mount, or a character of the game's own, by the addon's list of them (Extras.lua): as large as a player's. g.figure.extras:
-    -- "none", the game has none of those.
+    -- A mount, or a character of the game's own, by the addon's list of them (StandIns.lua): as large as a player's.
+    -- g.figure.extras: "none", the game has none of those.
     local function Extra(look)
-        for _, sexes in pairs(g.figure.extras ~= "none" and w.ns.EXTRAS or {}) do
+        for _, sexes in pairs(g.figure.extras ~= "none" and w.ns.StandIns.LIST or {}) do
             for _, some in pairs(sexes) do
                 for _, display in pairs(some) do if display == look then return true end end
             end

@@ -1,4 +1,4 @@
--- KinetixPVPForever's grouping up (Join.lua, JoinCards.lua): who plays alone is asked whether he wants to group up with who
+-- KinetixPVPForever's grouping up (GroupUp.lua, GroupUpCards.lua): who plays alone is asked whether he wants to group up with who
 -- does too, and where both say yes they are in one group; "One more" with the same one after a game; who else was in it; and
 -- the group with room as he logs in. Several made-up games, each a player with the addon, and what goes between them
 -- (network.lua). Every name in it is made up.
@@ -32,14 +32,14 @@ local SETTLE, CARD = 4, 32              -- a change has stood and gone round by 
 
 ------------------------------------------------------------------ what the tests do and look at
 
-local function Card(w) return w.ns.Call.Parts().frame end
+local function Card(w) return w.ns.Alerts.Parts().frame end
 -- So many seconds for all, with the pictures the cards are moved by.
 local function Pass(net, seconds)
     local step = seconds > 100 and 1 or 0.1
     for _ = 1, math.floor(seconds / step + 0.5) do
         for _, w in ipairs(net.worlds) do
             w.pass(step)
-            for _, card in pairs({ call = Card(w), game = (w.ns.Card.Frame()) }) do
+            for _, card in pairs({ call = Card(w), game = (w.ns.ResultCard.Frame()) }) do
                 for _ = 1, step * 10 do
                     if card:IsVisible() then card.scripts.OnUpdate(card, 0.1) end
                 end
@@ -65,7 +65,7 @@ local function Tip(w, piece)
     return Plain(table.concat(words, " | "))
 end
 local function Fits(w, what)
-    for _, card in pairs({ Card(w), (w.ns.Card.Frame()) }) do
+    for _, card in pairs({ Card(w), (w.ns.ResultCard.Frame()) }) do
         if card:IsVisible() then
             local at = Places(w, card)
             same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place or cut: " .. what)
@@ -516,7 +516,7 @@ do
     grim.queue(WARSONG)
     Pass(net, SETTLE)
     odoba.ns.char.yes = { ["Grimtusk Madeup"] = odoba.ns.Game.Time() }
-    grim.ns.Join.Say({ "Odoba Madeup" })
+    grim.ns.GroupUp.Say({ "Odoba Madeup" })
     Pass(net, 12)
     same(#net.hints .. " " .. (net.hints[1] or { "-" })[1], "1 Odoba", "suggested to who leads")
     for _ = 1, 25 do
@@ -532,7 +532,7 @@ do
     grim.queue(WARSONG)
     Pass(net, SETTLE)
     odoba.ns.char.yes = { ["Grimtusk Madeup"] = odoba.ns.Game.Time() }
-    grim.ns.Join.Say({ "Odoba Madeup" })
+    grim.ns.GroupUp.Say({ "Odoba Madeup" })
     net.group({ grim, mortis })
     Pass(net, 5)
     local before = #odoba.invited
@@ -554,7 +554,7 @@ do
     grim.queue(WARSONG)
     Pass(net, SETTLE)
     odoba.ns.char.yes = { ["Grimtusk Madeup"] = odoba.ns.Game.Time() }
-    grim.ns.Join.Say({ "Odoba Madeup" })
+    grim.ns.GroupUp.Say({ "Odoba Madeup" })
     Pass(net, 20)
     same(#odoba.invited, 0, "a full party: not invited by itself")
     same(Alert(odoba):match("^Grimtusk | [^|]+"), "Grimtusk | asks to join your group ", "he is asked")
@@ -578,7 +578,7 @@ do
     Pass(net, 1)
     net.group({ odoba, zul })
     Pass(net, SETTLE)
-    grim.ns.Join.Say({ "Odoba Madeup" })
+    grim.ns.GroupUp.Say({ "Odoba Madeup" })
     Pass(net, SETTLE)
     same(Alert(odoba), "none", "closed: no more of him")
     -- A click on "Ask to join" is another matter, once his yes is an old one.
@@ -684,13 +684,13 @@ do
     same(Foot(odoba), "Grimtusk was in it too [Group up]", "who was in it too, with a button")
     Fits(odoba, "the card after a game with a line")
     same(Alert(odoba), "none", "one card at a time")
-    local _, _, lines = odoba.ns.Card.Frame()
+    local _, _, lines = odoba.ns.ResultCard.Frame()
     same(Tip(odoba, lines[1].chip), "Group up | Grimtusk | Click: ask them to group up with you", "what the button does")
     odoba.click(lines[1].chip)
     Pass(net, 2)
     same(Foot(odoba), "Grimtusk was in it too (Asked)", "asked")
     same(Foot(grim), "Odoba wants to group up [Group up]", "the other one's card tells it")
-    _, _, lines = grim.ns.Card.Frame()
+    _, _, lines = grim.ns.ResultCard.Frame()
     grim.click(lines[1].chip)
     Pass(net, 3)
     same(Group(odoba) .. " / " .. Group(grim), "Grimtusk / Odoba", "together")
@@ -709,9 +709,9 @@ do
     same(Foot(zul), "Grimtusk and Odoba were in it too [Group up]", "and who was alone in it is told of both")
     Fits(odoba, "the card after a game with two lines")
     Fits(zul, "the card after a game with two names")
-    _, _, lines = odoba.ns.Card.Frame()
+    _, _, lines = odoba.ns.ResultCard.Frame()
     same(Tip(odoba, lines[1].chip), "One more | Click: tell your group you're in for one more", "what one more is")
-    grim.click((select(3, grim.ns.Card.Frame()))[1].chip)
+    grim.click((select(3, grim.ns.ResultCard.Frame()))[1].chip)
     Pass(net, 2)
     same(Foot(odoba):match("^(.-) | "), "Grimtusk is in for one more [One more]", "he is in: told on the card")
     same(Foot(grim):match("^(.-) | "), "1 of 2 are in for one more", "how many, for himself")
@@ -720,10 +720,10 @@ do
     same(Foot(odoba):match("^(.-) | ") .. " / " .. Foot(grim):match("^(.-) | "), "Everyone's in for one more / Everyone's in for one more",
         "both")
     -- The third asks to join them: who leads the group is asked by the game, or by the card.
-    zul.click((select(3, zul.ns.Card.Frame()))[1].chip)
+    zul.click((select(3, zul.ns.ResultCard.Frame()))[1].chip)
     Pass(net, 1)
     same(Foot(zul) .. " / " .. table.concat(zul.requested, ","), "Grimtusk and Odoba were in it too (Asked) / Grimtusk", "he asks")
-    grim.click((select(3, grim.ns.Card.Frame()))[2].chip)
+    grim.click((select(3, grim.ns.ResultCard.Frame()))[2].chip)
     Pass(net, 1)
     same(table.concat(grim.invited, ","):match("[^,]+$"), "Zulgar", "the third is invited by the game")
     same(Foot(grim):match(" | (.*)$"), "Zulgar was in it too (Invited)", "and the button says so")
@@ -749,7 +749,7 @@ do
         { "Hexla Elsewhere", "Player-8-Hexla" } })
     Pass(net, 6)
     same(Foot(odoba), "Kazgar was in it too [Group up]", "a guildmate without the addon who is still there; no stranger")
-    local _, _, lines = odoba.ns.Card.Frame()
+    local _, _, lines = odoba.ns.ResultCard.Frame()
     odoba.click(lines[1].chip)
     Pass(net, 1)
     same(table.concat(odoba.invited, ","), "Kazgar", "the game asks him")
@@ -768,12 +768,12 @@ do
     Play(net, { odoba, grim, zul }, WARSONG, "won")
     Pass(net, 6)
     same(Alert(odoba), "none", "nobody has said so")
-    grim.click((select(3, grim.ns.Card.Frame()))[1].chip)
+    grim.click((select(3, grim.ns.ResultCard.Frame()))[1].chip)
     Pass(net, 2)
     same(Alert(odoba), "Grimtusk | is in for one more | 1 of 3 so far | [One more]", "a card of its own")
     same(Tip(odoba, Card(odoba).chip), "One more | Grimtusk | Click: tell your group you're in for one more", "what the button does")
     Fits(odoba, "one more")
-    zul.click((select(3, zul.ns.Card.Frame()))[1].chip)
+    zul.click((select(3, zul.ns.ResultCard.Frame()))[1].chip)
     Pass(net, 2)
     same(Alert(odoba), "Grimtusk, Zulgar | are in for one more | 2 of 3 so far | [One more]", "the next one on the same card")
     Press(odoba)
@@ -783,7 +783,7 @@ do
     for _, w in ipairs({ odoba, grim, zul }) do w.queue(WARSONG, nil, nil, true) end
     Pass(net, SETTLE)
     same(Alert(odoba), "none", "queued again: over")
-    same(next(odoba.ns.Join.Parts().ins), nil, "and nobody is in for anything any more")
+    same(next(odoba.ns.GroupUp.Parts().ins), nil, "and nobody is in for anything any more")
     Fine(net, "one more")
 end
 
@@ -802,17 +802,17 @@ do
     Pass(net, SETTLE + CARD)
     Play(net, all, WARSONG, "won")
     Pass(net, 6)
-    grim.ns.Join.More()
+    grim.ns.GroupUp.More()
     Pass(net, 2)
     same(Alert(odoba), "Grimtusk | is in for one more | 1 of 3 so far | [One more]", "still queued for Arathi: he says it")
     for _ = 1, 3 do
         odoba.fire("UPDATE_BATTLEFIELD_STATUS", 1)
         Pass(net, 2)
     end
-    same(table.concat((odoba.ns.Join.In()), ","), "Grimtusk", "and it holds")
+    same(table.concat((odoba.ns.GroupUp.In()), ","), "Grimtusk", "and it holds")
     for _, w in ipairs(all) do w.queue(ALTERAC, nil, nil, true) end
     Pass(net, SETTLE)
-    same(#(odoba.ns.Join.In()), 0, "queued for another one: over")
+    same(#(odoba.ns.GroupUp.In()), 0, "queued for another one: over")
     Fine(net, "still in a queue")
 end
 
@@ -888,11 +888,11 @@ do
             local i, act, wait = Random(4), Random(16), 3
             local w, its, what = net.worlds[i], all[i], nil
             local card = w.online and Card(w)
-            local shown = card and card.shown and w.ns.Call.Parts().shown
+            local shown = card and card.shown and w.ns.Alerts.Parts().shown
             -- Those on it now: who has left it is not asked, and not closed.
             if shown and shown.kind == "pair" then
                 local names = {}
-                for n, one in ipairs(w.ns.Join.List(shown.names)) do names[n] = one.name end
+                for n, one in ipairs(w.ns.GroupUp.List(shown.names)) do names[n] = one.name end
                 shown = { kind = "pair", names = names }
             end
             if not w.online then
@@ -917,13 +917,13 @@ do
                 what = "is at the battlemaster"
             elseif (act == 8 or act == 9 or act == 10 or act == 11) and shown and shown.kind == "pair" then
                 for _, name in ipairs(shown.names) do
-                    if not w.ns.Join.Said(name) then its.yes[Index(name)] = w.server end
+                    if not w.ns.GroupUp.Said(name) then its.yes[Index(name)] = w.server end
                 end
                 Press(w)
                 what = "says yes to " .. table.concat(shown.names, " and ")
             elseif act == 12 and shown and shown.kind == "pair" then
                 for _, name in ipairs(shown.names) do
-                    if not w.ns.Join.Said(name) then its.no[Index(name)] = true end
+                    if not w.ns.GroupUp.Said(name) then its.no[Index(name)] = true end
                 end
                 Close(w)
                 what = "closes the card about " .. table.concat(shown.names, " and ")
@@ -956,10 +956,10 @@ do
                 Pass(net, wait)
                 for a = 1, 4 do
                     local one = net.worlds[a]
-                    local parts = one.online and one.ns.Call.Parts() or {}
+                    local parts = one.online and one.ns.Alerts.Parts() or {}
                     if one.online and Inside(one) and parts.shown then return Bad("a card in a battleground: " .. one.short) end
                     if parts.shown and parts.shown.kind == "pair" then
-                        for _, them in ipairs(one.ns.Join.List(parts.shown.names)) do
+                        for _, them in ipairs(one.ns.GroupUp.List(parts.shown.names)) do
                             local name, b = them.name, Index(them.name)
                             if all[a].no[b] and not all[a].yes[b] then
                                 return Bad(one.short .. " is asked about " .. name .. ", whom he closed the card on")
@@ -983,7 +983,7 @@ do
                             end
                         end
                     end
-                    if one.online and one.question() and one.ns.Join.Said(one.question().from) and not Called(one) and not Inside(one) then
+                    if one.online and one.question() and one.ns.GroupUp.Said(one.question().from) and not Called(one) and not Inside(one) then
                         return Bad(one.short .. " has the game's question before him still")
                     end
                 end

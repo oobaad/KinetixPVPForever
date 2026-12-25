@@ -1,7 +1,7 @@
--- KinetixPVPForever's page Groups about those he has queued with: its lists Past groups and Players (Fellows.lua), who stands
--- on its stage and what is written there (Band.lua, Party.lua), a row of Now clicked (Groups.lua), and the line in the
--- guild's chat with who whispers "inv" to it (Room.lua, Speak.lua). Several made-up games, each a player with the addon, and
--- what goes between them (network.lua). Every name in it is made up.
+-- KinetixPVPForever's page Groups about those he has queued with: its lists Past groups and Players (PastGroups.lua), who stands
+-- on its stage and what is written there (GroupCaption.lua, Party.lua), a row of Now clicked (GroupsPage.lua), and the line in
+-- the guild's chat with who whispers "inv" to it (OpenSpots.lua, GuildChat.lua). Several made-up games, each a player with the
+-- addon, and what goes between them (network.lua). Every name in it is made up.
 -- usage (from the project's folder): lua tests/fellows_test.lua KinetixPVPForever [stop|write|-] [random plays: 12]
 --   [other ones: 1, 2, ...]
 local C = dofile("tests/company.lua")("pvp fellows")
@@ -30,12 +30,12 @@ end
 -- One of the three lists; a row of it, by its first words; a click on it.
 local LISTS = { now = 1, past = 2, players = 3 }
 local function Open(w, list)
-    w.click(w.ns.Groups.Parts().views.choices[LISTS[list]])
+    w.click(w.ns.GroupsPage.Parts().views.choices[LISTS[list]])
     Come(w)
 end
 local function Row(w, name)
-    local now = w.ns.Groups.Parts().view == "now"
-    for _, row in ipairs((now and w.ns.Groups or w.ns.Fellows).Parts().rows) do
+    local now = w.ns.GroupsPage.Parts().view == "now"
+    for _, row in ipairs((now and w.ns.GroupsPage or w.ns.PastGroups).Parts().rows) do
         if row.shown and Plain(Read.Plain(row.name.text)):find(name, 1, true) == 1 then return row end
     end
     error("no such row: " .. name .. " in\n" .. (now and Now(w) or List(w)))
@@ -46,7 +46,7 @@ local function Pick(w, name)
 end
 -- A click on a group opens it; the way back from there.
 local function Back(w)
-    w.click(w.ns.Fellows.Parts().plate)
+    w.click(w.ns.PastGroups.Parts().plate)
     Come(w)
 end
 -- Who stands side by side: "Odoba: himself, Grimtusk: as he is, Zulgar: 8 with 2 pieces": the number of the race; and how
@@ -93,7 +93,7 @@ do
     odoba.ns.Toggle()
     odoba.ns.Toggle()
     odoba.ns.Page("groups")
-    same(odoba.ns.Groups.Parts().view, "now", "opened again: the first list")
+    same(odoba.ns.GroupsPage.Parts().view, "now", "opened again: the first list")
     Fine(net, "nobody yet")
 end
 
@@ -126,16 +126,16 @@ do
         .. "Arathi 2–1", "on the stage: each with their record, the group's own, in a row, by battleground")
     same(Party(odoba), "Odoba: himself, Grimtusk: his own race with 3 pieces, Zulgar: 8 with 3 pieces", "who stands there, how")
     same(Spots(odoba), "-80/0 80/0 164/1", "where")
-    same(odoba.ns.Groups.Stage().place, "bg:529", "before the battleground they were in most")
+    same(odoba.ns.GroupsPage.Stage().place, "bg:529", "before the battleground they were in most")
     same(Tip(odoba, Row(odoba, "Grimtusk, Velka")), "Grimtusk, Velka, Zulgar | Online: Grimtusk, Velka, Zulgar | Last "
         .. "game: Today, 7:30 PM | Click: everyone in it, to invite or whisper them one by one",
         "under the pointer: by their whole names, who is online, when")
     same(Tip(odoba, Row(odoba, "Grimtusk, Velka").chip), "Invite 3 | Grimtusk, Velka, Zulgar | Click: invite all of them",
         "the button's")
-    same(Tip(odoba, odoba.ns.Fellows.Parts().heads.record), "Record | Battlegrounds you won and lost together. Sorted by it, the "
+    same(Tip(odoba, odoba.ns.PastGroups.Parts().heads.record), "Record | Battlegrounds you won and lost together. Sorted by it, the "
         .. "most wins come first. | Click: sort by it", "a head's")
-    same(Tip(odoba, odoba.ns.Fellows.Parts().heads.last), "Last game | When you last played together.", "the one it goes by")
-    odoba.click(odoba.ns.Fellows.Parts().heads.record)
+    same(Tip(odoba, odoba.ns.PastGroups.Parts().heads.last), "Last game | When you last played together.", "the one it goes by")
+    odoba.click(odoba.ns.PastGroups.Parts().heads.record)
     same(List(odoba), "[Record], Last game\nGrimtusk, Velka, Zulgar | 4–1 | 30 min ago | [Invite 3] ›*\nDrozz | 1–0 | 8 "
         .. "days ago ›\nGrimtusk, Skarn | 1–1 | 9 days ago | [Invite 1] ›\nAlone | 2–1 | 3 days ago",
         "sorted by the record: the wins, then the losses")
@@ -164,14 +164,14 @@ do
         .. "Damage a game 18,857 | Healing a game 5,714 | Whisper", "by himself, with what writes to him")
     Stands(odoba, "one of a group opened")
     -- Who stands there can be written to.
-    same(Tip(odoba, odoba.ns.Band.Parts().contact.write), "Grimtusk | Click: write to them", "the button's")
-    odoba.click(odoba.ns.Band.Parts().contact.write)
+    same(Tip(odoba, odoba.ns.GroupCaption.Parts().contact.write), "Grimtusk | Click: write to them", "the button's")
+    odoba.click(odoba.ns.GroupCaption.Parts().contact.write)
     same(odoba.chat[#odoba.chat], "opened: /w Grimtusk Madeup: ", "a whisper begun")
     Pick(odoba, "Grimtusk")
     same(Stage(odoba):match("^[^|]+"), "Odoba 8, Grimtusk 9 5–2, Skarn (an emblem) 1–1 ", "clicked again: all of them")
-    same(odoba.ns.Band.Parts().contact.write.shown, false, "several of them: no button for one")
+    same(odoba.ns.GroupCaption.Parts().contact.write.shown, false, "several of them: no button for one")
     -- Their games: the page History with nothing else; and back here the group is open still.
-    odoba.click(odoba.ns.Fellows.Parts().games)
+    odoba.click(odoba.ns.PastGroups.Parts().games)
     Come(odoba)
     same(Read.Tabs(odoba), "History", "the way to their games")
     local whole = Plain(Read.Whole(odoba))
@@ -189,9 +189,10 @@ do
     Open(odoba, "players")
     Open(odoba, "past")
     same(List(odoba):match("\n(Alone[^\n]+)"), "Alone | 2–1 | 3 days ago*", "still picked")
-    -- While a group is open the way out of it stands in the place of the three lists. Closed and opened, the window has none open.
+    -- While a group is open the way out of it stands in the place of the three lists. Closed and opened, the window has none
+    -- open.
     Pick(odoba, "Drozz")
-    same(odoba.ns.Groups.Parts().views.choices[1]:IsVisible(), false, "the way back alone")
+    same(odoba.ns.GroupsPage.Parts().views.choices[1]:IsVisible(), false, "the way back alone")
     odoba.ns.Toggle()
     odoba.ns.Toggle()
     odoba.ns.Page("groups")
@@ -276,7 +277,7 @@ do
     shape.Add("players", odoba)
     same(Stage(odoba), "Ashka 4 Senior Sergeant | Together in Warsong 0–1 | Damage a game 500 | Healing a game 60,500 | "
         .. "Whisper", "who is picked: the rank, the record, what he does in a game")
-    same(Party(odoba) .. "|" .. tostring(odoba.ns.Groups.Stage().none) .. "|" .. odoba.ns.Groups.Stage().who.race, "|nil|6",
+    same(Party(odoba) .. "|" .. tostring(odoba.ns.GroupsPage.Stage().none) .. "|" .. odoba.ns.GroupsPage.Stage().who.race, "|nil|6",
         "one by himself stands there as on the page Guild")
     Pick(odoba, "Grimtusk")
     same(Stage(odoba), "Grimtusk 9 Centurion | Together 5–2 | Warsong 2–0 | Arathi 3–2 | Killing blows a game 2.7 | "
@@ -286,14 +287,14 @@ do
     same(Tip(odoba, Row(odoba, "Grimtusk").contact.join), "Grimtusk | Click: invite them to your group", "the button's")
     Stands(odoba, "one of the players")
     shape.Add("one of the players", odoba)
-    odoba.click(odoba.ns.Fellows.Parts().heads.record)
+    odoba.click(odoba.ns.PastGroups.Parts().heads.record)
     same(List(odoba):gsub(" |[^\n]*", ""), "[Record], Last game\n9 Grimtusk, Online\n1 Zulgar, Online\nVelka, Online\n"
         .. "Skarn, Offline\nMortis, Online\nDrozz\n4 Ashka, Online",
         "by the record: the most wins first, of as many the fewer losses, then the latest")
     -- A stranger's button invites him all the same; on the stage he can be made a friend.
     Pick(odoba, "Drozz")
     same(Stage(odoba):match("Whisper.*"), "Whisper / + Friend", "one who is in none of his lists")
-    same(Tip(odoba, odoba.ns.Band.Parts().contact.friend),
+    same(Tip(odoba, odoba.ns.GroupCaption.Parts().contact.friend),
         "Drozz | Click: add them to your friends. From then on you see when they're online.", "the button's")
     Pick(odoba, "Grimtusk")
     odoba.click(Row(odoba, "Drozz").contact.join)
@@ -320,14 +321,14 @@ do
     same(List(odoba):match("\n1 (Zulgar[^\n]+)"), "Zulgar, Online | 4–1 | 30 min ago | (Asked)", "asked")
     -- A stranger made a friend: asked of the game once, and said so.
     Pick(odoba, "Drozz")
-    odoba.click(odoba.ns.Band.Parts().contact.friend)
+    odoba.click(odoba.ns.GroupCaption.Parts().contact.friend)
     Pass(net, 1)
     same(table.concat(odoba.befriended, ", "), "Drozz", "a stranger made a friend")
     same(Stage(odoba):match("Whisper.*"), "Whisper / (Added)", "said so")
     same(List(odoba):match("\n(Drozz[^\n]+)"), "Drozz | 1–0 | 8 days ago | Invite*", "not invited any more")
     Pick(odoba, "Grimtusk")
     -- One who asked to be forgotten stands there by name alone.
-    odoba.ns.Met.Out("Drozz Madeup")
+    odoba.ns.KnownPlayers.Out("Drozz Madeup")
     odoba.ns.Changed()
     Pick(odoba, "Drozz")
     same(Stage(odoba), "Drozz (an emblem) | Together in Warsong 1–0 | Whisper / (Added)", "one of whom nothing is kept but the games with him")
@@ -436,12 +437,12 @@ end
 do
     local net, odoba = Guild(function(_, w)
         History(w)
-        w.ns.Met.Keep("Velka Madeup", nil, { heals = true })
+        w.ns.KnownPlayers.Keep("Velka Madeup", nil, { heals = true })
     end)
     odoba.joins({ { name = "Velka Madeup", class = "PRIEST" }, { name = "Zulgar Madeup", class = "SHAMAN", role = "HEALER" } }, true)
     Pass(net, SETTLE)
     same(Stage(odoba), "Odoba 8, Velka + 4–1, Zulgar 1 + 4–1 | Your group 4–1", "both heal; three of the four from before: that group")
-    same(Tip(odoba, odoba.ns.Band.Parts().labels[3].over), "Zulgar | Troll Shaman | Rank: 1 Scout | Role: Healer | Together: 4–1 | "
+    same(Tip(odoba, odoba.ns.GroupCaption.Parts().labels[3].over), "Zulgar | Troll Shaman | Rank: 1 Scout | Role: Healer | Together: 4–1 | "
         .. "Last game: Today, 7:30 PM", "said under the pointer")
     Stands(odoba, "two who heal")
     Open(odoba, "past")
@@ -471,7 +472,7 @@ do
     Pick(odoba, "Grimtusk")
     same(Stage(odoba), "Grimtusk 9 5–2, Zulgar 1 4–1 | In queue | Warsong Gulch, 1 minute", "the group: who, and for how long")
     same(Party(odoba), "Grimtusk: his own race with 3 pieces, Zulgar: 8 with 3 pieces", "side by side")
-    same(odoba.ns.Groups.Stage().place, "bg:489", "before what they are up for")
+    same(odoba.ns.GroupsPage.Stage().place, "bg:489", "before what they are up for")
     Stands(odoba, "a group clicked")
     shape.Add("a group clicked", odoba)
     Pick(odoba, "Mortis")
@@ -490,10 +491,10 @@ do
     odoba.comes("Velka Madeup", true)
     odoba.fire("GUILD_ROSTER_UPDATE", false)
     Pass(net, 2)
-    same(Stage(odoba):match("^[^|]+") .. tostring(odoba.ns.Groups.Parts().picked), "Alone, 67% won 2–1 nil", "gone: himself")
+    same(Stage(odoba):match("^[^|]+") .. tostring(odoba.ns.GroupsPage.Parts().picked), "Alone, 67% won 2–1 nil", "gone: himself")
     -- The row's button does not pick it.
     odoba.click(Row(odoba, "Mortis").chip)
-    same(tostring(odoba.ns.Groups.Parts().picked), "nil", "a click on the button is none on the row")
+    same(tostring(odoba.ns.GroupsPage.Parts().picked), "nil", "a click on the button is none on the row")
     Fine(net, "a row clicked")
 end
 
@@ -547,7 +548,7 @@ do
         return asked
     end
     local two, all = Drawing(2), Drawing(24)
-    check(#odoba.ns.Groups.Parts().rows >= 8, "the list is full")
+    check(#odoba.ns.GroupsPage.Parts().rows >= 8, "the list is full")
     same(all, two, "as often for twenty-four as for two")
     -- A group from before, of ten, one of whom is nobody's any more.
     local names = {}
@@ -590,15 +591,15 @@ end
 
 do
     local net, odoba, grim, zul, mortis = Guild()
-    local say = odoba.ns.Groups.Parts().say
-    odoba.click(odoba.ns.Groups.Parts().tiles[2])
+    local say = odoba.ns.GroupsPage.Parts().say
+    odoba.click(odoba.ns.GroupsPage.Parts().tiles[2])
     same(odoba.ns.Queue.Words(), "Up for Arathi Basin. Anyone else? Whisper me \"inv\".", "alone")
     net.group({ odoba, grim, zul, mortis })
     Pass(net, 2)
     same(odoba.ns.Queue.Words(), "Up for Arathi Basin with Grimtusk, Zulgar and Mortis. Room for 11 more, whisper me \"inv\".",
         "with whom of the guild")
     grim.ns.Page("groups")
-    grim.click(grim.ns.Groups.Parts().tiles[2])
+    grim.click(grim.ns.GroupsPage.Parts().tiles[2])
     same(grim.ns.Queue.Words():match("with.*"), "with Odoba, Zulgar and Mortis. Room for 11 more, whisper Odoba Madeup \"inv\".",
         "one who does not lead: whom to whisper")
     -- A stranger of the group is counted; more than three of the guild too.
@@ -610,8 +611,8 @@ do
     same(odoba.ns.Queue.Words(), "Up for Arathi Basin, 2 of us. Room for 13 more, whisper me \"inv\".", "nobody of the guild: how many")
     odoba.joins({ { name = "Velka Madeup", class = "PRIEST" }, { name = "Grimtusk Madeup", class = "ROGUE" },
         { name = "Zulgar Madeup", class = "SHAMAN" }, { name = "Mortis Madeup", class = "MAGE" } }, true)
-    odoba.ns.Met.Keep("Zulgar Madeup", nil, {}, true)
-    odoba.ns.Met.Out("Zulgar Madeup")
+    odoba.ns.KnownPlayers.Keep("Zulgar Madeup", nil, {}, true)
+    odoba.ns.KnownPlayers.Out("Zulgar Madeup")
     Pass(net, 2)
     same(odoba.ns.Queue.Words(), "Up for Arathi Basin with Velka, Grimtusk, Mortis and 1 more. Room for 10 more, whisper me \"inv\".",
         "one who asked to be forgotten is not named")
@@ -649,11 +650,11 @@ do
     local net, odoba = Guild(function(net, w)
         net.friends(w, net.add("Ashka", { total = 4000, class = "DRUID", raceID = 6 }, false))
     end)
-    local say = odoba.ns.Groups.Parts().say
+    local say = odoba.ns.GroupsPage.Parts().say
     odoba.whispers("inv", "Velka Madeup", "Player-7-Velka")
     Pass(net, 1)
     same(Alert(odoba), "none", "before he has told the guild it is a whisper like any other")
-    odoba.click(odoba.ns.Groups.Parts().tiles[1])
+    odoba.click(odoba.ns.GroupsPage.Parts().tiles[1])
     odoba.click(say)
     Pass(net, 1)
     for _, words in ipairs({ "what's up", "invalid", "inv me to that", "" }) do odoba.whispers(words, "Velka Madeup", "Player-7-Velka") end
@@ -690,8 +691,8 @@ end
 -- A guild whose chat is one with Discord's: the game lets no addon write there. The line stands in the chat's own field.
 do
     local net, odoba = Guild(function(_, w) w.game.linked = true end)
-    local say = odoba.ns.Groups.Parts().say
-    odoba.click(odoba.ns.Groups.Parts().tiles[1])
+    local say = odoba.ns.GroupsPage.Parts().say
+    odoba.click(odoba.ns.GroupsPage.Parts().tiles[1])
     odoba.click(say)
     Pass(net, 2)
     same(#odoba.told .. " " .. tostring(odoba.chat[#odoba.chat]), "0 opened: /g Up for Warsong Gulch. Anyone else? Whisper me \"inv\".",
@@ -770,10 +771,10 @@ do
         table.sort(want)
         local got, before = {}, math.huge
         Open(odoba, "players")
-        local pane = odoba.ns.Fellows.Parts().pane
+        local pane = odoba.ns.PastGroups.Parts().pane
         for page = 0, 1 do
             pane.Move(page * 420)
-            for _, row in ipairs(odoba.ns.Fellows.Parts().rows) do
+            for _, row in ipairs(odoba.ns.PastGroups.Parts().rows) do
                 if row.shown then
                     local name = Plain(row.name.text)
                     local words = ("%s | %s | %s | %s"):format(name, Read.Record(row.record):gsub("^ ", ""),
@@ -789,7 +790,7 @@ do
         end
         table.sort(got)
         same(table.concat(got, "\n"), table.concat(want, "\n"), "random play: everyone he has queued with")
-        for _, its in ipairs(odoba.ns.Fellows.Parts().list) do
+        for _, its in ipairs(odoba.ns.PastGroups.Parts().list) do
             local at = last[its.names[1]:gsub(" Madeup", "")]
             check(at <= before, "random play: the latest first")
             before = at
@@ -799,7 +800,7 @@ do
         Open(odoba, "past")
         pane.Move(-1000)
         local shown = {}
-        for _, row in ipairs(odoba.ns.Fellows.Parts().rows) do
+        for _, row in ipairs(odoba.ns.PastGroups.Parts().rows) do
             if row.shown and row.its.group then
                 shown[#shown + 1] = { key = row.its.key, names = row.its.names, got = row.chip.shown and Read.Button(row.chip)
                     or row.state.shown and row.state.text or "" }
@@ -821,14 +822,14 @@ do
             end
             local button = some > 0 and (its.names[2] and "[Invite " .. some .. "]" or "[Invite]") or ""
             same(its.got, button ~= "" and button or all and "Your group" or "", "random play: a group's button")
-            for _, row in ipairs(odoba.ns.Fellows.Parts().rows) do
+            for _, row in ipairs(odoba.ns.PastGroups.Parts().rows) do
                 if row.shown and row.its.key == its.key then
                     odoba.click(row)
                     break
                 end
             end
             if not Fits_("opened") then return false end
-            local parts, names = odoba.ns.Fellows.Parts(), {}
+            local parts, names = odoba.ns.PastGroups.Parts(), {}
             for n, one in ipairs(parts.list) do names[n] = one.names[1] end
             same(tostring(parts.opened) .. " " .. table.concat(names, ", "), "true " .. table.concat(its.names, ", "),
                 "random play: opened, everyone who was in it")
@@ -838,7 +839,7 @@ do
             if not Fits_("one of them") then return false end
             same(Stage(odoba):match("^%S+"), first.its.names[1]:match("^%S+"), "random play: one of them alone on the stage")
             local state = how[Plain(first.its.names[1])]
-            same(Read.Contact(odoba.ns.Band.Parts().contact), state == "stranger" and "Whisper / + Friend" or state ~= "away"
+            same(Read.Contact(odoba.ns.GroupCaption.Parts().contact), state == "stranger" and "Whisper / + Friend" or state ~= "away"
                 and "Whisper" or "", "random play: with what writes to him")
             Back(odoba)
         end

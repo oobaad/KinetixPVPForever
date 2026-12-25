@@ -2,7 +2,7 @@
 
 An addon for World of Warcraft: Forever. It keeps a history of everything you do in PVP and in dungeons and raids, shows what each game and each run gave you, and helps you get groups together with your guild, communities and friends. It works for every class and both factions.
 
-**[Get it on CurseForge](https://www.curseforge.com/wow/addons/kinetixpvpforever)**, or take the zip of the newest version from [Releases](../../releases). Type `/kpp` in the game or click the button on the minimap.
+**[Get it on CurseForge](https://www.curseforge.com/wow/addons/kinetixpvpforever)**, or take the zip of the newest version from [Releases](../../releases) and put both folders in it into `World of Warcraft\_forever_\Interface\AddOns`. Type `/kpp` in the game or click the button on the minimap.
 
 ![The PVP tab: a record and what every battleground gave](.github/pictures/pvp.jpg)
 

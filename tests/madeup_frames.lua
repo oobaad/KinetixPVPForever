@@ -285,7 +285,7 @@ return function(_, opt)
     function tip.IsOwned(self, frame) return self.owner == frame end
     env.GameTooltip = tip
     w.tooltip = tip
-    for _, name in ipairs({ "pairs", "ipairs", "type", "pcall", "tostring", "tonumber", "select", "error", "next",
+    for _, name in ipairs({ "pairs", "ipairs", "type", "pcall", "rawget", "tostring", "tonumber", "select", "error", "next",
         "setmetatable", "string", "table", "math" }) do
         env[name] = _G[name]
     end
@@ -295,6 +295,7 @@ return function(_, opt)
         for _, f in ipairs(w.frames) do
             if f.events[event] and f.scripts.OnEvent then f.scripts.OnEvent(f, event, ...) end
         end
+        if w.after then w.after(w, event) end
     end
     -- A click on a button, as the game gives it: nothing where it is hidden or disabled. True where it was clicked.
     function w.click(button, mouse)

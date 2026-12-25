@@ -18,7 +18,7 @@ local PLAIN = { ["Interface\\Buttons\\WHITE8X8"] = true, [8198435] = true }
 local function Go(w, page)
     local field, half = page:match("^field:(.+)$"), page:match("^pve:(.+)$")
     if half then w.ns.Tabs.Turned("pve") end
-    if field then w.ns.Field.Open(field) else w.ns.Page(half or page) end
+    if field then w.ns.OpenPlace(field) else w.ns.Page(half or page) end
     w.ns.Redraw()
     C.Come(w)
 end
@@ -86,22 +86,22 @@ do
     -- One picked by a click: a run with wipes, an attunement, one of the guild, a slot.
     Go(w, "pve:history")
     for i = 1, 6 do
-        w.click(w.ns.Journal.Parts().rows[i])
+        w.click(w.ns.HistoryPve.Parts().rows[i])
         Compare(w, "pve:history", "runs, the history's row " .. i)
     end
     for place = 1, 10 do
-        w.ns.Attune.Open(w.ns.Keys.LIST[place])
+        w.ns.Page("attune", nil, w.ns.AttunementsPage.Pick, w.ns.Attunements.LIST[place])
         Compare(w, "pve:attune", "runs, attunement " .. place)
     end
     Go(w, "pve:people")
-    for i, row in ipairs(w.ns.People.Parts().rows) do
+    for i, row in ipairs(w.ns.GuildPage.Parts().rows) do
         if row:IsVisible() then
             w.click(row)
             Compare(w, "pve:people", "runs, the guild's row " .. i)
         end
     end
     Go(w, "pve:gear")
-    w.ns.Gear.Open(5)
+    w.ns.GearPage.Open(5)
     Compare(w, "pve:gear", "runs, one slot")
     same(#w.errors, 0, "nothing red: runs")
     Kept("runs")
@@ -124,9 +124,9 @@ do
     zul.ns.Queue.Look("world")
     mortis.ns.Queue.Look("bg:489")
     C.Pass(net, 15)
-    local views = odoba.ns.Groups.Parts().views
+    local views = odoba.ns.GroupsPage.Parts().views
     Compare(odoba, "people", "the guild")
-    local rows = odoba.ns.People.Parts().rows
+    local rows = odoba.ns.GuildPage.Parts().rows
     for i = 1, 5 do
         if rows[i] and rows[i]:IsVisible() then
             odoba.click(rows[i])
@@ -139,11 +139,11 @@ do
             odoba.click(choice)
             Compare(odoba, "groups", "groups, choice " .. i)
             for n = 1, 4 do
-                local row = (i == 1 and odoba.ns.Groups or odoba.ns.Fellows).Parts().rows[n]
+                local row = (i == 1 and odoba.ns.GroupsPage or odoba.ns.PastGroups).Parts().rows[n]
                 if row and row:IsVisible() then
                     odoba.click(row)
                     Compare(odoba, "groups", ("groups, choice %d, row %d"):format(i, n))
-                    local back = i == 2 and odoba.ns.Fellows.Parts().plate
+                    local back = i == 2 and odoba.ns.PastGroups.Parts().plate
                     if back and back:IsVisible() then odoba.click(back) end
                 end
             end
@@ -165,7 +165,7 @@ do
     C.Pass(net, 15)
     Compare(odoba, "pve:groups", "who is up for dungeons")
     for i = 1, 4 do
-        local row = odoba.ns.Groups.Parts().rows[i]
+        local row = odoba.ns.GroupsPage.Parts().rows[i]
         if row and row:IsVisible() then
             odoba.click(row)
             Compare(odoba, "pve:groups", "who is up for dungeons, row " .. i)

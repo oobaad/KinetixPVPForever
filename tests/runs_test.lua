@@ -16,10 +16,41 @@ end
 local function same(got, want, what)
     check(got == want, ("%s: got [%s], wanted [%s]"):format(what, tostring(got), tostring(want)))
 end
+-- All of a table in words, each thing in it by its name's order.
+local function Text(its, depth)
+    if type(its) ~= "table" then return tostring(its) end
+    if (depth or 0) > 6 then return "..." end
+    local words = {}
+    for key, one in pairs(its) do words[#words + 1] = tostring(key) .. "=" .. Text(one, (depth or 0) + 1) end
+    table.sort(words)
+    return "{" .. table.concat(words, " ") .. "}"
+end
+-- What the runs add up to is kept until one of them changes: after all that happens it must be what it is worked out anew.
+local wrong = false
+local function Kept(w, after)
+    local ns = w.own
+    if wrong or not ns.char or after == "PLAYER_LOGOUT" then return end
+    local function Now()
+        local words = { Text(ns.RunTotals.Runs()) }
+        for key in pairs(ns.RunTotals.Seen()) do words[#words + 1] = key .. " " .. Text(ns.RunTotals.Of(key)) end
+        table.sort(words)
+        return table.concat(words, " ")
+    end
+    local had = Now()
+    ns.RunTotals.Anew()
+    local now = Now()
+    if had == now then return end
+    wrong = true
+    local at = 1
+    while had:sub(at, at) == now:sub(at, at) do at = at + 1 end
+    check(false, ("the runs' sums kept, after %s: [%s] for [%s]"):format(after, had:sub(math.max(1, at - 30), at + 60),
+        now:sub(math.max(1, at - 30), at + 60)))
+end
 local function New(game, opt)
     opt = opt or {}
     opt.game = game or {}
     local w = World(addonDir, opt):load():ready()
+    w.after = Kept
     w.pass(0.5)                                     -- not on the stroke of a second, where one more or less counts
     return w
 end
@@ -346,7 +377,7 @@ do
     Clear(189, { 446 })
     Clear(189, { 447 }, 10)
     Clear(189, { 448 })
-    local C = w.ns.Count
+    local C = w.ns.RunTotals
     local library = C.Of("run:829")
     same(library.runs .. " " .. library.cleared, "4 3", "the Library four times, cleared three times")
     same(library.best .. " " .. library.fastest, "70 4", "the best time")
@@ -391,20 +422,20 @@ end
 do
     local bosses = { "Chillhowl", "Khalith the Dreadspinner", "Amethrax" }
     local w = New({ saves = { { map = 3052, left = 200000, dead = { Chillhowl = true }, bosses = bosses } } })
-    local lock = w.ns.Locks.Of("run:3052")
+    local lock = w.ns.Lockouts.Of("run:3052")
     same(lock and lock.dead .. " of " .. lock.of, "1 of 3", "what he is saved to")
     same(lock.bosses[1].name .. " " .. tostring(lock.bosses[1].dead) .. " " .. tostring(lock.bosses[2].dead),
         "Chillhowl true false", "and who is dead there")
     check(math.abs(lock.reset - (w.server + 200000)) <= 25, "until when")
-    check(w.ns.Locks.Of("run:838") == nil and w.ns.Locks.Of("run:811") == nil, "nothing of any other")
+    check(w.ns.Lockouts.Of("run:838") == nil and w.ns.Lockouts.Of("run:811") == nil, "nothing of any other")
     local asked = w.raidsAsked
     w.dungeon(3052)
     w.boss(4002, "Khalith the Dreadspinner", 60)
     w.pass(10)
     check(w.raidsAsked >= asked + 3, "asked again as a boss died")
-    same(w.ns.Locks.Of("run:3052").dead, 2, "and it is dead for the week")
+    same(w.ns.Lockouts.Of("run:3052").dead, 2, "and it is dead for the week")
     w = New({ saves = { { map = 249, left = 0, dead = { Onyxia = true }, bosses = { "Onyxia" } } } })
-    check(w.ns.Locks.Of("run:838") == nil, "one that is over is none")
+    check(w.ns.Lockouts.Of("run:838") == nil, "one that is over is none")
 end
 
 ------------------------------------------------------------------ a game that tells nothing
@@ -445,6 +476,7 @@ do
     w.named()
     same(run.worth, 32350, "and all of it once it has")
     w.loots(4405, 0, nil, 0)
+    w.loots(4406, 3, nil, 0)
     same(run.worth, 32350, "one that nobody buys")
     -- What a vendor or somebody else hands him is no gold of the run: the loot sold there was counted as he got it.
     w.fire("MERCHANT_SHOW")
@@ -461,12 +493,12 @@ do
     w.earns(-9000)
     w.earns(700)
     same(run.coins, 2000, "what he spends is not taken off, and what comes after that counts")
-    local its = ns.Count.Run(1)
+    local its = ns.RunTotals.Run(1)
     same(its.gold .. " " .. its.coins .. " " .. its.worth, "34400 2000 32400", "to a whole silver, both parts and all")
-    local sum = ns.Count.Of("run:808")
+    local sum = ns.RunTotals.Of("run:808")
     same(sum.golden .. " " .. sum.gold, "0 0", "the run that goes on is in no average yet")
     w.boss(600, "Chief Ukorz Sandscalp", 60)
-    same(ns.Count.Of("run:808").golden, 1, "but once it is cleared")
+    same(ns.RunTotals.Of("run:808").golden, 1, "but once it is cleared")
     w.pass(400)
     w.out()
     w.earns(80000)
@@ -483,13 +515,13 @@ do
     w.pass(120)
     w.out()
     same(#ns.char.runs .. " " .. ns.char.runs[2].coins, "2 90000", "two minutes in which nothing died, but with gold: a run")
-    sum = ns.Count.Of("run:808")
+    sum = ns.RunTotals.Of("run:808")
     same(sum.golden .. " " .. sum.gold .. " " .. sum.most .. " " .. sum.richest, "2 124700 90000 2",
         "all of it, how many runs that is, the most there was, and in which")
     -- A run from before gold was written down is in no average, and stays without.
     ns.char.runs[1].coins, ns.char.runs[1].worth = nil, nil
-    ns.Count.Anew()
-    sum = ns.Count.Of("run:808")
+    ns.RunTotals.Anew()
+    sum = ns.RunTotals.Of("run:808")
     same(sum.runs .. " " .. sum.golden .. " " .. sum.gold, "2 1 90000", "an older run counts as a run, not for the gold")
 end
 do

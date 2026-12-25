@@ -1,6 +1,6 @@
 -- The tests' own reckoning of what the log of KinetixPVPForever holds, apart from that of its pages: what each source brought
 -- today, this week or in all, and row by row what there was, the newest first. For the tests of the recording, and to
--- compare the pages with (Totals.lua).
+-- compare the pages with (PageTotals.lua).
 -- usage: local Tally = dofile("tests/tally.lua"); local found = Tally(w, "today"[, pick])   -- or "week", "all"
 --   found.sources   { key ("bg:<name>", "world", "quest", "other", "earlier"), kind, name } and figures each, the most honor
 --                   first; found.honor, found.points: the sums of all of them; found.sum: of the rows
@@ -76,7 +76,7 @@ return function(w, tab, pick)
         local recorded = 0
         for _, row in ipairs(rows) do recorded = recorded + row.points end
         for _, row in ipairs(past) do recorded = recorded + row.points end
-        local before = ns.Record.Before(char.total, recorded)
+        local before = ns.Recorder.Before(char.total, recorded)
         if before > 0 then
             table.insert(past, 1, Begin({ kind = "earlier", source = "earlier", name = WORDS.earlier }, { points = before }))
         end

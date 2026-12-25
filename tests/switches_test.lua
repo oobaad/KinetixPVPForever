@@ -1,4 +1,4 @@
--- All that KinetixPVPForever does by itself has a switch (Switches.lua, Settings.lua): every card, sound, line in a chat,
+-- All that KinetixPVPForever does by itself has a switch (Switches.lua, SettingsPage.lua): every card, sound, line in a chat,
 -- message, gesture, invitation, pin and look at others' gear, and what it writes down. For each switch a scene in which it
 -- counts, played twice: with it turned off exactly that is gone, and the rest is as it was. Then all of them in a row with
 -- everything turned off: nothing at all. And what a new piece of the addon has to do for it: its kind of card, of news, of
@@ -134,7 +134,7 @@ end
 function Scenes.more(net, odoba, grim, zul)
     local all = { odoba, grim, zul }
     Battle(net, all, WARSONG, "won")
-    grim.ns.Join.More()
+    grim.ns.GroupUp.More()
     Pass(net, 4)
 end
 function Scenes.room(net, odoba, grim, zul)
@@ -172,7 +172,7 @@ function Scenes.fight(net, _, grim)
     Pass(net, 4)
 end
 function Scenes.help(net, _, grim)
-    grim.ns.Fights.Call()
+    grim.ns.WorldFights.Call()
     Pass(net, 5)
 end
 function Scenes.offer(net, odoba)
@@ -182,13 +182,13 @@ function Scenes.offer(net, odoba)
     end
 end
 function Scenes.comes(net, odoba, grim)
-    odoba.ns.Fights.Call()
+    odoba.ns.WorldFights.Call()
     Pass(net, 5)
     Press(grim)
     Pass(net, 8)
 end
 function Scenes.pin(net, odoba, grim)
-    grim.ns.Fights.Call()
+    grim.ns.WorldFights.Call()
     Pass(net, 5)
     Press(odoba)
     Pass(net, 5)
@@ -196,10 +196,10 @@ end
 
 -- What others tell.
 local function Place(w, key)
-    for place, its in ipairs(w.ns.Keys.LIST) do if its.news and (not key or its.key == key) then return place end end
+    for place, its in ipairs(w.ns.Attunements.LIST) do if its.news and (not key or its.key == key) then return place end end
 end
 local TELLS = { rank = "E1;r;10", exalted = "E1;x;889", run = "E1;s;10", raid = "E1;d;838",
-    legend = function(w) return ("E1;c;%d;4"):format(w.ns.Feats.Get("best").number) end,
+    legend = function(w) return ("E1;c;%d;4"):format(w.ns.Challenges.Get("best").number) end,
     key = function(w) return "E1;k;" .. Place(w) end }
 for kind, text in pairs(TELLS) do
     Scenes["news:" .. kind] = function(net, odoba, grim)
@@ -210,23 +210,23 @@ end
 
 -- His own.
 function Scenes.step(net, odoba)
-    odoba.ns.News.Feat(odoba.ns.Feats.Get("best"), 2)
+    odoba.ns.News.Feat(odoba.ns.Challenges.Get("best"), 2)
     Pass(net, 6)
 end
 function Scenes.mile(net, odoba)
-    local feat = odoba.ns.Feats.Get("world")
+    local feat = odoba.ns.Challenges.Get("world")
     odoba.ns.News.Feat(feat, #feat.steps)
     Pass(net, 6)
 end
 function Scenes.week(net, odoba, grim)
     grim.env.C_ChatInfo.SendAddonMessage("KinetixPVP", "T1;0;8;12;25", "GUILD")
     Pass(net, 2)
-    odoba.ns.Call.Week(8)
+    odoba.ns.Alerts.Week(8)
     Pass(net, 6)
 end
 function Scenes.out(net, odoba)
     for _, name in ipairs({ "Grimtusk Madeup", "Zulgar Madeup" }) do odoba.ns.char.people[name].version = "2.9.0" end
-    odoba.ns.Release.Heard()
+    odoba.ns.NewVersion.Heard()
     Pass(net, 6)
     net.logout(odoba)
     local w = net.again(odoba, 600)
@@ -256,7 +256,7 @@ end
 Scenes["five"] = Scenes.game
 Before["five"], Before.run = Before.run, nil
 function Scenes.legend(net, odoba)
-    odoba.ns.News.Feat(odoba.ns.Feats.Get("best"), 4)
+    odoba.ns.News.Feat(odoba.ns.Challenges.Get("best"), 4)
     Pass(net, 6)
 end
 function Scenes.key(net, odoba)
@@ -302,10 +302,10 @@ end
 function Before.macros(net, odoba)
     odoba.game.level, odoba.game.bags = 12, {}
     local made
-    for _, list in ipairs({ odoba.ns.MacroMake.List(true) }) do
+    for _, list in ipairs({ odoba.ns.MacroMaker.List(true) }) do
         for _, its in ipairs(list) do if its.name == "Healing potion" then made = its end end
     end
-    odoba.ns.MacroMake.Ready(made)
+    odoba.ns.MacroMaker.Ready(made)
     Pass(net, 1)
 end
 function Scenes.macros(net, odoba)
@@ -508,7 +508,7 @@ local function Known(grim)
     if its.items and next(its.items) then words[#words + 1] = "gear" end
     local group = ns.Queue.Group(name)
     if group and group.state ~= "online" then words[#words + 1] = "queue" end
-    if ns.Fights.Of(name) then words[#words + 1] = "fight" end
+    if ns.WorldFights.Of(name) then words[#words + 1] = "fight" end
     if its.feats and next(its.feats) then words[#words + 1] = "feats" end
     if its.pve and next(its.pve.raids or {}) then words[#words + 1] = "runs" end
     return table.concat(words, " ")
@@ -633,7 +633,7 @@ do
     -- And how many are up for each battleground, on its picture in the Summary.
     local function Up()
         local words = {}
-        for _, row in ipairs(ns.Summary.Parts().rows) do
+        for _, row in ipairs(ns.SummaryPvp.Parts().rows) do
             if row.shown and row.many.shown then words[#words + 1] = row.its.short .. " " .. row.many.many.text end
         end
         return table.concat(words, ", ")
@@ -668,7 +668,7 @@ do
     local ns = odoba.ns
     local W, S = ns.W, ns.Switches
     ns.Page("settings")
-    local parts = ns.Settings.Parts
+    local parts = ns.SettingsPage.Parts
     local function Look(words)
         odoba.typeIn(parts().field, words)
         C.Pass(net, 0.3)
@@ -717,7 +717,7 @@ end
 do
     local net, odoba = C.Guild()
     local ns = odoba.ns
-    local parts = ns.Settings.Parts
+    local parts = ns.SettingsPage.Parts
     ns.Page("settings")
     same(parts().foot.shown, false, "nothing to put back")
     ns.Switches.Set({ "bg:489", "sound:click", "page:pve", "news:rank" }, false)
@@ -759,7 +759,7 @@ do
     -- Where they all stand: by the middle of their top from the screen's, to the right and down.
     local function At(w)
         local at
-        for _, frame in ipairs(w.ns.Spot.Parts().frames) do
+        for _, frame in ipairs(w.ns.CardSpot.Parts().frames) do
             local p = frame.points[1]
             local its = ("%s %s %d %d"):format(p[1], p[3], p[4], -p[5])
             same(at or its, its, "all of them in one place")
@@ -772,21 +772,21 @@ do
     C.Pass(net, 8)
     same(At(odoba), "TOP TOP 0 14", "in the middle of the top, as a card comes up")
     ns.Page("settings")
-    ns.Settings.Pick("place")
+    ns.SettingsPage.Pick("place")
     ns.Redraw()
     local row = Boxes.Row(odoba, "place")
     odoba.click(row.act)
-    local sample = ns.Spot.Parts().sample
-    same(tostring(ns.Spot.Moving()) .. " " .. Read.Button(row.act) .. " " .. tostring(sample.reset.shown), "true Done false", "a sample to drag")
+    local sample = ns.CardSpot.Parts().sample
+    same(tostring(ns.CardSpot.Moving()) .. " " .. Read.Button(row.act) .. " " .. tostring(sample.reset.shown), "true Done false", "a sample to drag")
     odoba.drag(sample, -300, -200)
     same(Kept(odoba) .. " / " .. At(odoba), "-300 214 / TOP TOP -300 214", "dragged to the left and down")
     same(sample.reset.shown, true, "it can be put back")
     C.Pass(net, 60)
     Battle(net, { odoba }, ARATHI, "won")
-    same(#odoba.ns.Spot.Parts().frames .. " " .. At(odoba), "2 TOP TOP -300 214", "the result comes up there too")
-    ns.Card.Off()
+    same(#odoba.ns.CardSpot.Parts().frames .. " " .. At(odoba), "2 TOP TOP -300 214", "the result comes up there too")
+    ns.ResultCard.Off()
     if not ns.IsOpen() then ns.Page("settings") end
-    if not ns.Spot.Moving() then ns.Spot.Move(true) end
+    if not ns.CardSpot.Moving() then ns.CardSpot.Move(true) end
     odoba.drag(sample, 290, 0)
     same(Kept(odoba) .. " / " .. At(odoba), "0 214 / TOP TOP 0 214", "near the middle: in the middle")
     odoba.drag(sample, 0, -5000)
@@ -797,10 +797,10 @@ do
     same(Kept(odoba), "none", "near where they come up: there")
     odoba.drag(sample, 200, -40)
     odoba.click(sample.done)
-    same(tostring(ns.Spot.Moving()) .. " " .. Read.Button(row.act), "false Move it", "done")
+    same(tostring(ns.CardSpot.Moving()) .. " " .. Read.Button(row.act), "false Move it", "done")
     odoba.click(row.act)
     ns.Toggle()
-    same(ns.Spot.Moving(), false, "gone with the window")
+    same(ns.CardSpot.Moving(), false, "gone with the window")
     C.Fine(net, "the cards' place")
     -- The next time too, and with his other characters: it is one screen.
     same(table.concat(odoba.env.KinetixPVPForeverDB.spot, " "), "200 54", "kept for all of them")
@@ -908,18 +908,20 @@ do
     local _, odoba = C.Guild()
     local ns = odoba.ns
     local S = ns.Switches
-    for kind in pairs(ns.Join.CARDS) do
-        for _, feat in ipairs(kind == "step" and { ns.Feats.Get("best"), ns.Feats.Get("world") } or { false }) do
-            local key = ns.Call.Switch(kind, feat)
+    for kind in pairs(ns.GroupUp.CARDS) do
+        for _, feat in ipairs(kind == "step" and { ns.Challenges.Get("best"), ns.Challenges.Get("world") } or { false }) do
+            local key = ns.Alerts.Switch(kind, feat)
             check(S.Group(key) ~= nil and S.Is(key), "a kind of card has no switch: " .. kind .. " (" .. tostring(key) .. ")")
         end
     end
     -- What the files say: which switches are asked for, the kinds of sounds, and where the game is made to do something.
     local files, asked, sounds, places = {}, {}, {}, {}
-    local toc = assert(io.open(C.addonDir .. "/KinetixPVPForever.toc")):read("a")
-    for name in toc:gmatch("([%w_]+)%.lua") do
-        local text = assert(io.open(C.addonDir .. "/" .. name .. ".lua")):read("a")
-        files[name] = text:gsub("%-%-[^\n]*", "")
+    for _, folder in ipairs({ "KinetixPVPForever", "KinetixPVPForever_Window" }) do
+        local dir = C.addonDir:gsub("[^/]+$", folder) .. "/"
+        for path in assert(io.open(dir .. folder .. ".toc")):read("a"):gmatch("([%w_\\]+)%.lua") do
+            local text = assert(io.open(dir .. path:gsub("\\", "/") .. ".lua")):read("a")
+            files[path:match("[^\\]+$")] = text:gsub("%-%-[^\n]*", "")
+        end
     end
     local DOES = { "PlaySound", "PerformEmote", "DoEmote", "InviteUnit", "InviteFriend", "RequestInviteFromUnit", "BNRequestInviteFriend",
         "AcceptGroup", "DeclineGroup", "SetUserWaypoint", "NotifyInspect", "CreateMacro", "EditMacro", "DeleteMacro", "SendAddonMessage",
@@ -937,11 +939,11 @@ do
     for key, name in pairs(asked) do check(S.Group(key) ~= nil, "asked for, but no switch: " .. key .. " in " .. name) end
     for kind, name in pairs(sounds) do check(S.Group("sound:" .. kind) ~= nil, "a kind of sound without a switch: " .. kind .. " in " .. name) end
     -- One that stands somewhere else than here is new: does it ask a switch (a scene above), or does the player click for it?
-    local WHERE = { PlaySound = "Look", PerformEmote = "Moves", InviteUnit = "Queue", InviteFriend = "Queue", RequestInviteFromUnit = "Queue",
-        BNRequestInviteFriend = "Queue", AcceptGroup = "Join", SetUserWaypoint = "Game", NotifyInspect = "Met", CreateMacro = "Kit",
-        EditMacro = "Kit", DeleteMacro = "Kit", SendAddonMessage = "Share", SendChatMessage = "Speak", UIErrorsFrame = "Kit",
-        DEFAULT_CHAT_FRAME = "Card Open Profiles Release", PlaceAction = "Bars", SetCVar = "Options", SetCVarBitfield = "Options",
-        AddFriend = "Contact" }
+    local WHERE = { PlaySound = "Look", PerformEmote = "Emotes", InviteUnit = "Queue", InviteFriend = "Queue", RequestInviteFromUnit = "Queue",
+        BNRequestInviteFriend = "Queue", AcceptGroup = "GroupUp", SetUserWaypoint = "Game", NotifyInspect = "KnownPlayers",
+        CreateMacro = "Character", EditMacro = "Character", DeleteMacro = "Character", SendAddonMessage = "Share",
+        SendChatMessage = "GuildChat", UIErrorsFrame = "Character", DEFAULT_CHAT_FRAME = "Commands Loader NewVersion Profiles ResultCard",
+        PlaceAction = "ActionBars", SetCVar = "GameSettings", SetCVarBitfield = "GameSettings", AddFriend = "ContactButtons" }
     for _, call in ipairs(DOES) do
         local list = {}
         for name in (places[call] or ""):gmatch("%S+") do list[#list + 1] = name end

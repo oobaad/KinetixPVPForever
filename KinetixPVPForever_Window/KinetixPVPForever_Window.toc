@@ -1,0 +1,81 @@
+## Interface: 16001, 16002
+## Title: KinetixPVPForever: Window
+## Notes: The window of KinetixPVPForever with all its pages. The game loads it the first time you open it, so there is nothing to turn on or off here.
+## Version: 2.3.0
+## IconTexture: Interface\Icons\INV_BannerPVP_01
+## Category: PVP
+## Dependencies: KinetixPVPForever
+## LoadOnDemand: 1
+## DefaultState: enabled
+
+# The order counts: a file can only use what stands above it while it is read, and files that listen to the same event
+# hear it in this order. A new file goes after the last one it needs; please don't sort the list.
+Start.lua
+Words\WordsPages.lua
+Words\WordsPagesPve.lua
+Words\WordsSettings.lua
+Totals\Dates.lua
+Totals\PageTotals.lua
+Macros\MacroWords.lua
+Macros\MacroKeys.lua
+Gear\HonorGear.lua
+Gear\ReputationGear.lua
+Gear\PvpGear.lua
+Gear\DungeonDrops.lua
+Gear\Upgrades.lua
+Gear\UpgradesPve.lua
+Gear\TryOn.lua
+Parts\Controls.lua
+Parts\ScrollPane.lua
+Parts\PlaceTile.lua
+Parts\Columns.lua
+Parts\Dialog.lua
+Parts\ItemValues.lua
+Parts\ZoneMap.lua
+Parts\GroupRows.lua
+Parts\ContactButtons.lua
+Parts\PlayerMenu.lua
+Parts\Report.lua
+Stage\Backdrop.lua
+Stage\Scene.lua
+Stage\Moves.lua
+Stage\Dress.lua
+Stage\StandIns.lua
+Stage\Figure.lua
+Stage\Party.lua
+Stage\Stage.lua
+Stage\MountButton.lua
+Stage\RankCaption.lua
+Pages\Pages.lua
+Pages\HistoryList.lua
+Pages\HistoryDetail.lua
+Pages\LastGames.lua
+Pages\SummaryPvp.lua
+Pages\SummaryPve.lua
+Pages\DetailPage.lua
+Pages\BattlegroundPage.lua
+Pages\DungeonPage.lua
+Pages\WorldPvpPage.lua
+Pages\QuestsPage.lua
+Pages\HistoryPvp.lua
+Pages\HistoryPve.lua
+Pages\AttunementsPage.lua
+Pages\RanksPage.lua
+Pages\CareerPvp.lua
+Pages\CareerPve.lua
+Pages\ChallengesPage.lua
+Pages\MacrosPage.lua
+Pages\GearGoal.lua
+Pages\GearSlots.lua
+Pages\SlotView.lua
+Pages\GearPage.lua
+Pages\MountsPage.lua
+Pages\GroupCaption.lua
+Pages\PastGroups.lua
+Pages\GroupsPage.lua
+Pages\GuildPagePve.lua
+Pages\GuildPage.lua
+Pages\SettingsPage.lua
+Pages\NewRankPage.lua
+Tabs.lua
+Window.lua

@@ -1,6 +1,6 @@
 -- Every piece to be seen of a frame, from the back to the front, a line each: where it stands, its picture or words, colors
--- and strength; every place the mouse finds something in, and what the tooltip says there. The suites compare it with a file (window_shape.txt,
--- pages_shape.txt) that is written anew once a change of the layout was looked at.
+-- and strength; every place the mouse finds something in, and what the tooltip says there. The suites compare it with a file
+-- (window_shape.txt, pages_shape.txt) that is written anew once a change of the layout was looked at.
 -- usage (from the project's folder): local shape = dofile("tests/shape.lua")(); shape.Add("a title", w, frame);
 -- shape.Say("any other line"); shape.Compare(same, "tests/window_shape.txt", write)
 local Places = dofile("tests/places.lua")
@@ -49,19 +49,26 @@ return function()
                     { "shade", g and { g.way, g.from.r, g.from.g, g.from.b, g.from.a, g.to.r, g.to.g, g.to.b, g.to.a } }, table.unpack(common) })
             end
         end
-        for _, f in ipairs(w.frames) do
-            if f.kind == "EditBox" and at.Inside(f) and f:IsVisible() then
+        -- What there is for the mouse, as one reads it: when the code made it says nothing.
+        local frames, made = {}, {}
+        for i, f in ipairs(w.frames) do
+            if at.Inside(f) and f:IsVisible() then frames[#frames + 1], made[f] = f, i end
+        end
+        table.sort(frames, function(a, b)
+            if at.Before(a, b) then return true elseif at.Before(b, a) then return false end
+            return made[a] < made[b]
+        end)
+        for _, f in ipairs(frames) do
+            if f.kind == "EditBox" then
                 Put("field", f, "[" .. f:GetText() .. "]", { { "font", { f.letters, f.fontSize, f.flags } }, { "color", f.color },
                     { "insets", f.insets }, { "most", f.most }, { "grabs", f.grabs ~= false } })
             end
-            if at.Inside(f) and f:IsVisible() and (f.kind == "Button" or f.mouse or f.wheel) then
+            if f.kind == "Button" or f.mouse or f.wheel then
                 Put("mouse", f, f.kind, { { "wheel", f.wheel }, { "clicks", f.clicks }, { "enabled", f.kind == "Button" and f.enabled or nil } })
             end
         end
         local over = {}
-        for _, f in ipairs(w.frames) do
-            if f.Tell and at.Inside(f) and f:IsVisible() then over[#over + 1] = f end
-        end
+        for _, f in ipairs(frames) do if f.Tell then over[#over + 1] = f end end
         for _, f in ipairs(over) do
             w.enterFrame(f)
             local tip = w.tooltip
@@ -73,8 +80,30 @@ return function()
             w.leaveFrame(f)
         end
     end
+    -- One part of a test (part.lua) has some of what is in the file: each frame of its own as it is there under its title.
+    local function InPart(same, name)
+        local function Frames(all)
+            local frames, last = {}, nil
+            for _, line in ipairs(all) do
+                if line:sub(1, 3) == "== " then
+                    last = { title = line }
+                    frames[#frames + 1] = last
+                end
+                if last then last[#last + 1] = line end
+            end
+            return frames
+        end
+        local wanted, known = {}, {}
+        for line in io.lines(name) do wanted[#wanted + 1] = line:gsub("\r$", "") end
+        for _, frame in ipairs(Frames(wanted)) do known[table.concat(frame, "\n")] = true end
+        same(odd, 0, "every shadow black")
+        for _, frame in ipairs(Frames(lines)) do
+            same(known[table.concat(frame, "\n")], true, "each where and as it was looked at, " .. frame.title)
+        end
+    end
     -- same(got, want, what) is told how it compares; write: the file is made of it before.
     function shape.Compare(same, name, write)
+        if _G.PART then return InPart(same, name) end
         if write then
             local file = assert(io.open(name, "wb"))
             file:write(table.concat(lines, "\n"), "\n")

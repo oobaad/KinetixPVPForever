@@ -64,7 +64,7 @@ local function Come(w)
     for _ = 1, 30 do
         for i = 1, #w.frames do
             local frame = w.frames[i]
-            if frame.scripts.OnUpdate and frame:IsVisible() and frame ~= w.ns.Call.Parts().frame then
+            if frame.scripts.OnUpdate and frame:IsVisible() and frame ~= w.ns.Alerts.Parts().frame then
                 frame.scripts.OnUpdate(frame, 0.05)
             end
         end
@@ -76,14 +76,14 @@ local function Drawn(title, w)
 end
 local function Stands(w, what, cut)
     Come(w)
-    same(w.ns.Groups.Parts().page.alpha, 1, "the page in full view: " .. what)
+    same(w.ns.GroupsPage.Parts().page.alpha, 1, "the page in full view: " .. what)
     local at = Places(w)
     same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), cut or "", "nothing out of place or cut: " .. what)
     -- Every row's button is as wide as the next one's, and stands under it, whatever it says: those of one line may all have a
     -- narrower one; the emblem at its left is that of the rank of who leads the group, or of the highest of those inside a
     -- battleground.
     local first = {}
-    for _, row in ipairs(w.ns.Groups and w.ns.Groups.Parts().rows or {}) do
+    for _, row in ipairs(w.ns.GroupsPage and w.ns.GroupsPage.Parts().rows or {}) do
         if row:IsVisible() then
             local rank = 0
             for _, name in ipairs(row.its.leader and { row.its.leader } or row.its.names) do
@@ -94,12 +94,12 @@ local function Stands(w, what, cut)
         if row:IsVisible() and row.chip.shown then
             local its, low = ("%g+%g"):format(row.chip.points[1][4], row.chip.width), not row.what.shown
             first[low] = first[low] or its
-            check(its == first[low] and (row.chip.width == w.ns.Crews.BUTTON or low and row.chip.width == NARROW),
+            check(its == first[low] and (row.chip.width == w.ns.GroupText.BUTTON or low and row.chip.width == NARROW),
                 ("%s's button where the others are, %s: %s, %s"):format(row.name.text, what, its, first[low]))
         end
     end
 end
-local function Card(w) return w.ns.Call and w.ns.Call.Parts().frame end
+local function Card(w) return w.ns.Alerts and w.ns.Alerts.Parts().frame end
 -- The emblem on the card: the rank of the art it shows; "none" where it shows none.
 local function Emblem(w)
     local picture = Card(w) and Card(w).emblem
@@ -119,7 +119,7 @@ local function Below(w) return Page(w):match("\n(.+)$") or "" end
 local function First(w) return Below(w):match("^[^\n]+") end
 local function Stage(w) return Plain(Read.GroupsStage(w)) end
 local function Mates(w)
-    local parts, names = w.ns.Band.Parts(), {}
+    local parts, names = w.ns.GroupCaption.Parts(), {}
     for _, list in ipairs({ parts.labels, parts.list }) do
         for _, its in ipairs(list) do if its.name:IsVisible() then names[#names + 1] = Plain(its.name.text) end end
     end
@@ -128,13 +128,13 @@ local function Mates(w)
 end
 -- What he stands before there, where, how high and how.
 local function Before(w)
-    local its = w.ns.Groups.Stage()
+    local its = w.ns.GroupsPage.Stage()
     return ("%s %d %d %d %s"):format(tostring(its.place), its.x, its.y, its.high, tostring(its.pose))
 end
 -- The page's first line, himself; a battleground he is not up for and can not click is in parentheses.
 local function Himself(w)
     local words = Page(w):match("^[^\n]+")
-    for _, tile in ipairs(w.ns.Groups.Parts().tiles) do
+    for _, tile in ipairs(w.ns.GroupsPage.Parts().tiles) do
         if not tile.lit and not Tip(w, tile):find("Click: ", 1, true) then
             words = words:gsub("([:,] )(" .. tile.name.text .. ")", "%1(%2)", 1)
         end
@@ -146,15 +146,15 @@ local function All(w) return Page(w):match("^[^\n]*(%[Invite all %(%d+%)%])") or
 local function Has(w, words, what) check(Below(w):find(words, 1, true) ~= nil, ("%s: %s"):format(what, Below(w))) end
 local function Lacks(w, words, what) check(not Below(w):find(words, 1, true), ("%s: %s"):format(what, Below(w))) end
 local function Row(w, name)
-    for _, row in ipairs(w.ns.Groups.Parts().rows) do
+    for _, row in ipairs(w.ns.GroupsPage.Parts().rows) do
         if row.shown and Plain(Read.Plain(row.name.text)) == name then return row end
     end
 end
-local function Tile(w, i) return w.ns.Groups.Parts().tiles[i] end
+local function Tile(w, i) return w.ns.GroupsPage.Parts().tiles[i] end
 -- The headings in the list, with how many stand under one where it says so.
 local function Titles(w)
     local words = {}
-    for _, title in ipairs(w.ns.Groups.Parts().titles) do
+    for _, title in ipairs(w.ns.GroupsPage.Parts().titles) do
         if title.name:IsVisible() then words[#words + 1] = title.name.text .. (title.many.shown and " " .. title.many.text or "") end
     end
     return table.concat(words, ", ")
@@ -164,7 +164,7 @@ local function Number(w)
     return many.shown and many.many.text or "none"
 end
 -- The messages one sent, from the last or that one on: how, to whom, and each without when a battleground's state began. What
--- goes out of his challenges (Feats.lua) is none of them.
+-- goes out of his challenges (Challenges.lua) is none of them.
 local function Told(w, from)
     local list, last = {}, #w.sent
     while not from and last > 1 and w.sent[last].text:sub(1, 1) == "T" do last = last - 1 end
@@ -237,13 +237,13 @@ end
 do
     local net, odoba, grim, zul, mortis = Guild()
     local function RowOf(w, short)
-        for _, row in ipairs(w.ns.Summary.Parts().rows) do if row.shown and row.its.short == short then return row end end
+        for _, row in ipairs(w.ns.SummaryPvp.Parts().rows) do if row.shown and row.its.short == short then return row end end
     end
     local function Numbers(w)
         w.ns.Page("summary")
         Come(w)
         local words, at = {}, Places(w)
-        for _, row in ipairs(w.ns.Summary.Parts().rows) do
+        for _, row in ipairs(w.ns.SummaryPvp.Parts().rows) do
             if row.shown and row.many.shown then
                 words[#words + 1] = row.its.short .. " " .. row.many.many.text
                 local its, over = at.Rect(row.many.dark), at.Rect(row)
@@ -324,7 +324,7 @@ do
     same(Tip(zul, Tile(zul, 1)), "Warsong Gulch | Time in queue: <1 min | Average wait: 5 min | Levels: 10–60 | "
         .. "Largest group: 10", "the battleground he is in the queue for")
     same(Tip(zul, Tile(zul, 2)), "Arathi Basin | Levels: 20–60 | Largest group: 15", "another: nothing to click meanwhile")
-    same(Tip(zul, zul.ns.Groups.Parts().up.over), "I'm queued for | Your guild, communities and friends see this as long as "
+    same(Tip(zul, zul.ns.GroupsPage.Parts().up.over), "I'm queued for | Your guild, communities and friends see this as long as "
         .. "you're queued.", "his line")
     Stands(zul, "himself in a queue")
     Drawn("the page Groups, himself in a queue", zul)
@@ -412,7 +412,7 @@ do
     same(Tip(odoba, Tile(odoba, 2)), "Arathi Basin | Levels: 20–60 | Largest group: 15 | "
         .. "Click: show your guild, communities and friends you're up for it", "what a click does")
     same(Tip(odoba, Tile(odoba, 3)):match("Levels: (.-) |"), "51–60", "Alterac's levels")
-    same(Tip(odoba, odoba.ns.Groups.Parts().up.over), "I'm up for | Click one to show your guild, communities and "
+    same(Tip(odoba, odoba.ns.GroupsPage.Parts().up.over), "I'm up for | Click one to show your guild, communities and "
         .. "friends you're up for it. Once you queue, they see that too.", "what they are for")
     odoba.click(Tile(odoba, 2))
     same(Himself(odoba), "I'm up for: Warsong, [Arathi], Alterac, Darkspear, World PVP | Tell the guild", "a click: ticked at once")
@@ -493,7 +493,7 @@ do
         return Page(w):match("^[^\n]+ | (Alerts[^\n]+)") or "-"
     end
     same(Hushed(odoba) .. Hushed(mortis), "--", "on: no word of them")
-    local line = odoba.ns.Groups.Parts().quiet
+    local line = odoba.ns.GroupsPage.Parts().quiet
     for i, key in ipairs({ "bg:489", "bg:529", "bg:30", "bg:2997", "world" }) do
         same(Hushed(odoba), "-", "on for one at the least: " .. i)
         odoba.ns.db.quiet[key] = true
@@ -510,7 +510,7 @@ do
     check(Tip(odoba, line):find("^" .. OFF .. " | A card at the top of your screen when someone") and Tip(odoba, line):find(
         " | Click: your settings$"), "what they are: " .. Tip(odoba, line))
     odoba.click(line)
-    check(odoba.ns.Settings.Parts().page:IsVisible(), "to the settings")
+    check(odoba.ns.SettingsPage.Parts().page:IsVisible(), "to the settings")
     same(Read.Tabs(odoba) .. " " .. Read.Settings(odoba, true), "Settings == When someone is up for, Warsong*, World PVP, Arathi, "
         .. "[Dungeons], Alterac, [Raids], Darkspear, == When it's about your group, [Group up?], [You're a group now], [One more?], "
         .. "[Room as you log in], [Asks to join]", "with the group of the alerts, the first of them lit")
@@ -784,7 +784,7 @@ do
     local net, odoba, grim, zul, mortis = Guild(function(net)
         for i, name in ipairs(names) do net.add(name, { total = 1000 * i, class = "MAGE", race = "Troll", raceID = 8 }) end
     end)
-    local all = odoba.ns.Groups.Parts().all
+    local all = odoba.ns.GroupsPage.Parts().all
     zul.ns.Queue.Look("bg:489")
     grim.ns.Queue.Look("bg:489")
     Pass(net, SETTLE)
@@ -801,7 +801,7 @@ do
     same(All(odoba), "[Invite all (3)]", "three")
     same(Tip(odoba, all), "Invite all | Zulgar, Grimtusk, Mortis | Click: invite everyone who's up for the same battleground as you",
         "whom, in the order of the list, and what a click does")
-    local say = odoba.ns.Groups.Parts().say
+    local say = odoba.ns.GroupsPage.Parts().say
     same(("%g %g"):format(say.points[1][4] + say.width, all.points[1][4] + all.width), ("%g %g"):format(odoba.ns.Look.RIGHT,
         say.points[1][4] - 8), "at the left of what tells the guild, which ends where the rows do")
     Stands(odoba, "a button for all")
@@ -1012,16 +1012,16 @@ do
     -- Each battleground by itself: off for one, what is in view of it goes, and none comes for it; the others' still do.
     for _, w in ipairs({ zul, grim, mortis }) do w.leaves() end
     Pass(net, 1810)
-    local quiet, Call = odoba.ns.db.quiet, odoba.ns.Call
+    local quiet, Alerts = odoba.ns.db.quiet, odoba.ns.Alerts
     same(next(quiet), nil, "alerts for all of them at first")
     zul.queue(WARSONG)
     Pass(net, SETTLE)
     same(Read.Alert(odoba):match("^%S+"), "Zulgar", "one in view")
     quiet["bg:529"] = true
-    Call.Off()
+    Alerts.Off()
     same(Read.Alert(odoba):match("^%S+"), "Zulgar", "Arathi Basin off: it stays")
     quiet["bg:489"] = true
-    Call.Off()
+    Alerts.Off()
     same(Read.Alert(odoba), "none", "its own off: it goes at once")
     zul.leaves()
     Pass(net, 1810)
@@ -1134,7 +1134,7 @@ do
     end
     same(table.concat(cards, " "), "0 60 180 480", "thirty in ten minutes: four cards, a minute, two and five apart")
     check(longest > 12 and longest < 28, "none of them stays much longer than one alone: " .. longest)
-    same(#odoba.ns.Call.Parts().waiting, 1, "those who came after the last wait for the next")
+    same(#odoba.ns.Alerts.Parts().waiting, 1, "those who came after the last wait for the next")
     net.worlds[1 + 4].queue(WARSONG)
     Pass(net, SETTLE)
     same(Read.Alert(odoba), "none", "one who has been there for long is no news for another battleground")
@@ -1157,7 +1157,7 @@ do
         net.worlds[i].queue(ARATHI)
         Pass(net, SHORT + SETTLE)
     end
-    same(#odoba.ns.Call.Parts().waiting, 1, "Arathi Basin had its card, and the next one waits")
+    same(#odoba.ns.Alerts.Parts().waiting, 1, "Arathi Basin had its card, and the next one waits")
     net.worlds[7].queue(ARATHI)
     net.worlds[7].queue(WARSONG)
     same(Seen(odoba, net, 200), names[3] .. " | queued for | Warsong Gulch | [Ask to join] || " .. names[1] .. ", " .. names[2]
@@ -1443,16 +1443,16 @@ do
         w.queue(({ ALTERAC, WARSONG, ARATHI, "Darkspear Islands" })[i])
         Pass(net, SETTLE)
     end
-    same(#odoba.ns.Call.Parts().waiting, 4, "three, and the next of Alterac's")
+    same(#odoba.ns.Alerts.Parts().waiting, 4, "three, and the next of Alterac's")
     net.worlds[6].queue(WARSONG)
     Pass(net, SETTLE)
-    same(#odoba.ns.Call.Parts().waiting, 4, "one more for one of them: on its card")
+    same(#odoba.ns.Alerts.Parts().waiting, 4, "one more for one of them: on its card")
     -- A group with room, up for nothing yet: a fourth.
-    odoba.ns.Call.Greet("Skarn Madeup")
-    same(#odoba.ns.Call.Parts().waiting, 4, "one more of its own: the oldest of the least has gone")
+    odoba.ns.Alerts.Greet("Skarn Madeup")
+    same(#odoba.ns.Alerts.Parts().waiting, 4, "one more of its own: the oldest of the least has gone")
     -- News waits besides, as many again.
-    for i = 1, 4 do odoba.ns.Call.News(({ "Velka", "Kazgar", "Zulgar", "Mortis" })[i] .. " Madeup", { rank = 8 + i }) end
-    same(#odoba.ns.Call.Parts().waiting, 7, "four news: the oldest of those has gone")
+    for i = 1, 4 do odoba.ns.Alerts.News(({ "Velka", "Kazgar", "Zulgar", "Mortis" })[i] .. " Madeup", { rank = 8 + i }) end
+    same(#odoba.ns.Alerts.Parts().waiting, 7, "four news: the oldest of those has gone")
     odoba.inFight = false
     local seen = Seen(odoba, net, 8 * PACE)
     check(not seen:find("Warsong"), "that was Warsong Gulch's: " .. seen)
@@ -1535,12 +1535,12 @@ do
     same(Read.Alert(odoba), "Grimtusk +1 | are up for | Arathi Basin | [Ask to join]", "one group of two: by who leads it")
     same(Tone(Card(odoba).name.color), Tone(odoba.ns.Share.Tone(odoba.ns.char.people["Grimtusk Madeup"])),
         "in his class's color")
-    local quiet, Call = odoba.ns.db.quiet, odoba.ns.Call
+    local quiet, Alerts = odoba.ns.db.quiet, odoba.ns.Alerts
     quiet["bg:489"] = true
-    Call.Off()
+    Alerts.Off()
     same(Read.Alert(odoba):match("^%S+"), "Grimtusk", "Warsong off: it stays")
     quiet["bg:529"] = true
-    Call.Off()
+    Alerts.Off()
     same(Read.Alert(odoba), "none", "Arathi off: it goes at once")
     quiet["bg:489"], quiet["bg:529"] = nil, nil
     odoba.click(Tile(odoba, 2))
@@ -1562,7 +1562,7 @@ do
     odoba.click(Tile(odoba, 1))
     Pass(net, 0.5)
     quiet["bg:489"] = true
-    Call.Off()
+    Alerts.Off()
     same(Read.Alert(odoba):match("^%S+"), "Velka,", "Warsong off: Alterac's stays")
     Pass(net, SHORT)
     same(Read.Alert(odoba), "none", "and Warsong's, which waited, does not come")
@@ -1682,7 +1682,7 @@ do
     Pass(net, SETTLE)
     same(Read.Alert(odoba), "Grimtusk | queued for | Arathi | Call to Arms | [Ask to join]", "up for two: that one alone")
     odoba.ns.db.quiet["bg:529"] = true
-    odoba.ns.Call.Off()
+    odoba.ns.Alerts.Off()
     same(Read.Alert(odoba), "Grimtusk | queued for | Warsong, Arathi | [Ask to join]", "its alerts off: both, and nothing more")
     odoba.ns.db.quiet["bg:529"] = nil
     odoba.game.call = 2
@@ -1951,7 +1951,7 @@ do
     local net, odoba = Guild()
     -- The color of the second name on the stage, by the class whose it is.
     local function Of(w)
-        local its = Read.Tone(w.ns.Band.Parts().labels[2].name)
+        local its = Read.Tone(w.ns.GroupCaption.Parts().labels[2].name)
         for _, class in ipairs({ "ROGUE", "MAGE" }) do
             if its == Read.Tone({ color = w.ns.Share.Tone({ class = class }) }) then return class end
         end
@@ -2038,7 +2038,7 @@ do
     Pass(net, SETTLE)
     check(Card(odoba):IsVisible() and Read.Alert(odoba):match("^Mortis") ~= nil, "and the next one still comes")
     -- One that comes while nothing is to be seen waits for it.
-    odoba.ns.Call.Parts().frame.cross.scripts.OnClick()
+    odoba.ns.Alerts.Parts().frame.cross.scripts.OnClick()
     mortis.leaves()
     Pass(net, 5)
     Fine(net, "the interface hidden and back")
@@ -2112,7 +2112,7 @@ do
     zul.click(Tile(zul, 1))
     same(Himself(zul), "I'm up for: (Warsong), (Arathi), (Alterac), (Darkspear), (World PVP)", "a click does nothing")
     same(Tip(zul, Tile(zul, 1)):match("([^|]+)$"), " " .. SHARES_NOTHING, "why")
-    same(Tip(zul, zul.ns.Groups.Parts().up.over), "I'm up for | " .. SHARES_NOTHING, "the line says why, too")
+    same(Tip(zul, zul.ns.GroupsPage.Parts().up.over), "I'm up for | " .. SHARES_NOTHING, "the line says why, too")
     grim.queue(WARSONG)
     Pass(net, SETTLE)
     same(First(zul), "Grimtusk, Orc Rogue | Warsong Gulch, Queued <1 min, 1 of 10 | [Ask to join]", "he still hears the others")
@@ -2123,7 +2123,7 @@ do
     Has(odoba, "Zulgar, Troll Shaman | Warsong Gulch, Queued <1 min, 1 of 10", "on again: told at once")
 
     -- One line in the guild's chat, on a click: what it says is under the pointer; once a minute.
-    local say = zul.ns.Groups.Parts().say
+    local say = zul.ns.GroupsPage.Parts().say
     local INV = "Whoever whispers you \"inv\" in the next 15 minutes shows up here with an Invite button."
     same(Tip(zul, say), "\"Queued for Warsong Gulch. Anyone else? Whisper me \"inv\".\" | Click: say this in guild chat | " .. INV,
         "what it would say")
@@ -2359,7 +2359,7 @@ do
     local other, long, mate, kaz = net.worlds[5], net.worlds[6], net.worlds[7], net.worlds[8]
     -- (The row, by the whole name.)
     local function Whole(name)
-        for _, row in ipairs(odoba.ns.Groups.Parts().rows) do
+        for _, row in ipairs(odoba.ns.GroupsPage.Parts().rows) do
             if row.shown and row.name.text == name then return row end
         end
         error("no row of " .. name)
@@ -2417,7 +2417,7 @@ do
     local who = {}
     -- (The row of those inside: the one that is no group's.)
     local function Inside()
-        for _, row in ipairs(odoba.ns.Groups.Parts().rows) do
+        for _, row in ipairs(odoba.ns.GroupsPage.Parts().rows) do
             if row.shown and row.its.names and not row.its.leader then return row end
         end
     end
@@ -2429,7 +2429,7 @@ do
     other.queue(WARSONG, "active")
     Pass(net, SETTLE)
     same(Read.Plain(Inside().name.text), "Abcdefghijkl, Bcdefghijklm, 2 more", "one more in there: as many as there is room for, and how many more")
-    same(table.concat(odoba.ns.Crews.Firsts({ "Zulgar Madeup", "Velka Madeup", "Zulgar Bloodeye" }), ", ") .. " ",
+    same(table.concat(odoba.ns.GroupText.Firsts({ "Zulgar Madeup", "Velka Madeup", "Zulgar Bloodeye" }), ", ") .. " ",
         "Zulgar Madeup, Velka, Zulgar Bloodeye ", "but for two who have the same first name")
     -- The friend in this game alone.
     odoba.ns.Queue.Invite("Kazgar Otherplace")
@@ -2666,7 +2666,7 @@ do
     odoba.click(Tile(odoba, 2))
     Pass(net, SETTLE)
     same(All(odoba), "[Invite all (6)]", "six of them")
-    local all = odoba.ns.Groups.Parts().all
+    local all = odoba.ns.GroupsPage.Parts().all
     local named = {}
     for name in Tip(odoba, all):match("^Invite all | ([^|]+) |"):gmatch("[^, ]+") do named[#named + 1] = name end
     same(#named, 6, "each of them named")
@@ -2719,7 +2719,7 @@ do
     same(Stage(odoba), "Looking for group | Warsong, Arathi, Alterac, Darkspear, 1 minute", "up for all four: in one line")
     Stands(odoba, "himself up for all four")
     for i = 1, 4 do odoba.click(Tile(odoba, i)) end
-    same(odoba.ns.Groups.Stage().place, odoba.ns.Summary.Stage().place, "as he stands on the Summary")
+    same(odoba.ns.GroupsPage.Stage().place, odoba.ns.SummaryPvp.Stage().place, "as he stands on the Summary")
     Fine(net, "himself on the stage")
 end
 
@@ -2736,7 +2736,7 @@ do
         odoba.joins({ table.unpack(others, 1, many) }, true, many > 4)
         Pass(net, SETTLE)
         local lines, columns, names, some = {}, {}, 0, { 0, 0 }
-        local parts = odoba.ns.Band.Parts()
+        local parts = odoba.ns.GroupCaption.Parts()
         for _, its in ipairs(many > 4 and parts.list or parts.labels) do
             if its.name.shown then
                 local at = its.name.points[1]
@@ -2779,7 +2779,7 @@ do
     local net, odoba = Guild(function(net)
         for i = 1, 14 do net.add("Mate" .. string.char(96 + i), { total = 1000, class = "MAGE", race = "Troll", raceID = 8 }) end
     end)
-    local pane = odoba.ns.Groups.Parts().pane
+    local pane = odoba.ns.GroupsPage.Parts().pane
     check(Row(odoba, "Grimtusk") ~= nil and Row(odoba, "Mortis") == nil, "seventeen of them: the last one is not in view")
     Stands(odoba, "more than there is room for")
     for _ = 1, 3 do pane.scroll.scripts.OnMouseWheel(pane.scroll, -1) end
@@ -2822,7 +2822,7 @@ do
     local ROOM = { 10, 15, 5, 15, 40 }
     local NUMBERS = { ["bg:489"] = 1, ["bg:529"] = 2, ["bg:30"] = 3, ["bg:2997"] = 4, world = 5 }
     local alls = 0                          -- how often there was a button for all of them
-    local seed = 20261220 + 7919 * (tonumber(arg[4]) or 2)
+    local seed
     local function Random(n)
         seed = (seed * 1103515245 + 12345) % 2147483648
         return math.floor(seed / 65536) % n + 1
@@ -2832,8 +2832,9 @@ do
         local net, all = Network(), {}
         for i, name in ipairs(NAMES) do
             net.add(name, { total = 1000 * i, class = "WARRIOR", raceID = 2 })
-            -- How it stands: his group (whose it is), what he is queued and up for, what he plays, whether he is there and shares;
-            -- lost: one has left his group while he plays, and the game does not tell who is still in it until he is out.
+            -- How it stands: his group (whose it is), what he is queued and up for, what he plays, whether he is there and
+            -- shares; lost: one has left his group while he plays, and the game does not tell who is still in it until he is
+            -- out.
             all[i] = { name = name, leads = i, queues = {}, looks = {}, on = true, shares = true }
         end
         for _, w in ipairs(net.worlds) do net.login(w) end
@@ -2955,7 +2956,7 @@ do
         end
         -- What it says.
         local function Says(w)
-            local parts, lines, last = w.ns.Groups.Parts(), {}, 0
+            local parts, lines, last = w.ns.GroupsPage.Parts(), {}, 0
             for _, row in ipairs(parts.rows) do
                 if row.shown then
                     local its, button = row.its, row.chip.shown and row.chip.text.text or nil
@@ -3087,7 +3088,7 @@ do
                             same(got, want, ("random play, %s's page after: %s"):format(NAMES[j], table.concat(done, "; ")))
                             return false
                         end
-                        if viewer.ns.Groups.Parts().page.alpha ~= 1 then Come(viewer) end
+                        if viewer.ns.GroupsPage.Parts().page.alpha ~= 1 then Come(viewer) end
                         local at = Places(viewer)
                         if at.wrong[1] or at.cut[1] then
                             same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "random play, out of place: " .. NAMES[j])
@@ -3101,10 +3102,11 @@ do
         Fine(net, "random play")
         return true
     end
-    for _ = 1, tonumber(arg[3]) or 12 do
+    for play = 1, tonumber(arg[3]) or 12 do                                                                         -- in parts
+        seed = 20261220 + 7919 * (tonumber(arg[4]) or 2) + 104729 * play
         if not Play(40) then break end
     end
-    check(alls > 0 or arg[3] ~= nil, "a button for all in some of them")
+    check(alls > 0 or _G.PART or arg[3] ~= nil, "a button for all in some of them")
     if arg[3] then print("a button for all, so often: " .. alls) end
 end
 

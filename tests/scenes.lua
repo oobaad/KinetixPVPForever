@@ -224,7 +224,7 @@ function Scenes.runs(addonDir, opt)
         .. " 7044 7046"):gmatch("%d+") do game.finished[tonumber(id)] = true end
     local w = Make(addonDir, 45, {}, game, opt)
     local ns, char = w.ns, w.env.KinetixPVPForeverChar
-    local level = ns.Kit.Level()
+    local level = ns.Character.Level()
     for i, its in ipairs(RUNS) do
         local place = ns.Dungeons.Get("run:" .. its[1])
         local at = NOON - its[2] * 86400 + (its[3] - 12) * 3600
@@ -235,7 +235,7 @@ function Scenes.runs(addonDir, opt)
         if GOLD[i] then run.coins, run.worth, run.high, run.fell = GOLD[i][1] * 100, GOLD[i][2] * 100, level, its[6] end
         for k, who in ipairs(its[8]) do
             local one = WITH[who]
-            run.with[k] = ns.Met.Keep(one[1], "Player-9-" .. who, { class = one[2], race = one[3], sex = one[4] }, true)
+            run.with[k] = ns.KnownPlayers.Keep(one[1], "Player-9-" .. who, { class = one[2], race = one[3], sex = one[4] }, true)
             run.roles[run.with[k]] = one[5]
         end
         local usual = {}
@@ -264,7 +264,7 @@ function Scenes.runs(addonDir, opt)
     for name, its in pairs(TOLD) do
         -- Their challenges: the higher their gear, the further.
         local feats = {}
-        for i, feat in ipairs(ns.Feats.Trials()) do feats[feat.key] = math.floor(feat.steps[3] * (its[6] - 50) / (5 + i % 4)) end
+        for i, feat in ipairs(ns.Challenges.Trials()) do feats[feat.key] = math.floor(feat.steps[3] * (its[6] - 50) / (5 + i % 4)) end
         char.people[name] = { class = its[1], race = its[2], sex = its[3], rank = its[4], points = 2000, kills = 900, items = {},
             heard = w.server - 3600, seen = w.server - (its[5] or 0) * 86400, version = "2.0.0", via = "guild",
             pve = { level = its[6], plays = its[7], keys = its[8], raids = its[9] or {}, feats = feats } }
@@ -278,10 +278,10 @@ function Scenes.runs(addonDir, opt)
     w.fire("GUILD_ROSTER_UPDATE", false)
     -- The names of quests come once they are asked for.
     for _ = 1, 2 do
-        for _, sum in ipairs(ns.Keys.All()) do for _, one in ipairs(sum.steps) do ns.Keys.StepName(one) end end
+        for _, sum in ipairs(ns.Attunements.All()) do for _, one in ipairs(sum.steps) do ns.Attunements.StepName(one) end end
         w.answer()
     end
-    ns.Count.Anew()
+    ns.RunTotals.Anew()
     ns.Changed()
     return w
 end

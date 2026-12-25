@@ -1,7 +1,8 @@
 -- KinetixPVPForever's page Settings and the profiles: what a click changes in the game, what it leaves alone, and that every
 -- profile gives back what was left in it, the macros that took the place of abilities too. At the end players at random, each
 -- with two characters, over many sessions.
--- usage (from the project's folder): lua tests/keys_test.lua KinetixPVPForever [stop | write | go] [how many players at random]
+-- usage (from the project's folder): lua tests/keys_test.lua KinetixPVPForever [stop | write | go] [how many players at
+-- random]
 --     [the first one's number]
 local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
@@ -77,7 +78,7 @@ local function Lines(...) return table.concat({ ... }, "\n") end
 
 ------------------------------------------------------------------ the settings
 
-local function Parts(w) return w.ns.Settings.Parts() end
+local function Parts(w) return w.ns.SettingsPage.Parts() end
 -- A part of the page, and a group in it, in view: without a sound.
 local function Go(w, part, group)
     if Parts(w).part ~= part or group and Parts(w).open ~= group then
@@ -87,7 +88,7 @@ local function Go(w, part, group)
 end
 -- The row of one of the game's settings, by its name: its group is led to. Whether it is ticked.
 local function Row(w, name)
-    for _, group in ipairs(w.ns.Options.Groups()) do
+    for _, group in ipairs(w.ns.GameSettings.Groups()) do
         for _, one in ipairs(group.list) do
             if w.ns.W.OPTIONS[one[1]][1] == name then
                 Go(w, "game", group.key)
@@ -100,7 +101,7 @@ local function On(w, name) return Row(w, name).box.state == "on" end
 -- All of them, a line each group: "Camera: Max distance, [Never adjust]".
 local function Ticks(w)
     local lines = {}
-    for i, group in ipairs(w.ns.Options.Groups()) do
+    for i, group in ipairs(w.ns.GameSettings.Groups()) do
         Go(w, "game", group.key)
         lines[i] = w.ns.W.OPTION_GROUPS[group.key][1] .. ": " .. Read.Settings(w, true)
     end
@@ -165,7 +166,7 @@ do
     same(Read.Told(w), "Nameplates | The bars over your enemies' heads. | Your profile PVE keeps these.", "what they are about")
     same(Ticks(w), FRESH, "those a fresh game has on are lit")
     local rows, changed = 0, w.changed
-    for _, group in ipairs(w.ns.Options.Groups()) do
+    for _, group in ipairs(w.ns.GameSettings.Groups()) do
         Go(w, "game", group.key)
         same(Stands(w, group.key), "", "nothing cut: " .. group.key)
         for _, row in ipairs(Parts(w).rows) do
@@ -479,12 +480,12 @@ KEYS.MULTIACTIONBAR2BUTTON6, KEYS.MULTIACTIONBAR2BUTTON11 = "BUTTON3", "SHIFT-W"
 -- The buttons at the right of the top line of the page Macros, "-" for none. A click on either: after Replace all the
 -- question, and yes to it.
 local function Two(w) return (Read.Over(w):match("^[^|]+ | ([^|]+) |")) end
-local function Undone(w) return Tip(w, w.ns.Macros.Parts().back) end
+local function Undone(w) return Tip(w, w.ns.MacrosPage.Parts().back) end
 local function Replace(w)
-    Click(w, w.ns.Macros.Parts().all, "Replace all")
-    Click(w, w.ns.Ask.Parts().yes, "yes")
+    Click(w, w.ns.MacrosPage.Parts().all, "Replace all")
+    Click(w, w.ns.Dialog.Parts().yes, "yes")
 end
-local function Undo(w) Click(w, w.ns.Macros.Parts().back, "Undo") end
+local function Undo(w) Click(w, w.ns.MacrosPage.Parts().back, "Undo") end
 
 
 -- The places there are, as the game numbers them.
@@ -492,7 +493,7 @@ local PLACES = {}
 for place = 1, 180 do if place <= 120 or place >= 145 then PLACES[#PLACES + 1] = place end end
 -- How many places two readings of the bars differ in: what the game did not tell of makes no difference.
 do
-    local Apart = Enter("macros").ns.Bars.Apart
+    local Apart = Enter("macros").ns.ActionBars.Apart
     for _, its in ipairs({ { "?", "spell:1", 0 }, { nil, "?", 0 }, { "macro:?", "macro:One\n/dance", 0 }, { "macro:?", nil, 1 },
         { "macro:?", "spell:1", 1 }, { "rank:1", "spell:1", 0 }, { "spell:1", "spell:2", 1 }, { "spell:1", nil, 1 },
         { "macro:One\n/dance", "macro:One\n/sit", 1 } }) do
@@ -513,7 +514,7 @@ end
 do
     local w = Enter("settings", { name = "Grimtusk", bars = { [73] = { "spell", 100 } } })
     Report(w)
-    local ask = w.ns.Ask.Parts()
+    local ask = w.ns.Dialog.Parts()
     local field, words = ask.copied.field, ask.copied.field:GetText()
     check(ask.room:IsVisible() and ask.copied:IsVisible() and not ask.yes.shown, "a plate with a text, and one answer")
     same(ask.plate.head.text .. " | " .. ask.plate.note.text .. " | " .. ask.no.text.text,
@@ -563,13 +564,14 @@ do
     check(not ask.room:IsVisible() and w.env.KinetixPVPForeverFrame.shown, "closed by Escape then too")
     -- The question of the macros has its two answers after it.
     Page(w, "macros")
-    Click(w, w.ns.Macros.Parts().all, "Replace all")
+    Click(w, w.ns.MacrosPage.Parts().all, "Replace all")
     check(ask.yes.shown and ask.no.shown and not ask.copied:IsVisible() and ask.no.text.text == "Cancel", "a question again")
 end
 do
     local w = Enter("settings", nil, { mac = true })
     Report(w)
-    check(w.ns.Ask.Parts().plate.note.text:find("Press Cmd+C", 1, true) and w.ns.Ask.Parts().copied.field:GetText():find("enUS, Mac\n", 1, true),
+    check(w.ns.Dialog.Parts().plate.note.text:find("Press Cmd+C", 1, true) and w.ns.Dialog.Parts().copied.field:GetText():find("enUS, Mac\n", 1,
+        true),
         "a Mac's keys")
 end
 
@@ -582,9 +584,9 @@ do
         for i, its in ipairs(w.env.KinetixPVPForeverDB.errors) do list[i] = its.words:match("broken %d+") .. " x" .. its.many end
         return table.concat(list, ", ")
     end
-    local Draw = w.ns.Settings.Draw
+    local Draw = w.ns.SettingsPage.Draw
     local function Break(number)
-        w.ns.Settings.Draw = function() error("broken " .. number) end
+        w.ns.SettingsPage.Draw = function() error("broken " .. number) end
         w.fire("UPDATE_FACTION")
         w.pass(0.1)
     end
@@ -595,10 +597,10 @@ do
     same(#w.caught .. " " .. Kept(), "3 broken 2 x1, broken 1 x2", "the last one at the end, each once with how often it came")
     for i = 3, 6 do Break(i) end
     same(Kept(), "broken 1 x2, broken 3 x1, broken 4 x1, broken 5 x1, broken 6 x1", "no more than five")
-    w.ns.Settings.Draw, w.caught = Draw, nil
+    w.ns.SettingsPage.Draw, w.caught = Draw, nil
     w.ns.Redraw()
     Report(w)
-    local words = w.ns.Ask.Parts().copied.field:GetText()
+    local words = w.ns.Dialog.Parts().copied.field:GetText()
     check(words:find("Errors: 5\n1x, last %d%d%d%d%-%d%d%-%d%d %d%d:%d%d: [^\n]*broken 6\n[^\n]*Made.lua"), "the latest first, and where it was")
     check(words:find("2x, last", 1, true), "how often")
     local next = Again(w, "settings")
@@ -624,7 +626,7 @@ end
 -- One less, with yes to the question.
 local function Drop(w, name)
     Click(w, Card(w, name).drop, "Delete at " .. name)
-    Click(w, w.ns.Ask.Parts().yes, "yes")
+    Click(w, w.ns.Dialog.Parts().yes, "yes")
     w.pass(0.1)
 end
 -- What a row says of its profile, and its plates.
@@ -893,13 +895,13 @@ do
     same(Read.Asked(w), "Delete the profile PVP? |  | Its game settings and action bars are forgotten for all your characters."
         .. " | Delete, Cancel", "it asks")
     same(Stands(w, "the question"), "", "nothing cut")
-    Click(w, w.ns.Ask.Parts().no, "Cancel")
+    Click(w, w.ns.Dialog.Parts().no, "Cancel")
     same(Read.Asked(w) .. Names(w) .. #w.ns.db.profiles, "[PVE], PVP, +2", "Cancel: nothing done")
     Ask("PVP")
     f.scripts.OnKeyDown(f, "ESCAPE")
     same(Read.Asked(w) .. #w.ns.db.profiles .. tostring(f.shown), "2true", "Escape is Cancel, and the window stays")
     Ask("PVP")
-    Click(w, w.ns.Ask.Parts().yes, "Delete")
+    Click(w, w.ns.Dialog.Parts().yes, "Delete")
     w.pass(0.1)
     same(Read.Asked(w) .. Names(w) .. Bars(w), "[PVE], +73 Charge", "gone, and the bars as they are")
     same(Row_(w, "PVE"), "In use. What you change goes into it | Rename", "the last one can not be deleted")
@@ -1078,6 +1080,8 @@ do
     w.ready()
     Char(w).tab = "settings"
     w.ns.Toggle()
+    same(table.concat(w.errors, "; "), "The window opens after this fight.", "never opened before in this session")
+    table.remove(w.errors)
     w.peace()
     Click(w, Card(w, "PVP").use, "PVP")
     same(Names(w) .. " " .. w.ns.Profiles.Used() .. #w.errors, "PVE, [PVP], + PVE0", "picked, not yet done")
@@ -1202,8 +1206,8 @@ do
     w.pass(0.1)
     same(Two(w), "-", "neither while the bars are not there yet")
     local moves = w.moves
-    w.ns.Swap.Back()
-    w.ns.Swap.All()
+    w.ns.MacroKeys.Back()
+    w.ns.MacroKeys.All()
     same(w.moves .. " " .. table.concat(w.errors, ", "), moves .. " Your action bars aren't ready yet., Your action bars aren't ready"
         .. " yet.", "nothing is changed until then, and the red line says why")
     w.pass(5)
@@ -2137,7 +2141,7 @@ do
     Click(w, Foot(w), "the button")
     Click(w, Card(w, "PVP").drop, "Delete")
     shape.Add("all on, and the question before one is deleted", w)
-    Click(w, w.ns.Ask.Parts().no, "Cancel")
+    Click(w, w.ns.Dialog.Parts().no, "Cancel")
     Click(w, Card(w, "Arena").anew, "Rename")
     w.write(Parts(w).name, "pvp")
     shape.Add("a name written anew, one there is", w)

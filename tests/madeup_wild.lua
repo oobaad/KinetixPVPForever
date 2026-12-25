@@ -15,7 +15,10 @@ return function(w, env, g)
     g.stats[ALL] = g.stats[ALL] or "4,812"
     local function Up(id)
         local figure = tonumber((tostring(g.stats[id] or "0"):gsub("%D", ""))) or 0
-        env.C_Timer.After(g.slowCount or 0.4, function() g.stats[id] = tostring(figure + 1) end)
+        env.C_Timer.After(g.slowCount or 0.4, function()
+            g.stats[id] = tostring(figure + 1)
+            w.fire("CRITERIA_UPDATE")
+        end)
     end
     function w.die(by)
         w.fire("PLAYER_DEAD")

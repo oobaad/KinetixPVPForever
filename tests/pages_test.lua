@@ -75,7 +75,7 @@ local function Cell(w, page, word)
     for _, cell in ipairs(w.ns[page].Parts().facts.cells) do if cell:IsVisible() and cell.word.text == word then return cell end end
 end
 local function RowOf(w, word)
-    for _, row in ipairs(w.ns.Career.Parts().rows) do if row:IsVisible() and row.word.text == word then return row end end
+    for _, row in ipairs(w.ns.CareerPvp.Parts().rows) do if row:IsVisible() and row.word.text == word then return row end end
 end
 do
     local w = Open("week", "career", { stats = STATS })
@@ -95,7 +95,7 @@ do
     -- In one game on average: a whole figure from a hundred on, two places for next to none, none for less.
     same(Read.Career(w), EACH, "in one game")
     same(Stands(w, "the Career in one game"), "", "nothing cut")
-    local its = w.ns.Career.Parts()
+    local its = w.ns.CareerPvp.Parts()
     same(Tip(w, its.views.choices[1]) .. " / " .. Tip(w, its.views.choices[2]), "Per game | Your average in one game. / Total | "
         .. "Everything you did there.", "what the two views are")
     -- Under the pointer: a battleground's games and what share of them was won, a row's figures in the other view. What the
@@ -129,17 +129,17 @@ do
     Click(w, its.views.choices[1], "Per game")
     same(Read.Career(w), EACH, "and back")
     -- The most in one game: where and when that was, a light, and the way to that game.
-    same(Tip(w, Cell(w, "Career", "Kills")), "Alterac Valley | Thursday, December 17, 9:52 PM +", "the most kills")
-    same(Tip(w, Cell(w, "Career", "Killing blows")), "Alterac Valley | Thursday, December 17, 9:52 PM +", "the most killing blows")
-    same(Tip(w, Cell(w, "Career", "Win streak")), "Best win streak | Since December 14", "the most won in a row")
-    local best = Cell(w, "Career", "Honor")
+    same(Tip(w, Cell(w, "CareerPvp", "Kills")), "Alterac Valley | Thursday, December 17, 9:52 PM +", "the most kills")
+    same(Tip(w, Cell(w, "CareerPvp", "Killing blows")), "Alterac Valley | Thursday, December 17, 9:52 PM +", "the most killing blows")
+    same(Tip(w, Cell(w, "CareerPvp", "Win streak")), "Best win streak | Since December 14", "the most won in a row")
+    local best = Cell(w, "CareerPvp", "Honor")
     same(Tip(w, best), "Warsong Gulch | Friday, December 18, 11:28 AM +", "the most honor")
     local tone = Read.Tone(best.figure)
     w.enterFrame(best)
     same(Read.Tone(best.figure), "ffffff", "white under the pointer")
     w.leaveFrame(best)
     check(tone ~= "ffffff" and Read.Tone(best.figure) == tone, "and back")
-    Click(w, Cell(w, "Career", "Win streak"), "the most won in a row")
+    Click(w, Cell(w, "CareerPvp", "Win streak"), "the most won in a row")
     same(Read.Tabs(w), "Career", "which leads nowhere")
     Click(w, best, "the most honor")
     same(Read.Tabs(w), "History", "the History")
@@ -158,7 +158,7 @@ do
     -- Only a battleground he has been in, only what there is any of, one and many: a single one has no column for all.
     w = Open("empty", "career", { stats = { [52] = "1", [105] = "1", [56] = "3", [381] = "1", [1488] = "1", [320] = "1" } })
     same(Read.Career(w), Lines("Per game", "Warsong 1–0: Won 100%, Deaths 3.0"), "a beginning")
-    Click(w, w.ns.Career.Parts().views.choices[2], "Total")
+    Click(w, w.ns.CareerPvp.Parts().views.choices[2], "Total")
     same(Read.Career(w), Lines("Total", "Warsong 1–0: Won 100%, Deaths 3", "World PVP kills: 1", "Duels: 0–1"), "all of it")
     same(Stands(w, "a beginning"), "", "nothing cut")
     w = Open("day", "career", {})
@@ -186,14 +186,14 @@ do
     for _, scene in ipairs({ "long", "odds", "turnins" }) do
         w = Open(scene, "career", { stats = STATS })
         for i = 1, 2 do
-            Click(w, w.ns.Career.Parts().views.choices[i], "a view")
+            Click(w, w.ns.CareerPvp.Parts().views.choices[i], "a view")
             local cut = Stands(w, "the Career, " .. scene)
             check(cut == "" or scene == "long", "nothing cut but a name as long as none is: " .. cut)
         end
     end
     -- What comes while it is in view.
     w = Open("day", "career", {})
-    Click(w, w.ns.Career.Parts().views.choices[2], "Total")
+    Click(w, w.ns.CareerPvp.Parts().views.choices[2], "Total")
     w.game.stats[381], w.game.stats[1488] = "7", "0"
     w.kill()
     w.pass(5)
@@ -220,7 +220,7 @@ do
         return low, Game.Rank().rank < Game.LAST and Game.RankTotal(Game.Rank().rank + 1) or nil
     end
     local function Climbs(what, whole)
-        local parts, sum, before, top = w.ns.Career.Parts(), 0, nil, nil
+        local parts, sum, before, top = w.ns.CareerPvp.Parts(), 0, nil, nil
         local low, aim
         for i, bar in ipairs(parts.bars) do
             local its = bar.shown and bar.its
@@ -274,14 +274,14 @@ do
     same(Read.Climb(w):match("^(.-) |") .. " " .. Read.Climb(w):match("(%d+) bars"), w.ns.Thousands(sum) .. " Rank Points " .. many,
         "and are one for each")
     same(Stands(w, "the climb"), "", "nothing cut")
-    Click(w, w.ns.Career.Parts().goal.over, "the next rank")
+    Click(w, w.ns.CareerPvp.Parts().goal.over, "the next rank")
     same(Read.Tabs(w), "Ranks", "all fourteen of them")
     w.ns.Page("career")
-    same(Tip(w, w.ns.Career.Parts().total.over), "Rank Points | They raise your rank.", "what they are")
+    same(Tip(w, w.ns.CareerPvp.Parts().total.over), "Rank Points | They raise your rank.", "what they are")
     w.game.seasonLeft = 10 * 86400
-    same(Tip(w, w.ns.Career.Parts().total.over), "Rank Points | They raise your rank. | Season ends: Monday, December 28", "and until when")
+    same(Tip(w, w.ns.CareerPvp.Parts().total.over), "Rank Points | They raise your rank. | Season ends: Monday, December 28", "and until when")
     -- Under the pointer what gave them and when, how many, and the rank that was reached with them.
-    local bars = w.ns.Career.Parts().bars
+    local bars = w.ns.CareerPvp.Parts().bars
     same(Tip(w, bars[many]), "Warsong Gulch | Lost: Fri, Dec 18, 12:37 PM | Rank Points: +25 | Total: " .. w.ns.Thousands(sum) .. " +",
         "the last one")
     local ranks = {}
@@ -302,7 +302,7 @@ do
         w.leaveFrame(bars[i])
         Click(w, bars[i], "a bar")
         local lit
-        for _, row in ipairs(w.ns.Days.Parts().rows) do if row:IsVisible() and row.lit then lit = row.row.entry end end
+        for _, row in ipairs(w.ns.HistoryPvp.Parts().rows) do if row:IsVisible() and row.lit then lit = row.row.entry end end
         check(Read.Tabs(w) == "History" and lit == entry, "it leads to its game: " .. i)
         w.ns.Tabs.Open("career")
         w.ns.Redraw()
@@ -340,7 +340,7 @@ do
         at = Places(w)
         for _, wrong in ipairs(at.wrong) do check(false, what .. ": " .. wrong) end
         local pieces, last = {}, nil
-        for _, mark in ipairs(w.ns.Career.Parts().marks) do
+        for _, mark in ipairs(w.ns.CareerPvp.Parts().marks) do
             if mark.sign:IsVisible() then
                 pieces[#pieces + 1] = { of = mark, r = at.Rect(mark.sign), name = "the insignia of " .. mark.number.text }
                 pieces[#pieces + 1] = { of = mark, r = at.Rect(mark.number), name = "the number " .. mark.number.text }
@@ -384,7 +384,7 @@ for _, scene in ipairs({ "day", "week", "long", "odds" }) do
     for _, stats in ipairs({ {}, STATS }) do
         local w, compared = Open(scene, "career", { stats = stats }), 0
         local career = {}
-        local parts = w.ns.Career.Parts()
+        local parts = w.ns.CareerPvp.Parts()
         for _, row in ipairs(parts.rows) do
             for n, column in ipairs(row:IsVisible() and parts.columns or {}) do
                 if column.key then career[column.key] = true end
@@ -393,16 +393,16 @@ for _, scene in ipairs({ "day", "week", "long", "odds" }) do
         end
         w.ns.Tabs.Open("summary")
         w.ns.Redraw()
-        for _, its in ipairs((w.ns.Totals.Summary())) do
-            if w.ns.Field.Has(its) and career[its.key] then
-                w.ns.Field.Pick(its.key)
+        for _, its in ipairs((w.ns.PageTotals.Summary())) do
+            if w.ns.DetailPage.Has(its) and career[its.key] then
+                w.ns.DetailPage.Pick(its.key)
                 w.ns.Redraw()
                 for _, what in ipairs({ "kills", "deaths", "damage", "healing" }) do
-                    local cell = Cell(w, "Field", w.ns.W.A_GAMES[what])
+                    local cell = Cell(w, "DetailPage", w.ns.W.A_GAMES[what])
                     same(cell and cell.figure.text, career[its.key .. " " .. what], ("%s, %s: %s"):format(scene, its.key, what))
                     compared = compared + (cell and 1 or 0)
                 end
-                w.ns.Field.Pick(nil)
+                w.ns.DetailPage.Pick(nil)
             end
         end
         check(compared > 0, scene .. ": compared " .. compared)
@@ -412,12 +412,12 @@ end
 ------------------------------------------------------------------ the week's Call to Arms
 
 -- A click on a row of the Summary: that one's own page (fields_test.lua has all there is on it).
-local function Row(w, i, what) Click(w, w.ns.Summary.Parts().rows[i], what or "a row") end
+local function Row(w, i, what) Click(w, w.ns.SummaryPvp.Parts().rows[i], what or "a row") end
 
 do
     local function Called(w)
         local words = {}
-        for _, card in ipairs(w.ns.Summary.Parts().rows) do
+        for _, card in ipairs(w.ns.SummaryPvp.Parts().rows) do
             if card.shown and card.called.shown then words[#words + 1] = card.its.short .. " " .. card.called.text end
         end
         return table.concat(words, ", ")
@@ -429,7 +429,7 @@ do
         same(Stands(w, "with a Call to Arms"), "", "nothing cut")
         Row(w, 2, "Arathi Basin's row")
         same(Read.Field(w):match("^[^\n]+"), "Arathi Basin 0–1, 0% won" .. (number == 3 and ", Call to Arms" or ""), "and on its own page")
-        check((Tip(w, w.ns.Field.Parts().over):find(" | Call to Arms: 150 Rank Points a win this week, 35 a loss.", 1, true) ~= nil)
+        check((Tip(w, w.ns.DetailPage.Parts().over):find(" | Call to Arms: 150 Rank Points a win this week, 35 a loss.", 1, true) ~= nil)
             == (number == 3), "what it gives under the pointer")
         same(Stands(w, "its page with a Call to Arms"), "", "nothing cut")
     end
@@ -445,7 +445,7 @@ do
                 games = 1, result = i <= its[1] and "won" or "lost", won = i <= its[1] and 1 or nil, honor = i == 1 and its[3] or nil })
         end
         w.ns.Changed()
-        local row, at = w.ns.Summary.Parts().rows[1], Places(w)
+        local row, at = w.ns.SummaryPvp.Parts().rows[1], Places(w)
         same(row.back.shown and row.word.shown, its[4] ~= nil, "with a reputation or without: " .. what)
         local call, dark, name, all = at.Rect(row.called), at.Rect(row.dark), at.Rect(row.name), at.Rect(row)
         check(call[1] > all[1] and call[2] > all[2] and call[4] < all[4] and call[3] < name[1] - 8, "in the painting: " .. what)
@@ -483,17 +483,17 @@ do
     same(w.chat[2], "Warsong Gulch: lost, 1 kill, 3 deaths, 2 honor", "into the line being written; no word of what was none, one as one")
     for what, want in pairs({ left = "left early", draw = "draw" }) do
         entry.result, entry.score = what, nil
-        same(w.ns.Totals.Line(#log), "Warsong Gulch: " .. want .. ", 60 kills, 7 killing blows, 4 deaths, 1,621 honor", what)
+        same(w.ns.PageTotals.Line(#log), "Warsong Gulch: " .. want .. ", 60 kills, 7 killing blows, 4 deaths, 1,621 honor", what)
     end
     entry.result, entry.kills, entry.blows, entry.deaths, entry.honor = nil, 0, 1, 1, nil
-    same(w.ns.Totals.Line(#log), "Warsong Gulch: finished, 1 killing blow, 1 death", "one nobody told the winner of")
+    same(w.ns.PageTotals.Line(#log), "Warsong Gulch: finished, 1 killing blow, 1 death", "one nobody told the winner of")
     -- Not a game, or one still going on: nothing. Of one battleground alone as of all.
     local odds = Open("odds", "history", {})
     odds.shift = true
     for _, begins in ipairs({ "Alterac In progress", "Tanaris", "Items used" }) do Click(odds, Read.Piece(odds, begins), begins) end
     same(#odds.chat, 0, "only games that are over")
-    odds.ns.Field.Open("bg:30")
-    Click(odds, odds.ns.Field.Parts().past, "History")
+    odds.ns.OpenPlace("bg:30")
+    Click(odds, odds.ns.DetailPage.Parts().past, "History")
     local its = Read.Piece(odds, "Won, 11:36 AM")
     Click(odds, its, "a game of one battleground alone")
     same(#odds.chat, 1, "one told: " .. tostring(odds.chat[1]))
@@ -515,9 +515,9 @@ do
         last.kills, last.blows, last.honor = kills, blows, honor
         Char(w).left = { key = last.key, entry = #log, over = true, got = {} }
         w.ns.Switches.Set({ "card:bg", "card:run" }, false)
-        w.ns.Card.Switch()
+        w.ns.ResultCard.Switch()
         w.watch(5)
-        local card = w.ns.Card.Frame()
+        local card = w.ns.ResultCard.Frame()
         same(Stands(w, "the card", card), "", "nothing cut")
         return Read.Card(w):match("^Defeat / Warsong Gulch | (.-) | [%d,]+ / ") .. " " .. card.height
     end
@@ -551,7 +551,7 @@ do
     Row(w, 1)
     w.watch(1)
     shape.Add("a battleground's own page", w)
-    Click(w, w.ns.Field.Parts().past, "History")
+    Click(w, w.ns.DetailPage.Parts().past, "History")
     w.watch(1)
     shape.Add("its games alone", w)
     Click(w, TabOf(w, "summary"), "Summary")
@@ -565,7 +565,7 @@ do
     Row(w, 2)
     shape.Add("a battleground's page before the first game", w)
     w = Open("long", "summary", { faction = "Alliance" })
-    for i, row in ipairs(w.ns.Summary.Parts().rows) do
+    for i, row in ipairs(w.ns.SummaryPvp.Parts().rows) do
         if row.shown and #row.its.name > 45 then
             Row(w, i, "the long one's row")
             break
@@ -577,15 +577,15 @@ do
     log[#log].kills, log[#log].honor = 42, 1500
     Char(w).left = { key = log[#log].key, entry = #log, over = true, got = {} }
     w.ns.Switches.Set({ "card:bg", "card:run" }, false)
-    w.ns.Card.Switch()
+    w.ns.ResultCard.Switch()
     w.watch(5)
-    shape.Add("the card of a game with the most of something", w, w.ns.Card.Frame())
+    shape.Add("the card of a game with the most of something", w, w.ns.ResultCard.Frame())
     -- A goal set: what he needs for it still, and all of it his.
     w = Open("week", "summary", { items = { [20560] = 14 } })
-    w.ns.Goal.Set(272592)
+    w.ns.GearGoal.Set(272592)
     w.ns.Redraw()
     shape.Add("the Summary with a goal", w)
-    w.ns.Goal.Set(274444)
+    w.ns.GearGoal.Set(274444)
     w.ns.Redraw()
     shape.Add("one he can buy", w)
     shape.Compare(same, "tests/pages_shape.txt", arg[2] == "write")

@@ -36,7 +36,7 @@ local function Stands(w, what)
     if at.cut[1] then same(table.concat(at.cut, "; "), "", "cut short: " .. what) end
 end
 local function Go(w, page)
-    if page:find("^run:") then w.ns.Field.Open(page) else
+    if page:find("^run:") then w.ns.OpenPlace(page) else
         w.ns.Tabs.Turned("pve")
         w.ns.Page(page)
     end
@@ -104,14 +104,14 @@ do
     w.ns.Toggle()
     same(Sides() .. ", " .. w.ns.Tabs.Picked(), "PVP [PVE], summary", "and at the next login")
     -- A battleground's page over the Summary goes as the half is turned; that of a dungeon too.
-    w.ns.Field.Open("bg:489")
-    same(w.ns.Tabs.Side() .. " " .. tostring(w.ns.Field.Picked()), "pvp bg:489", "a battleground's page is of the PVP half")
+    w.ns.OpenPlace("bg:489")
+    same(w.ns.Tabs.Side() .. " " .. tostring(w.ns.DetailPage.Picked()), "pvp bg:489", "a battleground's page is of the PVP half")
     Turn(2)
-    same(tostring(w.ns.Field.Picked()), "nil", "closed as the half is turned")
-    w.ns.Field.Open("run:797")
-    same(w.ns.Tabs.Side() .. " " .. tostring(w.ns.Field.Picked()), "pve run:797", "a dungeon's is of this one")
+    same(tostring(w.ns.DetailPage.Picked()), "nil", "closed as the half is turned")
+    w.ns.OpenPlace("run:797")
+    same(w.ns.Tabs.Side() .. " " .. tostring(w.ns.DetailPage.Picked()), "pve run:797", "a dungeon's is of this one")
     Turn(1)
-    same(w.ns.Tabs.Side() .. " " .. tostring(w.ns.Field.Picked()), "pvp nil", "closed again")
+    same(w.ns.Tabs.Side() .. " " .. tostring(w.ns.DetailPage.Picked()), "pvp nil", "closed again")
     Fine(w, "the plates again")
 end
 
@@ -120,7 +120,7 @@ end
 do
     local w = Scenes.runs(C.addonDir)
     Go(w, "summary")
-    local block = w.ns.Overview.Parts().block
+    local block = w.ns.SummaryPve.Parts().block
     for i, page in ipairs({ "gear", "career", "career" }) do
         local fact = block.facts[i]
         local words = fact.words.text
@@ -167,48 +167,48 @@ do
         Keep(w, key, true)
     end
     -- The page History: one kind alone, one place alone, by a column; a run picked.
-    local Journal = w.ns.Journal
+    local HistoryPve = w.ns.HistoryPve
     Go(w, "history")
-    Choose(w, Journal.Parts().switch, "Raids")
+    Choose(w, HistoryPve.Parts().switch, "Raids")
     Keep(w, "history, raids")
-    Choose(w, Journal.Parts().switch, "Dungeons")
-    w.click(Journal.Parts().rows[2])
+    Choose(w, HistoryPve.Parts().switch, "Dungeons")
+    w.click(HistoryPve.Parts().rows[2])
     Keep(w, "history, dungeons, the second picked")
-    w.click(Journal.Parts().plate)
+    w.click(HistoryPve.Parts().plate)
     Keep(w, "history, only that place")
-    w.click(Journal.Parts().plate)
-    w.click(Journal.Parts().heads.took.over)
+    w.click(HistoryPve.Parts().plate)
+    w.click(HistoryPve.Parts().heads.took.over)
     Keep(w, "history, the fastest first")
-    w.click(Journal.Parts().heads.loot.over)
+    w.click(HistoryPve.Parts().heads.loot.over)
     Keep(w, "history, the most drops first")
     -- Career: a run on average. Challenges: a raid's. Attunements: others.
     Go(w, "career")
-    Choose(w, w.ns.Deeds.Parts().views, "Per run")
+    Choose(w, w.ns.CareerPve.Parts().views, "Per run")
     Keep(w, "career, per run")
     Go(w, "challenges")
-    w.ns.Challenges.Open("heads")
+    w.ns.OpenChallenge("heads")
     Keep(w, "challenges, one picked")
     Go(w, "attune")
     for _, place in ipairs({ 2, 3, 4, 5, 9, 10 }) do
-        w.ns.Attune.Open(w.ns.Keys.LIST[place])
+        w.ns.Page("attune", nil, w.ns.AttunementsPage.Pick, w.ns.Attunements.LIST[place])
         Keep(w, "attune " .. place)
     end
     -- Guild: himself, and one who is not there. Gear: another role, one slot.
     Go(w, "people")
-    for _, row in ipairs(w.ns.People.Parts().rows) do
+    for _, row in ipairs(w.ns.GuildPage.Parts().rows) do
         if row:IsVisible() and (row.name.text:find("^Odoba") or row.name.text:find("^Kazgar")) then
             w.click(row)
             Keep(w, "people, " .. row.name.text:match("^%S+"))
         end
     end
     Go(w, "gear")
-    Choose(w, w.ns.Gear.Parts().roles, "Damage")
+    Choose(w, w.ns.GearPage.Parts().roles, "Damage")
     Keep(w, "gear, damage")
-    w.ns.Gear.Open(5)
+    w.ns.GearPage.Open(5)
     w.ns.Redraw()
     Keep(w, "gear, chest")
     Go(w, "macros")
-    w.click(w.ns.Macros.Parts().kinds.choices[2])
+    w.click(w.ns.MacrosPage.Parts().kinds.choices[2])
     Keep(w, "macros, advanced")
     Fine(w, "the runs")
 end
@@ -312,7 +312,7 @@ end
 do
     local PAGES = { "summary", "history", "attune", "career", "challenges", "people", "groups", "gear", "macros", "settings", "run:797",
         "run:3052" }
-    for _, page in ipairs(PAGES) do
+    for _, page in ipairs(PAGES) do                                                                                 -- in parts
         local w = Scenes.runs(C.addonDir)
         Go(w, page)
         local clicks, i = 0, 1
@@ -324,7 +324,7 @@ do
                 C.Come(w)
                 local at = C.Places(w)
                 if at.wrong[1] then same(table.concat(at.wrong, "; "), "", ("out of place after click %d on %s"):format(clicks, page)) end
-                w.ns.Ask.Close()
+                w.ns.Dialog.Close()
                 w.pass(0.3)
                 if not w.env.KinetixPVPForeverFrame.shown then w.ns.Toggle() end
                 Go(w, page)
@@ -340,10 +340,10 @@ end
 ------------------------------------------------------------------ whoever plays
 
 do
-    math.randomseed(SEED)
     local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
     local LEVELS = { 1, 10, 13, 19, 26, 34, 45, 52, 57, 59, 60, 60, 60 }
-    for n = 1, 36 do
+    for n = 1, 36 do                                                                                                -- in parts
+        math.randomseed(1000 * SEED + n)
         local class, level = CLASSES[(n - 1) % 9 + 1], LEVELS[math.random(#LEVELS)]
         local side = (n % 2 == 0) and "Alliance" or "Horde"
         local w = Scenes[n % 3 == 0 and "runs" or "empty"](C.addonDir, { game = { class = class, level = level, faction = side } })
@@ -397,7 +397,7 @@ do
     Char(w).side = "pve"
     w.ns.Toggle()
     Go(w, "settings")
-    local parts = w.ns.Settings.Parts()
+    local parts = w.ns.SettingsPage.Parts()
     -- The game's settings are the same ones in both halves (keys_test.lua clicks each of them).
     local function Row(name, group)
         parts.Lead("game", group or "group")
@@ -464,18 +464,18 @@ end
 do
     local w = Scenes.runs(C.addonDir)
     Go(w, "gear")
-    local first = w.ns.Spoils.Role()
+    local first = w.ns.UpgradesPve.Role()
     local other = first == "Tank" and "Damage" or "Tank"
     same(tostring(Char(w).role), "nil", "none picked yet")
-    Choose(w, w.ns.Gear.Parts().roles, other)
+    Choose(w, w.ns.GearPage.Parts().roles, other)
     Go(w, "groups")
-    w.ns.Seek.Turn("run:797")
+    w.ns.DungeonGroups.Turn("run:797")
     Go(w, "attune")
     local used, kinds = w.ns.Profiles.Used(), {}
     for key, value in pairs(Char(w)) do kinds[key] = type(value) end
     local next = w.again({}, 3600).ready()
     same(next.ns.Pve(), true, "the half he left it in")
-    same(next.ns.Spoils.Role(), other, "the role he picked")
+    same(next.ns.UpgradesPve.Role(), other, "the role he picked")
     same(tostring(Char(next).spec), tostring(next.game.spec), "his specialization is one of the game's")
     same(next.ns.Profiles.Used(), used, "the same profile")
     same(#Char(next).runs, #Char(w).runs, "his runs")
@@ -494,10 +494,10 @@ do
     for n = 1, 60 do
         local side = n % 2 == 0 and "Alliance" or "Horde"
         local w = C.World(C.addonDir, { game = { level = 60, faction = side, items = {}, finished = {}, taken = {} } }):load():ready()
-        local g, Keys = w.game, w.ns.Keys
+        local g, Attunements = w.game, w.ns.Attunements
         g.taken = g.taken or {}
         local raw = {}
-        for place, its in ipairs(Keys.LIST) do
+        for place, its in ipairs(Attunements.LIST) do
             local steps = its.sides[side == "Alliance" and 2 or 1]
             local last = steps[1] and steps[#steps].stage or 0
             local far = math.random(0, last)
@@ -516,8 +516,8 @@ do
             if its.item and math.random() < 0.15 then g.items[its.item] = 1 end
         end
         local seen = 0
-        for place, its in ipairs(Keys.LIST) do
-            local sum, what = Keys.State(its), ("attunements %d, %s, %d"):format(n, side, place)
+        for place, its in ipairs(Attunements.LIST) do
+            local sum, what = Attunements.State(its), ("attunements %d, %s, %d"):format(n, side, place)
             local count, open, was = { done = 0, log = 0, next = 0, later = 0 }, nil, 0
             local order = { done = 1, log = 2, next = 2, later = 3 }
             for i, one in ipairs(sum.steps) do
@@ -542,16 +542,16 @@ do
             check((sum.now ~= nil) == (sum.done < sum.of), what .. ": where he is now")
             if sum.of > 0 and (not its.later or sum.begun) then seen = seen + 1 end
         end
-        same(#Keys.All(), seen, "as many are shown")
+        same(#Attunements.All(), seen, "as many are shown")
         if n <= 14 then
             Char(w).side = "pve"
             w.ns.Toggle()
             Go(w, "attune")
             local tiles = 0
-            for _, tile in ipairs(w.ns.Attune.Parts().tiles) do tiles = tiles + (tile.shown and 1 or 0) end
+            for _, tile in ipairs(w.ns.AttunementsPage.Parts().tiles) do tiles = tiles + (tile.shown and 1 or 0) end
             same(tiles, seen, "a tile for each")
             Stands(w, ("attunements %d, %s"):format(n, side))
-            for _, tile in ipairs(w.ns.Attune.Parts().tiles) do
+            for _, tile in ipairs(w.ns.AttunementsPage.Parts().tiles) do
                 if tile.shown then
                     w.click(tile)
                     C.Come(w)
@@ -571,7 +571,7 @@ do
         Char(w).side = "pve"
         w.ns.Toggle()
         Go(w, "attune")
-        return w.ns.Attune.Parts().name.text
+        return w.ns.AttunementsPage.Parts().name.text
     end
     same(First(60, "Horde"), "Onyxia's Lair", "at the highest level: the raid's")
     same(First(27, "Horde"), "City of Dalaran", "the nearest one, though it is not for his level yet")
@@ -599,11 +599,11 @@ do
     end)
     C.Pass(net, 60)
     local function Same(w, what)
-        local mine, pve = odoba.ns.Delve.Mine(), (w.ns.char.people["Odoba Madeup"] or {}).pve
+        local mine, pve = odoba.ns.SharePve.Mine(), (w.ns.char.people["Odoba Madeup"] or {}).pve
         check(pve ~= nil, what .. ": known")
         if not pve then return end
         same(pve.level .. " " .. pve.plays, mine.level .. " " .. mine.plays, what .. ": his gear and what he plays")
-        for place in ipairs(odoba.ns.Keys.LIST) do
+        for place in ipairs(odoba.ns.Attunements.LIST) do
             same(tostring(pve.keys[place]), tostring(mine.keys[place]), what .. ": attunement " .. place)
         end
         for _, its in ipairs(odoba.ns.Dungeons.LIST) do
@@ -612,12 +612,12 @@ do
                 want and ("%d %d %s"):format(want.killed, want.dead, tostring(want.reset and math.floor(want.reset / 3600 + 0.5))),
                 what .. ": " .. its.name)
         end
-        for _, feat in ipairs(odoba.ns.Feats.Trials()) do
-            same(pve.feats[feat.key] or 0, odoba.ns.Feats.Figure(feat.key), what .. ": the challenge " .. feat.key)
+        for _, feat in ipairs(odoba.ns.Challenges.Trials()) do
+            same(pve.feats[feat.key] or 0, odoba.ns.Challenges.Figure(feat.key), what .. ": the challenge " .. feat.key)
         end
     end
     Same(grim, "told at login")
-    local mine = odoba.ns.Delve.Mine()
+    local mine = odoba.ns.SharePve.Mine()
     same(("%d %s %s %s %d %d"):format(mine.level, tostring(mine.keys[1]), tostring(mine.keys[4]), tostring(mine.keys[8]),
         mine.raids["run:838"].killed, mine.raids["run:3052"].dead), "61 3 true true 1 2", "and that is what he has")
     if OLD then same(tostring(net.worlds[5].ns.char.people["Odoba Madeup"].pve), "nil", "a version before this one hears nothing of it") end
@@ -627,7 +627,7 @@ do
     odoba.game.saves[1].dead["Elder Tangleclaw"] = true
     odoba.fire("UPDATE_INSTANCE_INFO")
     C.Pass(net, 320)
-    same(odoba.ns.Delve.Mine().keys[1] .. " " .. odoba.ns.Delve.Mine().raids["run:3052"].dead, "4 3", "he is further")
+    same(odoba.ns.SharePve.Mine().keys[1] .. " " .. odoba.ns.SharePve.Mine().raids["run:3052"].dead, "4 3", "he is further")
     Same(zul, "told anew")
     -- What nobody would tell is not taken over, whatever it is.
     math.randomseed(SEED)
@@ -642,7 +642,7 @@ do
     C.Pass(net, 300)
     local pve = odoba.ns.char.people["Grimtusk Madeup"].pve or { keys = {}, raids = {}, feats = {} }
     for place, far in pairs(pve.keys) do
-        check(odoba.ns.Keys.LIST[place] and (far == true or far >= 0 and far <= 300 and far % 1 == 0), "steps that can be: " .. tostring(far))
+        check(odoba.ns.Attunements.LIST[place] and (far == true or far >= 0 and far <= 300 and far % 1 == 0), "steps that can be: " .. tostring(far))
     end
     for key, raid in pairs(pve.raids) do
         check(odoba.ns.Dungeons.Get(key).raid and raid.killed <= 300 and raid.dead <= 300, "a raid that is one: " .. key)
@@ -665,7 +665,7 @@ do
     C.Come(w)
     w.ns.Tabs.Turned("pve")
     Go(w, "history")
-    local over = w.ns.Journal.Parts().over
+    local over = w.ns.HistoryPve.Parts().over
     check(over.opens and w.click(over), "a click on the names under a run")
     C.Come(w)
     local page = Read.Page(w)
@@ -681,7 +681,7 @@ do
     net.logout(odoba)
     grim.ns.Tabs.Turned("pve")
     zul.ns.Tabs.Turned("pve")
-    zul.ns.Seek.Role("H")
+    zul.ns.DungeonGroups.Role("H")
     net.unite(grim, zul)
     net.group({ grim, zul })
     C.Pass(net, 5)
@@ -699,7 +699,7 @@ do
         end
     end
     same(got, "Grimtusk +1 | need a tank and damage for | Scholomance | [Ask to join]", "the greeting")
-    check(next.ns.Call.Parts().frame:IsVisible() and next.click(next.ns.Call.Parts().frame), "a click on it")
+    check(next.ns.Alerts.Parts().frame:IsVisible() and next.click(next.ns.Alerts.Parts().frame), "a click on it")
     C.Come(next)
     same(next.ns.Tabs.Side() .. " " .. next.ns.Tabs.Picked(), "pve groups", "leads to the groups of this half")
     C.Fine(net, "the greeting")
@@ -808,7 +808,7 @@ local function Log(w, many)
     end
     -- All of it is behind him, however long it took.
     w.server = math.max(w.server, at + 3 * DAY)
-    ns.Count.Anew()
+    ns.RunTotals.Anew()
     ns.Changed()
     return want
 end
@@ -876,8 +876,8 @@ local function Scrolled(w, pane)
     return lines
 end
 
-math.randomseed(SEED)
 for n = 1, LOGS do
+    math.randomseed(1000 * SEED + n)
     local w = C.World(C.addonDir, { game = { level = 60 } }):load():ready()
     local ns, what = w.ns, ("log %d of seed %d"):format(n, SEED)
     local want = Log(w, math.random(1, n % 4 == 0 and 60 or 12))
@@ -886,7 +886,7 @@ for n = 1, LOGS do
 
     -- The sums of each dungeon and raid.
     for _, place in ipairs(ns.Dungeons.LIST) do
-        local got, its = ns.Count.Of(place.key), want.of[place.key]
+        local got, its = ns.RunTotals.Of(place.key), want.of[place.key]
         check((got == nil) == (its == nil), what .. ": whether he was in " .. place.key)
         if got and its then
             local rep = 0
@@ -916,11 +916,11 @@ for n = 1, LOGS do
             its.rep > 0 and "+" .. Thousands(its.rep), its.loot > 0 and tostring(its.loot) })
         return Join({ name, rest }), brief and Join({ brief, rest })
     end
-    local lines, lists = Scrolled(w, ns.Journal.Parts().pane), {}
+    local lines, lists = Scrolled(w, ns.HistoryPve.Parts().pane), {}
     for d = #want.days, 1, -1 do
         local day = want.days[d]
         -- Of a day with one run the name alone: the run under it says the rest.
-        lists[#lists + 1] = { Join({ ns.Totals.DayLine(day.day), day.runs[2] and Join(Cells(day)) or false }) }
+        lists[#lists + 1] = { Join({ ns.Dates.DayLine(day.day), day.runs[2] and Join(Cells(day)) or false }) }
         for r = #day.runs, 1, -1 do lists[#lists + 1] = { Row(day.runs[r]) } end
     end
     same(#lines, #lists, what .. ": as many lines in the History")
@@ -933,7 +933,7 @@ for n = 1, LOGS do
 
     -- By a column: the most first; of the time the fastest of those cleared.
     for _, key in ipairs({ "bosses", "took", "gold", "deaths", "rep", "loot" }) do
-        local head = ns.Journal.Parts().heads[key]
+        local head = ns.HistoryPve.Parts().heads[key]
         if head.shown then
             local list = {}
             for i, its in ipairs(want.runs) do
@@ -945,10 +945,10 @@ for n = 1, LOGS do
                 return a.number > b.number
             end)
             w.click(head.over)
-            lines = Scrolled(w, ns.Journal.Parts().pane)
+            lines = Scrolled(w, ns.HistoryPve.Parts().pane)
             same(#lines, #list, ("%s: as many by %s"):format(what, key))
             for i, one in ipairs(list) do
-                local date = ns.Journal.Parts().dated and ns.Totals.DateShort(ns.Game.DayOf(one.its.at)) or nil
+                local date = ns.HistoryPve.Parts().dated and ns.Dates.DateShort(ns.Game.DayOf(one.its.at)) or nil
                 local full, brief = Row(one.its, date)
                 -- A name as long as "Wailing Caverns", which has no shorter one, may need the room of the day.
                 local bare, short = Row(one.its)
@@ -972,7 +972,7 @@ for n = 1, LOGS do
         end
     end
     -- A run of which nothing is known but the map counts with its kind all the same.
-    lines = "\n" .. table.concat(Scrolled(w, ns.Deeds.Parts().pane), "\n") .. "\n"
+    lines = "\n" .. table.concat(Scrolled(w, ns.CareerPve.Parts().pane), "\n") .. "\n"
     local columns = by.raid.runs and by.dungeon.runs and { by.all, by.dungeon, by.raid } or { by.dungeon.runs and by.dungeon or by.raid }
     for word, key in pairs({ Entered = "runs", Cleared = "cleared", ["Bosses killed"] = "bosses", Wipes = "wipes", Deaths = "deaths",
         ["Time inside"] = "spent", ["Rare and epic items"] = "loot", Experience = "xp", ["Runs as tank"] = "TANK", ["Runs as healer"] = "HEALER",
@@ -998,12 +998,12 @@ for n = 1, LOGS do
     -- The Summary's rows: how often cleared, the best time, and the gold of a run. The names of the raids he has
     -- not cleared stand in one size: they have the room up to the first figure of their row.
     Go(w, "summary")
-    for _, row in ipairs(ns.Overview.Parts().rows) do
+    for _, row in ipairs(ns.SummaryPve.Parts().rows) do
         if row:IsVisible() and row.its.many > 10 and not row.figures.cleared:IsShown() then
             check(select(2, row.name:GetFont()) == ns.Look.LARGE, ("%s: smaller than the other raids: %s"):format(what, row.its.name))
         end
     end
-    lines = Scrolled(w, ns.Overview.Parts().pane)
+    lines = Scrolled(w, ns.SummaryPve.Parts().pane)
     for _, place in ipairs(ns.Dungeons.LIST) do
         local its = want.of[place.key]
         if its or not place.later then
@@ -1025,7 +1025,7 @@ for n = 1, LOGS do
         Go(w, key)
         Stands(w, what .. ", " .. key)
         local place = ns.Dungeons.Get(key)
-        lines = Scrolled(w, ns.Lair.Parts().pane)
+        lines = Scrolled(w, ns.DungeonPage.Parts().pane)
         for i, boss in ipairs(place.bosses) do
             local id = boss.id > 0 and boss.id or 9000 + place.place * 50 + boss.place
             local kills, lost = its.kills[id] or 0, its.lost[id] or 0

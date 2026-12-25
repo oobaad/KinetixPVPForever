@@ -29,7 +29,7 @@ local SLOTS = { 1, 2, 3, 15, 5, 9, 16, 17, 18, 10, 6, 7, 8, 11, 12, 13, 14 }
 local FIELDS = { "bg:489", "bg:529", "bg:30", "bg:2997" }
 local VENDORS = { "honor", table.unpack(FIELDS) }
 local function Char(w) return w.env.KinetixPVPForeverChar end
-local function Parts(w) return w.ns.Gear.Parts() end
+local function Parts(w) return w.ns.GearPage.Parts() end
 local function Lines(...) return table.concat({ ... }, "\n") end
 local function Name(id) return THINGS.items[id][1] end
 -- As the page writes it: without the word nearly all that honor buys has before its name.
@@ -77,7 +77,7 @@ local function Step(w, slot)
     for _, row in ipairs(Parts(w).rows) do if row:IsVisible() and row.its.slot == slot then return row end end
 end
 local function Block(w, id)
-    for _, row in ipairs(w.ns.Slot.Parts().rows) do if row:IsVisible() and row.its.id == id and not row.worn then return row end end
+    for _, row in ipairs(w.ns.SlotView.Parts().rows) do if row:IsVisible() and row.its.id == id and not row.worn then return row end end
 end
 local GREEN, RED = " in 73e073", " in ff6b5a"
 -- The view that is open, in words. What a piece in his bags gives is held against what he wears, in green and red as of any
@@ -86,7 +86,7 @@ local function View(w)
     local lines = {}
     for line in Read.Slot(w):gmatch("[^\n]+") do
         local id = tonumber(line:match("^  (%d+)%+"))
-        if id and w.ns.Kit.Has(id) and not w.ns.Kit.Wears(id) then
+        if id and w.ns.Character.Has(id) and not w.ns.Character.Wears(id) then
             line = line:gsub("(%+[%d.,]+ [%a ]-)" .. GREEN, "%1"):gsub("(%-[%d.,]+ [%a ]-)" .. RED, "%1")
                 :gsub("([|,] %a[%a ]-)" .. GREEN, "%1")
         end
@@ -101,7 +101,7 @@ local function Line(w, id)
     end
     return nil
 end
-local function Back(w) Click(w, w.ns.Slot.Parts().plate, "Back") end
+local function Back(w) Click(w, w.ns.SlotView.Parts().plate, "Back") end
 -- All there is from a vendor: a click on the honor, or on the marks of a battleground, at his feet.
 local function From(w, key)
     for i, its in ipairs(VENDORS) do
@@ -229,7 +229,7 @@ do
     end
     -- Exactly as much honor as a piece takes is enough, one less is not.
     w.pass(5)
-    w.ns.Rise.Close()
+    w.ns.NewRankPage.Close()
     w.honor(9000 - w.ns.Game.Honor())
     w.pass(1)
     w.game.bags[3] = 14530
@@ -251,7 +251,7 @@ do
     same(Read.Feet(Open({ honor = 25000 })), "Rare set | 25,000 honor at cap | - - - -", "no more honor to be had")
     -- All of it his: nothing to get.
     local bags = {}
-    for _, its in ipairs(w.ns.Wares.Sets("WARRIOR")[1]) do bags[#bags + 1] = its.epic end
+    for _, its in ipairs(w.ns.HonorGear.Sets("WARRIOR")[1]) do bags[#bags + 1] = its.epic end
     w = Open({ bags = bags })
     same(Read.Feet(w) .. " / " .. Tip(w, Parts(w).set), "8 of 8 epic set | 8,177 honor | - - - - / Epic set: 8 of 8 | (2) +20 Stamina | "
         .. "(3) Intercept cooldown -5 sec | (6) +40 Attack Power | Click: try it on", "all of it, and nothing it takes")
@@ -292,8 +292,8 @@ do
             if word == "|" then of = EPIC else worn[tonumber(word)] = of[tonumber(word)] end
         end
         local w = Open({ worn = worn, bags = epic and { 272480, 272637, 272479, 272507, 272509 } or { 272480, 272637, 272479 } })
-        local set = w.ns.Wares.Mine()
-        same(w.ns.Wares.Worn(set, "blue") .. " " .. w.ns.Wares.Worn(set, "epic"), its[2] .. " " .. its[3], "that count: " .. its[1])
+        local set = w.ns.HonorGear.Mine()
+        same(w.ns.HonorGear.Worn(set, "blue") .. " " .. w.ns.HonorGear.Worn(set, "epic"), its[2] .. " " .. its[3], "that count: " .. its[1])
         local function Bright(many) return many > 0 and "*" or "", many > 1 and "*" or "", many > 2 and "*" or "" end
         same(Bonus(w), (epic and MORE or GAVE):format(Bright(its[epic and 5 or 4])), "what he wears gives him: " .. its[1])
     end
@@ -309,15 +309,16 @@ end
 for _, both in ipairs({ false, true }) do
     local w = Open({ class = "SHAMAN", both = both })
     local claw, axe = false, false
-    for _, its in ipairs(w.ns.Wares.Arms("SHAMAN")) do
+    for _, its in ipairs(w.ns.HonorGear.Arms("SHAMAN")) do
         for _, id in ipairs(its.ids) do claw = claw or id == 272598 end
     end
     w.game.worn = { [16] = 272592, [17] = 272845 }
-    for _, its in ipairs((w.ns.Paths.Way(17))) do axe = axe or w.ns.Kit.Into(its.id) == "INVTYPE_WEAPON" end
+    for _, its in ipairs((w.ns.Upgrades.Way(17))) do axe = axe or w.ns.Character.Into(its.id) == "INVTYPE_WEAPON" end
     w.game.worn = {}
-    for _, its in ipairs((w.ns.Paths.Way(17))) do axe = axe or w.ns.Kit.Into(its.id) == "INVTYPE_WEAPON" end
+    for _, its in ipairs((w.ns.Upgrades.Way(17))) do axe = axe or w.ns.Character.Into(its.id) == "INVTYPE_WEAPON" end
     same(tostring(claw) .. " " .. tostring(axe), tostring(both) .. " " .. tostring(both), "a shaman with a weapon in either hand: " .. tostring(both))
-    same(tostring(w.ns.Kit.HasBoth("WARRIOR")) .. " " .. tostring(w.ns.Kit.HasBoth("DRUID")), "true false", "another class: as it learns it")
+    same(tostring(w.ns.Character.HasBoth("WARRIOR")) .. " " .. tostring(w.ns.Character.HasBoth("DRUID")), "true false",
+        "another class: as it learns it")
 end
 
 -- What each class can wear by the game's own rules: the heaviest cloth, leather, mail and plate, and before level 40; which
@@ -382,18 +383,18 @@ local function Steps(w, what, class, level)
         check(THINGS.items[id] ~= nil and CanUse(class, level, id), where .. ": one he can use, " .. tostring(THINGS.items[id] and Name(id)))
         check(Fits(id, its.slot), where .. ": for that place")
         check(row.thing.icon.file == THINGS.items[id][2] and row.name.text == Short(id), where .. ": its picture and its name")
-        check(not seen[id] and not w.ns.Kit.Has(id), where .. ": once, and not his")
+        check(not seen[id] and not w.ns.Character.Has(id), where .. ": once, and not his")
         check(row.from.shown and row.from.text ~= "" or Read.Price(w, row.price) ~= "", where .. ": where it is from, or what it takes")
         made, seen[id] = made + (Made(id) and 1 or 0), true
     end
     -- And no place without one that has something better, but for what is told for another one; none for the left hand where
     -- what is told for the right one takes both, or what he holds.
-    local both = select(2, w.ns.Paths.Way(16)) == "twohand"
+    local both = select(2, w.ns.Upgrades.Way(16)) == "twohand"
     for _, one in ipairs(SLOTS) do
         local two = one >= 11 and one <= 14 and (one % 2 == 1 and one + 1 or one - 1) or one
         local has, left = false, nil
         for _, its in ipairs(rows) do has = has or its.slot == one or its.slot == two end
-        for _, its in ipairs(has and {} or (w.ns.Paths.Way(one))) do
+        for _, its in ipairs(has and {} or (w.ns.Upgrades.Way(one))) do
             if its.mine then left = nil elseif not seen[its.id] and not Made(its.id) then left = its.id end
         end
         if one == 17 and both then
@@ -407,9 +408,9 @@ local function Steps(w, what, class, level)
         local id = its.its.id
         local where = what .. ", place " .. its.slot
         Click(w, parts.rows[i], where)
-        same(w.ns.Gear.Picked(), its.slot, where .. ": its own view")
-        same(w.ns.Gear.On(its.slot), id, where .. ": and that on him")
-        local own, pane = w.ns.Slot.Parts(), w.ns.Slot.Parts().pane
+        same(w.ns.GearPage.Picked(), its.slot, where .. ": its own view")
+        same(w.ns.GearPage.On(its.slot), id, where .. ": and that on him")
+        local own, pane = w.ns.SlotView.Parts(), w.ns.SlotView.Parts().pane
         local best, near, before, base = nil, nil, nil, its.its.worth - its.more
         -- Where one of the trades' would have been the step, how much more another gives is not told.
         for _, row in ipairs(own.rows) do if row:IsVisible() and Made(row.its.id) and not Made(id) then base = 0 end end
@@ -449,7 +450,7 @@ do
         DRUID = "Feral Balance Restoration" }
     local SEALS = { "Head", "Shoulder", "Chest", "Wrist", "Hand", "Belt", "Leg", "Foot" }
     local WORN = { head = 1, shoulders = 3, chest = 5, wrist = 9, hands = 10, waist = 6, legs = 7, feet = 8 }
-    for _, class in ipairs(CLASSES) do
+    for _, class in ipairs(CLASSES) do                                                                              -- in parts
         for _, side in ipairs({ "Horde", "Alliance" }) do
             local w = Open({ class = class, faction = side })
             local names = {}
@@ -473,7 +474,7 @@ do
                 local seen, sets = {}, { blue = 0, epic = 0 }
                 for n, key in ipairs(VENDORS) do
                     From(w, key)
-                    local own = w.ns.Slot.Parts()
+                    local own = w.ns.SlotView.Parts()
                     same(own.name.text, n == 1 and "Honor" or ({ "Warsong Gulch", "Arathi Basin", "Alterac Valley", "Darkspear Islands" })[n - 1],
                         what .. ": its name over it")
                     local rows = 0
@@ -502,7 +503,7 @@ do
                     Back(w)
                 end
                 same(sets.blue .. " " .. sets.epic, "8 8", what .. ": eight of each")
-                local set, blue, epic = w.ns.Wares.Sets(class)[i], {}, {}
+                local set, blue, epic = w.ns.HonorGear.Sets(class)[i], {}, {}
                 for n, its in ipairs(set) do
                     same(Name(its.seal), "Premier Emboldened " .. SEALS[n] .. " Seal", what .. ": the seal for " .. its.slot)
                     blue[WORN[its.slot]], epic[WORN[its.slot]] = its.blue, its.epic
@@ -546,8 +547,8 @@ do
         "  278488 | Hyjal Summit, The Wild King | +28 Strength, +20 Agility, +15 Stamina, +21 Crit, +10 Expertise, -329 Armor",
         "  280904 | Onyxia's Lair, Onyxia | +30 Strength, +21 Stamina, +15 Crit, +10 Haste, +134 Armor"),
         "what he wears first, then all that is better, the best last; the epic one takes the rare one he has, which is not told again")
-    same(Tip(w, w.ns.Slot.Parts().rows[1]), Name(272480) .. " | Durability", "of what he wears there that very one's tooltip")
-    Click(w, w.ns.Slot.Parts().rows[1], "what he wears")
+    same(Tip(w, w.ns.SlotView.Parts().rows[1]), Name(272480) .. " | Durability", "of what he wears there that very one's tooltip")
+    Click(w, w.ns.SlotView.Parts().rows[1], "what he wears")
     same(Wears(w), "", "which does nothing")
     local epic = Open({ worn = { [1] = 272507 } })
     Click(epic, Square(epic, 1), "the head")
@@ -562,7 +563,7 @@ do
         "one for one hand")
     From(w, "bg:30")
     same(View(w):match("^[^\n]+"), "Alterac Valley, Revered, 20,000 to Exalted", "how well they think of him there")
-    same(Tip(w, w.ns.Slot.Parts().page.over), "Alterac Valley | Jekyll Flandring: Alterac Mountains", "who has it, and where")
+    same(Tip(w, w.ns.SlotView.Parts().page.over), "Alterac Valley | Jekyll Flandring: Alterac Mountains", "who has it, and where")
     same(Line(w, 19103):match("| ([^|]+)$"), "-16.7 DPS, +15 Strength", "a weapon of the quartermaster's")
     same(Line(w, 19106):match("| ([^|]+)$"), "-5.6 DPS", "from a quest")
     local heads = {}
@@ -649,7 +650,8 @@ do
         "what he wears there, and what is better")
     From(w, "honor")
     same(Line(w, 272480), "272480 | marks of Alterac 15?, honor 9,000? | +509 Armor", "some of the marks")
-    -- What a tooltip says of each: the game's own, and how much he has of each thing it takes, and who sells it; what a click does.
+    -- What a tooltip says of each: the game's own, and how much he has of each thing it takes, and who sells it; what a click
+    -- does.
     same(Tip(w, Block(w, 272480)), Name(272480) .. " |   | Honor: 8,177 of 9,000 | Alterac Valley marks: 6 of 15 | Lady Palanseer: Hall of "
         .. "Legends | Click: try it on", "a rare one")
     same(Tip(w, Block(w, 272507)), Name(272507) .. " |   | Needs the rare piece and its seal | Honor: 8,177 of 11,650 | Alterac Valley marks: "
@@ -684,7 +686,7 @@ end
 -- The list is seen from its top as a place is opened, stays where it is as something changes, and leaves room for its bar.
 do
     local w = Open({ worn = { [16] = REAPER } })
-    local pane = w.ns.Slot.Parts().pane
+    local pane = w.ns.SlotView.Parts().pane
     From(w, "honor")
     check(pane.line.shown and pane.offset == 0, "longer than the page")
     pane.Move(130)
@@ -755,9 +757,9 @@ do
 
     -- Weapons: into their hands, what can not be held with it put away.
     local function Put(slot, id_, what)
-        if w.ns.Gear.Picked() ~= slot and Square(w, slot):IsVisible() then Click(w, Square(w, slot), "its place") end
+        if w.ns.GearPage.Picked() ~= slot and Square(w, slot):IsVisible() then Click(w, Square(w, slot), "its place") end
         -- What is no better than what he has there is not in the list: that is tried on by its place in the code alone.
-        if w.ns.Gear.Picked() == slot and Block(w, id_) then Click(w, Block(w, id_), what) else w.ns.Gear.Try(slot, id_) end
+        if w.ns.GearPage.Picked() == slot and Block(w, id_) then Click(w, Block(w, id_), what) else w.ns.GearPage.Try(slot, id_) end
     end
     for _, its in ipairs({ { 15, 272589, "272589", "a cloak" }, { 16, 272592, "272589, 272592 MAINHANDSLOT", "an axe" },
         { 17, 272591, "272589, 272592 MAINHANDSLOT, 272591 SECONDARYHANDSLOT", "and a shield" },
@@ -773,7 +775,7 @@ do
         { 15, 272578, "272578, 272592 MAINHANDSLOT, 272592 SECONDARYHANDSLOT", "one cloak at a time" } }) do
         Put(its[1], its[2], its[4])
         same(Wears(w), its[3], its[4])
-        same(w.ns.Gear.On(its[1]), its[2], "told of there: " .. its[4])
+        same(w.ns.GearPage.On(its[1]), its[2], "told of there: " .. its[4])
     end
     -- A trinket, a ring and a necklace can not be seen on him: they show in their square alone.
     for _, its in ipairs({ { 13, 274444 }, { 12, 272064 }, { 2, 19095 } }) do
@@ -838,15 +840,15 @@ do
     same(View(w):match("^[^\n]+") .. " " .. tostring(Parts(w).list:IsVisible()), "Head false", "its view, in place of the list")
     Click(w, Square(w, 1), "it again")
     same(tostring(Parts(w).list:IsVisible()) .. " " .. Read.Slot(w), "true no slot", "and back")
-    same(Read.Button(w.ns.Slot.Parts().plate), "Back", "the way back")
+    same(Read.Button(w.ns.SlotView.Parts().plate), "Back", "the way back")
     for what, Leave in pairs({ ["the menu's word"] = function() Click(w, TabOf(w, "gear"), "the menu's word") end, Back = function() Back(w) end }) do
         for _, Go in ipairs({ function() Click(w, Square(w, 8), "the feet") end, function() From(w, "honor") end,
             function() From(w, "bg:30") end }) do
             Go()
             check(not Parts(w).list:IsVisible(), "a view")
-            same(Tip(w, w.ns.Slot.Parts().plate), "Click: back to Gear", "what it does")
+            same(Tip(w, w.ns.SlotView.Parts().plate), "Click: back to Gear", "what it does")
             Leave()
-            check(Parts(w).list:IsVisible() and Read.Slot(w) == "no slot" and w.ns.Gear.Picked() == nil, "back at a click on " .. what)
+            check(Parts(w).list:IsVisible() and Read.Slot(w) == "no slot" and w.ns.GearPage.Picked() == nil, "back at a click on " .. what)
             w.ns.Redraw()
         end
     end
@@ -865,7 +867,7 @@ do
     From(w, "honor")
     same(Block(w, 274444).slot, 14, "the empty place for a trinket")
     Click(w, Block(w, AXE), "an axe")
-    same(tostring(w.ns.Gear.Picked()) .. " " .. Wears(w) .. " " .. tostring(Block(w, AXE).lit), "nil 272592 MAINHANDSLOT true",
+    same(tostring(w.ns.GearPage.Picked()) .. " " .. Wears(w) .. " " .. tostring(Block(w, AXE).lit), "nil 272592 MAINHANDSLOT true",
         "into the right hand, lit, the list still in view")
     -- Where the game has no pictures for empty places, or no call for them.
     for _, its in ipairs({ { GetInventorySlotInfo = function() end }, {}, false }) do
@@ -887,7 +889,7 @@ for _, its in ipairs({
     { nil, nil, 17, 272845, "272845 SECONDARYHANDSLOT", 17, 272838, "272838 SECONDARYHANDSLOT", side = "Alliance" } }) do
     local w = Open({ worn = { [16] = its[1], [17] = its[2] }, bags = { SHIELD, AXE }, faction = its.side })
     for n = 3, 6, 3 do
-        w.ns.Gear.Try(its[n], its[n + 1])
+        w.ns.GearPage.Try(its[n], its[n + 1])
         same(Wears(w), its[n + 2], ("over %s and %s: %s"):format(tostring(its[1]), tostring(its[2]), Name(its[n + 1])))
     end
 end
@@ -895,32 +897,32 @@ end
 -- What the game will not put on him is noted, and he stands there all the same; one it has yet to ask for comes on as it does.
 do
     local w = Open({ tryOn = { [272507] = 1, [272509] = "error" } })
-    w.ns.Gear.Try(1, 272507)
+    w.ns.GearPage.Try(1, 272507)
     same(Wears(w) .. " / " .. tostring(Char(w).tried), " / 272507: 1", "not for his race")
-    w.ns.Gear.Try(3, 272509)
+    w.ns.GearPage.Try(3, 272509)
     check(Wears(w) == "" and Char(w).tried:find("^272509: .*not for an addon to do") ~= nil, "a call that fails: " .. tostring(Char(w).tried))
-    w.ns.Gear.Try(5, 272506)
+    w.ns.GearPage.Try(5, 272506)
     same(Wears(w), "272506", "the next one all the same")
     check(w.ns.Figure.Scene() ~= nil and w.ns.Figure.Scene().shown, "he still stands there")
 
     w = Open({ strange = { [272507] = true, [272508] = true } })
     local actor = w.ns.Figure.Scene().actor
     local asked = #(w.wanted or {})
-    w.ns.Gear.Try(3, 272509)
+    w.ns.GearPage.Try(3, 272509)
     same(tostring(actor.given):match("|H(item:%d+)") .. " " .. #(w.wanted or {}) - asked .. " " .. tostring(Char(w).tried), "item:272509 0 nil",
         "by the game's own link; nothing to ask for, nothing to note")
-    w.ns.Gear.Off()
+    w.ns.GearPage.Off()
     w.ns.Redraw()
-    w.ns.Gear.Try(1, 272507)
+    w.ns.GearPage.Try(1, 272507)
     same(Wears(w) .. " " .. tostring(actor.given), " item:272507", "not there yet, by its number")
     check(w.named() >= 1, "asked for")
     same(Wears(w), "272507", "on him as it comes")
-    w.ns.Gear.Try(7, 272508)
-    w.ns.Gear.Try(7, 272508)
+    w.ns.GearPage.Try(7, 272508)
+    w.ns.GearPage.Try(7, 272508)
     w.named()
     same(Wears(w), "272507", "not one that was taken off meanwhile")
     w.game.strange[272511] = true
-    w.ns.Gear.Try(9, 272511)
+    w.ns.GearPage.Try(9, 272511)
     w.quiet = true
     w.named()
     same(Wears(w), "272507, 272507, 272511", "nor forgotten where the other event tells of it")
@@ -949,11 +951,11 @@ do
     check(Wears(w) ~= "", "on him")
     Click(w, Parts(w).roles.choices[3], "the third role")
     same(Wears(w) .. " / " .. Read.Choices(Parts(w).roles, ", "), " / Enhancement, Elemental, [Restoration]", "his own again, the other set")
-    local restoration = w.ns.Wares.Mine()[1].epic
+    local restoration = w.ns.HonorGear.Mine()[1].epic
     w = w.again().ready()
     w.ns.Toggle()
     Click(w, TabOf(w, "gear"), "Gear: the window opens on Summary")
-    same(Read.Choices(Parts(w).roles, ", ") .. " " .. w.ns.Wares.Mine()[1].epic, "Enhancement, Elemental, [Restoration] " .. restoration,
+    same(Read.Choices(Parts(w).roles, ", ") .. " " .. w.ns.HonorGear.Mine()[1].epic, "Enhancement, Elemental, [Restoration] " .. restoration,
         "kept for the next time")
     Click(w, Square(w, 1), "the head")
     check(Block(w, restoration) ~= nil and Read.Choices(Parts(w).roles) == "", "its pieces in the places' views, and no roles over them")
@@ -989,30 +991,31 @@ end
 -- first; and each of the lists' pieces for the last levels heads one, but for those there is but one of.
 do
     local w = Open({})
-    local Rewards, game = w.ns.Rewards, w.game
+    local ReputationGear, game = w.ns.ReputationGear, w.game
     local seen, alone = 0, {}
     for _, side in ipairs({ "Horde", "Alliance" }) do
         game.faction = side
         for _, class in ipairs(CLASSES) do
             for _, key in ipairs({ "bg:489", "bg:529", "bg:30", "bg:2997" }) do
                 game.level = 60
-                for i, top in ipairs(Rewards.Of(key, class)) do
+                for i, top in ipairs(ReputationGear.Of(key, class)) do
                     if not top.level then alone[top.id] = true end
                     local before = top.id
                     for level = 59, 10, -1 do
                         game.level = level
-                        local its = Rewards.Of(key, class)[i]
+                        local its = ReputationGear.Of(key, class)[i]
                         local thing, most = THINGS.items[its.id], THINGS.items[top.id]
                         if thing[1] ~= most[1] or thing[3] ~= most[3] or its.standing ~= top.standing or its.quest ~= top.quest then
                             check(false, ("%s at %d is another thing than %s"):format(thing[1], level, most[1]))
                         end
+                        check(its.quest or w.ns.Prices.Kept(its.id, true), "what a quartermaster asks for it is kept: " .. its.id)
                         if its.level then
                             check(thing[6] == its.level, "the level it is told to ask for is the client's: " .. its.id)
                             if its.id ~= before then
                                 seen = seen + 1
                                 check(its.level <= level and its.level < THINGS.items[before][6], "the best one he can use: " .. its.id)
                             elseif its.level > level then
-                                same(Rewards.Version(its.id), its.id, "the lowest there is, as long as he can use none")
+                                same(ReputationGear.Version(its.id), its.id, "the lowest there is, as long as he can use none")
                             end
                         end
                         before = its.id
@@ -1025,7 +1028,7 @@ do
     local many = 0
     for _ in pairs(alone) do many = many + 1 end
     same(many, 85, "so many pieces there are but one of")
-    check(Rewards.Sold(20429) and Rewards.Sold(19581) and not Rewards.Sold(14530), "all of them known as a quartermaster's")
+    check(not w.ns.Prices.Kept(14530, true), "nor is the price of anything else kept that a vendor sells for gold")
 end
 
 -- What the page shows on the way up: which level any piece asks for that he can not use yet, and the pieces for his level.
@@ -1033,7 +1036,7 @@ do
     local w = Open({ level = 20, class = "PALADIN", faction = "Alliance", reputation = { [890] = { 21500, 7, 21000, 42000 } } })
     From(w, "honor")
     check(Line(w, 272480 + 0) == nil, "a paladin's, not a warrior's")
-    local set = w.ns.Wares.Mine()
+    local set = w.ns.HonorGear.Mine()
     check(Line(w, set[1].blue):find("Level 55?", 1, true) ~= nil and Line(w, set[1].epic):find("Level 60?", 1, true) ~= nil,
         "the level a set asks for: " .. Line(w, set[1].blue) .. "; " .. Line(w, set[1].epic))
     same(Rest(w):match("^[^|]+| [^|]+"), "For the missing pieces | Honor: 8,177 of 59,200 ", "all that it takes")
@@ -1088,7 +1091,7 @@ do
     check(Goal() ~= "", "beside a vendor's too")
     Back(w)
     check(Goal() ~= "", "and beside the list")
-    local room = w.ns.Goal.Parts().room
+    local room = w.ns.GearGoal.Parts().room
     for _, page in ipairs({ "summary", "history", "ranks", "career", "macros", "groups", "people", "settings" }) do
         Click(w, TabOf(w, page), page)
         check(not room:IsVisible(), "not on " .. page)
@@ -1115,12 +1118,12 @@ end
 -- For a class with several sets a click on the goal brings the one it is of; what is of the one shown, or of none, leaves it.
 do
     local w = Open({ class = "SHAMAN" })
-    local sets = w.ns.Wares.Sets("SHAMAN")
+    local sets = w.ns.HonorGear.Sets("SHAMAN")
     same(#sets, 3, "three sets")
     local function Go(id, want, what)
-        w.ns.Goal.Set(id)
-        Click(w, w.ns.Goal.Parts().room, "the goal")
-        same(w.ns.Gear.On(w.ns.Gear.Picked()), id, what .. ": on him")
+        w.ns.GearGoal.Set(id)
+        Click(w, w.ns.GearGoal.Parts().room, "the goal")
+        same(w.ns.GearPage.On(w.ns.GearPage.Picked()), id, what .. ": on him")
         same(Char(w).set, want, what)
         Back(w)
         same(Read.Choices(Parts(w).roles):match("%[(.-)%]"), want or w.ns.W.SETS[sets[1].role], what .. ", in view")
@@ -1136,7 +1139,7 @@ end
 do
     local w = Open({ items = { [20560] = 14 }, reputation = { [729] = { 4000, 5, 3000, 9000 } } })
     local function Aim(id, want)
-        w.ns.Goal.Set(id)
+        w.ns.GearGoal.Set(id)
         same(Read.Goal(w), id .. " | " .. want, "after " .. Name(id))
         same(Stands(w, "after " .. Name(id)), "", "nothing cut")
     end
@@ -1158,7 +1161,7 @@ do
     w.ns.Toggle()
     Click(w, TabOf(w, "gear"), "Gear: the window opens on Summary")
     same(Read.Goal(w), "272414 | Booty Bay, Pix Xizzix, 75 Reals", "kept")
-    w.ns.Goal.Set(nil)
+    w.ns.GearGoal.Set(nil)
     same(Read.Goal(w) .. tostring(Char(w).goal), "nil", "none")
     -- What is not for him, or no piece at all, is shown nowhere.
     for _, id in ipairs({ 272706, 14530, 999999 }) do
@@ -1168,12 +1171,12 @@ do
     end
     -- A quartermaster's grows with him; what he has bought of it for a lower level is gone with that level.
     w = Open({ level = 30, reputation = { [889] = { 100, 4, 0, 3000 } } })
-    w.ns.Goal.Set(19513)
+    w.ns.GearGoal.Set(19513)
     same(Read.Goal(w), "19513 | Warsong, Honored", "at 30")
     w.game.level = 40
     w.ns.Redraw()
     same(Read.Goal(w), "19512 | Warsong, Honored", "at 40")
-    check(w.ns.Goal.Is(19512) and not w.ns.Goal.Is(19513), "the one it is by now")
+    check(w.ns.GearGoal.Is(19512) and not w.ns.GearGoal.Is(19513), "the one it is by now")
     w.game.level = 12
     w.ns.Redraw()
     same(Read.Goal(w), "20429 | Warsong, Honored, Level 18", "and at 12")
@@ -1183,7 +1186,7 @@ end
 
 -- The step up for a place, by its number: nil for none.
 local function Next(w, slot)
-    for _, row in ipairs(w.ns.Paths.List() or {}) do if row.slot == slot then return row.its.id end end
+    for _, row in ipairs(w.ns.Upgrades.List() or {}) do if row.slot == slot then return row.its.id end end
 end
 
 -- The weapon in the right hand is none for the left one, however much better it would be there; nor does it take away what
@@ -1195,7 +1198,7 @@ do
         local w = Open({ class = case[1], total = 3000, worn = { [16] = case[2], [17] = SMALL } })
         local how = (" (%s with %s)"):format(case[1], Name(case[2]))
         same(Next(w, 17), case[3], "the next one for the left hand" .. how)
-        for _, its in ipairs((w.ns.Paths.Way(17))) do check(its.id ~= case[2], "never the one in the right hand" .. how) end
+        for _, its in ipairs((w.ns.Upgrades.Way(17))) do check(its.id ~= case[2], "never the one in the right hand" .. how) end
     end
 end
 
@@ -1203,9 +1206,9 @@ end
 -- middle beside its picture; any other name stands over what the piece gives.
 do
     local w = Open({ class = "WARRIOR", total = 24750, limit = 14, worn = { [16] = 272604 } })
-    w.ns.Gear.From("honor")
+    w.ns.GearPage.From("honor")
     local at, plain, over = Places(w), 0, 0
-    for _, row in ipairs(w.ns.Slot.Parts().rows) do
+    for _, row in ipairs(w.ns.SlotView.Parts().rows) do
         if row:IsVisible() then
             local its, thing, some = at.Rect(row.name), at.Rect(row.thing.icon), false
             for _, text in ipairs(row.gains.texts) do some = some or text:IsVisible() end
@@ -1222,7 +1225,7 @@ end
 do
     local w, without = Open({ class = "WARRIOR" }), {}
     for id in pairs(THINGS.items) do
-        for key in pairs(w.ns.Kit.Gives(id) or {}) do
+        for key in pairs(w.ns.Character.Gives(id) or {}) do
             if type(w.ns.W.STATS[key] or w.env[key]) ~= "string" then without[key] = true end
         end
     end
@@ -1234,12 +1237,12 @@ end
 do
     for _, class in ipairs(CLASSES) do
         local w = Open({ class = class, total = 19150, honor = 9000, worn = { [13] = 20072, [14] = 11815, [16] = 278220, [17] = 19542 } })
-        for i = 1, #(w.ns.Wares.Sets(class) or {}) do
-            Char(w).set = w.ns.Wares.Sets(class)[i].role
+        for i = 1, #(w.ns.HonorGear.Sets(class) or {}) do
+            Char(w).set = w.ns.HonorGear.Sets(class)[i].role
             w.ns.Redraw()
             for slot in pairs(Parts(w).doll.squares) do
-                w.ns.Gear.Open(slot)
-                for _, row in ipairs(w.ns.Slot.Parts().rows) do
+                w.ns.GearPage.Open(slot)
+                for _, row in ipairs(w.ns.SlotView.Parts().rows) do
                     local good = not row:IsVisible() or row.worn
                     for _, text in ipairs(row.gains.texts) do good = good or text:IsVisible() and not text.text:find("^%-") end
                     check(good, ("%s, place %d: what is better of %s"):format(class, slot, row.name.text))
@@ -1249,8 +1252,8 @@ do
     end
     local w = Open({ class = "WARRIOR", total = 19150, worn = { [13] = 18834, [14] = 20072, [16] = 647 } })
     local function Tells(slot, id)
-        w.ns.Gear.Open(slot)
-        for _, row in ipairs(w.ns.Slot.Parts().rows) do
+        w.ns.GearPage.Open(slot)
+        for _, row in ipairs(w.ns.SlotView.Parts().rows) do
             local words = {}
             for _, text in ipairs(row.gains.texts) do if text:IsVisible() then words[#words + 1] = text.text end end
             if row:IsVisible() and row.its.id == id then return table.concat(words, " | ") end
@@ -1282,15 +1285,15 @@ do
     local many = 0
     for _, class in ipairs(CLASSES) do
         local w = Open({ class = class, total = 24750, limit = 14 })
-        for i = 1, #w.ns.Wares.Sets(class) do
-            local role = w.ns.Wares.Sets(class)[i].role or class
-            Char(w).set = w.ns.Wares.Sets(class)[i].role
+        for i = 1, #w.ns.HonorGear.Sets(class) do
+            local role = w.ns.HonorGear.Sets(class)[i].role or class
+            Char(w).set = w.ns.HonorGear.Sets(class)[i].role
             w.ns.Redraw()
             local last, else_ = {}, 0
             for _, slot in ipairs({ 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 16, 17, 18 }) do
-                for _, its in ipairs((w.ns.Paths.Way(slot))) do
+                for _, its in ipairs((w.ns.Upgrades.Way(slot))) do
                     local blows, power, spells
-                    for word in pairs(w.ns.Kit.Gives(its.id) or {}) do
+                    for word in pairs(w.ns.Character.Gives(its.id) or {}) do
                         word = word:match("^ITEM_MOD_(.+)_SHORT$") or word
                         blows, power, spells = blows or BLOWS[word], power or POWER[word], spells or SPELLS[word]
                     end
@@ -1319,8 +1322,8 @@ do
         local w = Open({ class = class, total = 24750, limit = 14, worn = { [1] = 278972, [7] = 272608, [11] = 21563, [16] = 279260 } })
         local heard = {}
         for slot in pairs(Parts(w).doll.squares) do
-            w.ns.Gear.Open(slot)
-            for _, row in ipairs(w.ns.Slot.Parts().rows) do
+            w.ns.GearPage.Open(slot)
+            for _, row in ipairs(w.ns.SlotView.Parts().rows) do
                 for _, text in ipairs(row.gains.texts) do
                     if row:IsVisible() and text:IsVisible() then
                         local kind = KIND[text.text:match("^[+-]?[%d,.]+ (.+)$") or ""]
@@ -1337,7 +1340,7 @@ do
     Char(w).set = "Retribution"
     w.ns.Redraw()
     local there = {}
-    for _, its in ipairs((w.ns.Paths.Way(16))) do
+    for _, its in ipairs((w.ns.Upgrades.Way(16))) do
         if its.key == "rank" then there[#there + 1] = its.id .. (its.mine and "+" or "") end
     end
     same(table.concat(there, " "), "272682+ 272593", "his own of the last rank and the best one")
@@ -1349,7 +1352,7 @@ for _, case in ipairs({ { "WARRIOR", "Horde", 18834 }, { "WARRIOR", "Horde", 274
     for _, slot in ipairs({ 13, 14 }) do
         local w = Open({ class = case[1], faction = case[2], total = 3000, honor = 9000, worn = { [slot] = case[3], [27 - slot] = 11815 } })
         for _, place in ipairs({ 13, 14 }) do
-            for _, its in ipairs((w.ns.Paths.Way(place))) do
+            for _, its in ipairs((w.ns.Upgrades.Way(place))) do
                 check(place == slot or not Name(its.id):find("Insignia", 1, true),
                     ("%s, %s in %d: no insignia for %d"):format(case[1], Name(case[3]), slot, place))
             end
@@ -1361,18 +1364,18 @@ end
 -- A goal of one role is there in the others too, with where it is from.
 do
     local w = Open({ class = "SHAMAN", total = 3000 })
-    local sets = w.ns.Wares.Sets("SHAMAN")
+    local sets = w.ns.HonorGear.Sets("SHAMAN")
     for _, set in ipairs(sets) do
         Char(w).set = set.role
         w.ns.Redraw()
         local id
-        for _, row in ipairs(w.ns.Paths.List()) do if row.its.from then id = id or row.its.id end end
+        for _, row in ipairs(w.ns.Upgrades.List()) do if row.its.from then id = id or row.its.id end end
         check(id, "one from elsewhere: " .. set.role)
-        w.ns.Goal.Set(id)
+        w.ns.GearGoal.Set(id)
         for _, other in ipairs(sets) do
             Char(w).set = other.role
             w.ns.Redraw()
-            local parts = w.ns.Goal.Parts()
+            local parts = w.ns.GearGoal.Parts()
             check(parts.room.shown and parts.piece.id == id and parts.where.shown, ("%s's goal as %s"):format(set.role, other.role))
         end
     end
@@ -1382,7 +1385,7 @@ end
 do
     local w = Open({ class = "WARRIOR", total = 24750, limit = 14, honor = 25000, worn = { [16] = 19550 }, bags = { 272600 } })
     for _, slot in ipairs({ 16, 17 }) do
-        local list, many = w.ns.Paths.Way(slot), 0
+        local list, many = w.ns.Upgrades.Way(slot), 0
         for _, its in ipairs(list) do
             if its.key == "rank" then
                 many = many + 1
@@ -1498,7 +1501,7 @@ do
         { 19325, gold = 900000 } } })
     -- It is told of what he is after, as he has none.
     local function Gold(id)
-        w.ns.Goal.Set(id)
+        w.ns.GearGoal.Set(id)
         return Read.Goal(w):match("gold [%d,]+")
     end
     same(Gold(19103) .. "; " .. Gold(19325) .. "; " .. Gold(272079), "gold 32; gold 76; gold 37",
@@ -1506,7 +1509,7 @@ do
     w.trade(true)
     same(Gold(19103) .. "; " .. Gold(19099) .. "; " .. Gold(19325), "gold 29; gold 1; gold 90",
         "as he has them, to the nearest whole one, one at least")
-    same(tostring(Char(w).prices[19106]) .. " " .. tostring(Char(w).prices[14530]), "nil nil", "not what a quest gives, nor any other thing")
+    same(tostring(Char(w).prices[14530]), "nil", "not of any other thing")
     w.game.goods = { { 19103, { "item", 20560, 3 } } }
     w.trade(true)
     same(Gold(19103), "gold 29", "one he would give for marks alone has no price in gold by that")
@@ -1529,17 +1532,18 @@ do
         its[11] = 50000
         return table.unpack(its, 1, its.n)
     end
-    same(w.ns.Kit.Gold(19311) .. " " .. w.ns.Kit.Gold(19321) .. " " .. w.ns.Kit.Gold(272087), "20 25 25", "a tome, a shield, a new tome")
+    same(w.ns.Character.Gold(19311) .. " " .. w.ns.Character.Gold(19321) .. " " .. w.ns.Character.Gold(272087), "20 25 25",
+        "a tome, a shield, a new tome")
     -- What a machine's reckoning leaves over of two that are alike is no difference.
     local DPS = { [19103] = 0.3, [19099] = 0.1, [19104] = 0.2 }
     w.env.C_Item.GetItemStats = function(link) return { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = DPS[tonumber(link:match("item:(%d+)"))] or 0 } end
-    same(#w.ns.Compare({ { id = 19103 } }, { { id = 19099 }, { id = 19104 } }), 0, "0.3 against 0.1 and 0.2")
+    same(#w.ns.ItemValues.Compare({ { id = 19103 } }, { { id = 19099 }, { id = 19104 } }), 0, "0.3 against 0.1 and 0.2")
 end
 
 -- What is still to get of a set, in its tooltip: gone with the last piece of it, and there again should he lack one.
 do
     local w = Open({ bags = {} })
-    local set = w.ns.Wares.Sets("WARRIOR")[1]
+    local set = w.ns.HonorGear.Sets("WARRIOR")[1]
     check(Rest(w) ~= nil, "much still to get")
     for i, its in ipairs(set) do w.game.bags[i] = its.epic end
     Told(w)
@@ -1569,19 +1573,19 @@ do
         for _, side in ipairs({ "Horde", "Alliance" }) do
             local w = Open({ class = class, faction = side })
             local who = class .. ", " .. side .. ", "
-            for n, set in ipairs(w.ns.Wares.Sets(class)) do
+            for n, set in ipairs(w.ns.HonorGear.Sets(class)) do
                 local words = {}
                 for i, its in ipairs(set) do words[i] = its.blue .. ">" .. its.epic end
                 local role = who .. (set.role or "its one set")
                 shape.Say(role .. ": " .. table.concat(words, " "))
                 if n > 1 then Click(w, Parts(w).roles.choices[n], "a role") end
-                for i, its in ipairs(w.ns.Paths.List()) do words[i] = its.its.id end
-                shape.Say(role .. ", next: " .. table.concat(words, " ", 1, #w.ns.Paths.List()))
+                for i, its in ipairs(w.ns.Upgrades.List()) do words[i] = its.its.id end
+                shape.Say(role .. ", next: " .. table.concat(words, " ", 1, #w.ns.Upgrades.List()))
             end
-            for _, its in ipairs(w.ns.Wares.Arms(class)) do shape.Say(who .. its.kind .. ": " .. table.concat(its.ids, " ")) end
+            for _, its in ipairs(w.ns.HonorGear.Arms(class)) do shape.Say(who .. its.kind .. ": " .. table.concat(its.ids, " ")) end
             for _, key in ipairs(FIELDS) do
                 local words = {}
-                for i, its in ipairs(w.ns.Rewards.Of(key, class)) do words[i] = its.id end
+                for i, its in ipairs(w.ns.ReputationGear.Of(key, class)) do words[i] = its.id end
                 shape.Say(who .. key .. ": " .. table.concat(words, " "))
             end
         end
