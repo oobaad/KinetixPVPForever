@@ -99,6 +99,15 @@ local function Best(w)
     end
     return table.concat(list, ", ")
 end
+-- The game's number for what he does as a row of the page History is picked there, by its place: 68 is a cheer, 77 crying,
+-- 0 standing.
+local CHEERS, CRIES, STANDS = 68, 77, 0
+local function Picked(w, page, row)
+    w.click(page.Parts().rows[row])
+    w.watch(0.5)
+    local _, _, he = w.ns.Figure.Scene()
+    return he.animation[1]
+end
 local function Alone(level, more, dir)
     local game = { level = level or 60, total = 11210, class = "WARRIOR", raceID = 2, stats = { [1197] = "12", [1488] = "0", [1501] = "0",
         [319] = "0", [320] = "0" } }
@@ -141,11 +150,11 @@ do
     same(("%d %d %d"):format(its.runs, its.cleared, its.trivial) .. " " .. tostring(its.best ~= nil), "11 11 11 true", "the dungeon's own figures")
     same(w.ns.RunTotals.Days()[1].cleared .. " " .. w.ns.RunTotals.Days()[2].cleared, "3 10", "and the History's")
     same(w.ns.Moves.Next(), nil, "nor does the figure in the window cheer")
+    w.ns.Tabs.Turned("pve")
     w.ns.Page("history")
     w.ns.Redraw()
-    local parts = w.ns.HistoryPve.Parts and w.ns.HistoryPve.Parts() or {}
-    check(parts ~= nil, "the page History opens")
-    same(w.ns.Moves.OfRun(w.ns.RunTotals.Run(1)), nil, "nor as he picks one of them there")
+    C.Come(w)
+    same(Picked(w, w.ns.HistoryPve, 1), STANDS, "nor as he picks one of them there")
     Fine(net, "alone through low ones")
 end
 
@@ -185,6 +194,10 @@ do
     same(#w.emotes, 1, "and he cheers")
     w.ns.Tabs.Turned("pve")
     same((w.ns.Moves.Next() or {}).result, "won", "in the window too")
+    w.ns.Page("history")
+    w.ns.Redraw()
+    C.Come(w)
+    same(Picked(w, w.ns.HistoryPve, 1), CHEERS, "and as he picks it in the History")
     Out(net, { w })
     -- Once more that day: cleared twice, but one a day, and one in a row; he has it all the same as he is of level 60.
     Through(net, { w }, FARRAK)
@@ -203,6 +216,18 @@ do
     Pass(net, 5)
     same(("%d %d %d"):format((w.ns.RunTotals.Cleared(FARRAK)), w.ns.RunTotals.Earned(FARRAK), w.ns.Challenges.Figure("cleared")), "7 6 6",
         "seven by the game's count, one of them at 60")
+    w.game.stats[w.ns.Dungeons.Get(SCHOLO).count] = "5"
+    w.ns.RunTotals.Anew()
+    w.ns.Changed()
+    Pass(net, 5)
+    same(("%d %d"):format(w.ns.RunTotals.Earned(SCHOLO), w.ns.Challenges.Figure("cleared")), "5 11", "of one the log has no run of all count")
+    local fair = {}
+    for _, feats in ipairs({ w.ns.Challenges.LIST, w.ns.Challenges.Trials() }) do
+        for _, feat in ipairs(feats) do
+            if (w.ns.char.feats[feat.key].fair == true) ~= (feat.fair ~= nil) then fair[#fair + 1] = feat.key end
+        end
+    end
+    same(table.concat(fair, " "), "", "which of them are counted in a new way stands in the save, and of no other")
     Fine(net, "at the right level")
 end
 
@@ -247,7 +272,50 @@ do
         Pass(net, 9)
     end
     same(Grown(w, before), "classes 1, duels 3, spree 3, streak 3", "three of his own level: they count")
+    -- In the History he cheers for one of those, for none of the others; one lost he cries over, whoever it was lost to.
+    w.duel("lost", { name = "Mateaa Nobody", class = "MAGE", level = 30 })
+    Pass(net, 9)
+    w.ns.Tabs.Turned("pvp")
+    w.ns.Page("history")
+    w.ns.HistoryPvp.Only("duel")
+    w.ns.Redraw()
+    C.Come(w)
+    same(("%s %s %s"):format(Picked(w, w.ns.HistoryPvp, 1), Picked(w, w.ns.HistoryPvp, 2), Picked(w, w.ns.HistoryPvp, 5)),
+        ("%s %s %s"):format(CRIES, CHEERS, STANDS), "one lost, one won, and one won against a lower level")
     Fine(net, "out in the world")
+end
+
+------------------------------------------------------------------ what waits to be told
+
+-- A Legendary step he had not told the guild of as he logged out is told after he is back, as long as he has it: that it is
+-- counted in another way since may have taken it from him. One of a challenge that never was counted otherwise is told
+-- whatever its figure; and one no version knows is let go.
+do
+    local net, w = Alone(60, { guild = "The Made Up", members = { { name = "Grimtusk Ironjaw", online = true } } })
+    local its = w.ns.Dungeons.Get(SCHOLO)
+    for i = 1, 10 do
+        local kills = {}
+        for place, boss in ipairs(its.bosses) do kills[place] = { boss.id, 60 * place } end
+        local at = math.floor(w.server) - (30 - i) * DAY
+        w.ns.char.runs[i] = { map = its.map, at = at, till = at + 3000, day = w.ns.Game.DayOf(at), level = 60, high = 60, fell = 0, many = 1,
+            kills = kills, inside = 3000 }
+    end
+    w.ns.RunTotals.Anew()
+    w.ns.Changed()
+    Pass(net, 60)
+    same(w.ns.Challenges.Figure("unhurt"), 10, "ten without dying, each on a day of its own: just what the step wants")
+    local function Number(key) return w.ns.Challenges.Get(key).number end
+    w.ns.char.due = { { 999, 1 }, { Number("spree"), 4 }, { Number("unhurt"), 4 }, { Number("exalted"), 4 }, { Number("unhurt"), 5 } }
+    local world = w.again({}, 3600).ready()
+    world.pass(120)
+    local said = Loud(world)
+    check(said:find("10 deathless dungeons in a row", 1, true) ~= nil, "the one he has: " .. said)
+    check(said:find("xalted", 1, true) ~= nil, "the one of a challenge that is counted as ever: " .. said)
+    same(#world.told, 2, "and no other: " .. said)
+    local left = {}
+    for _, one in ipairs(world.ns.char.due or {}) do left[#left + 1] = one[1] .. ";" .. one[2] end
+    same(table.concat(left, " "), "", "nothing waits any more")
+    same(#world.errors, 0, "nothing red")
 end
 
 ------------------------------------------------------------------ what older versions had counted
@@ -282,7 +350,7 @@ if OLD then
     -- One of its Legendary steps was still to be told.
     w.ns.char.due = { { w.ns.Challenges.Get("spree").number, 4 }, { w.ns.Challenges.Get("solo").number, 5 } }
     local at = w.ns.char.feats.flawless[1]
-    local world = w.again({ guild = { { name = "Grimtusk Ironjaw", online = true } } }, 3600, C.addonDir).ready()
+    local world = w.again({ guild = "The Made Up", members = { { name = "Grimtusk Ironjaw", online = true } } }, 3600, C.addonDir).ready()
     cards = Cards(world, function() world.pass(90) end)
     same(world.ns.VERSION ~= "2.3.0", true, "now this version")
     local figures = Figures(world)

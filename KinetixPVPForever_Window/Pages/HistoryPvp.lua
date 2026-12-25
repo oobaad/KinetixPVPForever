@@ -51,7 +51,7 @@ function HistoryPvp.Make(window)
     list = ns.HistoryList.New(page, function(row)
         Look.Sound("IG_CHARACTER_INFO_TAB")
         picked = row.number
-        ns.Figure.Act(ns.Moves.Of(row.entry.result))
+        ns.Figure.Act(ns.Moves.OfEntry(row.entry))
         ns.Redraw()
     end)
     switch = Controls.Switch(page, Look.PLAIN, function(key)
@@ -111,7 +111,7 @@ function HistoryPvp.Find(number)
     local entry = ns.char.log[number]
     picked, only, with = number, nil, nil
     list.Find()
-    if entry then ns.Figure.Act(ns.Moves.Of(entry.result)) end
+    if entry then ns.Figure.Act(ns.Moves.OfEntry(entry)) end
 end
 function HistoryPvp.Only(key)
     HistoryPvp.Reset()

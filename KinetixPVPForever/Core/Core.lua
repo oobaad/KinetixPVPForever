@@ -6,7 +6,7 @@ local ADDON, ns = ...
 
 KinetixPVPForever = ns
 ns.NAME = "KinetixPVPForever"
-ns.VERSION = "2.3.1"
+ns.VERSION = "2.3.2"
 
 -- A list that stays empty: what a missing list reads as.
 ns.EMPTY = setmetatable({}, { __newindex = function() error("ns.EMPTY stays empty", 2) end })

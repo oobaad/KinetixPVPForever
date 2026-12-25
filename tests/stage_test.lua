@@ -554,6 +554,18 @@ do
         w.watch(1)
         same(Seen(0) .. " / " .. Seen(2.2) .. " " .. Did(he), At("field") .. " ", "on the page of " .. key)
     end
+    -- One opened from another page, by its number: the same as picked there.
+    for _, its in ipairs({ { "won", 68 }, { "lost", 77 } }) do
+        local number
+        for i, entry in ipairs(Char(w).log) do if entry.result == its[1] then number = i end end
+        w.ns.Page("career")
+        w.watch(1)
+        Did(he)
+        w.ns.OpenGame(number)
+        w.watch(0.5)
+        check(Did(he):find(tostring(its[2]), 1, true) ~= nil, "opened from another page, a game " .. its[1])
+        w.watch(8)
+    end
 end
 
 -- What is behind him: the painting of the battleground a game was in, the world's, that of the quests, or the cloth of his

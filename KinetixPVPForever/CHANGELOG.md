@@ -1,5 +1,11 @@
 # KinetixPVPForever
 
+## Version 2.3.2 (2026-12-24)
+
+### Fixed
+- In History, your character no longer cheers for a duel won against a lower level.
+- World kill streak: kills you make on your own could be missed after you'd been in a group.
+
 ## Version 2.3.1 (2026-12-24)
 
 ### Changed

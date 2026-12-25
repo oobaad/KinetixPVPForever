@@ -339,13 +339,39 @@ do
     Slay("11, now 2", "a leap is a figure that came late", One())
     Slay("11, now 3", "and it counts from there", One())
     same(w.ns.Challenges.Figure("spree"), 11, "the challenge has the most")
-    -- What the game keeps from addons is nobody's blow.
+    -- One of his level who falls in a battleground or a dungeon is none of them, nor is a low one killed right after it taken
+    -- for him.
+    w.pass(20)
     local Id = w.env.UnitGUID("player")
+    local function Falls(one, by)
+        w.game.foe = one
+        w.fire("PLAYER_TARGET_CHANGED")
+        w.fire("PARTY_KILL", by or Id, (w.env.UnitGUID("target")))
+        w.game.foe = nil
+    end
+    w.travel(489)
+    Falls(One())
+    w.travel(1446)
+    Slay("11, now 3", "a kill in a battleground is none out in the world", One(20))
+    w.dungeon(209, 77)
+    Falls(One())
+    w.out()
+    Slay("11, now 3", "nor is one in a dungeon", One(20))
+    w.travel(1446)
+    -- What the game keeps from addons is nobody's: whose blow it was, who fell, or how high he is. It counts for nothing and
+    -- ends nothing.
+    w.game.pet = nil
+    Falls(One(), w.secret("Player-9-Hidden"))
+    Slay("11, now 3", "somebody's blow, and nobody knows whose", One(20))
+    local hidden = One()
+    w.secret("Player-9-" .. hidden.name:gsub(" ", "") .. "")
+    Slay("11, now 3", "nobody knows who it was", hidden)
+    Slay("11, now 3", "nor how high he was", One(w.secret(61)))
+    Slay("11, now 4", "the next one it tells of counts", One())
     w.fire("PARTY_KILL", w.secret(Id), "Player-9-Someone")
-    w.fire("PARTY_KILL", Id, w.secret("Player-9-Someone"))
     w.fire("PARTY_KILL")
     w.pass(10)
-    same(Row() .. " " .. #w.errors, "11, now 3 0", "nothing told, nothing counted, nothing red")
+    same(Row() .. " " .. #w.errors, "11, now 4 0", "nothing told, nothing counted, nothing red")
 end
 
 -- Where the game tells of nobody's blow, the one he has picked out and who lies dead is taken for the one it killed.
@@ -368,6 +394,28 @@ do
     Slay("3, now 3", "now it tells of him", "Mateae", 60)
     w.game.silent = true
     Slay("3, now 3", "and only of whom it tells", "Mateaf", 60)
+end
+-- It may tell of blows in a group and not of one alone, or the other way round: each counts in its own way.
+for _, first in ipairs({ "alone", "in a group" }) do
+    local w = New({ level = 60, stats = { [1488] = "97", [1501] = "5" } })
+    local many = 0
+    local function Slay(grouped, silent, counts, name)
+        w.game.group = grouped and { members = { { name = "Comrade1 Nobody" } } } or nil
+        w.game.silent = silent
+        w.slay({ name = name .. " Nobody", class = "MAGE", level = 60 })
+        w.pass(10)
+        many = many + (counts and 1 or 0)
+        same((w.ns.WorldPvp.Spree()), many, ("told of one %s; now %s, %s"):format(first, grouped and "in a group" or "alone",
+            silent and "silent" or "told"))
+    end
+    local told = first == "in a group"
+    Slay(told, false, true, "Gruntz")
+    Slay(told, true, false, "Mateaa")
+    Slay(not told, true, true, "Mateab")
+    Slay(told, true, false, "Mateac")
+    Slay(told, false, true, "Matead")
+    Slay(not told, true, true, "Mateae")
+    same(#w.errors, 0, "nothing red")
 end
 
 -- What a version before 2.3.1 had in a row, whatever their level, is none; it is taken away once.
@@ -395,13 +443,13 @@ local function Duels(w)
 end
 
 do
-    local w = New({ guild = { { name = "Grimtusk Ironjaw", online = true } } })
+    local w = New({ guild = "The Made Up", members = { { name = "Grimtusk Ironjaw", online = true } } })
     w.duel("won", { name = "Stranger Nobody", class = "MAGE", race = "Troll" })
     w.pass(10)
     same(Duels(w), "won MAGE zone:1446", "one won, and no word of whom it was")
     w.duel("lost", { name = "Grimtusk Ironjaw", class = "ROGUE", race = "Orc" })
     w.pass(10)
-    same(Duels(w):match(", (.+)$"):gsub(" Grimtusk Ironjaw", ""), "lost ROGUE zone:1446", "and one lost")
+    same(Duels(w):match(", (.+)$"), "lost ROGUE Grimtusk Ironjaw zone:1446", "and one lost, to one of his guild")
     w.duel("won")
     w.pass(10)
     same(Duels(w):match("([^,]+)$"), " won nil zone:1446", "one against somebody he had not picked out")
@@ -459,6 +507,19 @@ do
     w.pass(10)
     same(("%d %d"):format(w.ns.WorldPvp.Earned()) .. " " .. w.ns.Challenges.Figure("duels") .. " " .. w.ns.Challenges.Figure("classes"),
         "17 2 17 2", "now it is, and the Milestones have the same")
+    -- What the game keeps from addons: of one it does not tell who he is nobody knows that he was beaten that day already;
+    -- and one it does not tell the level of is none of the row, nor does he end it, and he is not taken for a lower one.
+    local _, run = w.ns.WorldPvp.Fair()
+    w.secret("Player-9-MateadNobody")
+    for i = 1, 2 do
+        w.duel("won", { name = "Matead Nobody", class = "MAGE", level = 60 })
+        w.pass(10)
+        same(select(2, w.ns.WorldPvp.Fair()), run + i, "nobody knows who he is: " .. i)
+    end
+    w.duel("won", { name = "Mateae Nobody", class = "PRIEST", level = w.secret(61) })
+    w.pass(10)
+    same(("%d, %d %d"):format(select(2, w.ns.WorldPvp.Fair()), w.ns.WorldPvp.Earned()), ("%d, 20 3"):format(run + 2), "nor how high he is")
+    same(#w.errors, 0, "nothing red")
 end
 
 ------------------------------------------------------------------ the arena's chest

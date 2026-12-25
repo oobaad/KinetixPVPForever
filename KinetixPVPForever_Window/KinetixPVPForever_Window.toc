@@ -1,7 +1,7 @@
 ## Interface: 16001, 16002
 ## Title: KinetixPVPForever: Window
 ## Notes: The window of KinetixPVPForever with all its pages. The game loads it the first time you open it, so there is nothing to turn on or off here.
-## Version: 2.3.1
+## Version: 2.3.2
 ## IconTexture: Interface\Icons\INV_BannerPVP_01
 ## Category: PVP
 ## Dependencies: KinetixPVPForever

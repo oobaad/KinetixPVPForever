@@ -34,9 +34,10 @@ local TRINKET = WorldPvp.ARENA.chest
 
 
 local foe                                           -- the player he had picked out last whom he could fight
-local finished, tells = {}, false                   -- those no lower than he is whom a blow of his has killed, until the
+local finished, tells = {}, {}                      -- those no lower than he is whom a blow of his has killed, until the
                                                     -- statistic has it: { sign, at (GetTime) } each; and whether the game
-                                                    -- tells of his blows
+                                                    -- tells of his blows, by whether he is in a group: it may do so in one
+                                                    -- and not of one alone
 
 ------------------------------------------------------------------ the statistics
 
@@ -104,6 +105,7 @@ local function Level(unit)
     return even or nil, not even or nil
 end
 
+local function Grouped() return Game.Ask(IsInGroup) == true end
 -- A player lies dead by a blow of his: whether he stands before one of the game's words for them (unit), or was picked out
 -- last, tells his level.
 local function Finished(sign, unit)
@@ -116,7 +118,7 @@ ns.On({ "PARTY_KILL" }, function(_, by, who)
     by, who = Game.Text(by), Game.Text(who)
     if not (ns.char and by and who) then return end
     if by ~= Game.Text((Game.Ask(UnitGUID, "player"))) and by ~= Game.Text((Game.Ask(UnitGUID, "pet"))) then return end
-    tells = true
+    tells[Grouped()] = true
     local place = who:find("^Player%-") and Game.Place()
     if not place or Game.IsField(place) or place:sub(1, 5) == "inst:" then return end
     Finished(Sign(who), Game.Text((Game.Ask(UnitTokenFromGUID, who))))
@@ -143,11 +145,11 @@ end
 -- The most of them in a row, and how many it is now.
 function WorldPvp.Spree() return ns.char.wild.longest or 0, ns.char.wild.spree or 0 end
 
--- A kill out in the world, of the day's entry there. As long as the game has told of none of his blows it is taken for one
--- where the player he had picked out lies dead; whether it was, the statistic says.
+-- A kill out in the world, of the day's entry there. As long as the game has told of none of his blows, alone or in a group
+-- as he is now, it is taken for one where the player he had picked out lies dead; whether it was, the statistic says.
 function WorldPvp.Kill(entry)
     Mark(entry, Dot(KILL, Game.Spot()))
-    if not tells and foe and Game.Ask(UnitIsDeadOrGhost, "target") == true
+    if not tells[Grouped()] and foe and Game.Ask(UnitIsDeadOrGhost, "target") == true
         and Sign(Game.Text((Game.Ask(UnitGUID, "target")))) == foe.sign then
         Finished(foe.sign)
     end

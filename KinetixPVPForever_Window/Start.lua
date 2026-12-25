@@ -6,6 +6,6 @@ local _, ns = ...
 -- and are the newer one. The two are not made for each other: ns then stays empty, and each of the files that follow leaves
 -- off at its second line. Loader.lua tells him that the interface has to be loaded anew.
 
-local VERSION = "2.3.1"
+local VERSION = "2.3.2"
 local whole = KinetixPVPForever
 if whole and whole.VERSION == VERSION then setmetatable(ns, { __index = whole, __newindex = whole }) end

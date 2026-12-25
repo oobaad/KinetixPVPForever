@@ -75,9 +75,13 @@ function Moves.Next()
     return Move(result, done == result and moves[result] or ns.Emotes.Turn(result))
 end
 
--- What he does for a game that ended so; nil for one that was neither won nor lost. For a run; and for a new rank.
-function Moves.Of(result) return TURNS[result] and Move(result, 1) or nil end
-function Moves.OfRun(one) return Moves.Of(Ran(one) or "") end
+-- What he does for a game or a duel of the log, by how it ended; nil for one that was neither won nor lost, and for a duel
+-- won against a lower level. For a run; and for a new rank.
+function Moves.OfEntry(entry)
+    local result = entry.result
+    return TURNS[result] and not (entry.low and result == "won") and Move(result, 1) or nil
+end
+function Moves.OfRun(one) return Ran(one) and Move("won", 1) end
 local ROAR = 3
 function Moves.Rank() return Move("won", ROAR) end
 
