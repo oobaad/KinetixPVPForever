@@ -55,7 +55,9 @@ for name, dir in pairs(DIRS) do
     local list = assert(io.popen(windows and ('dir /b /s /a-d "%s"'):format((dir:gsub("/", "\\"))) or ('find "%s" -type f'):format(dir)))
     local own, many = dir:gsub("\\", "/"):gsub("/+$", ""):match("[^/]+$"), 0
     for line in list:lines() do
-        local path = line:gsub("\\", "/"):gsub("%s+$", ""):match("^.*/" .. own:gsub("%p", "%%%0") .. "/(.+%.lua)$")
+        -- (The one gives whole paths, the other what it was asked for, with nothing before the folder's name.)
+        local whole = "/" .. line:gsub("\\", "/"):gsub("%s+$", "")
+        local path = whole:match("^.*/" .. own:gsub("%p", "%%%0") .. "/(.+%.lua)$")
         local known = not path
         for _, its in ipairs(files[name]) do known = known or its.name == path end
         check(known, ("%s is not listed in %s.toc, so the game does not read it"):format(path or line, name))
