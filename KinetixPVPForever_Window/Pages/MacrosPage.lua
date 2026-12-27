@@ -1,44 +1,46 @@
 local _, ns = ...
 if not ns.NAME then return end
 
--- The page Macros: the macros of the character's class for the half in view, against players or for dungeons and raids, in
--- groups by what they are for (MacroList.lua). It has two lists: the short
--- one, Basic, has one for each of his abilities and what everyone has on a key; the other one, Advanced, those for his focus
--- and for whom the pointer is on, and those that do several things. What is written in the field is looked for in both. One
--- is dragged from here onto an action bar; with that it stands among the game's own macros too, where it can be changed like
--- any other. Those he has already are lit, whoever made them, with the key they are on.
--- On the stage stands the one that was clicked: what it does (MacroWords.lua) and its own text; and beside that the weapons
--- in those that take one in hand (Weapons.lua), each of them changed by a click, and Replace all, which puts the macros
--- in the place of the abilities on all his bars after a question (Dialog.lua), and Undo, which puts those back
--- (MacroKeys.lua): each only while there is something for it to do.
+-- The page Macros: the macros of his class for the tab in front, against players or for dungeons and raids, in groups by
+-- what they are for (MacroList.lua). They are two lists: the short one, Basic, has one for each of his abilities and what
+-- everyone has on a key; the other, Advanced, those for his focus and for whom the pointer is on, and those that do several
+-- things. What he has not learned is in neither. What is written in the field is looked for in both, and among that too.
+-- One is dragged from here onto an action bar; with that it stands among the game's own macros as well, where it can be
+-- changed like any other. Those that are on a bar have their key on the picture, as they have there.
+-- At the left is the one that was clicked: what it does (MacroWords.lua) and its own text; beside that the weapons in those
+-- that take one in hand (Weapons.lua), each of them changed by a click, and Replace all, which puts the macros in the place
+-- of the abilities on all his bars after a question (Dialog.lua), and Undo, which puts those back (MacroKeys.lua): each
+-- only while there is something for it to do.
+-- here.pick: the one clicked, by its name; here.sought: what is looked for (Column.lua).
 
 local MacrosPage = {}
 ns.MacrosPage = MacrosPage
-local W, Character, Weapons, ActionBars, MacroMaker, MacroKeys, Look, Controls, Columns = ns.W, ns.Character, ns.Weapons,
-    ns.ActionBars, ns.MacroMaker, ns.MacroKeys, ns.Look, ns.Controls, ns.Columns
+local W, Character, Weapons, ActionBars = ns.W, ns.Character, ns.Weapons, ns.ActionBars
+local MacroMaker, MacroKeys = ns.MacroMaker, ns.MacroKeys
+local Look, Style, Rows = ns.Look, ns.Style, ns.Rows
 
-local LINE = Look.FIRST                             -- the middle of the first line: the lists' names, and the field
-local TOP, END = 107, Look.FOOT + 2                 -- the list's top, and where it ends
-local BEFORE, ACROSS, EACH = 4, 172, 3              -- a row's ground before its picture; from column to column; how many
-local WIDE, ROW, LOW, WHEEL = 164, 24, 22, 72       -- a row, and the lowest it may be; how far the wheel goes
-local WORD, HEAD = 9, 19                            -- a group's word: its middle, and the room for it
-local APART, CLOSE = 7, 2                           -- the room after a group, and the least it may be
-local ICON, NAME, KEY = 21, 33, 158                 -- in a row: its picture, where the name begins, where the key ends
-local X, FACE, FACE_Y = Look.SIDE, 44, 408          -- on the stage: its left, the picked one's picture, where that begins
-local TITLE, STATE, DOES, NEXT = 421, 445, 474, 17  -- the middles of its name, of whether he has it, of what it does; a line
-local TEXT, STEP, MOST = { 28, 21, 18 }, 16, 5       -- from there to its text, by how many lines it takes; the text's own
-local LAST = 574                                    -- lines, so many, and as far down as that
-local HELD, SIZE, HAND, FAR = 508, 30, 518, 36      -- the word over the weapons; how large one is, where they begin; apart
-local FOOT = 567                                    -- the middle of the plates under them
-local GROUPS = { "reach", "hold", "hit", "live", "stop", "team", "items", "aim", "lead", "other" }
-local FEW = { items = "other", aim = "other" }      -- in the short list the few of these stand with the others
+-- At the left: where he stands, how bright what is behind him is, and where that begins to go dark; the picked one's
+-- picture, how large it is and where it begins, and where its name begins; the middles of its name, of whether he has it,
+-- of what it does and of its own text. A second line of what it does moves all that is over it up by MORE. Of its text so
+-- many lines, from one to the next, how wide; and so far up all of it is in the minimal view.
+local HE, DIM, FALLS = { 250, 393, 282 }, { pvp = 0.7, pve = 0.55 }, 310
+local FACE, FACE_Y, NAME = 56, 428, 112
+local TITLE, STATE, DOES, TEXT, MORE, NEXT = 443, 471.7, 503.7, 530.5, 20, 21
+local MOST, STEP, LONG, RISE = 3, 20, 310, 360       -- narrower where something stands beside it
+local BUTTON, HAND, SIZE, APART = { 362, 552, 158, 32 }, 528.7, 24, 27   -- the button; the weapons over it, their middle
+local HALF, REST = 98, 54                           -- the two buttons where there are both
+-- In the list: so many to a line, from one to the next, how wide one is and how high; its picture and where its name begins.
+local EACH, ACROSS, WIDE, HIGH, ICON, FROM = 3, 152, 145, 29, 23, 30
+local WORD, HEAD, OVER, BOX, TOP = 15.5, 21, 8, 334, 101 -- its name's size; over each group its name, and how far under
+                                                    -- the one before; the box beside one; where the list begins
+-- The groups in their order. The four that everybody looks for always stand by their name, the others where there are
+-- enough of them, else with the rest at the end; in the short list some always do.
+local GROUPS = { "reach", "hold", "hit", "live", "stop", "team", "aim", "items", "lead", "other" }
+local ALWAYS, ENOUGH = { reach = true, hit = true, live = true, stop = true }, 3
+local NEVER = { items = true, aim = true, lead = true }
 
-local window, page, caption, all, back, kinds, field, box, pane, none
-local face, title, state, does, over, arms, heads
-local held, rows, lines = {}, {}, {}
+local groups, now = {}, nil                         -- what the list has: { key, list } each; the one at the left
 local open, done = {}, {}                           -- what there is to change on the bars, and what was changed
-local top, half = true, nil                         -- whether the list is to be seen from its beginning; which half's it is
-local chosen, now                                   -- the name of the one clicked; the one on the stage
 
 ------------------------------------------------------------------ a macro
 
@@ -50,11 +52,6 @@ local function Take(its)
     Character.Take(number)
     ns.Redraw()
 end
--- What is dragged from a piece is its macro, not the window.
-local function Dragged(piece, Its)
-    ns.Script(piece, "OnDragStart", function() Take(Its()) end)
-    ns.Script(piece, "OnDragStop", nil)
-end
 
 -- Whether he has it, and where; or from when on he can.
 local function State(its)
@@ -63,39 +60,22 @@ local function State(its)
     return its.bar and W.ON_BAR or its.made and W.IN_LIST or W.DRAG_IT
 end
 
-local function Row()
-    local row = CreateFrame("Button", nil, pane.content)
-    Controls.Ground(row)
-    row.icon = Look.Picture(row, nil, "ARTWORK")
-    row.name, row.key = Look.Write(row, Look.PLAIN, Look.CREAM), Look.Write(row, Look.SMALL, Look.GOLD)
-    Look.Tip(row, function()
-        local its = row.its
-        return { its.name, ns.MacroWords.Line(its), { State(its), tone = Look.GOLD }, long = true }
-    end)
-    row:RegisterForClicks("LeftButtonUp")
-    ns.Script(row, "OnClick", function()
-        if row.its == now then return end
-        chosen = row.its.name
+-- One in the list, so far to the right.
+local function Draw(pen, here, its, x)
+    if its == now then pen:Flat(x, 1, WIDE, HIGH - 2, Style.PICKED, 0.17) end
+    local top, middle = (HIGH - ICON) / 2, HIGH / 2
+    pen:Icon(its.icon, x, top, ICON, { gray = not its.known })
+    if its.key then pen:Key(its.key, x + ICON, top, ICON) end
+    pen:Text(its.name, "LEFT", x + FROM, middle, WORD, not its.known and Style.LOW or nil,
+        { wide = WIDE - FROM + 1, least = 12.5 })
+    pen:Spot(x, 1, WIDE, HIGH - 2, { Drag = function() Take(its) end, Click = function()
+        if its == now then return end
+        here.pick = its.name
         Look.Sound("IG_CHARACTER_INFO_TAB")
         ns.Redraw()
-    end)
-    Dragged(row, function() return row.its end)
-    rows[#rows + 1] = row
-    return row
-end
-
--- So high; at its end the key it is on.
-local function Put(number, its, x, y, high)
-    local row = rows[number] or Row()
-    row.its = its
-    Look.Place(row, x, y, WIDE, high)
-    row.Ground(WIDE, high, its == now, false, 0.2)
-    if its.icon then Look.Icon(row.icon, its.icon) else row.icon:Hide() end
-    Look.Place(row.icon, BEFORE, (high - ICON) / 2, ICON, ICON)
-    Look.Tone(row.name, its.made and Look.BRIGHT or Look.CREAM)
-    Controls.Pair(row.name, its.name, row.key, its.key, NAME, KEY, high / 2, 5, 11)
-    row:SetAlpha(its.known and 1 or 0.45)
-    row:Show()
+    end, Tip = function()
+        return { its.name, ns.MacroWords.Line(its), { State(its), tone = Style.GOLD }, long = true }
+    end })
 end
 
 ------------------------------------------------------------------ which of them
@@ -110,31 +90,20 @@ end
 
 -- The list picked; or, while something is looked for, all that are found by it, and where there is none, those whose ability
 -- has it in what the game says of it: a word like "stun" is in no macro.
-local function Pick(list)
-    local words, picked = field:GetText(), {}
+local function Found(list, sought)
+    local found, short = {}, not ns.char.advanced
     local function Try(Fits)
         for _, its in ipairs(list) do
-            if Fits(its) then picked[#picked + 1] = its end
+            if Fits(its) then found[#found + 1] = its end
         end
-        return picked[1] ~= nil
+        return found[1] ~= nil
     end
-    if not field.Sought() then
-        local short = not ns.char.advanced
-        Try(function(its) return its.basic == short end)
-    elseif not Try(function(its) return Character.HasWords(Words(its), words) end) then
-        Try(function(its) return Character.HasWords(Character.SpellWords(its.id) or "", words) end)
+    if not sought then
+        Try(function(its) return its.known and its.basic == short end)
+    elseif not Try(function(its) return Character.HasWords(Words(its), sought) end) then
+        Try(function(its) return Character.HasWords(Character.SpellWords(its.id) or "", sought) end)
     end
-    return picked
-end
-
--- One of the two lists, from its beginning; what was looked for is done with.
-local function Turn(advanced)
-    ns.char.advanced = advanced or nil
-    top = true
-    Look.Sound("IG_CHARACTER_INFO_TAB")
-    field:SetText("")
-    field:ClearFocus()
-    ns.Redraw()
+    return found
 end
 
 -- Whether each of his macros is on a bar, and the key it is on.
@@ -149,6 +118,31 @@ local function Keys()
         local _, first = ActionBars.Keys(places or ns.EMPTY)
         return places ~= nil, first
     end
+end
+
+-- All that the page has, as it is now.
+local function Fresh(here)
+    local list, Key, by, rest = MacroMaker.List(), Keys(), {}, {}
+    open, done, groups, now = MacroKeys.Open(list), MacroKeys.Done(), {}, nil
+    for _, its in ipairs(Found(list, here.sought)) do
+        if its.made then its.bar, its.key = Key(its.made) end
+        if its.name == here.pick then now = its end
+        by[its.group] = by[its.group] or {}
+        table.insert(by[its.group], its)
+    end
+    for _, key in ipairs(GROUPS) do
+        local some = by[key] or {}
+        local with = key == "other" or not ALWAYS[key]
+            and (#some < ENOUGH or not here.sought and not ns.char.advanced and NEVER[key])
+        for _, its in ipairs(with and some or ns.EMPTY) do rest[#rest + 1] = its end
+        if with then some = key == "other" and rest or {} end
+        if some[1] then groups[#groups + 1] = { key = key, list = some } end
+    end
+    -- The one clicked, or the first he can use.
+    for _, group in ipairs(groups) do
+        for _, its in ipairs(group.list) do now = now or its.known and its or nil end
+    end
+    now = now or groups[1] and groups[1].list[1]
 end
 
 ------------------------------------------------------------------ all of them at once
@@ -172,12 +166,11 @@ local function Question()
         local _, first = ActionBars.Keys(one.places)
         list[i] = { name = one.its.ability, icon = one.its.icon, key = first }
     end
-    ns.Dialog.Open(window, { question = #list == 1 and W.ASK_ONE or W.ASK:format(#list), list = list,
+    ns.Dialog.Open({ question = #list == 1 and W.ASK_ONE or W.ASK:format(#list), list = list,
         takes = Takes(new, own, general), note = W.ASK_NOTE, answer = W.SWAP }, MacroKeys.All)
 end
 
------------------------------------------------------------------- the options
-
+-- That everything that does damage begins his auto attack too.
 local function Switch()
     if ns.InFight() then return Character.Refuse(ERR_NOT_IN_COMBAT or W.IN_FIGHT) end
     local on = not MacroMaker.Attack()
@@ -187,237 +180,130 @@ local function Switch()
     ns.Redraw()
 end
 
--- A weapon in the macros that take one in hand, with the game's tooltip of it.
-local function Weapon(i)
-    local arm = CreateFrame("Button", nil, caption)
-    arm.thing = Controls.Thing(arm)
-    Look.Tip(arm, function() return { item = arm.its.item, arm.its.many > 1 and W.ANOTHER or nil } end)
-    arm:RegisterForClicks("LeftButtonUp")
-    ns.Script(arm, "OnClick", function()
-        if arm.its.many < 2 then return end
-        if ns.InFight() then return Character.Refuse(ERR_NOT_IN_COMBAT or W.IN_FIGHT) end
-        Weapons.Next(arm.its.hand)
-        ns.Redraw()
-    end)
-    held[i] = arm
-    return arm
+------------------------------------------------------------------ at the left
+
+-- beside: whether something stands beside its text.
+local function Picked(pen, its, up, beside)
+    local told = pen:Split(ns.MacroWords.Line(its), Style.LAST - Style.LEFT, Style.LINE)
+    local over = up + (#told - 1) * MORE
+    pen:Icon(its.icon, Style.LEFT, FACE_Y - over, FACE, { tone = Style.BRONZE, gray = not its.known })
+    pen:Spot(Style.LEFT, FACE_Y - over, FACE, FACE, { Drag = function() Take(its) end,
+        Tip = function() return { its.name, its.known and W.DRAG_IT or State(its) } end })
+    pen:Text(its.name, "LEFT", NAME, TITLE - over, Style.TITLE, Style.GOLD, { wide = Style.LAST - NAME })
+    pen:Text(State(its), "LEFT", NAME, STATE - over, Style.LINE, Style.DIM)
+    for i, line in ipairs(told) do pen:Text(line, "LEFT", Style.LEFT, DOES - over + (i - 1) * NEXT, Style.LINE) end
+    -- Its text, but for what only says which picture it has; under the pointer all of it.
+    local lines, whole, wide = {}, { its.name }, beside and LONG or Style.LAST - Style.LEFT
+    for line in its.text:gmatch("[^\n]+") do
+        whole[#whole + 1] = line
+        local parts = line:find("^#") and ns.EMPTY or pen:Split(line, wide, Style.SMALL)
+        for _, part in ipairs(parts) do lines[#lines + 1] = part end
+    end
+    local many = math.min(#lines, MOST)
+    for i = 1, many do
+        pen:Text(lines[i] .. (i == MOST and #lines > MOST and " ..." or ""), "LEFT", Style.LEFT, TEXT - up + (i - 1) * STEP,
+            Style.SMALL, Style.DIM, { wide = wide + 12 })
+    end
+    pen:Spot(Style.LEFT - 4, TEXT - up - STEP / 2, wide + 8, many * STEP, { Tip = function() return whole end })
 end
 
--- Those there are, for a class whose macros name any.
-local function WeaponRows()
+-- The weapons and the buttons beside it, as far as there are any; whether there are.
+local function Beside(pen, up)
     local list, his, many = {}, Weapons.Now()
     for _, kind in ipairs(Weapons.Has() and Weapons.KINDS or ns.EMPTY) do
-        if his[kind] then list[#list + 1] = { hand = kind, item = his[kind], many = many[kind] } end
+        if his[kind] then list[#list + 1] = kind end
     end
-    return list
+    local long = 0
+    if list[1] then
+        long = pen:Text(W.WEAPONS, "LEFT", BUTTON[1], HAND - up, Style.LINE)
+        pen:Spot(BUTTON[1] - 4, HAND - up - 13, long + 6, 26,
+            { Tip = function() return { W.WEAPONS, W.WEAPONS_TIP, long = true } end })
+    end
+    for i, kind in ipairs(list) do
+        local x, y, more = BUTTON[1] + long + 5 + (i - 1) * APART, HAND - up - SIZE / 2, many[kind] > 1
+        pen:Item(his[kind], x, y, SIZE)
+        pen:Spot(x, y, SIZE, SIZE, { Click = more and function()
+            if ns.InFight() then return Character.Refuse(ERR_NOT_IN_COMBAT or W.IN_FIGHT) end
+            Weapons.Next(kind)
+            ns.Redraw()
+        end or nil, Tip = function() return { item = his[kind], more and W.ANOTHER or nil } end })
+    end
+    local all, back = open[1] ~= nil, next(done) ~= nil
+    if all then
+        pen:Button(W.SWAP, BUTTON[1], BUTTON[2] - up, back and HALF or BUTTON[3], BUTTON[4],
+            { Click = Question, Tip = function() return { W.SWAP, W.SWAP_TIP, long = true } end })
+    end
+    if back then
+        pen:Button(W.UNDO, all and BUTTON[1] + BUTTON[3] - REST or BUTTON[1], BUTTON[2] - up,
+            all and REST or BUTTON[3], BUTTON[4], { Click = MacroKeys.Back, Tip = function()
+                local tip = MacroKeys.Lines(done)
+                table.insert(tip, 1, W.UNDO)
+                return tip
+            end })
+    end
+    return list[1] ~= nil or all or back
 end
 
------------------------------------------------------------------- on the stage
-
--- The weapons and the plates at its right, as far as there are any. How far to the right there is room beside them, at a
--- height.
-local function DrawRight()
-    local list, x, left = WeaponRows(), Look.END, Look.END
-    arms:SetShown(list[1] ~= nil)
-    arms.over:SetShown(list[1] ~= nil)
-    local long = list[1] and Look.Say(arms, W.WEAPONS, "RIGHT", x, HELD) or 0
-    if list[1] then arms.over.Put(x - long, HELD - 9, long, 18) end
-    for i, its in ipairs(list) do
-        local arm = held[i] or Weapon(i)
-        arm.its = its
-        Look.Place(arm, x - (#list - i + 1) * FAR + FAR - SIZE, HAND, SIZE, SIZE)
-        arm.thing.Put(Character.ItemIcon(its.item), 0, 0, SIZE, ns.ItemPicture.Tone(its.item))
-        arm:Show()
-    end
-    for i = #list + 1, #held do held[i]:Hide() end
-
-    all:SetShown(open[1] ~= nil)
-    if open[1] then
-        all.Put(W.SWAP, "RIGHT", left, FOOT, { least = 98, pad = 10 })
-        left = left - all.wide - 8
-    end
-    back:SetShown(next(done) ~= nil)
-    if next(done) then
-        back.Put(W.UNDO, "RIGHT", left, FOOT, { least = 62 })
-        left = left - back.wide - 8
-    end
-    return function(y)
-        local right, near = x, STEP / 2
-        if list[1] and math.abs(y - HELD) < 9 + near then right = x - long - 8 end
-        if list[1] and y > HAND - near and y < HAND + SIZE + near then right = math.min(right, x - #list * FAR - 4) end
-        return y > FOOT - Look.PLATE / 2 - near and math.min(right, left) or right
-    end
+function MacrosPage.Left(here)
+    Fresh(here)
+    return { x = HE[1], y = HE[2], high = HE[3], pose = "ready", dim = DIM[ns.Pve() and "pve" or "pvp"], falls = FALLS,
+        Draw = function(pen)
+            local up = ns.Minimal() and RISE or 0
+            local beside = Beside(pen, up)
+            if now then Picked(pen, now, up, beside) end
+        end }
 end
 
--- The macro's own text, a line to each of its lines; where it has more than there is room for, the last one says so, and all
--- of it is in its tooltip, which is no wider than the room beside the weapons and the plates.
-local function DrawText(its, y, Right)
-    local many, first, wide, room = 0, y, 0, Look.END - X
-    local most = math.min(MOST, math.floor((LAST - y) / STEP) + 1)
-    for line in its.text:gmatch("[^\n]+") do
-        many = many + 1
-        local more = many == most and select(2, its.text:gsub("\n", "")) >= most
-        if many <= most then
-            lines[many] = lines[many] or Look.Write(caption, Look.SMALL, Look.COLD)
-            room = math.min(room, Right(y) - X)
-            wide = math.max(wide, (Look.Say(lines[many], more and "..." or line, "LEFT", X, y, Right(y) - X)))
-            y = y + STEP
+------------------------------------------------------------------ the list
+
+local function Name(key)
+    return { high = HEAD, gap = OVER, bare = true, heads = true, Draw = function(pen)
+        local long = pen:Text(W.GROUPS[key], "LEFT", 0, HEAD / 2 + 1, Style.SMALL, Style.GOLD)
+        pen:Spot(0, 0, long + 4, HEAD, { Tip = function() return { W.GROUPS[key], W.GROUP_TIPS[key], long = true } end })
+        if key ~= "hit" or not MacroMaker.Hits() then return end
+        local till = Style.WIDE - Style.INSET
+        pen:Check(BOX, 0, MacroMaker.Attack() and "on" or "off")
+        pen:Text(W.ATTACK, "RIGHT", till, HEAD / 2, Style.SMALL)
+        pen:Spot(BOX - 4, 0, till - BOX + 8, HEAD, { Click = Switch,
+            Tip = function() return { W.ATTACK, W.ATTACK_TIP, long = true } end })
+    end }
+end
+
+function MacrosPage.Right(here)
+    local rows = { top = TOP, choices = { { "basic", W.BASIC }, { "advanced", W.ADVANCED } },
+        picked = not here.sought and (ns.char.advanced and "advanced" or "basic") or nil,
+        search = { Tip = function() return { W.SEARCH, W.SEARCH_TIP, long = true } end } }
+    -- One of the two lists; what was looked for is done with.
+    function rows.Pick(key) ns.char.advanced, here.sought = key == "advanced" or nil, nil end
+    function rows.Tip(key)
+        if key == "advanced" then return { W.ADVANCED, W.ADVANCED_TIP, long = true } end
+        return { W.BASIC, W.BASIC_TIP, long = true }
+    end
+    for _, group in ipairs(groups) do
+        rows[#rows + 1] = Name(group.key)
+        for from = 0, #group.list - 1, EACH do
+            rows[#rows + 1] = { high = HIGH, gap = 0, bare = true, Draw = function(pen)
+                for n = 1, EACH do
+                    if group.list[from + n] then Draw(pen, here, group.list[from + n], (n - 1) * ACROSS) end
+                end
+            end }
         end
     end
-    for i = math.min(many, most) + 1, #lines do lines[i]:Hide() end
-    over.Put(X, first - STEP / 2, math.min(wide, room), math.min(many, most) * STEP)
-end
-
-local function DrawPicked()
-    local Right = DrawRight()
-    for _, piece in ipairs({ face, title, state, over }) do piece:SetShown(now ~= nil) end
-    if not now then
-        does.Hide()
-        for _, line in ipairs(lines) do line:Hide() end
-        return
-    end
-    Look.Place(face, X, FACE_Y, FACE, FACE)
-    face.thing.Put(now.icon, 0, 0, FACE, nil, not now.known)
-    Look.Say(title, now.name, "LEFT", X + FACE + 14, TITLE, Look.END - X - FACE - 14, Look.LARGE)
-    Look.Say(state, State(now), "LEFT", X + FACE + 14, STATE)
-    Look.Tone(state, now.key and Look.GOLD or Look.COLD)
-    local y = does.Put(ns.MacroWords.Line(now), X, DOES, Look.END - X, NEXT)
-    DrawText(now, y + TEXT[math.min(#TEXT, math.floor((y - DOES) / NEXT + 0.5) + 1)], Right)
+    if not rows[1] then rows[1] = Rows.Plain({ words = W.SMALL:format(W.NOT_FOUND), inset = 0, bare = true }) end
+    return rows
 end
 
 ------------------------------------------------------------------ the page
 
-function MacrosPage.Make(its)
-    window = its
-    page = ns.Stage.Page(window)
-    caption = page.caption
-    all = Look.Chip(caption, Question, function() return { W.SWAP, W.SWAP_TIP, long = true } end)
-    back = Look.Chip(caption, MacroKeys.Back, function()
-        local tip = MacroKeys.Lines(done)
-        table.insert(tip, 1, W.UNDO)
-        return tip
-    end)
-    face = CreateFrame("Button", nil, caption)
-    face.thing = Controls.Thing(face)
-    Look.Tip(face, function() return now and { now.name, now.known and W.DRAG_IT or State(now) } end)
-    Dragged(face, function() return now end)
-    title, state = Look.Write(caption, Look.BIG, Look.GOLD), Look.Write(caption, Look.SMALL, Look.COLD)
-    does, over = Look.Lines(caption, Look.PLAIN, Look.CREAM), Look.Over(caption, function()
-        if not now then return nil end
-        local tip = { now.name }
-        for line in now.text:gmatch("[^\n]+") do tip[#tip + 1] = line end
-        return tip
-    end)
-    arms = Look.Write(caption, Look.SMALL, Look.COLD)
-    arms.over = Look.Over(caption, function() return { W.WEAPONS, W.WEAPONS_TIP, long = true } end)
-
-    kinds = Controls.Switch(page, Look.PLAIN, Turn, function(advanced)
-        return { advanced and W.ADVANCED or W.BASIC, advanced and W.ADVANCED_TIP or W.BASIC_TIP, long = true }
-    end)
-    field = Controls.Search(page, 24, function() return { W.SEARCH, W.SEARCH_TIP, long = true } end, function()
-        top = true
-        ns.Soon(ns.Again)
-    end)
-
-    pane = ns.ScrollPane.New(page, Look.LEFT - BEFORE, Look.RIGHT - Look.LEFT + BEFORE, WHEEL, function() end)
-    heads = Columns.Heads(pane.content, function(group) return { group.word, group.tip, long = true } end)
-    box = Columns.Tick(pane.content, function() return { W.ATTACK, W.ATTACK_TIP, long = true } end, Switch)
-    none = Look.Write(page, Look.PLAIN, Look.GRAY)
-end
-
--- The groups one under the other, each in three columns: it reads from left to right, then down. A little closer together,
--- and the rows a little less high, where that is enough to have them all in view. How many rows that were.
-local function Lay(groups)
-    local many, room, number, y = 0, END - TOP - #groups * HEAD, 0, 0
-    for _, group in ipairs(groups) do many = many + math.ceil(#group.list / EACH) end
-    local breaks = math.max(1, #groups - 1)
-    local high = math.min(ROW, (room - breaks * CLOSE) / math.max(1, many))
-    if high < LOW then high = ROW end
-    local apart = math.min(APART, (room - many * high) / breaks)
-    if apart < CLOSE then apart = APART end
-    for i, group in ipairs(groups) do
-        heads.Put(i, group, BEFORE, y + WORD)
-        if group.key == "hit" and MacroMaker.Hits() then
-            box.Ends(W.ATTACK, MacroMaker.Attack(), Look.RIGHT - Look.LEFT + BEFORE - 8, y - 2, 22)
-        end
-        y = y + HEAD
-        for n, its in ipairs(group.list) do
-            number = number + 1
-            Put(number, its, (n - 1) % EACH * ACROSS, y + math.floor((n - 1) / EACH) * high, high)
-        end
-        y = y + math.ceil(#group.list / EACH) * high + apart
-    end
-    heads.Hide(#groups + 1)
-    return number, y - apart
-end
-
-function MacrosPage.Draw()
-    local list = MacroMaker.List()
-    open, done = MacroKeys.Open(list), MacroKeys.Done()
-    if half ~= ns.Pve() then top, half = true, ns.Pve() end
-    local lit
-    if not field.Sought() then lit = ns.char.advanced == true end
-    kinds.Put({ { false, W.BASIC }, { true, W.ADVANCED } }, lit, "LEFT", Look.LEFT, LINE)
-    field.Stand(Look.RIGHT, LINE)
-
-    local Key, found = Keys(), Pick(list)
-    local by, groups, first = {}, {}, nil
-    now = nil
-    for _, its in ipairs(found) do
-        its.bar, its.key = nil, nil
-        if its.made then its.bar, its.key = Key(its.made) end
-        if its.name == chosen then now = its end
-        local key = lit == false and FEW[its.group] or its.group
-        by[key] = by[key] or {}
-        table.insert(by[key], its)
-    end
-    for _, key in ipairs(GROUPS) do
-        if by[key] then
-            groups[#groups + 1] = { key = key, word = W.GROUPS[key], tip = W.GROUP_TIPS[key], list = by[key] }
-            for _, its in ipairs(by[key]) do first = first or its.known and its end
-        end
-    end
-    -- The one clicked, or the first he can use.
-    now = now or first or groups[1] and groups[1].list[1]
-    box:Hide()
-    local many, long = Lay(groups)
-    for i = many + 1, #rows do rows[i]:Hide() end
-    none:SetShown(many == 0)
-    if many == 0 then Look.Say(none, W.NOT_FOUND, "LEFT", Look.LEFT, TOP + HEAD) end
-    pane.Put(TOP, END - TOP)
-    pane.Set(long, top and 0 or nil)
-    top = false
-    DrawPicked()
-end
-
-function MacrosPage.Stage()
-    return { x = 234, y = 380, high = 277, pose = "ready", ride = true, mount = { 432, 344 }, top = TITLE }
-end
-
--- As it is opened, what was made here before is brought up to date; as it is left, what was looked for is done with.
+-- As it is opened, what was made here before is brought up to date.
 local shown = false
 function MacrosPage.Show(on)
-    page.Turn(on)
     if on and not shown then ns.Soon(MacroMaker.Renew) end
-    if not on then MacrosPage.Off() end
     shown = on
 end
-function MacrosPage.Off()
-    shown = false
-    if field and field:GetText() ~= "" then field:SetText("") end
-    if field then field:ClearFocus() end
-end
-
 -- What the game says of an ability may come only after it was asked for.
 ns.On({ "SPELL_TEXT_UPDATE" }, function()
-    if shown and field.Sought() then ns.Soon(ns.Again) end
+    if shown and ns.Menu.At().here.sought then ns.Soon(ns.Again) end
 end)
 
-ns.Pages.Add(MacrosPage, { key = "macros", menu = 90 })
-
--- Its pieces, for the tests.
-function MacrosPage.Parts()
-    return { page = page, caption = caption, all = all, back = back, kinds = kinds, field = field, cross = field.cross,
-        box = box, held = held, pane = pane, none = none, heads = heads, rows = rows, face = face, title = title,
-        state = state, does = does, lines = lines, over = over, arms = arms, now = now }
-end
+ns.Pages.Add(MacrosPage, { key = "macros", menu = 90, keeps = { "pick" } })

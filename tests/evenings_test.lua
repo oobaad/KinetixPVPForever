@@ -10,7 +10,8 @@ local addonDir = arg[1] or "KinetixPVPForever"
 local OLD = dofile("tests/older.lua")("0.4.0")
 local evenings, first = tonumber(arg[2]) or 300, tonumber(arg[3]) or 1
 local World = dofile("tests/madeup_game.lua")
-local Read, Places = dofile("tests/read_window.lua"), dofile("tests/places.lua")
+local Read, Places = dofile("tests/read_cards.lua"), dofile("tests/places.lua")
+local Seen = Read.Seen
 local R = math.random
 
 -- The battlegrounds, their marks, whether they give Rank Points, and the number of the Horde's faction there.
@@ -26,8 +27,6 @@ local TOLD = { "each source told", "no source told", "a source told now and then
 local function Figure(n) return (tostring(math.floor(n)):reverse():gsub("(%d%d%d)(%d)", "%1,%2"):gsub("(%d%d%d)(%d)", "%1,%2"):reverse()) end
 -- A score as the window writes it: "2,000–1,450".
 local function Score(words) return (words:gsub("(%d)(%d%d%d)%f[%D]", "%1,%2")) end
--- Wins and losses as the window writes them, " 4–8", both always; nothing when none was won or lost.
-local function Record(won, lost) return won + lost > 0 and (" %d–%d"):format(won, lost) or "" end
 local function Count(many, one) return Figure(many) .. " " .. one .. (many == 1 and "" or "s") end
 local function Whole(figure) return math.floor(figure + 0.5) end
 -- "9th", as the window writes a place.
@@ -37,6 +36,8 @@ local function Placed(at)
     return at .. ends
 end
 -- What he had the most of in one game, by its words in gold.
+local NAMES_ = { kills = "Kills", blows = "Killing blows", deaths = "Deaths", damage = "Damage", healing = "Healing" }
+local GREEN, RED = "ff7ddf72", "ffff806a"
 local BEST = { kills = "Best kills", blows = "Best killing blows", damage = "Best damage", healing = "Best healing",
     honor = "Best honor" }
 
@@ -162,7 +163,7 @@ local function Evening(seed, anew)
                 field = field ~= "all" and field or nil
                 words[#words + 1] = Text({ Page.Records(field), Page.Averages(field), Page.Queued(field), { Page.Each(field) } })
             end
-            words[#words + 1] = Text({ { Page.Summary() }, Page.Has(), Page.Places() })
+            words[#words + 1] = Text({ { Page.Summary() }, Page.Places(), Page.Climb() })
             return words
         end
         local kept = All()
@@ -187,8 +188,8 @@ local function Evening(seed, anew)
         while w.game.stale do w.pass(1) end
         fresh = true
         -- A new rank's screen in view has been seen.
-        local seen = Runs() and w.ns.NewRankPage.Picked()
-        if seen then known, either = seen, false end
+        local seen = Runs() and Read.Rise(w):match("^Rank (%d+)")
+        if seen then known, either = tonumber(seen), false end
         local begun = update and not anew
         if update then
             old = false
@@ -279,15 +280,16 @@ local function Evening(seed, anew)
     local function Risen()
         w.pass(3)
         if not Runs() then return end
-        local rank, shown = Rank(), w.ns.NewRankPage.Picked()
+        local rank, rise = Rank(), Read.Rise(w)
+        local shown = rise:match("^Rank (%d+)")
         if rank > known or either and shown then
-            Compare("the screen for a new rank", (Read.Rise(w):gsub(" | .*", "")),
-                ("Rank %d %s"):format(rank, w.env[("PVP_RANK_%d_0"):format(rank + 4)]))
+            local name = w.env[("PVP_RANK_%d_0"):format(rank + 4)]
+            Compare("the screen for a new rank", rise:match("^Rank %d+ | " .. name) or rise, ("Rank %d | %s"):format(rank, name))
             Stands("the screen for a new rank")
             if shown then w.click(w.ns.NewRankPage.Parts().click) end
             Say("rank %d", rank)
         elseif shown then
-            Compare("the screen for a new rank", "of rank " .. shown, "none")
+            Compare("the screen for a new rank", rise, "none")
         end
         Compare("the window after it", tostring(w.ns.IsOpen()), "false")
         known, either = rank, false
@@ -780,21 +782,27 @@ local function Evening(seed, anew)
         end
     end
 
-    ------------------------------------------------------------------ the window, read back from its pieces
+    ------------------------------------------------------------------ the window, as it is seen
 
-    local function Page(key)
-        for _, word in ipairs(w.ns.Tabs.Parts().words) do if word.key == key then w.click(word) end end
-        local button = w.ns.MountButton.Parts().button
-        if key == "mount" and button:IsVisible() then w.click(button) end
+    local DASH = "\u{2013}"
+    local function Join(list, between)
+        local some = {}
+        for i = 1, list.n or 12 do if list[i] and list[i] ~= "" then some[#some + 1] = tostring(list[i]) end end
+        return table.concat(some, between or " | ")
     end
-    local function Tip(piece)
-        w.enterFrame(piece)
-        local words = {}
-        for i, line in ipairs(w.tooltip.shown and w.tooltip.lines or {}) do words[i] = line.text .. (line.right and ": " .. line.right or "") end
-        w.leaveFrame(piece)
-        return table.concat(words, " | ")
+    local function Won(sum) return Whole(sum.won / (sum.won + sum.lost) * 100) .. "%" end
+    local function Both(won, lost) return won .. DASH .. lost end
+    -- A page by its word in the menu, or by what leads to it.
+    local function Page(word)
+        Seen(w).Click(word)
+        w.pass(0.1)
+        return Seen(w)
     end
-    local function Some(word, figure) return figure > 0 and " | " .. word .. " " .. Figure(figure) or "" end
+    local function Lines(words, many)
+        local list = {}
+        for line in words:gmatch("[^\n]+") do if #list < many then list[#list + 1] = line end end
+        return table.concat(list, "\n")
+    end
     -- Of the games that count (Of(one)): those won, lost and left early; the sum of each figure and how many games tell it;
     -- the most won in a row, nothing in between.
     local DID = { "kills", "blows", "deaths", "damage", "healing" }
@@ -813,6 +821,11 @@ local function Evening(seed, anew)
         end
         return sum
     end
+    local function Each(sum, key)
+        local one = sum.did[key] and sum.did[key] / sum.of[key] or 0
+        if one < 0.005 then return nil, 0 end
+        return one >= 100 and Figure(Whole(one)) or (one < 0.095 and "%.2f" or "%.1f"):format(one), one
+    end
     -- The most there was in one game played to its end, of all battlegrounds.
     local most = {}
     for _, one in ipairs(games) do
@@ -820,104 +833,97 @@ local function Evening(seed, anew)
             if (one[key] or 0) > (most[key] or 0) then most[key] = one[key] end
         end
     end
-    char.tab = nil
+    char.side = nil
     w.ns.Toggle()
+    w.pass(0.1)
 
-    -- Over the rows all games together, the share of those won, and the last twenty, the newest last.
-    local all, last, share = Sum(function() return true end), "", nil
-    for _, one in ipairs(games) do
-        if one.result ~= "left" then last = (last .. (one.result == "won" and "W" or "L")):sub(-20) end
-    end
-    local function Won(sum) return Whole(sum.won / (sum.won + sum.lost) * 100) .. "%" end
-    if all.won + all.lost > 0 then share = Record(all.won, all.lost):sub(2) .. ", " .. Won(all) .. " won | Last " .. #last .. ": " .. last end
-    local got = { honor = 0, points = 0 }
-    for _, came in pairs(want) do got.honor, got.points = got.honor + came.honor, got.points + came.points end
-    local heads = (got.honor > 0 and got.points > 0 and " | Honor, Rank Points" or got.honor > 0 and " | Honor" or got.points > 0
-        and " | Rank Points" or "")
-    Compare("all games", Read.All(w), (share or "nothing") .. heads)
+    -- Who he is now, and how far it is to the next rank.
+    local rank = Rank()
+    local under = TOTALS[rank] or 0
+    local function Title(n) return w.env[("PVP_RANK_%d_0"):format(n + 4)] end
+    Compare("his rank", Seen(w).Left(), Join({ Join({ rank > 0 and Title(rank) or w.ns.Game.Name(),
+        w.game.honor > 0 and Figure(w.game.honor) .. " honor" }), Figure(w.game.total - under) .. " / " .. Figure(TOTALS[rank + 1] - under),
+        rank > 0 and rank, ("%s to %s, %s"):format(Figure(TOTALS[rank + 1] - w.game.total), Title(rank + 1),
+        Wins(TOTALS[rank + 1] - w.game.total)) }, "\n"))
 
-    -- A row for each battleground, in their own order, with what it had or that it had none; one for the world, one for all
-    -- quests.
-    local cards, others, tips = {}, {}, {}
-    for _, field in ipairs(FIELDS) do
+    -- A row for each battleground, in their own order, with the honor of it or that he has not been in; one for the world, one
+    -- for all quests.
+    local got = 0
+    for _, came in pairs(want) do got = got + came.honor end
+    local cards, tips = { Join({ "Battlegrounds", got > 0 and "honor" }) }, {}
+    local function Liking(field) return w.game.reputation[field[5]][1] - 3000 end
+    for i, field in ipairs(FIELDS) do
         local its, sum = want["bg:" .. field[2]] or { honor = 0, points = 0 }, Sum(function(one) return one.field == field end)
-        local none = sum.won + sum.lost == 0 and (sum.left > 0 and ", " .. sum.left .. " left early" or ", Not played") or ""
-        local liking = w.game.reputation[field[5]][1] - 3000
-        tips[#tips + 1] = field[2] .. (sum.left > 0 and " | Left early: " .. sum.left or "") .. (field[4] and "" or " | Rank Points: None")
-        cards[#cards + 1] = field[2]:match("^%S+") .. Record(sum.won, sum.lost) .. none .. Some("honor", its.honor)
-            .. Some("points", its.points)
-            .. Some("marks of " .. field[2]:match("^%S+"), w.game.items[field[3]] or 0)
-            .. (" | Friendly %d%%"):format(liking > 0 and math.max(1, Whole(liking / 60)) or 0)
+        cards[#cards + 1] = Join({ field[2]:match("^%S+"), sum.won + sum.lost > 0 and Both(sum.won, sum.lost)
+            or sum.left > 0 and sum.left .. " left early" or "Not played", its.honor > 0 and Figure(its.honor) })
+        tips[i] = { field[2]:match("^%S+"), Join({ field[2], not field[4] and "Rank Points = None" or its.points > 0
+            and "Rank Points = " .. Figure(its.points), (w.game.items[field[3]] or 0) > 0 and "Marks = " .. Figure(w.game.items[field[3]]),
+            ("Friendly = %s / 6,000"):format(Figure(Liking(field))), sum.left > 0 and "Left early = " .. sum.left }, " / ") }
     end
-    local quest, world = { "Quests", 0, 0, 0 }, { "World PVP", 0, 0, 0 }
+    local quest, world = { 0, 0, 0 }, { 0, 0, 0 }
     for key, came in pairs(want) do
         local sum = key:find("^quest:") and quest or key:find("^world:") and world
-        if sum then sum[2], sum[3], sum[4] = sum[2] + came.honor, sum[3] + came.points, sum[4] + came.kills end
+        if sum then sum[1], sum[2], sum[3] = sum[1] + came.honor, sum[2] + came.points, sum[3] + came.kills end
     end
-    for i, its in ipairs({ world, quest }) do
-        others[i] = its[1] .. (its[4] > 0 and ", " .. Count(its[4], "kill") or its[2] + its[3] == 0 and ", None yet" or "")
-            .. Some("honor", its[2]) .. Some("points", its[3])
-    end
-    Compare("the battlegrounds", Read.Fields(w), table.concat(cards, "\n"))
-    Compare("the world and the quests", Read.Others(w), table.concat(others, "\n"))
+    cards[#cards + 1] = Join({ "World PVP", world[3] > 0 and Count(world[3], "kill") or "None yet", world[1] > 0 and Figure(world[1]) })
+    cards[#cards + 1] = Join({ "Quests", "0 of 10", quest[1] > 0 and Figure(quest[1]) })
+    cards = table.concat(cards, "\n")
+    Compare("the Summary", Seen(w).Right(), cards)
+    for _, its in ipairs(tips) do Compare("under the pointer", Seen(w).Tip(its[1]), its[2]) end
     Stands("the Summary")
-    for i, words in ipairs(tips) do Compare("under the pointer", Tip(w.ns.SummaryPvp.Parts().rows[i]), words) end
 
-    -- Who he is now.
-    local rank = Rank()
-    local title = rank > 0 and w.env[("PVP_RANK_%d_0"):format(rank + 4)] .. " " or ""
-    local under = TOTALS[rank] or 0
-    -- The wins the next one takes, as on the card.
-    local about = TOTALS[rank + 1] > w.game.total and ", " .. Wins(TOTALS[rank + 1] - w.game.total) or ""
-    Compare("his rank", Read.Person(w), ("%sOdoba | %s / %s | %s to %s%s%s | %s kills | Icon-%s"):format(title,
-        Figure(w.game.total - under), Figure(TOTALS[rank + 1] - under), Figure(TOTALS[rank + 1] - w.game.total),
-        w.env[("PVP_RANK_%d_0"):format(rank + 5)], about, w.game.honor > 0 and " | " .. Figure(w.game.honor) .. " honor" or "",
-        Figure(w.game.kills), rank > 0 and rank or "Horde"))
-
-    -- One game on the stage: how it ended, when, and all its figures, in gold what there never was more of in one game.
-    -- The time is the log's own, which is at most some seconds off; how long it took is the log's.
+    -- When a game was: the time is the log's own, which is at most some seconds off; how long it took is the log's.
     local function Clock(entry) return (w.env.date("%I:%M %p", entry.till or entry.at):gsub("^0", "")) end
-    local function Date(day, form)
+    local function Date(day)
         local noon = day * 86400 + 43200
-        return os.date("!" .. form, noon) .. " " .. tonumber(os.date("!%d", noon))
+        return os.date("!%A, %B", noon) .. " " .. tonumber(os.date("!%d", noon))
     end
+    local function Of(many, one) return many .. " " .. one .. (many == "1" and "" or "s") end
+    -- One game at the left: how it ended, when, and all its figures; under the pointer the damage and healing with his place in
+    -- it, and which figure there never was more of in one game.
     local function Shown(one, entry)
         local ended = one.result ~= "left"
-        local top = (ended and (one.result == "won" and "Victory" or "Defeat") or "Left early") .. (one.score and " " .. Score(one.score) or "")
-        local list = {}
+        local score = ended and one.score and Score(one.score)
+        local list = { one.name .. " | " .. Clock(entry), (one.result == "won" and "Victory" or one.result == "lost" and "Defeat"
+            or "Left early") .. (score and (one.field[1] == 529 and " | " or " ") .. score or "") }
         local function Add(key, word)
-            local figure = one[key] or 0
-            local best = BEST[key] and ended and figure > 0 and figure == most[key]
-            local place = one.places and one.places[key]
-            if key == "healing" and figure == 0 then place = nil end
-            list[#list + 1] = (best and BEST[key] or word .. (place and ", " .. Placed(place) or "")) .. " " .. Figure(figure)
-                .. (best and "*" or "")
+            if (one[key] or 0) > 0 then list[#list + 1] = word == "honor" and Figure(one[key]) .. " honor"
+                or word == "Rank Points" and Figure(one[key]) .. " Rank Points" or Of(Figure(one[key]), word) end
         end
-        if one.honor > 0 then Add("honor", "Honor") end
-        if one.points > 0 then Add("points", "Rank Points") end
-        if one.rep > 0 then Add("rep", "Reputation") end
-        if (one.marks or 0) > 0 then Add("marks", "Marks") end
-        if ended or one.kills > 0 then Add("kills", "Kills") end
-        if one.blows then Add("blows", "Killing blows") end
-        if one.deaths then Add("deaths", "Deaths") end
-        if (one.damage or 0) > 0 then Add("damage", "Damage") end
-        if (one.healing or 0) > 0 then Add("healing", "Healing") end
-        return ("%s | %s | %s, %s\n%s"):format(top, one.name, Date(one.day, "%b"), Clock(entry), table.concat(list, " | "))
+        Add("honor", "honor")
+        Add("points", "Rank Points")
+        Add("marks", "mark")
+        Add("blows", "killing blow")
+        Add("kills", "kill")
+        Add("deaths", "death")
+        return Join({ n = #list, table.unpack(list) })
     end
-    local function OnStage(page) return (Read.Match(w, page):gsub("( %d+:%d+ [AP]M)[^\n]*", "%1", 1)) end
+    local function AtLeft() return (Seen(w).Left():gsub("( %d+:%d+ [AP]M)[^\n]*", "%1", 1):gsub("\n", " | ")) end
+    local function Told(what, one)
+        local lines = "\n" .. Seen(w).Tips(true) .. "\n"
+        for _, key in ipairs({ "damage", "healing" }) do
+            local place = one.places and one.places[key]
+            if key == "healing" and (one[key] or 0) == 0 then place = nil end
+            Compare(what .. ", " .. key, lines:match(" / " .. key:gsub("^%l", string.upper) .. " = ([^/\n]-) ?[/\n]") or "none",
+                (one[key] or 0) > 0 and Figure(one[key]) .. (place and (" (%s of %d)"):format(Placed(place), one.places.of) or "") or "none")
+        end
+        for _, key in ipairs({ "honor", "blows", "kills" }) do
+            local best = one.result ~= "left" and (one[key] or 0) > 0 and one[key] == most[key]
+            Compare(what .. ", whether it's the best: " .. key, tostring(lines:find("\n" .. BEST[key], 1, true) ~= nil), tostring(best))
+        end
+    end
 
-    -- Each battleground's own page, a click on its row away: the games won and lost, and what he does in one on average; in the
-    -- rewards what one won gives and one lost, and how long it takes, and how far the next standing is.
-    local COLUMNS = { "kills", "deaths", "damage", "honor", "points", "rep" }
-    local function PageOf(name, words)
-        for _, row in ipairs(w.ns.SummaryPvp.Parts().rows) do if row.shown and row.its.name == name then w.click(row) end end
-        Compare("the page of " .. name, Read.Field(w), table.concat(words, "\n"))
-        Stands("the page of " .. name)
-    end
+    -- Each battleground's own page: the games won and lost, and what he does in one on average; what one won gives and one
+    -- lost, and how long it takes, how far the next standing is, and what his marks can be turned in for.
     -- How far each standing is from that of a friend.
     local FAR = { Honored = 6000, Revered = 18000, Exalted = 39000 }
-    for _, field in ipairs(FIELDS) do
-        local name, its = field[2], {}
+    local together
+    for i, field in ipairs(FIELDS) do
+        local all = math.floor((w.game.items[field[3]] or 0) / 3)
+        together = i == 1 and all or math.min(together, all)
+    end
+    for i, field in ipairs(FIELDS) do
+        local name, short, its = field[2], field[2]:match("^%S+"), {}
         for n, came in ipairs(games) do if came.field == field then table.insert(its, 1, { one = came, n = n }) end end
         local sum, gives = Sum(function(came) return came.field == field end), {}
         for _, came in ipairs(its) do
@@ -930,115 +936,130 @@ local function Evening(seed, anew)
                 if took then part.seconds, part.timed = part.seconds + took, part.timed + 1 end
             end
         end
-        local words = { name .. Record(sum.won, sum.lost) .. ", " .. (sum.won + sum.lost > 0 and Won(sum) .. " won"
-            or sum.left > 0 and sum.left .. " left early" or "Not played") }
+        local words, facts, average = { "\u{2039} Summary", name }, {}, { "Per game" }
+        for _, key in ipairs(DID) do
+            local figure, one = Each(sum, key)
+            if figure then average[#average + 1] = ("%s = %s"):format(NAMES_[key], figure) end
+            if one > 0 and key ~= "blows" and key ~= "healing" then
+                figure = one < 1 and figure or Figure(Whole(one))
+                facts[#facts + 1] = key == "damage" and (figure or "") .. " damage a game" or figure and Of(figure, key:sub(1, -2))
+            end
+        end
+        if sum.won + sum.lost > 0 then
+            words[3] = Both(sum.won, sum.lost) .. " | " .. Won(sum) .. " won"
+        elseif not its[1] or sum.left == #its then
+            words[3] = its[1] and #its .. " left early" or "Not played"
+        end
+        words[#words + 1] = facts[1] and Join(facts)
+        words[#words + 1] = Join({ its[1] and (#its == 1 and "Your game" or ("Your %d games"):format(#its)) .. " \u{203a}", "I'm up for it" })
+        Page(short)
+        Compare("the page of " .. name, Seen(w).Left(), table.concat(words, "\n"))
+        Stands("the page of " .. name)
+        if sum.row > 1 then average[#average + 1] = "Best win streak = " .. sum.row end
+        if facts[1] then Compare("a game of " .. name, ("\n" .. Seen(w).Tips(true)):match("\n(Per game[^\n]*)"), table.concat(average, " / ")) end
         -- What there is of a game won and of one lost, a line each.
-        local lines = {}
+        local lines, column, told_ = {}, {}, {}
         for _, result in ipairs({ "won", "lost" }) do
-            local part, list = gives[result], {}
-            local function Add(figure, unit) if figure then list[#list + 1] = Figure(figure) .. " " .. unit end end
-            if part then
-                local honor = Whole(part.honor / part.many)
-                Add(honor > 0 and honor or nil, "honor")
-                Add(field[4] and (result == "won" and 100 or 25) or 0, "rank points")
-                Add(part.thanked > 0 and Whole(part.rep / part.thanked) or nil, "rep")
-                Add(part.timed > 0 and math.max(1, Whole(part.seconds / part.timed / 60)) or nil, "min")
-                lines[#lines + 1] = (result == "won" and "Win: " or "Loss: ") .. table.concat(list, ", ")
+            local part = gives[result] or { honor = 0, many = 0, rep = 0, thanked = 0, timed = 0 }
+            local honor, rep = part.many > 0 and Whole(part.honor / part.many) or 0, part.thanked > 0 and Whole(part.rep / part.thanked) or 0
+            column.honor, column.rep = column.honor or honor > 0, column.rep or rep > 0
+            local points = field[4] and (result == "won" and 100 or 25)
+            if points or honor > 0 or rep > 0 then
+                lines[#lines + 1] = Join({ result == "won" and "A win" or "A loss", honor > 0 and Figure(honor), points, rep > 0 and rep })
+            end
+            if part.many > 0 and (points or honor > 0 or rep > 0) then
+                told_[#told_ + 1] = Join({ result == "won" and "Win" or "Loss", "Games = " .. part.many,
+                    honor > 0 and "Average honor = " .. Figure(honor),
+                    points and "Rank Points this week = " .. points or name .. " gives no Rank Points", rep > 0 and "Reputation = +" .. rep,
+                    part.timed > 0 and ("Length = %d min"):format(math.max(1, Whole(part.seconds / part.timed / 60))) }, " / ")
             end
         end
-        for _, key in ipairs({ "kills", "deaths", "damage", "healing" }) do
-            local figure = sum.of[key] and sum.did[key] / sum.of[key] or 0
-            if figure >= 0.05 then
-                words[#words + 1] = ("%s a game %s"):format(key:sub(1, 1):upper() .. key:sub(2),
-                    figure >= 100 and Figure(Whole(figure)) or ("%.1f"):format(figure))
-            end
+        if lines[1] then
+            table.insert(lines, 1, Join({ "What it gives", column.honor and "honor", field[4] and "Rank Points", column.rep and "rep" }))
         end
-        if sum.row > 1 then words[#words + 1] = "Best win streak " .. sum.row end
-        PageOf(name, words)
-        local each, line = {}, nil
-        for one in Read.Rewards(w):gmatch("[^\n]+") do
-            if one:find("^Win: ") or one:find("^Loss: ") then each[#each + 1] = one end
-            if not line and one:find(" / ", 1, true) then line = one:match("^[^:]+") end
+        -- The next standing there is: how many wins that is, or how much is left to it, and the bar's figures.
+        local liking = Liking(field)
+        local win = gives.won and gives.won.thanked > 0 and gives.won.rep / gives.won.thanked or 0
+        local far = FAR.Honored - liking
+        lines[#lines + 1] = ("Friendly | %s / 6,000 | %s to Honored"):format(Figure(liking), win > 0 and Wins(far / win * 100) or Figure(far))
+        Compare("what " .. name .. " gives", Lines(Seen(w).Right(), #lines), table.concat(lines, "\n"))
+        local list = "\n" .. Seen.Tips(w) .. "\n"
+        for _, tip in ipairs(told_) do
+            if not list:find("\n" .. tip .. "\n", 1, true) then wrong[#wrong + 1] = ("%s: nowhere told: %s, but %s"):format(name, tip, list) end
         end
-        Compare("what a game of " .. name .. " gives", table.concat(each, "\n"), table.concat(lines, "\n"))
-        -- The next standing there is anything of: what is left to it, how many wins that is, and the bar's figures.
-        local standing, liking = line and line:match("^%a+"), w.game.reputation[field[5]][1] - 3000
-        local far, win = FAR[standing] or 0, gives.won and gives.won.thanked > 0 and gives.won.rep / gives.won.thanked or 0
-        Compare("the next standing of " .. name, line, ("%s, %s to go%s %s / %s"):format(tostring(standing), Figure(far - liking),
-            win > 0 and ", " .. Wins((far - liking) / win * 100) or "", Figure(liking), Figure(far)))
-        local over = { name }
-        if sum.row > 1 then over[2] = "Best win streak: " .. sum.row end
-        if sum.left > 0 then over[#over + 1] = "Left early: " .. sum.left end
-        if not field[4] then over[#over + 1] = "Rank Points: None" end
-        Compare("over its name", (Tip(w.ns.DetailPage.Parts().over):gsub(" | Levels: .*", "")), table.concat(over, " | "))
+        -- His marks, and what they can be turned in for now.
+        local many = w.game.items[field[3]] or 0
+        local times, each = math.floor(many / 3), i == 3 and 75 or 100
+        Compare("the marks of " .. name, list:match("\n[^\n]- / (%d[%d,]* in your bags[^\n]*)"), Join({ Figure(many) .. " in your bags and the bank.",
+            ("3 of them can be turned in for %d honor."):format(each), times > 0 and "Turn-ins now = " .. times,
+            times > 0 and "Honor = " .. Figure(times * each),
+            together > 0 and "3 marks of each battleground can be turned in together for 500 honor.",
+            together > 0 and "Turn-ins now = " .. together, together > 0 and "Honor = " .. Figure(500 * together) }, " / "))
 
-        -- A click on History there leads to its games alone, by their days, the newest first; any of them can be picked.
-        local past = w.ns.DetailPage.Parts().past
-        Compare("whether there is a way to them", tostring(past:IsVisible()), tostring(its[1] ~= nil))
-        if its[1] then w.click(past) else w.ns.HistoryPvp.Only("bg:" .. field[1]) Page("history") end
-        local parts, shows = w.ns.HistoryPvp.Parts(), {}
-        Compare("its games alone", tostring(parts.only) .. " " .. w.ns.Tabs.Picked(), (its[1] and "bg:" .. field[1] or "nil") .. " history")
-        for _, key in ipairs(COLUMNS) do
-            shows[key] = parts.heads[key].shown
-            local any = false
-            for _, came in ipairs(its) do any = any or (came.one[key] or 0) > 0 end
-            if any and not shows[key] then wrong[#wrong + 1] = "no column for " .. key .. ", " .. name end
-        end
-        local function List(lit)
-            local list, day = {}, nil
-            local function Line(head, figures)
-                for _, key in ipairs(COLUMNS) do if shows[key] then head = head .. " " .. figures[key] end end
-                return head
-            end
-            for at, came in ipairs(its) do
-                local entry = played[came.n].entry
-                came = came.one
-                if math.abs((entry.till or entry.at) - came.clock) > 12 then list[#list + 1] = "another time" end
-                if came.day ~= day then
-                    day = came.day
-                    local of, figures = { won = 0, lost = 0, left = 0 }, {}
+        -- A click on his games there leads to them alone, by their days, the newest first; any of them can be picked.
+        if its[1] then
+            Seen(w).Click((#its == 1 and "Your game" or ("Your %d games"):format(#its)) .. " \u{203a}")
+            w.pass(0.1)
+            Compare("its games alone", Read.Where(w) .. " " .. tostring(w.ns.Menu.At().here.only), "pvp history bg:" .. field[1])
+            local list_, day = {}, nil
+            for _, came in ipairs(its) do
+                local one, entry = came.one, played[came.n].entry
+                if math.abs((entry.till or entry.at) - one.clock) > 12 then wrong[#wrong + 1] = "another time" end
+                if one.day ~= day then
+                    day = one.day
+                    local of = { won = 0, lost = 0, left = 0 }
                     for _, other in ipairs(its) do
-                        other = other.one
-                        if other.day == day then
-                            of[other.result] = of[other.result] + 1
-                            for _, key in ipairs(COLUMNS) do of[key] = (of[key] or 0) + (other[key] or 0) end
+                        if other.one.day == day then of[other.one.result] = of[other.one.result] + 1 end
+                    end
+                    list_[#list_ + 1] = Join({ Date(day), of.won + of.lost > 0 and Both(of.won, of.lost) })
+                end
+                local score = one.result ~= "left" and one.score and Score(one.score)
+                list_[#list_ + 1] = Join({ short, score or one.result == "won" and "Won" or one.result == "lost" and "Lost" or "Left early",
+                    one.honor > 0 and Figure(one.honor) })
+            end
+            if whole then
+                Compare("the games of " .. name, Seen.Whole(w), table.concat(list_, "\n"))
+                Compare("the newest of them", AtLeft(), Shown(its[1].one, played[its[1].n].entry))
+                Told("the newest of them", its[1].one)
+                -- One of them in view: it is the one at the left after a click, and lit; a win is green and a loss red.
+                local some = {}
+                for _, row in ipairs(Seen(w).Rows()) do if row.words:find("^" .. short .. " |") then some[#some + 1] = row end end
+                local row, at = some[R(#some)], 1
+                w.click(row.frame)
+                w.pass(0.1)
+                for k, came in ipairs(its) do if played[came.n].number == w.ns.Menu.At().here.pick then at = k end end
+                Compare("one of them", AtLeft(), Shown(its[at].one, played[its[at].n].entry))
+                Told("one of them", its[at].one)
+                for _, other in ipairs(Seen(w).Rows()) do
+                    if other.frame.its.lit then Compare("the row lit", other.words, row.words) end
+                    local ended = other.words:match("^" .. short .. " | ([^|]*[^| ])")
+                    if ended then
+                        local green, red
+                        for _, p in ipairs(Seen(w).pieces) do
+                            local up = p.r
+                            while up and up ~= other.frame do up = up.parent end
+                            if up and p.kind == 2 and Seen.Plain(p.r.text or "") == ended then
+                                green, red = p.r.text:find(GREEN, 1, true), p.r.text:find(RED, 1, true)
+                            end
+                        end
+                        local how = ended == "Won" and "won" or ended == "Lost" and "lost" or ended == "Left early" and "left" or nil
+                        if how then
+                            Compare("the color of " .. ended, (green and "green" or "") .. (red and "red" or ""), how == "won" and "green"
+                                or how == "lost" and "red" or "")
+                        elseif (green ~= nil) == (red ~= nil) then
+                            wrong[#wrong + 1] = "neither green nor red: " .. ended
                         end
                     end
-                    -- Of a single game the day is the name alone.
-                    local one = of.won + of.lost + of.left == 1
-                    for _, key in ipairs(COLUMNS) do figures[key] = not one and of[key] > 0 and Figure(of[key]) or "-" end
-                    list[#list + 1] = Line("== " .. Date(day, "%A, %b") .. (one and "" or Record(of.won, of.lost)) .. ":", figures)
                 end
-                local ended = came.result ~= "left"
-                local function Told(key) return (ended or came[key] > 0) and Figure(came[key]) or "-" end
-                list[#list + 1] = Line(("%s, %s:"):format(came.score and Score(came.score) or came.result == "won" and "Won"
-                    or came.result == "lost" and "Lost" or "Left early", Clock(entry)), { kills = Told("kills"), honor = Told("honor"),
-                    deaths = came.deaths or "-", damage = came.damage and Figure(came.damage) or "-",
-                    points = came.points > 0 and Figure(came.points) or "-", rep = came.rep > 0 and Figure(came.rep) or "-" })
-                    .. (came.result == "won" and " green" or came.result == "lost" and " red" or " cold") .. (lit == at and " lit" or "")
             end
-            return table.concat(list, "\n")
+            Stands("the games of " .. name)
         end
-        if whole and its[1] then
-            Compare("the games of " .. name, Read.Whole(w), List(1))
-            local rows_ = {}
-            for _, row in ipairs(w.ns.HistoryPvp.Parts().rows) do if row:IsVisible() and row.row.entry then rows_[#rows_ + 1] = row end end
-            local row = rows_[1] and rows_[R(#rows_)]
-            if row then
-                local at = 1
-                for i, came in ipairs(its) do if played[came.n].number == row.row.number then at = i end end
-                w.click(row)
-                Compare("a game of " .. name, Read.Whole(w), List(at))
-                Compare("that one on the stage", OnStage(), Shown(its[at].one, played[its[at].n].entry))
-            end
-        end
-        Stands("the games of " .. name)
-        Page("summary")
-        if w.ns.DetailPage.Picked() then wrong[#wrong + 1] = "the word Summary does not lead back" end
+        Page("Summary")
+        Compare("the word Summary", Read.Where(w), "pvp summary")
     end
 
-    -- World PVP's: the kills, what one gave, the most in a day, his deaths; the places by their kills; his duels, by the
-    -- game's own count, and those of the log by the class he fought.
+    -- World PVP: the kills and deaths, the most in a day; the places by their kills; his duels, by the game's own count, and
+    -- those of the log by the class he fought.
     if whole then
         local lands, sum, by = {}, Nothing(), {}
         sum.best = 0
@@ -1059,21 +1080,19 @@ local function Evening(seed, anew)
         end
         for _, its in pairs(by) do lands[#lands + 1] = its end
         table.sort(lands, function(a, b) return a.kills > b.kills or a.kills == b.kills and a.at > b.at end)
-        local words = { "World PVP, " .. (sum.kills > 0 and Count(sum.kills, "kill") or "No kills yet") }
-        local each = sum.kills > 0 and w.ns.PageTotals.PerKill(sum.killHonor, sum.kills)
-        if told ~= 1 then each = nil end             -- what a match gave just after a kill can be told by its source alone
-        if each then words[2] = "Honor a kill " .. each end
-        if sum.best > 0 then words[#words + 1] = "Most kills in a day " .. sum.best end
-        if sum.kills + sum.deaths > 0 then words[#words + 1] = "Kills\u{2013}deaths" .. Record(sum.kills, sum.deaths) end
-        for _, row in ipairs(w.ns.SummaryPvp.Parts().rows) do if row.shown and row.its.key == "world" then w.click(row) end end
-        Compare("the page of World PVP", told == 1 and Read.Field(w) or (Read.Field(w):gsub("\nHonor a kill [%d.,]+", "")),
-            table.concat(words, "\n"))
+        Page("World PVP")
+        Compare("the page of World PVP", Seen(w).Left(), Join({ "\u{2039} Summary", "World PVP",
+            sum.kills + sum.deaths > 0 and Both(sum.kills, sum.deaths) .. " | kills and deaths",
+            Join({ world[1] > 0 and Figure(world[1]) .. " honor", sum.best > 0 and sum.best .. " most in a day" }),
+            Join({ lands[1] and "Your fights \u{203a}", "Call for help" }) }, "\n"))
         Stands("the page of World PVP")
-        local list = { "Your places: " .. (lands[1] and "Kills\u{2013}deaths Honor Last there" or "No kills or deaths out in the world yet.") }
-        for i, its in ipairs(lands) do
-            list[i + 1] = ("%s%s %s %s"):format(its.name, Record(its.kills, its.deaths), its.honor > 0 and Figure(its.honor) or "-",
-                Date(its.day, "%b"))
+        local each = sum.kills > 0 and w.ns.PageTotals.PerKill(sum.killHonor, sum.kills)
+        -- What a match gave just after a kill can be told by its source alone.
+        if told == 1 and each then
+            Compare("the honor of a kill", Seen(w).Tips(true):match("Honor a kill = ([%d.,]+)"), tostring(each))
         end
+        local list = { Join({ "Where you fought", lands[1] and "honor" }), not lands[1] and "No kills or deaths out in the world yet." or nil }
+        for _, its in ipairs(lands) do list[#list + 1] = Join({ its.name, Both(its.kills, its.deaths), its.honor > 0 and Figure(its.honor) }) end
         local foes, count_ = {}, { won = 7, lost = 4 }
         for _, duel in ipairs(duels) do
             count_[duel.result] = count_[duel.result] + 1
@@ -1082,145 +1101,169 @@ local function Evening(seed, anew)
                 foes[duel.class][duel.result] = foes[duel.class][duel.result] + 1
             end
         end
-        local against = {}
-        for class, its in pairs(foes) do against[#against + 1] = w.ns.Share.Who({ class = class }) .. Record(its.won, its.lost) end
+        list[#list + 1] = "Duels | " .. Both(count_.won, count_.lost)
+        Compare("the places of World PVP", Seen.Whole(w), table.concat(list, "\n"))
+        local against, said = {}, {}
+        for class, its in pairs(foes) do
+            against[#against + 1] = w.ns.Share.Who({ class = class }) .. " / Duels = " .. Both(its.won, its.lost)
+        end
+        for tip in Seen.Tips(w):gmatch("[^\n]+") do
+            said[#said + 1] = tip:match("^(%a+ / Duels = %d+" .. DASH .. "%d+) / Counted since")
+        end
         table.sort(against)
-        -- The classes stand by how many duels there were; here they are compared by their names.
-        local said = Read.Places(w):gsub("(\nDuels [^:]+: )(.+)$", function(head, rest)
-            local names = {}
-            for one in (rest .. ", "):gmatch("(.-), ") do names[#names + 1] = one end
-            table.sort(names)
-            return head .. table.concat(names, ", ")
-        end)
-        list[#list + 1] = "Duels" .. Record(count_.won, count_.lost) .. (against[1] and ": " .. table.concat(against, ", ") or "")
-        Compare("the places of World PVP", said, table.concat(list, "\n"))
-        -- Each place on its map: as many dots as there were kills and deaths there of which the game told where.
-        for i, row in ipairs(w.ns.DetailPage.Parts().rows) do
-            if row:IsVisible() then
-                local its = lands[i]
-                w.click(row)
-                Compare("a place of World PVP", Read.Field(w):match("^[^|\n]+"):gsub(" $", ""), ("%s%s, Kills\u{2013}deaths"):format(its.name,
-                    Record(its.kills, its.deaths)))
-                Stands("a place of World PVP")
-            end
+        table.sort(said)
+        Compare("against each class", table.concat(said, "; "), table.concat(against, "; "))
+        -- Each place at the left, with its map.
+        for _, its in ipairs(lands) do
+            Seen.To(w, its.name).Click(its.name)
+            w.pass(0.1)
+            Compare("a place of World PVP", Lines(Seen(w).Left(), 3), ("\u{2039} Summary\n%s\n%s | kills and deaths"):format(its.name,
+                Both(its.kills, its.deaths)))
+            Stands("a place of World PVP")
+            -- Another click takes it away again.
+            Seen(w).Click(its.name)
+            w.pass(0.1)
         end
-        Page("summary")
+        Page("Summary")
     end
+    Page("Quests")
+    Stands("the page of the quests")
 
-    -- The quests': the marks he has, and what they can be handed in for now.
-    do
-        for _, row in ipairs(w.ns.SummaryPvp.Parts().rows) do if row.shown and row.its.key == "quest" then w.click(row) end end
-        local cells, least = {}, nil
-        for i, field in ipairs(FIELDS) do
-            local many = w.game.items[field[3]] or 0
-            local each, times = i == 3 and 75 or 100, math.floor(many / 3)
-            least = math.min(least or times, times)
-            cells[i] = many .. (times > 0 and " " .. Figure(times * each) .. " honor" or " (" .. each .. " honor)")
-        end
-        cells[5] = "3 of each " .. (least > 0 and Figure(500 * least) .. " honor" or "(500 honor)")
-        Compare("the marks", Read.Weeks(w):match("\nMarks: ([^\n]+)"), table.concat(cells, ", "))
-        Stands("the page of the quests")
-        Page("summary")
+    -- The Career: all of it, one game on average, and the best in one.
+    local all, rest = Sum(function() return true end), 0
+    for key, came in pairs(want) do if key:find("^world:") then rest = rest + came.deaths end end
+    Page("Career")
+    local ended = {}
+    for n = #games, 1, -1 do if #ended < 20 then table.insert(ended, 1, games[n]) end end
+    Compare("the Career", Seen(w).Left(), Join({ all.won + all.lost > 0 and Both(all.won, all.lost) .. " | " .. Won(all) .. " won",
+        ended[1] and "last " .. #ended }, "\n"))
+    local blocks, truth = {}, {}
+    for tip in Seen(w).Tips(true):gmatch("[^\n]+") do blocks[#blocks + 1] = tip:match("^(.-) / %a+, %a+ %d+, ") end
+    for i, one in ipairs(ended) do
+        local score = one.result ~= "left" and one.score and " " .. Score(one.score) or ""
+        truth[i] = one.name .. " / " .. (one.result == "won" and "Won" or one.result == "lost" and "Lost" or "Left early") .. score
     end
-
-    -- The Career: all battlegrounds he has been in, and each of them, in one game on average and in all; the most in one game
-    -- and won in a row; over it the season's Rank Points, a bar for each time some came.
-    Page("career")
-    local NAMES = { kills = "Kills", blows = "Killing blows", deaths = "Deaths", damage = "Damage", healing = "Healing" }
-    local columns = {}
-    for _, field in ipairs(FIELDS) do
-        local sum = Sum(function(one) return one.field == field end)
-        if sum.won + sum.lost > 0 then
-            sum.short = field[2]:match("^%S+")
-            columns[#columns + 1] = sum
-        end
-    end
-    if columns[2] then
-        all.short = "All"
-        table.insert(columns, 1, all)
-    end
-    -- His duels, by the game's own count.
-    local fought = "Duels:" .. Record(tonumber(w.game.stats[319]), tonumber(w.game.stats[320]))
-    local function Table(each)
-        local lines = { columns[1] and (each and "Per game" or "Total") }
-        for _, sum in ipairs(columns) do
-            local words = { "Won " .. Won(sum) }
-            for _, key in ipairs(DID) do
-                local many = sum.did[key] or 0
-                local one = many > 0 and many / sum.of[key] or 0
-                local figure = not each and many > 0 and Figure(many) or each and one >= 0.005
-                    and (one >= 100 and Figure(Whole(one)) or (one < 0.095 and "%.2f" or "%.1f"):format(one))
-                if figure then words[#words + 1] = NAMES[key] .. " " .. figure end
-            end
-            lines[#lines + 1] = sum.short .. Record(sum.won, sum.lost) .. ": " .. table.concat(words, ", ")
-        end
-        lines[#lines + 1] = (not each or not columns[1]) and fought or nil
-        for _, key in ipairs({ "kills", "blows", "row", "damage", "healing", "honor" }) do
-            local figure = key == "row" and all.row or most[key] or 0
-            if figure > 0 then lines[#lines + 1] = Figure(figure) .. " " .. (NAMES[key] or key == "row" and "Win streak" or "Honor") end
-        end
-        if not lines[1] and w.game.total == 0 then lines[1] = "Your kills, wins and records will add up here" end
+    Compare("his last games", table.concat(blocks, "; "), table.concat(truth, "; "))
+    local fought = Both(w.game.stats[319], w.game.stats[320])
+    local function Table(...)
+        local lines = {}
+        for _, its in ipairs({ ... }) do if its[2] and its[2] ~= "0" then lines[#lines + 1] = its[1] .. " | " .. its[2] end end
         return table.concat(lines, "\n")
     end
-    Compare("the Career", Read.Career(w), Table(true))
-    Stands("the Career")
-    if columns[1] then
-        for _, choice in ipairs(w.ns.CareerPvp.Parts().views.choices) do if choice.key == "all" then w.click(choice) end end
-        Compare("the Career in all", Read.Career(w), Table(false))
-        Stands("the Career in all")
-    end
-    if whole then
-        local bars, sum, high = 0, 0, 0
-        for _, bar in ipairs(w.ns.CareerPvp.Parts().climb.shown and w.ns.CareerPvp.Parts().bars or {}) do
-            if bar.shown then bars, sum, high = bars + 1, sum + bar.its.points, math.max(high, bar.its.rank or 0) end
-        end
-        Compare("the climb", Figure(sum) .. " up to rank " .. high, Figure(recorded) .. " up to rank " .. (rank > started and rank or 0))
-        Compare("over it", Read.Climb(w):match("^[^|]*"), w.game.total > 0 and Figure(w.game.total) .. " Rank Points"
-            .. (bars > 0 and " " or "") or "nothing")
-    end
+    local function Many(figure) return Figure(figure or 0) end
+    Compare("the Career in all", Seen.Whole(w), Table({ "Kills", Many(w.game.kills) }, { "Killing blows", Many(all.did.blows) },
+        { "Deaths", Many((all.did.deaths or 0) + rest) }, { "Honor", Many(got) }, { "Damage", Many(all.did.damage) },
+        { "Healing", Many(all.did.healing) }, { "Duels", fought }))
+    Stands("the Career in all")
+    Page("Per game")
+    local honor = 0
+    for _, one in ipairs(games) do honor = honor + one.honor end
+    local one = Table({ "Kills", (Each(all, "kills")) }, { "Killing blows", (Each(all, "blows")) },
+        { "Deaths", (Each(all, "deaths")) }, { "Honor", games[1] and (Each({ did = { honor = honor }, of = { honor = #games } }, "honor")) },
+        { "Damage", (Each(all, "damage")) }, { "Healing", (Each(all, "healing")) })
+    Compare("the Career, one game", Seen.Whole(w), one ~= "" and one or "None yet")
+    Stands("the Career, one game")
+    Page("Best")
+    local best = Table({ "Kills", Many(most.kills) }, { "Killing blows", Many(most.blows) }, { "Honor", Many(most.honor) },
+        { "Damage", Many(most.damage) }, { "Healing", Many(most.healing) }, { "Win streak", Many(all.row) })
+    Compare("the Career, the best", Seen.Whole(w), best ~= "" and best or "None yet")
+    Stands("the Career, the best")
 
-    -- The ranks: those he has come past along the top, those to come as rows, three of them at the least, the next one picked;
-    -- under each what it unlocks, what it takes, and how many wins it still is.
-    Page("ranks")
-    local signs, lines = {}, {}
-    for _, sign in ipairs(w.ns.RanksPage.Parts().signs) do if sign.shown then signs[#signs + 1] = sign end end
-    for _, row in ipairs(w.ns.RanksPage.Parts().rows) do if row.shown then lines[#lines + 1] = row end end
-    Compare("the ranks", #signs .. " and " .. #lines, rank < 3 and "0 and 14" or math.min(rank, 11) .. " and " .. 14 - math.min(rank, 11))
+    -- The ranks: what each takes and how many wins it still is, the next one at the left. What one unlocks is looked at in
+    -- the pages' suite; the day it was reached, where the log knows it, in the log's own.
+    Page("Ranks")
+    Compare("the rank at the left", Lines(Seen(w).Left(), 1), Title(math.min(rank + 1, 14)))
+    local lines = "\n" .. Seen.Tips(w) .. "\n"
     for n = 1, 14 do
-        local piece = signs[n] or lines[n - #signs]
         local left = TOTALS[n] - w.game.total
-        -- What it unlocks is looked at in the pages' suite, the day it was reached, where the log knows it, in the log's own.
-        local words = ("%d %s | Unlocks: %s | Rank Points it takes: %s | Season total: %s | "):format(n,
-            w.env[("PVP_RANK_%d_0"):format(n + 4)], piece.its.words, Figure(TOTALS[n] - TOTALS[n - 1]), Figure(TOTALS[n]))
-        if left <= 0 then
-            Compare("rank " .. n, (Tip(piece):gsub("Reached: %a+, %a+ %d+$", "Reached")), words .. "Reached")
-        else
-            Compare("rank " .. n, Tip(piece), words .. "To go: " .. Figure(left) .. " | Wins: " .. Figure(math.ceil(left / 100)))
-        end
+        local tip = lines:match("\n(" .. n .. " " .. Title(n) .. " / [^\n]*)") or "nothing"
+        tip = tip:gsub("Unlocks = .- / Rank", "Rank"):gsub("Reached = .*", "Reached")
+        Compare("rank " .. n, tip, ("%d %s / Rank Points it takes = %s / Season total = %s / %s"):format(n, Title(n),
+            Figure(TOTALS[n] - TOTALS[n - 1]), Figure(TOTALS[n]),
+            left <= 0 and "Reached" or "To go = " .. Figure(left) .. " / Wins = " .. Figure(math.ceil(left / 100))))
     end
-    Compare("the rank picked", Read.RankStage(w):match("^[^|]*"):gsub(" $", ""), w.env[("PVP_RANK_%d_0"):format(math.min(rank + 1, 14) + 4)])
     Stands("the Ranks")
 
-    -- The History, every row as the figures have it, the newest game picked and on the stage; then the pages, the wheel, the
-    -- pointer and a look for some game in any order, each piece in its place and no word cut short.
-    w.ns.HistoryPvp.Reset()
-    Page("history")
-    local plain, lit = Read.Whole(w):gsub(" lit", "")
-    Compare("the History", plain, Read.Wanted(w))
-    local newest
-    for n, one in ipairs(games) do if one.result ~= "left" or Any(one) then newest = n end end
-    if newest then
-        Compare("rows picked in it", tostring(lit), "1")
-        Compare("the newest game", OnStage(), Shown(games[newest], played[newest].entry))
+    -- The Rank Points: day by day, and where they came from.
+    -- As long as there are none since the log began there is no way there.
+    if recorded == 0 then
+        Compare("the way to his Rank Points", tostring(Seen(w).Has("Your Rank Points \u{203a}")), "false")
+        w.ns.Go("climb")
+    else
+        Page("Your Rank Points \u{203a}")
     end
-    -- And of each kind alone.
-    for _, key in ipairs({ "bg:489", "bg:529", "bg:30", "bg:2997", "world", "duel", "quest" }) do
-        for _, choice in ipairs(w.ns.HistoryPvp.Parts().switch.choices) do
-            if choice.key == key and choice:IsVisible() then
-                w.click(choice)
-                Compare("the History of " .. key, (Read.Whole(w):gsub(" lit", "")), Read.Wanted(w, key))
-                Stands("the History of " .. key)
+    if whole and recorded > 0 then
+        local from, sum, high = {}, 0, 0
+        for key, came in pairs(want) do
+            local of = key:match("^bg:(%S+)") or key:find("^quest:") and "Quests" or "Other"
+            from[of] = (from[of] or 0) + came.points
+        end
+        local list = { "Where they came from | Rank Points" }
+        for _, name in ipairs({ "Warsong", "Arathi", "Alterac", "Darkspear", "Quests", "Other" }) do
+            if (from[name] or 0) > 0 then list[#list + 1] = name .. " | " .. Figure(from[name]) end
+        end
+        -- Without any there, that it gives none.
+        list[#list + 1] = "Alterac | gives none"
+        list[#list + 1] = start > 0 and "Before the addon | " .. Figure(start) or nil
+        Compare("where the Rank Points came from", Seen.Whole(w), table.concat(list, "\n"))
+        for tip in Seen(w).Tips(true):gmatch("[^\n]+") do
+            local points = (tip:match(" / Rank Points = ([%d,]+)") or "0"):gsub(",", "")
+            sum = sum + tonumber(points)
+            high = math.max(high, tonumber(tip:match("New rank = (%d+)")) or 0)
+        end
+        Compare("the days' Rank Points", Figure(sum) .. " up to rank " .. high, Figure(recorded) .. " up to rank " .. (rank > started and rank or 0))
+        Compare("over them", Lines(Seen(w).Left(), 2), "\u{2039} Ranks\n" .. Figure(w.game.total) .. " | Rank Points")
+    end
+    Stands("the Rank Points")
+
+    -- The History, every row as the figures have it; and of each kind alone.
+    local function Wanted(only)
+        local list = {}
+        for _, day in ipairs((w.ns.PageTotals.History(only))) do
+            list[#list + 1] = Join({ day.name, day.day and day.won + day.lost > 0 and Both(day.won, day.lost) })
+            for _, row in ipairs(day.rows) do
+                local entry, words = row.entry, nil
+                local name = row.kind == "bg" and row.name:match("^%S+") or row.name
+                if row.kind == "bg" then
+                    local score = entry.score and entry.result ~= "left" and Score(Both(entry.score[1], entry.score[2]))
+                    words = score or ({ won = "Won", lost = "Lost", left = "Left early" })[entry.result]
+                elseif row.kind == "duel" and not row.parts[2] then
+                    words = ({ won = "Won", lost = "Lost" })[entry.result]
+                    name = entry.class and "Duel vs " .. (entry.who and "Gruntz" or w.ns.Share.Who({ class = entry.class })) or "Duel"
+                elseif row.won + row.lost > 0 then
+                    words = Both(row.won, row.lost)
+                elseif row.kind == "world" and row.kills + row.deaths > 0 then
+                    words = Both(row.kills, row.deaths)
+                elseif row.before == "world" then
+                    words = Count(row.kills, "kill")
+                elseif (row.times or 1) > 1 then
+                    words = row.times .. " times"
+                end
+                list[#list + 1] = Join({ name, words, row.honor > 0 and Figure(row.honor) })
             end
+        end
+        return table.concat(list, "\n")
+    end
+    Page("History")
+    Compare("the History", Seen.Whole(w), Wanted())
+    local newest
+    for n, its in ipairs(games) do if its.result ~= "left" or Any(its) then newest = n end end
+    if newest then
+        w.ns.OpenGame(played[newest].number)
+        w.pass(0.1)
+        Compare("the newest game", AtLeft(), Shown(games[newest], played[newest].entry))
+        Told("the newest game", games[newest])
+        local lit = 0
+        Seen.Each(w, function(row) lit = lit + (row.frame.its.lit and 1 or 0) end)
+        Compare("rows picked in it", tostring(lit), "1")
+    end
+    Stands("the History")
+    for _, key in ipairs({ "bg:489", "bg:529", "bg:30", "bg:2997", "world", "duel", "quest" }) do
+        if w.ns.PageTotals.History(key)[1] then
+            w.ns.Go("history", { only = key })
+            w.pass(0.1)
+            Compare("the History of " .. key, Seen.Whole(w), Wanted(key))
+            Stands("the History of " .. key)
         end
     end
     -- In half of them a guild that runs the addon too: of any class and rank, in any of their sets' pieces, some of them gone.
@@ -1242,44 +1285,44 @@ local function Evening(seed, anew)
                 "GUILD", members[n].name)
         end
     end
-    for _ = 1, R(4, 14) do
-        local act = R(6)
+    -- Then the pages of both tabs, the wheel, the pointer, and a click on anything there is, or a drag, in any order: each
+    -- piece in its place.
+    for _ = 1, R(6, 18) do
+        local act, at = R(6), Seen(w)
         if act == 1 then
-            Page(({ "summary", "history", "ranks", "career", "challenges", "macros", "gear", "mount", "settings", "people",
-                "groups" })[R(11)])
+            local words = {}
+            for word in (at.Menu() .. ", PVP, PVE"):gmatch("%a[%a ]*") do words[#words + 1] = word end
+            local word = words[R(#words)]
+            if at.Has(word) then Page(word) end
         elseif act == 2 then
-            for _, name in ipairs({ "HistoryPvp", "DetailPage", "CareerPvp", "ChallengesPage", "GuildPage", "GroupsPage", "PastGroups",
-                "SlotView", "MacrosPage", "SettingsPage", "MountsPage" }) do
-                local pane = w.ns[name].Parts().pane
-                if pane and pane.scroll:IsVisible() then pane.scroll.scripts.OnMouseWheel(pane.scroll, R(2) == 1 and 1 or -1) end
-            end
+            w.ns.Column.Parts().pane.Move(R(2) == 1 and 300 or -200)
         elseif act == 3 and #char.log > 0 then
             w.ns.OpenGame(R(#char.log))
         elseif act == 4 then
-            for _, piece in ipairs(w.ns.HistoryPvp.Parts().rows) do if piece:IsVisible() then Tip(piece) end end
+            for _, side in ipairs({ true, false }) do for _, piece in ipairs(at.Pieces(side)) do at.Point(piece) end end
         else
-            -- Anything there is to click, or to drag: a card, a row with Shift held, a piece of gear, a set, a macro.
             local any = {}
             for _, f in ipairs(w.frames) do
                 local own = f == w.env.KinetixPVPForeverMinimapButton
-                if f:IsVisible() and (f.scripts.OnClick or f.its and f.its.text) and not own then any[#any + 1] = f end
+                if f:IsVisible() and (f.scripts.OnClick or f.scripts.OnDragStart) and not own then any[#any + 1] = f end
             end
             local f = any[R(#any)]
             w.shift = R(3) == 1
             w.enterFrame(f)
-            if f.its and f.its.text then f.scripts.OnDragStart(f) else w.click(f) end
+            if f.scripts.OnDragStart and f.its and f.its.Drag then f.scripts.OnDragStart(f) elseif f.scripts.OnClick then w.click(f) end
             if f:IsVisible() then w.leaveFrame(f) end
             w.shift = nil
             w.pass(R(0, 4) / 10)
             if not w.env.KinetixPVPForeverFrame.shown then w.ns.Toggle() end
         end
-        Stands("the page " .. tostring(w.ns.MountsPage.Picked() and "mount" or w.ns.DetailPage.Picked() or w.ns.Tabs.Picked()))
+        w.pass(0.1)
+        Stands("the page " .. Read.Where(w))
     end
     w.env.KinetixPVPForeverDB.minimal = nil              -- that view has no paintings (its box may have been ticked)
-    Page("history")
-    Page("summary")
-    Compare("the battlegrounds after that", Read.Fields(w), table.concat(cards, "\n"))
-    Compare("and the others", Read.Others(w), table.concat(others, "\n"))
+    w.ns.Page("history", "pvp")
+    w.ns.Page("summary", "pvp")
+    w.pass(0.1)
+    Compare("the Summary after that", Seen(w).Right(), cards)
     table.sort(wrong)
     return wrong, table.concat(story, ", "), TOLD[told], began, char.log
 end

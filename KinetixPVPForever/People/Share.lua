@@ -23,32 +23,37 @@ local _, ns = ...
 local Share = {}
 ns.Share = Share
 local Game, Character = ns.Game, ns.Character
-local Ask, Text, Number = Game.Ask, Game.Text, ns.Number
+local Ask, Text, Number, Held = Game.Ask, Game.Text, ns.Number, Game.Held
 
 -- What its messages are known by: the game takes 16 letters at most, one less than the addon's name has.
 local PREFIX, FORM = "KinetixPVP", "1"
 Share.FORGET = "F" .. FORM
 -- The places told, in this order: those of the page Gear (GearSlots.lua).
 Share.SLOTS = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 13, 14, 16, 17, 18 }
+local HOME = LE_PARTY_CATEGORY_HOME or 1 -- his own group, not the one a battleground puts him in
 local LONGEST = 255                     -- the longest message the game sends
 Share.LONGEST = LONGEST
 local MOST = 1000                       -- the most people kept: of the others those heard of longest ago go first
-local SPACE, RETRY, TRIES = 1.2, 10, 30 -- from one message to the next; while the game holds them back, and how often
+local SPACE, RETRY, TRIES = 1.2, 10, 30 -- from one message to the next; where the game refused it, and how often
 local SETTLE = 8                        -- in the world so long before the first word, for guild and friends to be known
 local QUIET, LATEST = 45, 120           -- so long a change must stand before it is told, but no longer than this
 local AGAIN = 60                        -- each one is answered once in so long at most
 local RECENT = 600                      -- the interface loaded anew, all are asked again where they were not within so long
 local BRIGHT = 0.52                     -- a class's color is no darker than that where it is written in
 local HOUR = 3600
+local BACK = 900                        -- who asked to be forgotten and tells of himself again within so long is as he was
 -- Of two messages of one family waiting for the same one only the newer goes out: what he has done and wears, whether he
 -- is in a queue, whether he asks to join. The first letter of the two that ask for an answer, by the one that does not.
 -- What is about a queue, and a call for help, goes out before the cards and the news: it is of use only now. How far he is
 -- with the challenges (Challenges.lua), and with dungeons and raids (SharePve.lua), goes last; and first of all that
 -- somebody is to forget him, as he may be told anew in another way.
 local FAMILY = { H = 1, C = 1, F = 1, A = 2, Q = 2 }
-local HASTE = { F = 0, A = 1, Q = 1, J = 1, G = 1, M = 1, S = 1, O = 1, T = 3, R = 3 }
--- What is news goes as it is, never one in the place of another (News.lua).
-local ALONE = { E = true }
+local HASTE = { F = 0, A = 1, Q = 1, J = 1, G = 1, M = 1, S = 1, O = 1, I = 1, D = 1, T = 3, R = 3 }
+-- What is news goes as it is, never one in the place of another (News.lua), and so do which dungeon was reset (Runs.lua) and
+-- what was said in the guild's chat (Wins.lua).
+local ALONE = { D = true, E = true, I = true }
+-- What is told but once; all else is told anew where a switch was turned meanwhile (Share.Turned).
+local ONCE = { D = true, E = true, G = true, I = true, J = true, M = true, O = true, S = true }
 local ASKS = { C = "H", Q = "A" }
 local RESULT = Enum and Enum.SendAddonMessageResult or ns.EMPTY
 -- What the game says when it holds a message back for now: too many at once, or none at all where it is; and when the one it
@@ -268,7 +273,6 @@ local CHARACTER = Enum and Enum.ClubType and Enum.ClubType.Character or 1
 local PRESENT = { [1] = true, [4] = true, [5] = true }      -- Online, Away, Busy (Enum.ClubMemberPresence)
 local communities, members, where, inside, joined, stale, clubbed = {}, {}, {}, {}, false, true, 0
 local asked, hello, mixed, sure, turned = {}, false, {}, {}, {}
-local function Held() return Ask(C_ChatInfo and C_ChatInfo.InChatMessagingLockdown) == true end
 
 -- One member as the game tells of him: his name, and what it tells of him where he is in the game, else false; nothing for
 -- one who is nobody to be told anything. His side as the game tells it (Enum.PvPFaction: 1 the Alliance), else as his race
@@ -356,9 +360,19 @@ ns.On({ "CLUB_MEMBER_PRESENCE_UPDATED", "CLUB_MEMBER_UPDATED" }, function(event,
     Anew(id, number, event == "CLUB_MEMBER_PRESENCE_UPDATED")
 end)
 
--- The members of his communities, of those the game does not have yet: it tells once it has (CLUB_MEMBERS_UPDATED).
+-- The members of his communities, of those the game does not have yet: it tells once it has (CLUB_MEMBERS_UPDATED). Where he
+-- has come into the world in a dungeon it is asked as he is out of it, and then so are all, as these were not known in
+-- there; out of a battleground they are in any case (Queue.lua).
+local later = false
 local function Focus()
-    if Held() then return end
+    if Held() then
+        if later then return end
+        later = true
+        return Game.Free(function()
+            later = false
+            if ns.Queue.Mine().inside then Focus() else Share.Anew() end
+        end)
+    end
     Members()
     for _, its in ipairs(communities) do
         if its.on and Ask(C_Club.AreMembersReady, its.id) ~= true then Ask(C_Club.FocusMembers, its.id) end
@@ -456,14 +470,16 @@ function Share.Tie(name)
     return how == "bnet" and "friend" or how
 end
 
--- The same for all of them at once, by name, for those who look at many.
-function Share.Ties()
+-- The same for all of them at once, by name, for those who look at many; or of one kind all there are, whatever else they
+-- are too.
+function Share.Ties(kind)
     if not known then Roster() end
     local ties = {}
-    for name in pairs(Members()) do ties[name] = "club" end
-    for name in pairs(Friends()) do ties[name] = "friend" end
-    for _, its in ipairs(Accounts()) do ties[its.name] = "friend" end
-    for name in pairs(roster) do ties[name] = "guild" end
+    local function Add(word, name) if not kind or kind == word then ties[name] = word end end
+    for name in pairs(Members()) do Add("club", name) end
+    for name in pairs(Friends()) do Add("friend", name) end
+    for _, its in ipairs(Accounts()) do Add("friend", its.name) end
+    for name in pairs(roster) do Add("guild", name) end
     return ties
 end
 
@@ -537,11 +553,18 @@ local function Rest(seconds)
     end)
 end
 
--- One message at a time, a little apart; where the game holds one back it is tried again later, so often at most.
+-- One message at a time, a little apart; all of them wait for the chat to be free. Where the game refuses one all the same
+-- it is tried again later, so often at most.
 function Pump()
     if resting or not queue[1] then return end
     local its = queue[1]
-    if Ask(C_ChatInfo and C_ChatInfo.InChatMessagingLockdown) == true then return Rest(RETRY) end
+    if Held() then
+        resting = true
+        return Game.Free(function()
+            resting = false
+            Pump()
+        end)
+    end
     if its.how == "WHISPER" and Gone(its.to) or its.how == "TITLE" and not Known(its.to) then
         table.remove(queue, 1)
         return Pump()
@@ -565,8 +588,9 @@ end
 
 -- A message on its way: how ("GUILD", "WHISPER", "BN", "TITLE", or "PARTY" and "RAID" for his own group), to whom (a name, a
 -- game account), what. One of its family waiting for the same one is told the newer instead, and still asks for an answer
--- where it did. tries: how often it is tried again where it is held back; else TRIES.
-local function Send(how, to, text, tries)
+-- where it did. tries: how often it is tried again where it is held back; else TRIES. part: of what he shares, where it is
+-- to go out only as long as he does.
+local function Send(how, to, text, tries, part)
     if not text then return end
     local kind = text:sub(1, 1)
     for _, its in ipairs(ALONE[kind] and ns.EMPTY or queue) do
@@ -580,7 +604,7 @@ local function Send(how, to, text, tries)
     end
     local at, haste = #queue + 1, HASTE[kind] or 2
     while at > 1 and (HASTE[queue[at - 1].text:sub(1, 1)] or 2) > haste do at = at - 1 end
-    table.insert(queue, at, { how = how, to = to, text = text, tries = 0, most = tries or TRIES })
+    table.insert(queue, at, { how = how, to = to, text = text, tries = 0, most = tries or TRIES, part = part })
     Pump()
 end
 Share.Send = Send
@@ -622,13 +646,32 @@ local function Nobody()
     end
     return list
 end
--- To all of the ones, or of the others (off): how long that takes.
-local function ToAll(text, off)
+-- To all of the ones, or of the others (off): how long that takes. part: as for Send.
+local function ToAll(text, off, part)
     local all = off and Nobody() or Everyone()
-    for _, its in ipairs(all) do Send(its[1], its[2], text) end
+    for _, its in ipairs(all) do Send(its[1], its[2], text, nil, part) end
     return #all * SPACE
 end
 Share.ToAll = ToAll
+-- To those of his own group alone (GROUP), who hear it whoever they are, where he shares with anyone at all.
+function Share.ToGroup(text, tries)
+    if not Share.On() or Ask(IsInGroup, HOME) ~= true then return end
+    Send(Ask(IsInRaid, HOME) == true and "RAID" or "PARTY", nil, text, tries)
+end
+
+-- How it stands, for the report of a problem: whom there is to share with, { word, how many, how many of them are in the
+-- game } each, and how many messages wait to be sent.
+function Share.Stands()
+    if not known then Roster() end
+    local around = {}
+    for _, its in ipairs({ { "guild", roster }, { "friends", Friends() }, { "Battle.net", Accounts() },
+        { "communities", Members() } }) do
+        local many, on = 0, 0
+        for _, there in pairs(its[2]) do many, on = many + 1, on + (there and 1 or 0) end
+        around[#around + 1] = { its[1], many, on }
+    end
+    return around, #queue
+end
 
 -- Another file's messages: kinds, their first letters; fn(name, text, how, to, via): from whom, what, the way an answer
 -- goes, and the way it came ("guild", "friend", "bnet" or "club").
@@ -716,8 +759,8 @@ function Share.Hello(ask, again)
     Strangers()
 end
 
--- Out of a battleground: his card and his queues to all, and theirs asked for. What the game was not asked for in there, as
--- when he came into the world in it, it is asked now.
+-- Out of a battleground, or of a dungeon he has come into the world in: his card and his queues to all, and theirs asked
+-- for. What the game was not asked for in there it is asked now.
 function Share.Anew()
     Focus()
     Share.Hello(true, true)
@@ -744,24 +787,53 @@ end
 ns.OnChange(Changed)
 ns.On({ "PLAYER_EQUIPMENT_CHANGED" }, Changed)
 
--- With whom he shares, or what of him, was turned on or off (Switches.lua): what waits is dropped, and whoever he does not
--- share with any more is asked at once to forget him; of a community he left out who of it ran the addon and is reached in
--- no other way, and of whose queues nothing holds here any more, either. What is kept of them stays, off the page. A moment
--- later, once for several clicks, all he shares with are told anew how it stands with him, where that is news to them; the
--- guild and his friends, where he shares with them again, are asked for theirs, and so are the members of a community, but
--- nobody else then. Whom he had told that he wants to group up (GroupUp.lua) is told no more of it once he shares nothing.
+-- With whom he shares, or what of him, was turned on or off (Switches.lua): what waits is dropped (Drop), and whoever he
+-- does not share with any more is asked at once to forget him; of a community he left out who of it ran the addon and is
+-- reached in no other way, and of whose queues nothing holds here any more, either. What is kept of them stays, off the
+-- page. A moment later, once for several clicks, all he shares with are told anew how it stands with him, where that is news
+-- to them: also where something was dropped, and where those he asks to forget him may be some he does share with, such as
+-- a friend who is in the guild. The guild and his friends, where he shares with them again, are asked for theirs, and so
+-- are the members of a community, but nobody else then. Whom he had told that he wants to group up (GroupUp.lua) is told no
+-- more of it once he shares nothing.
 local BREATHE = 1
 local whom, more, turning = nil, {}, false      -- with whom he shares, by "guild", "friends" and the communities' keys, as
                                                 -- last looked at; of these who has come to it since; whether that is to come
+local anew, asks = false, {}                    -- whether all are to be told anew then; and what was dropped that asked for
+                                                -- theirs, by its kind
 local function Whom()
     local set = { guild = ns.Wants("share:guild") or nil, friends = ns.Wants("share:friends") or nil }
     for _, its in ipairs(communities) do set[its.key] = ns.Wants("club:" .. its.key) or nil end
     return set
 end
+
+-- Whether a message may still go out to those it is for, as he shares now.
+local function Open(its)
+    if not Share.On(its.part) then return false end
+    if its.how == "GUILD" then return ns.Wants("share:guild") end
+    if its.how == "PARTY" or its.how == "RAID" then return true end
+    if its.how == "BN" then return ns.Wants("share:friends") end
+    return Share.With(its.to)
+end
+-- What waits as a switch is turned: what is told but once stays where it may still go out, and so does the wish to be
+-- forgotten where it still holds. All else goes, and those it was for are told, and asked, anew.
+local function Drop()
+    local was = queue
+    queue = {}
+    for _, its in ipairs(was) do
+        local kind = its.text:sub(1, 1)
+        if ONCE[kind] and Open(its) or kind == "F" and not Open(its) then
+            queue[#queue + 1] = its
+        elseif not ONCE[kind] and kind ~= "F" then
+            anew, asks[kind] = true, true
+            if its.how == "WHISPER" and (kind == "H" or kind == "A") then asked[its.to] = nil end
+        end
+    end
+end
 function Share.Turned()
     if not ns.char then return end
     local out, reach, was = {}, Others(), whom or ns.EMPTY
-    whom, queue = Whom(), {}
+    whom = Whom()
+    Drop()
     for key in pairs(whom) do more[key] = more[key] or not was[key] or nil end
     for _, on in ipairs({ false, true }) do
         for _, its in ipairs(communities) do
@@ -774,7 +846,7 @@ function Share.Turned()
     local heard, online = {}, members       -- who hears it as one of the others; who of them was in the game
     for _, its in ipairs(Nobody()) do
         Send(its[1], its[2], Share.FORGET)
-        heard[its[2] or ""] = true
+        heard[its[2] or ""], anew = true, true
     end
     for name in pairs(out) do
         if ns.char.people[name] and not reach[name] then
@@ -791,13 +863,15 @@ function Share.Turned()
         for key in pairs(more) do
             for _, name in ipairs(inside[key] or ns.EMPTY) do asked[name] = nil end
         end
-        local some, wide = next(more) ~= nil, (more.guild or more.friends) ~= nil
-        turning, more = false, {}
-        if wide or Share.Card("C") ~= told then Share.Hello(wide) end
-        ns.Queue.Turned(wide)
-        ns.WorldFights.Turned(wide)
-        ns.SharedFigures.Anew(wide)
-        for _, name in ipairs(some and not wide and Strangers() or ns.EMPTY) do
+        local some, wide, all = next(more) ~= nil or anew, (more.guild or more.friends) ~= nil, anew
+        local hail, call = wide or asks.H == true, wide or asks.A == true
+        turning, more, anew, asks = false, {}, false, {}
+        local new = all or Share.Card("C") ~= told
+        if hail or new then Share.Hello(hail, new) end
+        ns.Queue.Turned(call, all)
+        ns.WorldFights.Turned(wide or all)
+        ns.SharedFigures.Anew(wide or all)
+        for _, name in ipairs(some and not hail and Strangers() or ns.EMPTY) do
             local its = ns.char.people[name]
             if its then ns.SharedFigures.Heard(name, "WHISPER", name, its.version, true) end
         end
@@ -868,15 +942,21 @@ end
 -- What is kept of one: race, sex, class, rank, points (the season's Rank Points), kills, items, suffix, week, version, runs
 -- and ours (his runs of games won, and those with the guild) as told; since: when he told of that version first; heard: when
 -- he told all this; seen: when he was last known to be online; via: "guild", "friend" or "bnet", the way he was heard last.
+-- Who shares with his friends but not with the guild asks all of the guild to forget him, at each login: a friend in it
+-- hears that, and his card right after it.
+local gone = {}                             -- who asked for it a moment ago, by name: { its: what was kept, at (GetTime) }
 local function Keep(name, card, via)
     local people, now = ns.char.people, Game.Time()
     if card.kind == "F" then
+        if people[name] then gone[name] = { its = people[name], at = GetTime() } end
         people[name] = nil
         ns.KnownPlayers.Out(name)
         ns.Queue.Forget(name)
         return Share.Later()
     end
-    local its = people[name] or {}
+    local back = gone[name] and GetTime() - gone[name].at < BACK and gone[name].its or nil
+    local its = people[name] or back or {}
+    gone[name] = nil
     its.race, its.class, its.rank, its.points, its.kills = card.race, card.class, card.rank, card.points, card.kills
     its.items, its.suffix, its.week, its.sex, its.heard, its.seen, its.via = card.items, card.suffix, card.week, card.sex,
         now, now, via
@@ -923,10 +1003,10 @@ local function Take(name, text, via)
 end
 
 -- From the guild, and in a whisper from a member or a friend; nobody else is heard, nor answered, but his own group in what
--- is for it alone (GROUP: GroupUp.lua). A whisper may come before the game has told that somebody is one: it waits for the
--- next time it tells of them. Of a member it has not told of it is asked.
+-- is for it alone (GROUP: GroupUp.lua, Runs.lua, Wins.lua). A whisper may come before the game has told that somebody is
+-- one: it waits for the next time it tells of them. Of a member it has not told of it is asked.
 local ROOM = 200                            -- the most that wait
-local GROUP = { M = true }
+local GROUP = { D = true, I = true, M = true }
 local unsure, begged = {}, nil              -- { name, text } each; when it was asked of one it had not told of
 ns.On({ "CHAT_MSG_ADDON" }, function(_, prefix, text, channel, sender)
     if ns.Hidden(prefix) or prefix ~= PREFIX or not ns.char or ns.Hidden(channel) then return end

@@ -175,12 +175,13 @@ do
     if SHOW then print("\nthousands of steps to draw a page again, and in brackets after a change; after 500 and after 5,000 entries") end
     few.own.Toggle()
     long.own.Toggle()
+    local OF = { field = "bg:489", dungeon = "run:808" }
     for _, its in ipairs(few.own.Pages.List()) do
-        if not its.over then
+        if not its.alone then
             local said = {}
             for i, w in ipairs({ few, long }) do
                 local ns = w.own
-                ns.Page(its.key, its.side)
+                ns.Page(its.key, its.side, { place = OF[its.key] })
                 ns.Redraw()
                 said[i] = { Steps(ns.Redraw), Steps(function()
                     ns.Changed()

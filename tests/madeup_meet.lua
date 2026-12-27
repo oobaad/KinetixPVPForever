@@ -162,17 +162,18 @@ return function(w, env, g)
 
     local dialog
     env.StaticPopup_FindVisible = function(which) return dialog and which == "PARTY_INVITE" and dialog or nil end
-    local function Over(accepted)
+    -- stays: an addon has answered it, so the game's window stands there until somebody closes it.
+    local function Over(accepted, stays)
         local its = dialog
-        dialog = nil
+        if not stays then dialog = nil end
         table.insert(accepted and w.accepted or w.declined, its.from)
         if its.fn then its.fn(accepted) end
     end
     env.AcceptGroup = function()
-        if not dialog then return end
+        if not dialog or dialog.taken then return end
         if g.noAccept then return Blocked("AcceptGroup()", g.noAccept == "forbidden") end
         dialog.taken = true
-        Over(true)
+        Over(true, true)
     end
     env.DeclineGroup = function()
         if dialog then Over(false) end
@@ -184,10 +185,10 @@ return function(w, env, g)
     end
     -- fn(accepted): what comes of it, for the network. Not answered within a minute it is declined.
     function w.invites(name, guid, fn)
-        if g.group or dialog then return false end
+        if g.group or dialog and not dialog.taken then return false end
         local its = { from = name, fn = fn, which = "PARTY_INVITE" }
         env.C_Timer.After(60, function()
-            if dialog == its then Over(false) end
+            if dialog == its and its.taken then its:Hide() elseif dialog == its then Over(false) end
         end)
         -- As the game's own window: closed without a word, it has declined.
         function its.Hide(self)
@@ -196,6 +197,8 @@ return function(w, env, g)
             if not self.inviteAccepted then
                 if self.taken then error("the invitation he took is declined after all") end
                 if dialog == self then Over(false) end
+            elseif dialog == self then
+                dialog = nil
             end
         end
         if not g.popupLate then dialog = its end
@@ -244,7 +247,8 @@ return function(w, env, g)
     local number = 0
     local function Says(kind, text, name, guid)
         number = number + 1
-        w.fire(HEARD[kind], text, name, "", "", "", "", 0, 0, "", 0, number, guid or "Player-9-0", 0, false, false, false, false)
+        w.fire(HEARD[kind], w.heard(text), w.heard(name), "", "", "", "", 0, 0, "", 0, number, w.heard(guid or "Player-9-0"), 0,
+            false, false, false, false)
     end
     function w.guildSays(text, name, guid) Says("GUILD", text, name, guid) end
     function w.whispers(text, name, guid) Says("WHISPER", text, name, guid) end

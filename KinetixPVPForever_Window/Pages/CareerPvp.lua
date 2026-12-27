@@ -1,482 +1,189 @@
 local _, ns = ...
 if not ns.NAME then return end
 
--- The page Career. At its top the Rank Points of the season, and the climb to them: a bar for each game and quest that gave
--- some, as far as the log goes back, from the rank he had then up to the next one he can reach, whose insignia stands at
--- the end; a line for each rank between, and its insignia where it was reached. Under that all he ever did, by the game's
--- own count, which goes on whether or not this log does: a column for all battlegrounds and one for each he has been in, a
--- row for the games won and lost, for what share of them was won and for everything the game counts there, in one game on
--- average or in all, as is picked; the damage and the healing, which the game does not count, are those of the log. In all,
--- the kills out in the world and the duels stand under them. On the stage he is ready to fight, and at his feet is the most
--- there ever was in one game, and won in a row; a click on that opens that game in the history.
+-- The Career of the tab PVP: at the left the player himself with all the battlegrounds he has won and lost, and how the last
+-- twenty of them went, the newest at the right; at the right what he did in all of them together, in one of them on average,
+-- or the most there was in a single one, as is picked (here.view: "all", "each", "best"). It is by the game's own count,
+-- which goes on whether or not this log does, and by the log where the game has none (CareerTotals.lua). What each
+-- battleground has of a figure stands under the pointer; a click on a best leads to the game it was in.
 
 local CareerPvp = {}
 ns.CareerPvp = CareerPvp
-local W, Game, Look, Controls, Art, Totals, PageTotals, Dates = ns.W, ns.Game, ns.Look, ns.Controls, ns.Art, ns.Totals,
-    ns.PageTotals, ns.Dates
+local W, Game, Look, Style, Totals, Dates, Rows = ns.W, ns.Game, ns.Look, ns.Style, ns.Totals, ns.Dates, ns.Rows
+local PageTotals, CareerTotals, Stage = ns.PageTotals, ns.CareerTotals, ns.Stage
 
-local WIDE = Look.RIGHT - Look.LEFT
--- The climb: the middles of its figure and of the word beside it; the highest a bar may reach, and lower where an insignia
--- would stand on those; the bars' foot; so many at the most, and so wide at the most; how high a rank's insignia is over its
--- bar, how large, and how far its light reaches; how far they are apart at the least; the middle of the days' line; how far
--- beside an insignia its number is, and how wide that may be; and at the right end the room for the next rank's insignia:
--- beside that the number of another stands at the left.
-local TOTAL, WORD, TOP, LOWER, BASE, MOST, THICK = 92, 98, 134, 162, 248, 126, 12
-local ABOVE, SIGN, LIGHT, APART, DAYS, NUMBER, DIGITS, GOAL = 26, 32, 24, 52, 12, 19, 15, 48
-local FOOT, HEAD = { 0.45, 0.10, 0.07 }, { 1, 0.60, 0.22 }
--- The table: the middle of its heads under the climb, and under the figure alone; the first row so far under that; a row,
--- and the lowest it may be; the room at its two ends; how far apart two columns are, and the room for the names.
-local HEADS, NEAR, UNDER, ROW, LOW, PAD, ACROSS, NAMES = 296, 142, 18, 26, 20, 8, 104, 170
-local BEST, CELLS, LINE, EACH = 428, 466, 62, 148   -- the middle of what is over the most, the first line of that, the next
-local ORDER = { "kills", "blows", "deaths", "damage", "healing", "flags", "returned", "bases", "held", "towers", "guarded" }
-local COUNTS = Game.COUNTS                         -- the game's numbers for these counts, for each battleground
-local WORLD_KILLS, WORLD_BLOWS, DUELS_WON, DUELS_LOST = 381, 1488, 319, 320
-local EVERYWHERE = { kills = true, blows = true, deaths = true, damage = true, healing = true }
-local LOGGED = { damage = true, healing = true }
-local page, climb, total, word, nothing, views, pane, best, facts
-local each = true                                   -- in one game on average, not in all
-local bars, marks, days, heads, rows = {}, {}, {}, {}, {}
-local steps, goal = {}, nil                         -- the lines at the ranks; the next one's insignia
-local columns, lines = {}, {}                       -- what the table shows: all together, then each battleground; its rows
+local BIG, LAST, STEP, BLOCK, HIGH = 503, 20, 17, 13, 11    -- the middle of the large figure; so many games, from one to the
+local WON, LOST, WORD = 550, 561, 352               -- next, and how large one is; the tops of one won and of one lost, and
+                                                    -- where the word behind them begins
+local HE = { 257, 448, 310 }                        -- where he stands, and how tall
+local ROW, GAP = 44, 6                              -- a row of the list, and from one to the next
+local BEST = { "kills", "blows", "honor", "damage", "healing", "row" }
 
--- The kills in all battlegrounds together, and those out in the world.
-function CareerPvp.Kills()
-    local sum = 0
-    for _, its in pairs(COUNTS) do sum = sum + (Game.Statistic(its.kills) or 0) end
-    return sum, Game.Statistic(WORLD_KILLS) or 0
-end
+local function Since() return W.SINCE:format(ns.PlaceRows.Began()) end
+local function Name(entry) return ns.char.names[entry.key] or W.UNKNOWN end
+local function When(entry) return W.AT_CLOCK:format(Dates.DayName(entry.day), Dates.Clock(ns.History.When(entry))) end
 
------------------------------------------------------------------- the climb
+------------------------------------------------------------------ at the left
 
-local function Name(entry) return entry.key and ns.char.names[entry.key] or W.UNKNOWN end
-
--- A bar: what gave them and when, how many, and how many there were with those; of several in one bar their days. And the
--- rank they were enough for.
-local function TellBar(its)
-    if not its then return nil end
-    local entry, one = its.last.entry, its.first == its.last
-    local told = one and { Name(entry), { (W.RESULTS[entry.result] or "%s"):format(entry.score
-        and Totals.Score(entry.score[1], entry.score[2]) or ""):gsub("^ *(.-) *$", "%1"),
-        W.AT_CLOCK:format(Dates.DayShort(its.day), Dates.Clock(its.last.at)) } }
-        or { its.from == its.day and Dates.DayShort(its.day)
-            or W.SPAN:format(Dates.DayShort(its.from), Dates.DayShort(its.day)) }
-    told[#told + 1] = { W.POINTS, W.GAINED:format(ns.Thousands(its.points)) }
-    told[#told + 1] = { W.IN_ALL, ns.Thousands(its.last.total) }
-    if its.rank then told[#told + 1] = { W.RANK_UP, W.RANK_TITLE:format(its.rank, Game.RankName(its.rank)) } end
-    if its.last.number then told[#told + 1] = { W.SHOW_IT, tone = Look.GRAY } end
-    return told
-end
-
-local function Bar(i)
-    local bar = CreateFrame("Button", nil, climb)
-    bar.art = Look.Shade(bar, "ARTWORK", 0, "VERTICAL", FOOT, 0.55, HEAD, 0.95)
-    bar.light = Look.Flat(bar, "ARTWORK", 1, Look.WHITE, 0.35)
-    bar.light:Hide()
-    function bar.Light(on) bar.light:SetShown(on) end
-    Look.Tip(bar, function() return TellBar(bar.its) end)
-    bar:RegisterForClicks("LeftButtonUp")
-    ns.Script(bar, "OnClick", function() if bar.its.last.number then ns.OpenGame(bar.its.last.number) end end)
-    bars[i] = bar
-    return bar
-end
-
-local function Mark(i)
-    local mark = { glow = Look.Glow(climb, "OVERLAY", 0, Art.Side().shine, 0.5),
-        stem = Look.Flat(climb, "OVERLAY", 1, Look.GOLD, 0.9), sign = Look.Picture(climb, nil, "OVERLAY", 2),
-        number = Look.Write(climb, Look.SMALL, Look.GOLD) }
-    marks[i] = mark
-    return mark
-end
-
--- The gains as bars: one each, or as many together as leave none more than there is room for; with the day of the last, and
--- the highest rank reached with them.
-local function Bars(gains)
-    local together, list = math.ceil(#gains / MOST), {}
-    for i, its in ipairs(gains) do
-        local at = math.floor((i - 1) / together) + 1
-        local bar = list[at] or { first = its, points = 0, from = its.entry.day or Game.DayOf(its.at) }
-        list[at], bar.last = bar, its
-        bar.day, bar.points, bar.rank = its.entry.day or Game.DayOf(its.at), bar.points + its.points, its.rank or bar.rank
+-- The numbers of the last games that are over, the newest first.
+local function Last()
+    local log, now, list = ns.char.log, ns.char.match and ns.char.match.entry, {}
+    for number = #log, 1, -1 do
+        if #list >= LAST then break end
+        if log[number].result and Game.IsField(log[number].key) and number ~= now then list[#list + 1] = number end
     end
     return list
 end
 
--- What the climb stands on, the Rank Points of the rank he had before the first bar; how many it is from there to its top,
--- which are those of the next rank, or, with the highest, those he has; and that next rank, by its number.
-local function Scale(first, sum)
-    local his, low = Game.Rank().rank, 0
-    for rank = 1, his do
-        local points = Game.RankTotal(rank)
-        if points and points <= first.total - first.points then low = points end
+local function Blocks(pen, list, up)
+    for i, number in ipairs(list) do
+        local entry, x = ns.char.log[number], Style.LEFT + (#list - i) * STEP
+        local won = entry.result == "won"
+        pen:Flat(x, (won and WON or LOST) - up, BLOCK, HIGH, won and Style.WON or Style.BEATEN)
+        pen:Spot(x - (STEP - BLOCK) / 2, WON - 4 - up, STEP, 2 * HIGH + 8, { Click = function() ns.OpenGame(number) end,
+            Tip = function()
+                local score = entry.score and Totals.Score(entry.score[1], entry.score[2]) or ""
+                return { Name(entry), { (W.RESULTS[entry.result] or "%s"):format(score):gsub("^ *(.-) *$", "%1"), "" },
+                    When(entry), { W.SHOW_IT, tone = Look.GRAY } }
+            end })
     end
-    local aim = his < Game.LAST and Game.RankTotal(his + 1)
-    return low, math.max(1, (aim or sum) - low), aim and his + 1 or nil
+    pen:Text(W.LAST_SO:format(#list), "LEFT", Style.LEFT + #list * STEP + WORD - LAST * STEP, WON + HIGH - up, Style.LINE,
+        Style.DIM)
 end
 
--- A line at each rank from the one the climb stands on up to the next, and that one's insignia at the end of its own, its
--- number under it as on the page Ranks.
-local function Steps(Y, low, full, aim, sum)
-    local many = 0
-    for rank = 1, Game.LAST do
-        local points = Game.RankTotal(rank)
-        if points and points > low and points <= low + full then
-            many = many + 1
-            steps[many] = steps[many] or Look.Flat(climb, "ARTWORK", 3, Look.WHITE, 0.14)
-            Look.Place(steps[many], Look.LEFT, Y(points) - 0.5, rank == aim and WIDE - SIGN - 4 or WIDE - GOAL, 1)
-            steps[many]:Show()
-        end
+-- What each battleground has of the games, and how much of everything the game counts in one of them alone.
+local LOCAL = { "flags", "returned", "bases", "held", "towers", "guarded" }
+local function TellRecord(all)
+    local lines = { { W.GAMES, ns.Thousands(all.won + all.lost) } }
+    for _, field in ipairs(all.fields) do lines[#lines + 1] = { field.name, Style.Record(field.won, field.lost) } end
+    for _, what in ipairs(LOCAL) do
+        if all.sum[what] then lines[#lines + 1] = { W.CAREER[what], ns.Thousands(all.sum[what]) } end
     end
-    for i = many + 1, #steps do steps[i]:Hide() end
-    for _, piece in ipairs({ goal.sign, goal.number, goal.over }) do piece:SetShown(aim ~= nil) end
-    goal.rank, goal.left = aim, aim and Game.RankTotal(aim) - sum
-    if not aim then return end
-    local x, y = Look.RIGHT - SIGN / 2, Y(low + full)
-    Look.Cut(goal.sign, Art.Emblem(aim))
-    Look.Around(goal.sign, x, y, SIGN / 2)
-    Look.Say(goal.number, tostring(aim), "CENTER", x, y + SIGN / 2 + 8)
-    goal.over.Put(x - SIGN / 2, y - SIGN / 2, SIGN, SIGN + 16)
+    lines[#lines + 1], lines.long = W.REST_LOST, true
+    return lines
 end
 
--- Whether there is any.
-local function Climb(sum)
-    local list = Bars(PageTotals.Climb())
-    climb:SetShown(list[1] ~= nil)
-    if not list[1] then return false end
-    local across = math.min(THICK, (WIDE - GOAL) / #list)
-    local low, full, aim = Scale(list[1].first, sum)
-    local top = TOP
-    local function Y(points) return BASE - (BASE - top) * math.max(0, points - low) / full end
-    -- The insignia, from the last on: one too close before another is left out. Where one would stand on the figure over the
-    -- climb, all of it is lower.
-    local shown, before = {}, math.huge
-    for i = #list, 1, -1 do
-        local x = (i - 0.5) * across
-        if list[i].rank and before - x >= APART then
-            local last = x + NUMBER + DIGITS > WIDE - SIGN
-            shown[#shown + 1], before = { i = i, x = x, rank = list[i].rank, last = last }, last and x - DIGITS - 3 or x
+function CareerPvp.Left()
+    local all, last = CareerTotals.All(), Last()
+    return { x = HE[1], y = HE[2], high = HE[3], pose = "ready", Draw = function(pen)
+        local up = ns.Standing.Rise()
+        if all.won + all.lost > 0 then
+            Stage.Big(pen, { big = Style.Record(all.won, all.lost),
+                after = W.SO_WON:format(Look.Signed(Style.Share(all.won, all.lost), Style.CREAM)),
+                Tip = function() return TellRecord(all) end }, BIG - up)
         end
-    end
-    local room = total.long + 40
-    for _, mark in ipairs(shown) do
-        if mark.x - LIGHT < room and Y(list[mark.i].last.total) - ABOVE - LIGHT < TOTAL + Look.GREAT / 2 then top = LOWER end
-    end
-    local high = BASE - top
-    for i = 1, math.max(#list, #bars) do
-        local bar, its = bars[i] or Bar(i), list[i]
-        bar:SetShown(its ~= nil)
-        bar.its = its
-        if its then
-            local tall = math.max(1, BASE - Y(its.last.total))
-            Look.Place(bar, Look.LEFT + (i - 1) * across, top, across, high)
-            for _, piece in ipairs({ bar.art, bar.light }) do
-                Look.Place(piece, 0, high - tall, across > 2 and across - 1 or across, tall)
+        if last[1] then Blocks(pen, last, up) end
+    end }
+end
+
+------------------------------------------------------------------ the list
+
+local function Row(words, figure, its)
+    its = its or {}
+    its.words, its.figure, its.high, its.gap = words, figure, ROW, GAP
+    return Rows.Plain(its)
+end
+
+-- One figure in all, and what of it is from where: parts, { name, figure } each; note: what else there is to say.
+local function Parted(words, sum, parts, note)
+    if sum <= 0 then return nil end
+    return Row(words, sum, { Tip = function()
+        local lines = { words, long = true }
+        for _, part in ipairs(parts) do
+            if part[2] > 0 then lines[#lines + 1] = { part[1], ns.Thousands(part[2]) } end
+        end
+        lines[#lines + 1] = note
+        return lines
+    end })
+end
+
+local LOGGED = { damage = true, healing = true }
+local function All(all)
+    local list, fields, rest = {}, PageTotals.Summary()
+    local _, kills, blows = CareerTotals.Kills()
+    local world = { kills = kills, blows = blows, deaths = 0 }
+    for _, its in ipairs(rest) do if its.key == Game.WORLD then world.deaths = its.deaths end end
+    for _, what in ipairs({ "kills", "blows", "deaths", "honor", "damage", "healing" }) do
+        local parts, sum = {}, 0
+        if what == "honor" then
+            for _, some in ipairs({ fields, rest }) do
+                for _, its in ipairs(some) do parts[#parts + 1], sum = { its.name, its.honor }, sum + its.honor end
             end
-        end
-    end
-    for i = 1, math.max(#shown, #marks) do
-        local mark, its = marks[i] or Mark(i), shown[i]
-        for _, piece in pairs(mark) do piece:SetShown(its ~= nil) end
-        if its then
-            local x, y = Look.LEFT + its.x, Y(list[its.i].last.total)
-            Look.Place(mark.stem, x - 0.75, y - 10, 1.5, 10)
-            Look.Around(mark.glow, x, y - ABOVE, LIGHT)
-            Look.Cut(mark.sign, Art.Emblem(its.rank))
-            Look.Around(mark.sign, x, y - ABOVE, SIGN / 2)
-            local side, beside = its.last and "RIGHT" or "LEFT", its.last and -NUMBER or NUMBER
-            Look.Say(mark.number, tostring(its.rank), side, x + beside, y - 17)
-        end
-    end
-    Steps(Y, low, full, aim, sum)
-    -- Where a day begins, a line, and its date under the bars, the month with the first and where another one begins; one
-    -- with no room for its date is left out.
-    local many, free, month = 0, -math.huge, nil
-    for i, its in ipairs(list) do
-        local x = (i - 1) * across
-        if (i == 1 or its.day ~= list[i - 1].day) and x >= free then
-            many = many + 1
-            local day = days[many] or { line = Look.Flat(climb, "BACKGROUND", 0, Look.WHITE, 0.10),
-                date = Look.Write(climb, Look.SMALL, Look.COLD) }
-            local words = Dates.DateShort(its.day)
-            local name = words:match("^%S+")
-            days[many] = day
-            Look.Place(day.line, Look.LEFT + x, top - 6, 1, high + 24)
-            day.line:Show()
-            free = x + 4 + Look.Say(day.date, name == month and words:match("%d+$") or words, "LEFT", Look.LEFT + x + 4,
-                BASE + DAYS) + 6
-            month = name
-        end
-    end
-    for i = many + 1, #days do
-        days[i].line:Hide()
-        days[i].date:Hide()
-    end
-    return true
-end
-
------------------------------------------------------------------- what the table shows
-
--- So many in so many games: "18.1" in one, a whole figure from a hundred on, "0.02" where it is that few; nil for next to
--- none.
-local function Each(many, games)
-    local one = many / games
-    if one < 0.005 then return nil end
-    return one >= 100 and ns.Thousands(math.floor(one + 0.5)) or (one < 0.095 and "%.2f" or "%.1f"):format(one)
-end
-local function Share(its) return W.SHARE:format(math.floor(its.won / (its.won + its.lost) * 100 + 0.5)) end
-
--- A battleground's column: the games won and lost, and of each count how much there was (sum, nil for none), in how many
--- games (games), those with none of it too: the game's own, where it is that which tells the games; or the log's, where the
--- game has none of it, or less.
-local function Column(its)
-    local won, lost = ns.SummaryPvp.Games(its)
-    local column = { key = its.key, name = its.name, short = its.short, won = won, lost = lost, sum = {}, games = {} }
-    local did, of = PageTotals.Each(its.key)
-    local _, played = Game.GamesOf(its.key)
-    local counts = played == won + lost and COUNTS[its.key] or ns.EMPTY
-    for _, key in ipairs(ORDER) do
-        local figure, known = counts[key] and Game.Statistic(counts[key]) or 0, did[key] and did[key] * of[key] or 0
-        local own = counts[key] ~= nil and figure >= known
-        column.sum[key] = math.max(figure, known) > 0 and math.max(figure, known) or nil
-        column.games[key] = own and won + lost or not own and of[key] or nil
-    end
-    return column
-end
-
--- What he does in one game of a battleground on average, just as its column has it: the words for each count, nil for next
--- to none, and by how many games that is.
-function CareerPvp.Average(key)
-    for _, its in ipairs((PageTotals.Summary())) do
-        if its.key == key then
-            local column, words = Column(its), {}
-            for what, sum in pairs(column.sum) do words[what] = Each(sum, column.games[what]) end
-            return words, column.games
-        end
-    end
-    return ns.EMPTY, ns.EMPTY
-end
-
--- The columns, and the rows there is anything in.
-local function Read()
-    local all = { name = W.ALL_FIELDS, short = W.ALL, won = 0, lost = 0, sum = {}, games = {} }
-    columns, lines = {}, {}
-    for _, its in ipairs((PageTotals.Summary())) do
-        local column = Column(its)
-        if column.won + column.lost > 0 then
-            columns[#columns + 1] = column
-            all.won, all.lost = all.won + column.won, all.lost + column.lost
-            for key in pairs(EVERYWHERE) do
-                if column.sum[key] then all.sum[key] = (all.sum[key] or 0) + column.sum[key] end
-                all.games[key] = (all.games[key] or 0) + (column.games[key] or 0)
+        else
+            for _, field in ipairs(all.fields) do
+                parts[#parts + 1], sum = { field.name, field.sum[what] or 0 }, sum + (field.sum[what] or 0)
             end
+            parts[#parts + 1], sum = { W.WORLD, world[what] or 0 }, sum + (world[what] or 0)
+        end
+        -- All the kills there ever were, by the game: more than it has of these places together.
+        local every = what == "kills" and Game.Kills() or 0
+        if every > sum then parts[#parts + 1], sum = { W.OTHER, every - sum }, every end
+        list[#list + 1] = Parted(W.CAREER[what], sum, parts, (LOGGED[what] or what == "honor") and Since() or nil)
+    end
+    local won, lost = CareerTotals.Duels()
+    if won + lost > 0 then
+        list[#list + 1] = Row(W.DUELS, Style.Record(won, lost), {
+            Click = function() ns.Go("history", { only = "duel" }) end,
+            Tip = function()
+                return { W.DUELS_EVER, { W.CAREER.won, ns.Thousands(won) }, { W.LOST, ns.Thousands(lost) } }
+            end })
+    end
+    return list
+end
+
+local function Each(all)
+    local list, fields = {}, PageTotals.Summary()
+    for _, what in ipairs({ "kills", "blows", "deaths", "honor", "damage", "healing" }) do
+        local parts, sum, games = {}, 0, 0
+        local function Add(name, many, of)
+            local one = CareerTotals.Each(many, of)
+            if one then parts[#parts + 1] = { name, one } end
+            sum, games = sum + (many or 0), games + (of or 0)
+        end
+        if what == "honor" then
+            for _, its in ipairs(fields) do Add(its.name, its.honor, its.games) end
+        else
+            for _, field in ipairs(all.fields) do Add(field.name, field.sum[what], field.games[what]) end
+        end
+        local one = CareerTotals.Each(sum, games)
+        if one then
+            list[#list + 1] = Row(W.CAREER[what], one, { Tip = function()
+                local lines = { { W.CAREER[what], W.A_GAME } }
+                for _, part in ipairs(parts) do lines[#lines + 1] = part end
+                lines[#lines + 1] = (LOGGED[what] or what == "honor") and Since() or nil
+                return lines
+            end })
         end
     end
-    if columns[2] then table.insert(columns, 1, all) end
-    if columns[1] then lines[1], lines[2] = { key = "record" }, { key = "share" } end
-    for _, key in ipairs(ORDER) do
-        local some = false
-        for _, column in ipairs(columns) do
-            some = some or column.sum[key] ~= nil and (not each or Each(column.sum[key], column.games[key]) ~= nil)
-        end
-        if some then lines[#lines + 1] = { key = key } end
-    end
-    if each and columns[1] then return end
-    local kills, duels = Game.Statistic(WORLD_KILLS) or 0, Game.Statistic(DUELS_WON) or 0
-    local lost = Game.Statistic(DUELS_LOST) or 0
-    if kills > 0 then lines[#lines + 1] = { key = "world", figure = kills } end
-    if duels + lost > 0 then lines[#lines + 1] = { key = "duels", won = duels, lost = lost } end
+    return list
 end
 
------------------------------------------------------------------- the table, under the pointer
-
-local function TellHead(column)
-    if not column then return nil end
-    return { column.name, { W.CAREER.played, ns.Thousands(column.won + column.lost) }, { W.IN_SHARE, Share(column) },
-        column.key and { W.TO_FIELD, tone = Look.GRAY } or nil }
-end
-
--- A row: what the other view has of it, in every column; since when, where that is the log's; and what it takes for lost.
-local function TellRow(its)
-    if not its then return nil end
-    if its.key == "world" then
-        local blows = Game.Statistic(WORLD_BLOWS) or 0
-        return { W.WORLD, W.WORLD_TIP, blows > 0 and { W.CAREER.blows, ns.Thousands(blows) } or nil }
-    elseif its.key == "duels" then
-        return { W.DUELS, { W.CAREER.won, ns.Thousands(its.won) }, { W.LOST, ns.Thousands(its.lost) } }
-    elseif its.key == "share" then
-        return { W.IN_SHARE, W.REST_LOST }
-    end
-    local record = its.key == "record"
-    local told = { { W.CAREER[its.key], record and W.CAREER.played or each and W.IN_ALL or W.A_GAME } }
-    for _, column in ipairs(columns) do
-        local sum = record and column.won + column.lost or column.sum[its.key]
-        local figure = sum and ((record or each) and ns.Thousands(math.floor(sum + 0.5)) or Each(sum, column.games[its.key]))
-        if figure then told[#told + 1] = { column.name, figure } end
-    end
-    if record then told[#told + 1] = W.REST_LOST end
-    if LOGGED[its.key] then told[#told + 1] = W.SINCE:format(Dates.Date(Game.DayOf(ns.char.since or Game.Time()))) end
-    return told
-end
-
------------------------------------------------------------------- the table
-
-local function Row(i)
-    local row = CreateFrame("Frame", nil, pane.content)
-    Controls.Ground(row)
-    row.word, row.cells, row.records = Look.Write(row, Look.PLAIN, Look.PALE), {}, {}
-    Look.Tip(row, function() return TellRow(row.its) end)
-    rows[i] = row
-    return row
-end
-
-local WORDS = { record = W.CAREER.record, share = W.CAREER.won, world = W.WORLD_KILLS, duels = W.DUELS }
-local function PutRow(row, its, i, high, ends)
-    local middle = high / 2
-    row.its = its
-    Look.Place(row, 0, (i - 1) * high, WIDE, high)
-    row.Ground(WIDE, high, false, i % 2 == 1)
-    Look.Say(row.word, WORDS[its.key] or W.CAREER[its.key], "LEFT", PAD, middle, NAMES - 60, 11)
-    for n = 1, math.max(#columns, #row.cells, 1) do
-        local column = columns[n]
-        row.cells[n] = row.cells[n] or Look.Write(row, Look.PLAIN, Look.CREAM)
-        row.records[n] = row.records[n] or Controls.Record(row, Look.PLAIN)
-        local cell, record, words, won, lost = row.cells[n], row.records[n], nil, 0, 0
-        if its.figure or its.won then
-            -- The world and the duels are in no battleground: they stand in the first column.
-            if n == 1 then words, won, lost = its.figure and ns.Thousands(its.figure), its.won or 0, its.lost or 0 end
-        elseif column and its.key == "record" then
-            won, lost = column.won, column.lost
-        elseif column and its.key == "share" then
-            words = Share(column)
-        elseif column and column.sum[its.key] then
-            local sum = column.sum[its.key]
-            words = each and Each(sum, column.games[its.key]) or not each and ns.Thousands(math.floor(sum + 0.5)) or nil
-        end
-        local right = (ends[n] or ends[1] or Look.RIGHT - PAD) - Look.LEFT
-        cell:SetShown(words ~= nil)
-        if words then Look.Say(cell, words, "RIGHT", right, middle) end
-        record.Put(won, lost, "RIGHT", right, middle)
-    end
-    row:Show()
-end
-
-local function Table(y)
-    local step = math.min(ACROSS, (WIDE - NAMES) / math.max(1, #columns - 1))
-    local ends = {}
-    for i = 1, math.max(#columns, #heads) do
-        local head, column = heads[i], columns[i]
-        if not head then
-            head = Look.Write(page, Look.SMALL, Look.COLD)
-            head.over = Look.Over(page, function() return TellHead(head.its) end, function()
-                if not (head.its and head.its.key) then return end
-                Look.Sound("IG_CHARACTER_INFO_TAB")
-                ns.OpenPlace(head.its.key)
-            end)
-            heads[i] = head
-        end
-        head.its = column
-        head:SetShown(column ~= nil)
-        head.over:SetShown(column ~= nil)
-        if column then
-            ends[i] = Look.RIGHT - PAD - (#columns - i) * step
-            local long = Look.Say(head, column.short, "RIGHT", ends[i], y + 1, step - 6, 10)
-            head.over.Put(ends[i] - long - 4, y - 11, long + 8, 22)
+local function Best()
+    local list, most = {}, PageTotals.Records()
+    for _, what in ipairs(BEST) do
+        local number = most[what]
+        local entry = what ~= "row" and number and ns.char.log[number]
+        if entry then
+            list[#list + 1] = Row(W.CAREER[what], entry[what], { Click = function() ns.OpenGame(number) end,
+                Tip = function() return { Name(entry), When(entry), { W.SHOW_IT, tone = Look.GRAY } } end })
+        elseif what == "row" and number > 0 then
+            list[#list + 1] = Row(W.WIN_STREAK, number, { Tip = function() return { W.ROW, Since() } end })
         end
     end
-    views.Put(columns[1] and { { "each", W.A_GAME }, { "all", W.IN_ALL } } or ns.EMPTY, each and "each" or "all", "LEFT",
-        Look.LEFT, y)
-    local top = columns[1] and y + UNDER or y - 13
-    local high = math.max(LOW, math.min(ROW, (Look.FOOT - top) / math.max(1, #lines)))
-    for i, its in ipairs(lines) do PutRow(rows[i] or Row(i), its, i, high, ends) end
-    for i = #lines + 1, #rows do rows[i]:Hide() end
-    pane.Put(top, Look.FOOT - top + 2)
-    pane.Set(#lines * high)
+    return list
 end
 
------------------------------------------------------------------- at his feet
-
--- The most there was in one game since the log began, each with where and when that was, and the most won in a row.
-local function Most()
-    local most, list = PageTotals.Records(), {}
-    for _, key in ipairs({ "kills", "blows", "row", "damage", "healing", "honor" }) do
-        local number = most[key]
-        if key == "row" then
-            if number > 0 then
-                list[#list + 1] = { figure = number, word = W.WIN_STREAK, Tell = function()
-                    return { W.ROW, W.SINCE:format(Dates.Date(Game.DayOf(ns.char.since or Game.Time()))) }
-                end }
-            end
-        elseif number then
-            local entry = ns.char.log[number]
-            list[#list + 1] = { figure = entry[key], word = W.CAREER[key], Click = function() ns.OpenGame(number) end,
-                Tell = function()
-                    return { Name(entry), W.AT_CLOCK:format(Dates.DayName(entry.day), Dates.Clock(ns.History.When(entry))),
-                        { W.SHOW_IT, tone = Look.GRAY } }
-                end }
-        end
+local VIEWS = { { "all", W.IN_ALL }, { "each", W.A_GAME }, { "best", W.THE_BEST } }
+local TIPS = { all = W.IN_ALL_TIP, each = W.A_GAME_TIP, best = W.THE_BEST_TIP }
+function CareerPvp.Right(here)
+    local view = here.view or "all"
+    local list = view == "best" and Best() or (view == "each" and Each or All)(CareerTotals.All())
+    if not list[1] then
+        list = { Rows.Plain({ words = W.SMALL:format(view == "all" and W.NOTHING_BY.career or W.NONE_YET), bare = true }) }
     end
-    best:SetShown(list[1] ~= nil)
-    facts.Put(list, Look.SIDE, ns.Minimal() and BEST + 18 or CELLS, { each = 3, wide = EACH, high = LINE, size = Look.BIG,
-        rows = true })
-    return list[1] ~= nil
+    list.choices, list.picked, list.Pick = VIEWS, view, function(key) here.view = key end
+    list.Tip = function(key) return { TIPS[key], long = true } end
+    return list
 end
-
------------------------------------------------------------------- the page
-
-function CareerPvp.Make(window)
-    page = ns.Stage.Page(window)
-    climb = Look.Room(page, 0)
-    total, word = Look.Write(page, Look.GREAT, Look.GOLD), Look.Write(page, Look.PLAIN, Look.COLD)
-    total.over = Look.Over(page, function()
-        local ends = Game.SeasonEnds()
-        return { W.POINTS, W.RAISES, ends and { W.SEASON_ENDS, Dates.DayName(ends) } or nil }
-    end)
-    goal = { sign = Look.Picture(climb, nil, "OVERLAY", 2), number = Look.Write(climb, Look.SMALL, Look.COLD) }
-    Look.Tint(goal.sign, Look.WHITE, 0.6)
-    goal.over = Look.Over(climb, function()
-        return { W.RANK_TITLE:format(goal.rank, Game.RankName(goal.rank)), { W.TO_GO, ns.Thousands(goal.left) },
-            { W.TO_RANKS, tone = Look.GRAY } }
-    end, function()
-        Look.Sound("IG_CHARACTER_INFO_TAB")
-        ns.Page("ranks")
-    end)
-    nothing = Look.Write(page, Look.PLAIN, Look.GRAY)
-    Look.Say(nothing, W.NOTHING_BY.career, "CENTER", (Look.LEFT + Look.RIGHT) / 2, 300)
-    views = Controls.Switch(page, Look.PLAIN, function(key)
-        each = key == "each"
-        ns.Redraw()
-    end, function(key) return key == "each" and { W.A_GAME, W.A_GAME_TIP } or { W.IN_ALL, W.IN_ALL_TIP } end)
-    pane = ns.ScrollPane.New(page, Look.LEFT, WIDE, 3 * ROW, function() end)
-    pane.Put(HEADS + UNDER, Look.FOOT - HEADS - UNDER)
-    best, facts = Look.Write(page.caption, Look.LARGE, Look.GOLD), ns.Stage.Facts(page.caption)
-    Look.Say(best, W.YOUR_BEST, "LEFT", Look.SIDE, BEST)
-end
-
-function CareerPvp.Draw()
-    local now = Game.Rank()
-    local sum = now and now.total or 0
-    for _, piece in ipairs({ total, word, total.over }) do piece:SetShown(sum > 0) end
-    if sum > 0 then
-        total.long = Look.Say(total, ns.Thousands(sum), "LEFT", Look.LEFT, TOTAL)
-        total.long = total.long + 14 + Look.Say(word, W.POINTS, "LEFT", Look.LEFT + total.long + 14, WORD)
-        total.over.Put(Look.LEFT, TOTAL - 18, total.long, 36)
-    end
-    local climbs = Climb(math.max(1, sum))
-    Read()
-    Table(climbs and HEADS or sum > 0 and NEAR or Look.FIRST)
-    local some = Most()
-    nothing:SetShown(sum == 0 and not (lines[1] or some))
-end
-
-function CareerPvp.Stage()
-    return { x = 234, y = 400, high = 296, pose = "ready", ride = true, mount = { 432, 366 }, top = BEST }
-end
-function CareerPvp.Show(on) page.Turn(on) end
 
 ns.Pages.Add(CareerPvp, { key = "career", side = "pvp", menu = 40 })
-
--- Its pieces, for the tests.
-function CareerPvp.Parts()
-    return { page = page, total = total, word = word, nothing = nothing, views = views, climb = climb, bars = bars,
-        marks = marks, steps = steps, goal = goal, days = days, heads = heads, rows = rows, lines = lines, columns = columns,
-        best = best, facts = facts, pane = pane }
-end

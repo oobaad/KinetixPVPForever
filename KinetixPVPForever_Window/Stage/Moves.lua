@@ -2,8 +2,8 @@ local _, ns = ...
 if not ns.NAME then return end
 
 -- What the character does as the window opens, once, by how his last battleground ended. Won: he cheers, flexes or roars;
--- lost: he cries, drops to his knees or shakes his head; each of them in its turn. For a game picked in the history it is
--- the first of these, and as he reaches a new rank he roars. The mount he is seen with has a move of its own for either.
+-- lost: he cries, drops to his knees or shakes his head; each of them in its turn. As he reaches a new rank he roars. The
+-- mount he is seen with has a move of its own for either.
 -- In the half for dungeons and raids he does as for one won where his last run was cleared, and nothing else.
 -- What he has just done in the game itself (Emotes.lua) the window shows again as it opens.
 
@@ -75,13 +75,7 @@ function Moves.Next()
     return Move(result, done == result and moves[result] or ns.Emotes.Turn(result))
 end
 
--- What he does for a game or a duel of the log, by how it ended; nil for one that was neither won nor lost, and for a duel
--- won against a lower level. For a run; and for a new rank.
-function Moves.OfEntry(entry)
-    local result = entry.result
-    return TURNS[result] and not (entry.low and result == "won") and Move(result, 1) or nil
-end
-function Moves.OfRun(one) return Ran(one) and Move("won", 1) end
+-- What he does for a new rank.
 local ROAR = 3
 function Moves.Rank() return Move("won", ROAR) end
 

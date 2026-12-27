@@ -28,10 +28,7 @@ function MountButton.Make(window)
     end
     button:RegisterForClicks("LeftButtonUp")
     ns.Script(button, "OnClick", function()
-        Look.Sound("IG_CHARACTER_INFO_TAB")
-        ns.Pages.Made(ns.MountsPage)
-        ns.MountsPage.Pick(true)
-        ns.Redraw()
+        ns.Go("mount")
     end)
 end
 

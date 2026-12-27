@@ -5,7 +5,8 @@
 local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
 local Places = dofile("tests/places.lua")
-local Read = dofile("tests/read_window.lua")
+local Read = dofile("tests/read_cards.lua")
+local Seen = Read.Seen
 local Turn = dofile("tests/boxes.lua").Turn
 
 local count, failed = 0, 0
@@ -609,22 +610,13 @@ do
     same(tostring(People(other)["Zulgar Madeup"] ~= nil) .. tostring(People(other)["Zulgar Bloodeye"]), "truenil",
         "and of these each knows the other, and not himself")
     odoba.ns.Page("people")
-    local parts, view = odoba.ns.GuildPage.Parts(), {}
-    for _, row in ipairs(parts.rows) do
-        if row:IsVisible() and row.one.name:find("^Zulgar") then view[#view + 1] = row.name:GetText() end
-    end
-    same(table.concat(view, ", ") .. " ", "Zulgar Bloodeye, Zulgar Madeup ", "both on the page, by their whole names")
-    for _, row in ipairs(parts.rows) do
-        if row:IsVisible() and row.one.name == "Zulgar Bloodeye" then
-            odoba.click(row)
-            break
-        end
-    end
-    same(odoba.ns.GuildPage.Parts().shown.name .. ", " .. Read.PeopleStage(odoba):match("^[^|]+"), "Zulgar Bloodeye, Centurion Zulgar ",
-        "the one clicked is the one shown")
-    odoba.enterFrame(parts.block.overs[2])
-    same(odoba.tooltip.lines[1].text, "Zulgar Bloodeye", "by his whole name under the pointer there")
-    odoba.leaveFrame(parts.block.overs[2])
+    odoba.watch(1)
+    same(Seen(odoba).Right() .. " ", "Guild\n9 | Zulgar Bloodeye\n8 | Odoba | You\n1 | Zulgar Madeup ", "both on the page, by their whole names")
+    odoba.click(Seen(odoba).Row("Zulgar Madeup"))
+    odoba.watch(1)
+    same(Seen(odoba).Left():match("^[^\n]+") .. " / " .. Seen(odoba).Tip("Zulgar Madeup", 2):match("^[^/]+/[^/]+"),
+        "Zulgar Madeup / Zulgar Madeup / Troll Shaman ",
+        "the one clicked is the one shown, and the pointer says so")
 end
 
 -- Friends in this game alone, whom the game whispers to by name: told and heard so, answered so; none whispered to who has
@@ -699,17 +691,15 @@ do
     local mine = odoba.ns.VERSION
     local first = tonumber(mine:match("^%d+"))
     local function V(rest, more) return first + (more or 0) .. rest end
+    -- The word of it at the end of the menu.
+    local function Newer()
+        local out = ("\n" .. Seen(odoba).Menu() .. ","):match("([%d.]+ is out)")
+        return out or "none"
+    end
     local function Hear(name, version)
         odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "C1;8;SHAMAN;1;1500;37;;" .. (version or ""), "GUILD", name .. " Madeup")
         net.pass(1)
-        return Read.Newer(odoba) .. " / " .. Read.Alert(odoba)
-    end
-    local function Tip(piece)
-        odoba.enterFrame(piece)
-        local words = {}
-        for i, line in ipairs(odoba.tooltip.lines) do words[i] = line.text end
-        odoba.leaveFrame(piece)
-        return table.concat(words, " | ")
+        return Newer() .. " / " .. Read.Alert(odoba)
     end
     -- Time goes by for the card too.
     local function Pass(seconds)
@@ -729,15 +719,15 @@ do
     same(Hear("Zulgar", V(".99.0")), "none / none", "a later one that a single one has: not yet")
     local CARD = " is out | KinetixPVPForever | You have " .. mine .. " | [Get it]"
     same(Hear("Grimtusk", V(".98.7")), V(".98.7 is out") .. " / Version " .. V(".98.7") .. CARD, "two have that one, or a later one still")
-    same(Tip(odoba.ns.Tabs.Parts().newer), "Version " .. V(".98.7") .. " is out | You have " .. mine .. " | Click: where to get it",
+    same(Seen(odoba).Tip(V(".98.7 is out")), "Version " .. V(".98.7") .. " is out / You have " .. mine .. " / Click: where to get it",
         "what the plate says")
     for _, key in ipairs({ "history", "ranks", "career", "challenges", "people", "groups", "gear", "macros", "settings", "summary" }) do
         odoba.ns.Page(key)
         local at = Places(odoba)
-        same(Read.Newer(odoba) .. table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), V(".98.7 is out"), "on the page " .. key)
+        same(Newer() .. table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), V(".98.7 is out"), "on the page " .. key)
     end
     -- Where to get it: the address, ready to be copied.
-    odoba.click(odoba.ns.Tabs.Parts().newer)
+    Seen(odoba).Click(V(".98.7 is out"))
     local ask = odoba.ns.Dialog.Parts()
     same(ask.room:IsVisible(), true, "a click: a small window")
     same(ask.copied.field:GetText(), "https://www.curseforge.com/wow/addons/kinetixpvpforever", "with the address")
@@ -768,7 +758,7 @@ do
     before = #odoba.said
     Pass(25)
     odoba.ns.Page("summary")
-    same(Read.Newer(odoba) .. " / " .. Read.Alert(odoba) .. " / " .. #odoba.said - before, V(".99.0 is out / none / 0"), "the next login")
+    same(Newer() .. " / " .. Read.Alert(odoba) .. " / " .. #odoba.said - before, V(".99.0 is out / none / 0"), "the next login")
     net.pass(10)
     same(tostring(odoba.said[before + 1]), "KinetixPVPForever: version " .. V(".99.0") .. " is out, you have " .. mine
         .. ". Type /kpp to get it.", "a line in the chat, after a while")
@@ -782,7 +772,7 @@ do
     before = #odoba.said
     net.pass(100)
     odoba.ns.Page("summary")
-    same(Read.Newer(odoba) .. " / " .. Read.Alert(odoba) .. " / " .. #odoba.said - before, "none / none / 0", "he has got it")
+    same(Newer() .. " / " .. Read.Alert(odoba) .. " / " .. #odoba.said - before, "none / none / 0", "he has got it")
 
     -- One alone who has had it for a week.
     All(mine)
@@ -1117,38 +1107,48 @@ end
 
 ------------------------------------------------------------------ the page
 
+-- What stands in the list, and at the left; what the pointer finds on a row, or on words at the left.
+local function Members(w) return (Seen(w).Right()) end
+local function Stage(w) return (Seen(w).Left()) end
+local function Row(w, name) return Seen(w).Row(name) end
 local function Tip(w, piece)
-    w.enterFrame(piece)
-    local words = {}
-    for i, line in ipairs(w.tooltip.shown and w.tooltip.lines or {}) do words[i] = line.text .. (line.right and ": " .. line.right or "") end
-    w.leaveFrame(piece)
-    return table.concat(words, " | ")
+    local words = Seen(w).Point(piece)
+    w.point(nil)
+    return words
 end
 -- Every piece in its place, no word cut short but those said.
 local function Stands(w, what, cut)
     local at = Places(w)
     same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), cut or "", "nothing out of place or cut: " .. what)
 end
--- The row of one in view, by his whole name; nil where there is none.
-local function RowOf(w, name)
-    for _, row in ipairs(w.ns.GuildPage.Parts().rows) do
-        if row:IsVisible() and row.one.name == name then return row end
-    end
-end
--- Whose turn on the stage it is, by his whole name.
-local function Picked(w) return w.ns.GuildPage.Parts().shown.name end
+-- Whose turn on the stage it is.
+local function Picked(w) return (Stage(w):match("^[^\n]+")) end
 -- He is clicked, and all has come to rest.
 local function Pick(w, name)
-    check(w.click(RowOf(w, name)), "a click on " .. name)
+    check(w.click(Row(w, name)), "a click on " .. name)
     w.watch(1)
+end
+-- What he wears in the squares around him: "head 272453, neck -, ..."; "" where there are none.
+local function Doll(w)
+    local by, at = Seen.Squares(w)
+    local list = {}
+    for _, slot in ipairs(Seen.SLOTS) do
+        if by[slot] then
+            w.tooltip.link, w.tooltip.item = nil, nil
+            at.Point(by[slot])
+            local id = w.tooltip.shown and (w.tooltip.item and w.tooltip.item.itemID or tonumber((w.tooltip.link or ""):match("item:(%d+)")))
+            list[#list + 1] = w.ns.GearSlots.Kind(slot) .. " " .. (id or "-")
+            w.point(nil)
+        end
+    end
+    return table.concat(list, ", ")
 end
 -- Who stands on the stage: "himself", in all that is his; another as the player's own body or that of a race by its number,
 -- in what was put on him: "a body in 272453, 647 MAINHANDSLOT", "race 8 in nothing"; one of the game's own characters for
 -- him, "a stand-in"; or the emblem in his place, "Shaman".
 local function Body(w)
-    local parts = w.ns.GuildPage.Parts()
     local scene, grip, he = w.ns.Figure.Scene()
-    local words, crest = "nobody", parts.crest:IsVisible()
+    local words, class = "nobody", nil
     if scene and scene:IsVisible() then
         local model = he.model
         words = model.dressed and not model.race and "himself"
@@ -1158,40 +1158,26 @@ local function Body(w)
         if scene.alpha ~= 1 then words = words .. ", not yet in view" end
     end
     if scene and scene:IsVisible() ~= grip:IsVisible() then words = words .. ", the mouse finds him elsewhere" end
-    if crest then
-        local class = tostring(Read.Art(parts.crest)):match("^ClassTrial%-(%a+)%-Ring$") or "no class"
-        words = words == "nobody" and class or words .. " and an emblem"
+    for _, p in ipairs(Seen(w).pieces) do
+        class = class or p.kind == 1 and p.seen and tostring(Read.Art(p.r)):match("^ClassTrial%-(%a+)%-Ring$")
     end
+    if class then words = words == "nobody" and class or words .. " and an emblem" end
     return words
 end
 
-local shape = dofile("tests/shape.lua")()
-
 do
     local net, odoba, grim, zul, mortis = Guild()
-    -- The empty page first: nobody has shared. He himself stands there, as he is, with his own rank.
+    -- The empty page first: nobody has shared.
     net.login(odoba)
     net.pass(12)
-    odoba.env.KinetixPVPForeverChar.tab = "people"
-    odoba.ns.Toggle()
+    odoba.ns.Page("people")
     odoba.watch(1)
-    local parts = odoba.ns.GuildPage.Parts()
-    local HOW = " | Your guild, communities and friends who run KinetixPVPForever | show up here once you've both been online."
-    same(Read.People(odoba), "No one here yet" .. HOW, "nobody yet: said so, and how they come; no heads over nothing")
-    local mine = "Legionnaire Odoba | 1,010 / 1,950 | 940 to Centurion | 812 kills | 1 of 8 epic set | Icon-8"
-    same(Read.PeopleStage(odoba) .. " / " .. Body(odoba), mine .. " / himself", "he himself on the stage, with his rank")
-    local GEAR = "head 272498, neck -, shoulders 272453, cloak -, chest 272454, wrist -, main -, off -, ranged -, hands -, "
-        .. "waist -, legs -, feet -, ring -, ring -, trinket -, trinket -"
-    same(Read.Doll(odoba, "GuildPage"), GEAR, "and what he wears around him")
+    same(Members(odoba), "No one here yet / Your guild, communities and friends who run KinetixPVPForever / show up here once you've both been "
+        .. "online.", "nobody yet: said so, and how they come")
+    same(Stage(odoba) .. " / " .. Body(odoba), " / himself", "he himself on the stage")
     Stands(odoba, "the empty page")
-    shape.Add("nobody has shared yet", odoba)
-    local mark
-    for _, its in ipairs(odoba.ns.Tabs.Parts().words) do
-        if its.key == "people" then mark = its end
-    end
-    same(mark and mark:IsVisible(), true, "its word in the menu")
-    same(mark and Tip(odoba, mark), "Your guild, communities and friends: their ranks, kills and gear.",
-        "what it is")
+    same(Read.Lit(odoba) .. ": " .. Seen(odoba).Tip("Guild"), "Guild: Your guild, communities and friends: their ranks, kills and gear.",
+        "its word in the menu, and what it is")
 
     -- The others come. The first of the list is on the stage, before one is picked.
     net.login(grim)
@@ -1201,215 +1187,114 @@ do
     net.logout(mortis)
     net.pass(1)
     odoba.watch(1)
-    local HEADS = "[To next rank], Kills, Epic\n"
-    local function Lines(grims, his, zuls, morts)
-        return HEADS .. "9 Grimtusk: 150, 2,210, 1 | Online" .. (grims or "") .. "\n8 Odoba: 940, 812, 1 | You" .. (his or "")
-            .. "\n1 Zulgar: 150, 37, - | Online" .. (zuls or "") .. "\nMortis: 750, -, - | 1 min ago" .. (morts or "")
-    end
-    same(Read.People(odoba), Lines("*"), "drawn anew as they come, the highest rank first: what remains to the next rank, the "
-        .. "kills, the pieces of an epic set, and whether he is there; the first of them picked")
-    local tones = {}
-    for i, name in ipairs({ "Grimtusk Madeup", "Odoba Madeup", "Zulgar Madeup", "Mortis Madeup" }) do
-        tones[i] = Read.Tone(RowOf(odoba, name).state)
-    end
-    same(table.concat(tones, " "), "73e073 ffd27d 73e073 b0a8bd", "green for those online, gold for him, cold for one gone")
-    local tone = RowOf(odoba, "Grimtusk Madeup").name.color
-    same(("%.2f %.2f %.2f"):format(tone[1], tone[2], tone[3]), "1.00 0.96 0.41", "a name in its class's color")
-    local GRIM = "Grimtusk | Orc Rogue | Guild | Rank: 9 Centurion | Rank Points: 14,100 | Rare set: 6 of 8 | Epic set: 1 of 8"
-    same(Tip(odoba, RowOf(odoba, "Grimtusk Madeup")), GRIM .. " | Right-click: whisper or invite",
-        "a row's tooltip: where he is from under his race and class, and what the "
-        .. "row has no room for")
-    same((Tip(odoba, RowOf(odoba, "Mortis Madeup")):gsub("%d+:%d%d [AP]M", "then")), "Mortis | Undead Mage | Guild | Rank Points: 0 | "
-        .. "Last seen: Today, then", "one gone: when last seen")
-    same(Tip(odoba, RowOf(odoba, "Odoba Madeup")), "Odoba | Orc Warrior | Rank: 8 Legionnaire | Rank Points: 11,210 | Rare set: 3 of 8 | "
-        .. "Epic set: 1 of 8", "his own")
+    local LIST = "Guild\n9 | Grimtusk\n8 | Odoba | You\n1 | Zulgar\nMortis | 1 min ago"
+    same(Members(odoba), LIST, "drawn anew as they come, the highest rank first; since when one is gone")
+    same(Read.Tone(Seen(odoba).Find("You").r) .. " " .. Read.Tone(Seen(odoba).Find("1 min ago").r), "ffd27d bcae97", "gold for him, dim for one gone")
+    same(Read.Tone(Seen(odoba).Find("Grimtusk").r), "fff569", "a name in its class's color")
+    same(tostring(Row(odoba, "Grimtusk").its.lit) .. tostring(Row(odoba, "Zulgar").its.lit), "truefalse", "the one on the stage lit")
+    local GRIM = "Grimtusk / Orc Rogue / Guild / Rank = 9 Centurion / Rank Points = 14,100 / Kills = 2,210 / Rare set = 6 of 8 / Epic set = 1 of 8"
+    same(Tip(odoba, Row(odoba, "Grimtusk")), GRIM .. " / Right-click: whisper or invite", "a row's tooltip: where he is from under his race and "
+        .. "class, and all that is known of him")
+    same((Tip(odoba, Row(odoba, "Mortis")):gsub("%d+:%d%d [AP]M", "then")),
+        "Mortis / Undead Mage / Guild / Rank Points = 0 / Last seen = Today, then",
+        "one gone: when last seen")
+    same(Tip(odoba, Row(odoba, "Odoba")), "Odoba / Orc Warrior / Rank = 8 Legionnaire / Rank Points = 11,210 / Kills = 812 / Rare set = 3 of 8 / "
+        .. "Epic set = 1 of 8 / Click: your gear", "his own")
     Stands(odoba, "the list")
-    odoba.enterFrame(RowOf(odoba, "Zulgar Madeup"))
-    shape.Add("the list, the mouse on one", odoba)
-    odoba.leaveFrame(RowOf(odoba, "Zulgar Madeup"))
 
-    -- The one on the stage: his rank with its bar, his kills, how much of a set; what he wears around him, on one of his race.
-    local block = parts.block
-    same(Read.PeopleStage(odoba), "Centurion Grimtusk | 1,950 / 2,100 | 150 to Champion | 2,210 kills | 1 of 8 epic set "
-        .. "| Icon-9 | [Invite] / Whisper",
-        "his rank, how far he is into it, what remains, his kills and his set")
-    same(Read.Round(block.bar.fill.width / 314 * 2100), 1950, "the bar filled as far")
-    same(Read.Tone(block.name) .. " " .. Read.Tone(block.facts[2].note), "fff569 c07bff", "his name in his class's color, the epic set in its own")
-    for i, over in ipairs(block.overs) do same(Tip(odoba, over), GRIM, "the same under the pointer as on his row: " .. i) end
-    same(Tip(odoba, block.facts[1].over) .. " / " .. Tip(odoba, block.facts[2].over), "Kills | All they ever had, by the game's own count. / "
-        .. "Epic set | How much of an epic PVP set they wear.", "and what his kills and his set are")
-    same(Read.Doll(odoba, "GuildPage"), "head 272453, neck -, shoulders 272454, cloak -, chest 272455, wrist -, main -, off -, ranged -, "
-        .. "hands 272456, waist -, legs 272457, feet 272499, ring -, ring -, trinket -, trinket -", "every place, with what he wears there")
+    -- The one on the stage: his name, what he lacks to the next rank, his kills; what he wears around him, on one of his race.
+    same(Stage(odoba), "Grimtusk\n150 to Champion | 2,210 kills\nWhisper | Invite", "who he is, and how far")
+    same(Read.Tone(Seen(odoba).Find("Grimtusk Madeup").r), "fff569", "his name in his class's color")
+    same(Seen(odoba).Tip("Grimtusk Madeup"), GRIM, "the same under the pointer as on his row")
+    same(Seen(odoba).Tip("150") .. "; " .. Seen(odoba).Tip("2,210"),
+        "Rank Points / Rank Points it takes = 1,950 of 2,100; Kills / All they ever had, by the "
+        .. "game's own count.", "and what the figures are")
+    same(Doll(odoba), "head 272453, neck -, shoulders 272454, cloak -, chest 272455, wrist -, main -, off -, ranged -, hands 272456, waist -, "
+        .. "legs 272457, feet 272499, ring -, ring -, trinket -, trinket -", "every place, with what he wears there")
     same(Body(odoba), "a body in 272453, 272454, 272455, 272457, 272499, 272456", "one of his race in that, and nothing of the player's")
-    local squares = parts.doll.squares
-    same((Tip(odoba, squares[8]):gsub(" | .*", "")), odoba.env.C_Item.GetItemNameByID(EPIC[2]), "a piece's own tooltip")
-    same(odoba.tooltip.link, ("item:%d::::::0"):format(EPIC[2]), "from its link")
-    same(Tip(odoba, squares[2]) .. ", " .. Tip(odoba, squares[12]), "Neck, Ring", "an empty place: its name")
-    same(Read.Tone(squares[8].rim) .. " " .. Read.Tone(squares[1].rim), "c07bff 4a9dff", "rims in the colors of the pieces")
-    odoba.click(squares[8])
-    same(Read.People(odoba) .. odoba.ns.Tabs.Picked(), Lines("*") .. "people", "a click on one of them does nothing")
+    local by, at = Seen.Squares(odoba)
+    at.Point(by[8])
+    same(odoba.tooltip.link, ("item:%d::::::0"):format(EPIC[2]), "a piece's own tooltip, from its link")
+    same(Tip(odoba, by[2]) .. ", " .. Tip(odoba, by[12]), "Neck, Ring", "an empty place: its name")
+    odoba.click(by[8])
+    same(Members(odoba) .. Read.Where(odoba), LIST .. "pvp people", "a click on one of them does nothing")
 
     -- What each gained this week, where he told it since the week began, is under the pointer.
     local people = Char(odoba).people
     people["Grimtusk Madeup"].week, people["Mortis Madeup"].week = 880, 300
     people["Mortis Madeup"].heard = odoba.ns.Game.Week() - 1
     odoba.ns.Redraw()
-    same(Tip(odoba, RowOf(odoba, "Grimtusk Madeup")):match("14,100 | (.-) | Rare"), "This week: +880", "the week's points")
-    same(Tip(odoba, RowOf(odoba, "Mortis Madeup")):find("This week", 1, true), nil, "none of one who told them before the reset")
+    same(Tip(odoba, Row(odoba, "Grimtusk")):match("14,100 / (.-) / Kills"), "This week = +880", "the week's points")
+    same(Tip(odoba, Row(odoba, "Mortis")):find("This week", 1, true), nil, "none of one who told them before the reset")
     people["Grimtusk Madeup"].week, people["Mortis Madeup"].week = nil, nil
 
-    -- A click on a column's word sorts by it, the most first; whoever is on the stage stays there.
-    -- The one column lit, with the arrow beside its word.
-    local function Lit()
-        local words = {}
-        for _, key in ipairs({ "rank", "kills", "epic" }) do
-            local head = parts.heads[key]
-            local lit = Read.Tone(head.text) == Read.Tone({ color = odoba.ns.Look.BRIGHT })
-            words[#words + 1] = head.text:GetText() .. (head.arrow:IsVisible() and " v" or "") .. (lit and " lit" or "")
-        end
-        return table.concat(words, " | ")
-    end
-    local function Order()
-        local names = {}
-        for name in Read.People(odoba):gmatch("\n%d* ?(%a+) Madeup:[^\n]*") do names[#names + 1] = name end
-        return table.concat(names, ", ") .. " / " .. Picked(odoba)
-    end
-    same(Lit(), "To next rank v lit | Kills | Epic", "by the rank to begin with")
-    same(Tip(odoba, parts.heads.rank), "To next rank | Rank Points still to come. Sorted by it, the highest rank is first.",
-        "sorted by it already: nothing to click")
-    same(Tip(odoba, parts.heads.kills) .. " / " .. Tip(odoba, parts.heads.epic), "Kills | All they ever had, by the game's own count. | "
-        .. "Click: sort by it / Epic set | How much of an epic PVP set they wear. | Click: sort by it", "what the others are")
-    people["Zulgar Madeup"].kills = 900
-    people["Mortis Madeup"].items = { [1] = EPIC[1], [8] = EPIC[2] }
-    odoba.ns.Redraw()
-    Pick(odoba, "Zulgar Madeup")
-    for _, case in ipairs({
-        { "kills", "Grimtusk, Zulgar, Odoba, Mortis / Zulgar", "To next rank | Kills v lit | Epic" },
-        { "epic", "Mortis, Grimtusk, Odoba, Zulgar / Zulgar", "To next rank | Kills | Epic v lit" },
-        { "rank", "Grimtusk, Odoba, Zulgar, Mortis / Zulgar", "To next rank v lit | Kills | Epic" },
-        { "epic", "Mortis, Grimtusk, Odoba, Zulgar / Zulgar", "To next rank | Kills | Epic v lit" },
-    }) do
-        local many = #odoba.sounds
-        odoba.click(parts.heads[case[1]])
-        same(Order() .. " / " .. Lit(), case[2] .. " / " .. case[3], "sorted by " .. case[1])
-        same(#odoba.sounds - many, 1, "with a sound")
-        odoba.click(parts.heads[case[1]])
-        same(Order() .. " " .. #odoba.sounds - many, case[2] .. " 1", "once more: nothing")
-        Stands(odoba, "sorted by " .. case[1])
-    end
-    odoba.click(odoba.ns.Tabs.Parts().words[1])
-    odoba.click(mark)
-    odoba.watch(1)
-    same(Lit(), "To next rank | Kills | Epic v lit", "it stays as he has it")
-    shape.Add("sorted by the epic set", odoba)
-    -- Who wears as much of the epic set stands by the rare one, then by the rank.
-    people["Mortis Madeup"].items[3], people["Zulgar Madeup"].items = BLUE[1], { [1] = EPIC[1], [8] = EPIC[2] }
-    odoba.ns.Redraw()
-    same(Order():match("^[^/]+"), "Mortis, Zulgar, Grimtusk, Odoba ", "two of the epic set each: by the rare one, not by the rank")
-    people["Mortis Madeup"].items = { [1] = EPIC[1] }
-    people["Zulgar Madeup"].items = { [1] = EPIC[1] }
-    odoba.ns.Redraw()
-    same(Order():match("^[^/]+"), "Grimtusk, Odoba, Zulgar, Mortis ", "one each: by the rare one, and there by the rank")
-    people["Mortis Madeup"].items, people["Zulgar Madeup"].items, people["Zulgar Madeup"].kills = {}, {}, 37
-    odoba.click(parts.heads.rank)
-    same(Order():match("^[^/]+"), "Grimtusk, Odoba, Zulgar, Mortis ", "by the rank again")
-    -- Nothing stands over a column in which nobody has anything; with something in it its head is there. Sorted by it and
-    -- empty again, the list goes by the rank.
-    same(parts.heads.legend:IsVisible(), false, "nobody has a Legendary one: no head over nothing")
-    local feats = people["Zulgar Madeup"].feats
-    people["Zulgar Madeup"].feats = { run = 30 }
-    odoba.ns.Redraw()
-    same(parts.heads.legend:IsVisible(), true, "one has: the head is there")
-    odoba.click(parts.heads.legend)
-    same(Order():match("^[^/]+"), "Zulgar, Grimtusk, Odoba, Mortis ", "sorted by it")
-    people["Zulgar Madeup"].feats = feats
-    odoba.ns.Redraw()
-    same(Order():match("^[^/]+") .. "/ " .. Lit() .. " / " .. tostring(parts.heads.legend:IsVisible()),
-        "Grimtusk, Odoba, Zulgar, Mortis / To next rank v lit | Kills | Epic / false", "nobody has any more: by the rank")
-
-    -- A click puts one on the stage, with a sound; himself too. He stays there until the window closes, as the game picked in
-    -- the history does.
-    for _, case in ipairs({ { "Odoba Madeup", nil, "*" }, { "Zulgar Madeup", nil, nil, "*" }, { "Mortis Madeup", nil, nil, nil, "*" },
-        { "Grimtusk Madeup", "*" } }) do
-        Pick(odoba, case[1])
+    -- A click puts one on the stage, with a sound; on his own row it leads to his gear.
+    for _, name in ipairs({ "Zulgar", "Mortis", "Grimtusk" }) do
+        Pick(odoba, name)
         same(odoba.sounds[#odoba.sounds], odoba.env.SOUNDKIT.IG_CHARACTER_INFO_TAB, "with the sound of a page")
-        same(Read.People(odoba), Lines(case[2], case[3], case[4], case[5]), "the one clicked lit: " .. case[1])
-        same(Picked(odoba), case[1], "and on the stage")
-        Stands(odoba, case[1] .. " on the stage")
+        same(Members(odoba) .. tostring(Row(odoba, name).its.lit), LIST .. "true", "the one clicked lit: " .. name)
+        same(Picked(odoba), name, "and on the stage")
+        Stands(odoba, name .. " on the stage")
     end
-    Pick(odoba, "Odoba Madeup")
-    same(Read.PeopleStage(odoba) .. " / " .. Read.Doll(odoba, "GuildPage") .. " / " .. Body(odoba), mine .. " / " .. GEAR .. " / himself",
-        "himself: as with nobody there")
-    same(Tip(odoba, squares[3]):gsub(" | .*", "") .. " " .. odoba.tooltip.link, odoba.env.C_Item.GetItemNameByID(BLUE[1]) .. " item:"
-        .. BLUE[1] .. "::::::-19", "his own piece, with its suffix")
-    odoba.click(odoba.ns.Tabs.Parts().words[1])
+    Pick(odoba, "Zulgar")
+    same(Tip(odoba, Row(odoba, "Odoba")):match("[^/]+$"), " Click: your gear", "what a click on his own does")
+    odoba.click(Row(odoba, "Odoba"))
+    same(Read.Where(odoba), "pvp gear", "his own row: his gear")
+    odoba.ns.Back()
+    same(Read.Where(odoba) .. " " .. Picked(odoba), "pvp people Zulgar", "and back, to the one he was at")
+    -- The game is asked for the guild as the page opens, not each time it is drawn; opened anew from the menu it begins with
+    -- the first one.
+    Seen(odoba).Click("Summary")
     local asked = odoba.rosterAsked
-    odoba.click(mark)
-    same(Picked(odoba) .. " " .. odoba.rosterAsked - asked, "Odoba 1", "another page and back: he still, the guild asked for")
+    Seen(odoba).Click("Guild")
+    same(Picked(odoba) .. " " .. odoba.rosterAsked - asked, "Grimtusk 1", "another page and here again: the first, the guild asked for")
     odoba.ns.Redraw()
     same(odoba.rosterAsked - asked, 1, "but not each time it is drawn")
-    Pick(odoba, "Zulgar Madeup")
-    odoba.click(mark)
-    same(Picked(odoba), "Zulgar", "the word clicked again: he stays")
-    odoba.ns.Toggle()
-    odoba.ns.Toggle()
-    same(parts.page:IsVisible() or parts.page.caption:IsVisible(), false, "the window closed and opened: on Summary")
-    odoba.click(mark)
-    same(Picked(odoba), "Grimtusk", "and here the first again")
 
     -- One gone, of no rank and without a kill: nothing where there is nothing.
-    Pick(odoba, "Mortis Madeup")
-    same(Read.PeopleStage(odoba), "Mortis | 0 / 750 | 750 to Scout | Icon-Horde",
-        "no rank, no kills, nothing of a set; nobody stands there with nothing on")
-    same(tostring(block.title:IsVisible()) .. " " .. Read.Doll(odoba, "GuildPage"):gsub("%a+ %-,? ?", ""), "false ", "and nothing worn")
-    shape.Add("one gone, with nothing", odoba)
+    Pick(odoba, "Mortis")
+    same(Stage(odoba) .. " / " .. Doll(odoba), "Mortis\n750 to Scout / ", "no rank, no kills, nothing worn")
     -- One who told his rank but no points, one who told neither: what is known, the first by his rank above the others.
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "C1;8;HUNTER;10;;1;", "GUILD", "Zulgar Madeup")
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "C1;5;MAGE;;;;", "GUILD", "Mortis Madeup")
     odoba.watch(1)
-    same(Read.People(odoba), HEADS .. "10 Zulgar: -, 1, - | Online\n9 Grimtusk: 150, 2,210, 1 | Online\n8 Odoba: 940, 812, 1 | You\n"
-        .. "Mortis: -, -, - | 1 min ago*", "a rank without its points: by the rank; of the other nothing but who he is")
-    local THERE = " | [Invite] / Whisper"
-    for _, case in ipairs({ { "Grimtusk Madeup", "Centurion Grimtusk | 1,950 / 2,100 | 150 to Champion | 2,210 kills | 1 of 8 epic set | Icon-9"
-        .. THERE }, { "Zulgar Madeup", "Champion Zulgar | 1 kill | Icon-10" .. THERE }, { "Odoba Madeup", mine },
-        { "Mortis Madeup", "Mortis | Icon-Horde" } }) do
-        Pick(odoba, case[1])
-        same(Read.PeopleStage(odoba), case[2], "one after another: what each has, and nothing of the one before; "
-            .. "those online can be invited and written to")
-        Stands(odoba, case[1] .. " with what he told")
+    same(Members(odoba), "Guild\n10 | Zulgar\n9 | Grimtusk\n8 | Odoba | You\nMortis | 1 min ago", "a rank without its points: by the rank; of the "
+        .. "other nothing but who he is")
+    local words = {}
+    for i, name in ipairs({ "Grimtusk", "Zulgar", "Mortis" }) do
+        Pick(odoba, name)
+        words[i] = Stage(odoba)
+        Stands(odoba, name .. " with what he told")
     end
+    same(table.concat(words, "\n--\n"), "Grimtusk\n150 to Champion | 2,210 kills\nWhisper | Invite\n--\nZulgar\n1 kill\nWhisper | Invite\n--\nMortis",
+        "one after another: what each has, and nothing of the one before; those online can be invited and written to")
     -- One of the Alliance: his rank by its name there. One piece of the rare set.
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "C1;1;PALADIN;10;;1;" .. BLUE[1], "GUILD", "Zulgar Madeup")
     odoba.watch(1)
-    Pick(odoba, "Zulgar Madeup")
     local rank = odoba.ns.Game.RankName(10, true)
     check(rank ~= odoba.ns.Game.RankName(10, false), "a rank with another name there: " .. rank)
-    same(Read.PeopleStage(odoba), rank .. " Zulgar | 1 kill | 1 of 8 rare set | Icon-10" .. THERE,
-        "a rank of the Alliance, one piece")
-    same(Read.Tone(block.facts[2].note) .. " / " .. Tip(odoba, block.facts[2].over), "4a9dff / Rare set | How much of a rare PVP set they wear.",
-        "the rare set in its color, and what it is")
-    check(Tip(odoba, RowOf(odoba, "Zulgar Madeup")):find("| Rank: 10 " .. rank .. " |", 1, true) ~= nil, "on his row too")
+    same(Tip(odoba, Row(odoba, "Zulgar")), "Zulgar / Human Paladin / Guild / Rank = 10 " .. rank .. " / Kills = 1 / Rare set = 1 of 8 / Right-click: "
+        .. "whisper or invite", "a rank of the Alliance, one piece")
     -- The one on the stage asks to be forgotten: a row less, and the first stands there; he comes back: a row more.
+    Pick(odoba, "Zulgar")
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "F1", "GUILD", "Zulgar Madeup")
     odoba.watch(1)
-    same(Order(), "Grimtusk, Odoba, Mortis / Grimtusk", "forgotten while on the stage: gone from both")
+    same(Members(odoba) .. " / " .. Picked(odoba), "Guild\n9 | Grimtusk\n8 | Odoba | You\nMortis | 1 min ago / Grimtusk",
+        "forgotten while on the stage: gone from both")
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", zul.ns.Share.Card("C"), "GUILD", "Zulgar Madeup")
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", mortis.ns.Share.Card("C"), "GUILD", "Mortis Madeup")
     odoba.watch(1)
-    same(Order(), "Grimtusk, Odoba, Zulgar, Mortis / Grimtusk", "back again, and nobody pushed off the stage")
+    same(Members(odoba), LIST, "back again")
 
-    -- One with the highest rank: nothing to go, his bar full without figures. Race and class as they are told now.
+    -- One with the highest rank: nothing to go. Race and class as they are told now.
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "C1;5;WARLOCK;14;30000;123456;", "GUILD", "Grimtusk Madeup")
     odoba.watch(1)
-    same(Read.People(odoba):match("\n([^\n]+)"), "14 Grimtusk: -, 123,456, -, 1! | Online*", "the highest rank: nothing to go, and a Legendary step")
-    same(Read.PeopleStage(odoba), "High Warlord Grimtusk | Highest rank | 1 Legendary! | 123,456 kills | Icon-14 | [Invite] "
-        .. "/ Whisper", "said so, and in how many challenges he has a Legendary step, in orange")
-    local legend = odoba.ns.GuildPage.Parts().block.right.over
-    same(Tip(odoba, legend), "Legendary | 14 High Warlord", "under the pointer which that is")
-    same(Read.Round(block.bar.fill.width), 314, "the bar full")
-    same(Tip(odoba, block.overs[1]):match("^[^|]+| ([^|]+) |"), "Undead Warlock", "race and class changed with what was told")
+    Pick(odoba, "Grimtusk")
+    same(Members(odoba):match("\n([^\n]+)") .. " / " .. Stage(odoba), "14 | Grimtusk / Grimtusk\n123,456 kills\nWhisper | Invite",
+        "the highest rank: nothing to go")
+    same(Tip(odoba, Row(odoba, "Grimtusk")), "Grimtusk / Undead Warlock / Guild / Rank = 14 High Warlord / Rank Points = 30,000 / Kills = 123,456 / "
+        .. "14 High Warlord / Right-click: whisper or invite", "race and class changed with what was told; the Legendary step it is")
     Stands(odoba, "the highest rank")
-    shape.Add("the highest rank, another one in his place", odoba)
     -- Saved: the next login finds them, as last told, none online yet.
     local next = net.again(odoba, 3600 * 20)
     next.enter(next)
@@ -1420,12 +1305,39 @@ do
         if one.name == "Zulgar Madeup" then same(one.online, true, "online still, as the game says") end
     end
     net.logout(zul)
-    next.env.KinetixPVPForeverChar.tab = "people"
-    next.ns.Toggle()
-    local his = RowOf(next, "Mortis Madeup")
-    check(Tip(next, his):find("Last seen: Yesterday, ", 1, true) ~= nil, "seen yesterday: " .. Tip(next, his))
-    same(his.state:GetText(), "Yesterday", "and on his row")
+    next.ns.Page("people")
+    same(Members(next):match("[^\n]+$"), "Mortis | Yesterday", "seen yesterday: on his row")
+    check(Tip(next, Row(next, "Mortis")):find("Last seen = Yesterday, ", 1, true) ~= nil, "and when: " .. Tip(next, Row(next, "Mortis")))
     same(#odoba.errors + #next.errors + #next.blocked, 0, "nothing red, nothing the game forbids")
+end
+
+-- By their gear: where they tell its level it stands at the right, and a click on the word over it sorts by it; by the rank
+-- again with the next one.
+do
+    local net, odoba, grim, zul, mortis = Guild()
+    for i, w in ipairs({ odoba, grim, zul, mortis }) do w.game.gearLevel = ({ 61, 58, 66 })[i] end
+    for _, w in ipairs(net.worlds) do net.login(w) end
+    net.pass(60)
+    odoba.ns.Page("people")
+    odoba.watch(1)
+    same(Members(odoba), "Guild | item level\n9 | Grimtusk | 58\n8 | Odoba | You | 61\n1 | Zulgar | 66\nMortis",
+        "the levels of their gear at the right")
+    local words = {}
+    for i = 1, 3 do
+        words[i] = Seen(odoba).Tip("item level") .. " " .. Read.Tone(Seen(odoba).Find("item level").r)
+        Seen(odoba).Click("item level")
+        words[i] = words[i] .. "\n" .. Members(odoba):gsub("^[^\n]+\n", ""):gsub("\n", "; ")
+        Stands(odoba, "sorted, " .. i)
+    end
+    local BY = "Item level / The average of everything they wear. / Click: sort by "
+    same(table.concat(words, "\n"), BY .. "it ffe6b0\n1 | Zulgar | 66; 8 | Odoba | You | 61; 9 | Grimtusk | 58; Mortis\n"
+        .. BY .. "rank ffd27d\n9 | Grimtusk | 58; 8 | Odoba | You | 61; 1 | Zulgar | 66; Mortis\n"
+        .. BY .. "it ffe6b0\n1 | Zulgar | 66; 8 | Odoba | You | 61; 9 | Grimtusk | 58; Mortis", "sorted by it, and by the rank again")
+    odoba.ns.Menu.Turned("pve")
+    odoba.ns.Redraw()
+    same(Members(odoba) .. " / " .. Seen(odoba).Tip("item level"),
+        "Guild | item level\nZulgar | 66\nOdoba | You | 61\nGrimtusk | 58\nMortis / Item level / The average of "
+        .. "everything they wear.", "on the PVE tab always by it")
 end
 
 ------------------------------------------------------------------ who stands on the stage
@@ -1452,8 +1364,8 @@ do
         { "Gorm", "a body in 272604 MAINHANDSLOT, 272591 SECONDARYHANDSLOT", "main 272604, off 272591, ranged 274643", "one in each hand" },
         { "Skarn", "a body in 274643", "main -, off -, ranged 274643", "nothing in his hands" },
     }) do
-        Pick(odoba, case[1] .. " Madeup")
-        same(Body(odoba) .. " / " .. Read.Doll(odoba, "GuildPage"):match("main.-ranged [%d%-]+"), case[2] .. " / " .. case[3], case[4])
+        Pick(odoba, case[1])
+        same(Body(odoba) .. " / " .. Doll(odoba):match("main.-ranged [%d%-]+"), case[2] .. " / " .. case[3], case[4])
         Stands(odoba, case[4])
     end
     same(#odoba.errors, 0, "nothing red")
@@ -1479,28 +1391,26 @@ for _, races in ipairs({ "shown", "none", "error", "late", "nobody" }) do
     if dir then all[#all + 1] = net.add("Skarn", { total = 7000, class = "HUNTER", race = "Orc", raceID = 2 }, nil, dir) end
     for _, w in ipairs(all) do net.login(w) end
     net.pass(20)
-    odoba.env.KinetixPVPForeverChar.tab = "people"
-    odoba.ns.Toggle()
+    odoba.ns.Page("people")
     odoba.watch(1)
     same(Picked(odoba) .. " " .. Body(odoba), "Zulgar " .. Other("Shaman"), "the first of them a troll, and the player not seen yet" .. how)
-    same(Read.Doll(odoba, "GuildPage"):sub(1, 11), "head 272453", "what he wears beside it" .. how)
+    same(Doll(odoba):sub(1, 11), "head 272453", "what he wears beside it" .. how)
     Stands(odoba, "an emblem" .. how)
-    Pick(odoba, "Odoba Madeup")
+    odoba.ns.Page("summary")
+    odoba.watch(1)
     same(Body(odoba), "himself", "the player" .. how)
-    Pick(odoba, "Zulgar Madeup")
+    odoba.ns.Page("people")
+    odoba.watch(1)
     same(Body(odoba), races == "shown" and "race 8 in 272453" or Other("Shaman"), "then the troll" .. how)
     Stands(odoba, "a troll" .. how)
-    Pick(odoba, "Mortis Madeup")
-    same(Body(odoba), races == "shown" and "race 5 in 272455" or Other("Mage"), "one more of another race" .. how)
-    Pick(odoba, "Grimtusk Madeup")
-    same(Body(odoba), "a body in 272454", "one of his own is there whatever the game does with others" .. how)
-    Pick(odoba, "Velka Madeup")
-    same(Body(odoba), Other("Priest"), "a woman, where he is a man" .. how)
-    if dir then
-        Pick(odoba, "Skarn Madeup")
-        same(Body(odoba), Other("Hunter"), "one of an older version, of whom no gear is known" .. how)
+    for _, case in ipairs({ { "Mortis", races == "shown" and "race 5 in 272455" or Other("Mage"), "one more of another race" },
+        { "Grimtusk", "a body in 272454", "one of his own is there whatever the game does with others" },
+        { "Velka", Other("Priest"), "a woman, where he is a man" },
+        dir and { "Skarn", Other("Hunter"), "one of an older version, of whom no gear is known" } or nil }) do
+        Pick(odoba, case[1])
+        same(Body(odoba), case[2], case[3] .. how)
     end
-    for _, from in ipairs({ dir and "Skarn Madeup" or "Velka Madeup", "Zulgar Madeup", "Grimtusk Madeup" }) do
+    for _, from in ipairs({ dir and "Skarn" or "Velka", "Zulgar", "Grimtusk" }) do
         odoba.ns.Page("people")
         Pick(odoba, from)
         odoba.ns.Page("summary")
@@ -1509,7 +1419,7 @@ for _, races in ipairs({ "shown", "none", "error", "late", "nobody" }) do
     end
     -- The window closed with another one there: open again it is the player's.
     odoba.ns.Page("people")
-    Pick(odoba, "Grimtusk Madeup")
+    Pick(odoba, "Grimtusk")
     odoba.ns.Toggle()
     odoba.ns.Toggle()
     odoba.watch(1)
@@ -1529,77 +1439,79 @@ do
         w.ns.Page("people")
         w.watch(1)
         local words = {}
-        for i, name in ipairs({ "Velka", "Gorm", "Odoba" }) do
-            Pick(w, name .. " Madeup")
+        for i, name in ipairs({ "Velka", "Gorm" }) do
+            Pick(w, name)
             words[i] = name .. " " .. Body(w)
             Stands(w, name .. " on the stage")
         end
+        w.ns.Page("summary")
+        w.watch(1)
         same(#w.errors + #w.blocked, 0, "nothing red, nothing forbidden")
-        return table.concat(words, ", ")
+        return table.concat(words, ", ") .. ", " .. Body(w)
     end
-    same(Alone({}, 3), "Velka a body in 272453, Gorm a stand-in, Odoba himself", "a woman playing")
-    same(Alone({}, 2), "Velka a stand-in, Gorm a body in 272453, Odoba himself", "a man playing")
-    same(Alone({ noScene = true }, 2), "Velka Priest, Gorm Warrior, Odoba nobody", "no scene: an emblem for each of the others")
+    same(Alone({}, 3), "Velka a body in 272453, Gorm a stand-in, himself", "a woman playing")
+    same(Alone({}, 2), "Velka a stand-in, Gorm a body in 272453, himself", "a man playing")
+    same(Alone({ noScene = true }, 2), "Velka Priest, Gorm Warrior, nobody", "no scene: an emblem for each of the others")
 end
 
 ------------------------------------------------------------------ whether he is there
 
--- In a queue, in a battleground, online: on his row as he tells it, the page drawn anew by itself.
+-- In a queue, in a battleground, online: under the pointer on his row as he tells it, the page drawn anew by itself; a green
+-- spot for one online, and since when one is gone.
 do
     local net, odoba, grim, zul = Guild()
     for _, w in ipairs({ odoba, grim, zul }) do net.login(w) end
     net.pass(20)
     odoba.ns.Page("people")
     local function State(name)
-        local text = RowOf(odoba, name .. " Madeup").state
-        return text:GetText() .. " " .. Read.Tone(text)
+        local its = Row(odoba, name).its
+        local tip = Tip(odoba, Row(odoba, name))
+        return name .. (its.on and " online" or " gone") .. (its.state and " " .. its.state or "")
+            .. (tip:match(" /( Queued[^/]*) /") or "") .. (tip:match(" /( In [^/]*) /") or "")
     end
-    same(State("Grimtusk") .. ", " .. State("Odoba"), "Online 73e073, You ffd27d", "online, and himself")
+    local words = { State("Grimtusk") .. ", " .. State("Odoba") }
     grim.queue("Warsong Gulch")
     net.pass(6)
-    same(State("Grimtusk") .. ", " .. State("Zulgar"), "Queued ffdf9a, Online 73e073", "in a queue, he alone")
+    words[2] = State("Grimtusk") .. ", " .. State("Zulgar")
     grim.queue("Arathi Basin")
     net.pass(6)
-    same(State("Grimtusk"), "Queued ffdf9a", "in two")
+    words[3] = State("Grimtusk")
     grim.queue("Arathi Basin", "active")
     net.pass(6)
-    same(State("Grimtusk"), "In Arathi f6ecd9", "in a battleground")
+    words[4] = State("Grimtusk")
     Stands(odoba, "one in a battleground")
     net.logout(grim)
     net.pass(6)
-    same(State("Grimtusk"), "1 min ago b0a8bd", "gone")
+    words[5] = State("Grimtusk")
+    same(table.concat(words, "\n"), "Grimtusk online, Odoba online You\nGrimtusk online Queued = Warsong Gulch, Zulgar online\n"
+        .. "Grimtusk online Queued = Warsong or Arathi\nGrimtusk online In Arathi Basin\nGrimtusk gone 1 min ago",
+            "online, and himself; in a queue, he alone; in two; in a battleground; gone")
     same(#odoba.errors, 0, "nothing red")
 end
 
 -- Nobody there while he is in a battleground, where nothing of theirs can come: it says so, and the usual once he is out.
-for _, page in ipairs({ { "people", "GuildPage", "No one here yet" }, { "groups", "GroupsPage", "No one is up for a battleground right now" } }) do
+local COME = "Your guild, communities and friends "
+for page, words in pairs({
+    people = "No one here yet / " .. COME .. "who run KinetixPVPForever / show up here once you've both been online.",
+    groups = "Now | Past groups | Players\nNo one else is up for anything right now / " .. COME .. "show up here / as soon as they queue or "
+        .. "look for more." }) do
     local w = World(addonDir, { game = { total = 11210, guild = "The Made Up", members = {} } }).load().ready()
-    w.env.KinetixPVPForeverChar.tab = page[1]
-    w.ns.Toggle()
+    w.ns.Page(page)
     w.watch(1)
-    local parts = w.ns[page[2]].Parts()
-    local function Words()
-        local list = {}
-        for _, text in ipairs({ parts.nobody, parts.how[1], parts.how[2] }) do
-            if text:IsVisible() then list[#list + 1] = text:GetText() end
-        end
-        return table.concat(list, " / ")
-    end
-    local usual = Words()
-    same(parts.nobody:GetText(), page[3], page[1] .. ": empty")
+    local usual = Seen(w).Right()
+    same(usual, words, page .. ": empty")
     w.queue("Warsong Gulch")
     w.pass(1)
-    same(Words(), usual, page[1] .. ": in a queue as ever")
+    same(Seen(w).Right(), words, page .. ": in a queue, of which the left side tells")
     w.queue("Warsong Gulch", "active")
     w.pass(1)
-    same(Words(), "Nothing can be shared inside a battleground / Others show up here a few seconds after you leave.",
-        page[1] .. ": in a battleground")
+    same(Seen(w).Right(), (page == "groups" and "Now | Past groups | Players\n" or "") .. "Nothing can be shared inside a battleground / Others show "
+        .. "up here a few seconds after you leave.", page .. ": in a battleground")
     w.watch(1)
-    Stands(w, page[1] .. " empty, in a battleground")
-    shape.Add(page[1] .. " empty, in a battleground", w)
+    Stands(w, page .. " empty, in a battleground")
     w.leaves()
     w.pass(1)
-    same(Words(), usual, page[1] .. ": and out of it")
+    same(Seen(w).Right(), usual, page .. ": and out of it")
     same(#w.blocked + #w.errors, 0, "nothing forbidden, nothing red")
 end
 
@@ -1653,8 +1565,7 @@ do
 
     -- When that was, by the calendar: a day ends at midnight here, not at four as a day of games does. On his row how long ago:
     -- the hours of the same day or of less than half a one, else the day.
-    odoba.env.KinetixPVPForeverChar.tab = "people"
-    odoba.ns.Toggle()
+    odoba.ns.Page("people")
     -- (The made-up game's clock is six hours behind the world's.)
     local function At(day, hour, minute) return 1797552000 + (day - 18) * 86400 + (hour + 6) * 3600 + (minute or 0) * 60 end
     for _, case in ipairs({
@@ -1674,9 +1585,8 @@ do
     }) do
         odoba.server, its.seen = case[1], case[2]
         odoba.ns.Redraw()
-        local row = RowOf(odoba, "Zulgar Madeup")
-        same(Tip(odoba, row):match("Last seen: (.*)$"), case[3], "last seen, by the calendar")
-        same(row.state:GetText(), case[4], "and on his row")
+        same(Tip(odoba, Row(odoba, "Zulgar")):match("Last seen = (.*)$"), case[3], "last seen, by the calendar")
+        same(Row(odoba, "Zulgar").its.state, case[4], "and on his row")
     end
     same(#odoba.blocked + #odoba.errors, 0, "nothing forbidden, nothing red")
 end
@@ -1695,59 +1605,38 @@ do
     end
     w.fire("CHAT_MSG_ADDON", "KinetixPVP", "C1;2;WARRIOR;13;24000;99999;", "GUILD", "Mmmmmmmmmmmm Shadowmoonvalley")
     same(#w.ns.Share.List(), 32, "all of them, one named as a link has it")
-    w.env.KinetixPVPForeverChar.tab = "people"
-    w.ns.Toggle()
-    local parts = w.ns.GuildPage.Parts()
+    w.ns.Page("people")
     w.watch(1)
-    local shown = 0
-    for _, row in ipairs(parts.rows) do shown = shown + (row:IsVisible() and 1 or 0) end
-    check(shown >= 13 and shown <= 15, "as many rows as there is room for: " .. shown)
-    same(parts.pane.scroll:IsVisible() and parts.pane.line:IsVisible(), true, "the rest a turn of the wheel away")
-    -- (The longest name of all does not fit: its tooltip has it whole.)
-    Stands(w, "a long list", "Mmmmmmmmmmmm Shadowmoonvalley")
-    -- The longest name there can be ends before the figures; on the stage it is his first one, beside the title.
-    local long = RowOf(w, "Mmmmmmmmmmmm Shadowmoonvalley")
-    local at = Places(w)
-    check(at.Rect(long.name)[3] <= at.Rect(long.rank)[1] - 4, "a long name ends before the points")
-    same(Tip(w, long):match("^[^|]+"), "Mmmmmmmmmmmm Shadowmoonvalley ", "whole under the pointer")
-    Pick(w, "Mmmmmmmmmmmm Shadowmoonvalley")
-    at = Places(w)
-    check(at.Rect(parts.block.name)[3] <= w.ns.Look.END + 0.5, "and on the stage it ends where that does")
-    -- All of them come into view on the way down, each of them once.
-    local function InView()
-        local list = {}
-        for _, row in ipairs(parts.rows) do if row:IsVisible() then list[#list + 1] = row.one.name end end
-        return list
-    end
-    local seen, many = {}, 0
-    repeat
-        for _, name in ipairs(InView()) do
-            if not seen[name] then seen[name], many = true, many + 1 end
-        end
-        local before = parts.pane.offset
-        parts.pane.scroll.scripts.OnMouseWheel(parts.pane.scroll, -1)
-        Stands(w, "scrolled to " .. parts.pane.offset, seen["Mmmmmmmmmmmm Shadowmoonvalley"] and RowOf(w, "Mmmmmmmmmmmm Shadowmoonvalley")
-            and "Mmmmmmmmmmmm Shadowmoonvalley" or "")
-    until parts.pane.offset == before
-    same(many, 32, "all of them, scrolled to")
-    shape.Add("a long list, scrolled", w)
-    -- Sorted anew it is seen from the top; opened anew too, as the first of it is on the stage then. Left for another page it
-    -- stays where it was.
-    w.click(parts.heads.kills)
-    same(parts.pane.offset .. " " .. InView()[1], "0 Mmmmmmmmmmmm Shadowmoonvalley", "sorted by the kills: from the top")
-    parts.pane.Move(1000)
-    local far, last = parts.pane.offset, InView()[1]
-    w.ns.Page("summary")
-    w.ns.Page("people")
-    same(parts.pane.offset .. " " .. InView()[1], far .. " " .. last, "another page and back: where he left it")
+    local pane = w.ns.Column.Parts().pane
+    local rows = Seen(w).Rows()
+    check(#rows >= 10 and #rows <= 24, "as many rows as there is room for: " .. #rows)
+    same(pane.line:IsVisible(), true, "the rest a turn of the wheel away")
+    -- All of them come into view on the way down, each of them once; the longest name there can be has room beside the rest.
+    local LONG, seen, many, wrong = "Mmmmmmmmmmmm", {}, 0, {}
+    Seen.Each(w, function(row, at)
+        local name = row.frame.its.name
+        many, seen[name] = many + (seen[name] and 0 or 1), true
+        for _, one in ipairs(at.wrong) do wrong[#wrong + 1] = one end
+        for _, one in ipairs(at.cut) do wrong[#wrong + 1] = "cut: " .. one end
+    end)
+    same(many .. table.concat(wrong, "; "), "32", "all of them, scrolled to, nothing out of place or cut")
+    same(tostring(seen[LONG]), "true", "one alone of his first name by that")
+    same(Tip(w, Seen.To(w, LONG).Row(LONG)):match("^[^/]+"), LONG .. " Shadowmoonvalley ", "the whole of it under the pointer")
+    w.click(Seen.To(w, LONG).Row(LONG))
+    w.watch(1)
+    Stands(w, "with the longest name at the left")
+    same(Picked(w), LONG .. " Shadowmoonvalley", "and there by the whole of it")
+    -- Another page and back it is where he left it; opened anew it is seen from its top.
+    pane.Move(1000)
+    local far = pane.offset
+    w.ns.Go("history")
+    w.ns.Back()
+    same(tostring(pane.offset == far and far > 300), "true", "another page and back: where he left it")
     w.ns.Toggle()
     w.ns.Page("people")
-    same(parts.pane.offset .. " " .. tostring(RowOf(w, Picked(w)) ~= nil), "0 true",
-        "the window closed and opened: from the top, the one on the stage in view")
+    same(pane.offset, 0, "the window closed and opened: from the top")
     same(#w.blocked + #w.errors, 0, "nothing forbidden, nothing red")
 end
-
-shape.Compare(same, "tests/people_shape.txt", arg[2] == "write")
 
 print(failed == 0 and ("pvp people: ok (%d checks)"):format(count) or ("pvp people: %d of %d FAILED"):format(failed, count))
 if failed > 0 then os.exit(1) end

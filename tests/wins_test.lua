@@ -74,6 +74,14 @@ local function Chip(w, words)
         if line.its and line.its.button == words then return line.chip end
     end
 end
+-- His card, once it says that; as it is then, or after so many seconds.
+local function Until(net, w, words, seconds)
+    for _ = 1, seconds or 20 do
+        if Alert(w):find(words) then break end
+        Pass(net, 1)
+    end
+    return Alert(w)
+end
 -- What waits, too, in its turn.
 local function Watch(net, w, seconds)
     local seen, before = {}, nil
@@ -298,7 +306,7 @@ do
     drozz.click(Card(drozz).chip)
     same(Said(net), "", "once")
     zul.click(Card(zul))
-    same(Read.Tabs(zul) .. " " .. zul.ns.ChallengesPage.Parts().picked, "Challenges run", "a click on the card: that challenge")
+    same(Read.Where(zul) .. " " .. zul.ns.Menu.At().here.pick, "pvp challenges run", "a click on the card: that challenge")
     zul.ns.Close()
     Win(net, { odoba })
     Pass(net, 60)
@@ -360,23 +368,42 @@ do
     Before(all, 4, true)
     Said(net)
     Win(net, all)
-    Pass(net, 4)
+    Pass(net, 7)
     same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Odoba, Zulgar and Mortis, 5 in a row!", "one line tells all of it")
-    local words = Alert(kazgar)
-    check(words:find("^%a+, %a+ %+2 | reached | 5 wins in a row | %[Grats%]$"), "one card for the four: " .. words)
+    local FOUR = "^%a+, %a+ %+2 | reached | 5 wins in a row | %[Grats%]$"
+    local words = Until(net, kazgar, FOUR)
+    check(words:find(FOUR), "one card for the four: " .. words)
     same(Tip(kazgar, Card(kazgar).chip), "Grats | \"Grats all!\" | Click: say this in guild chat", "of more than three")
-    check(Alert(drozz):find("^%a+, %a+ %+2 | reached | 5 wins in a row | %[Grats%]$"), "a friend's: " .. Alert(drozz))
+    check(Until(net, drozz, FOUR):find(FOUR), "a friend's: " .. Alert(drozz))
     same(Tip(drozz, Card(drozz).chip), "Grats | Click: whisper \"Grats!\" to each of them", "each of them")
     kazgar.click(Card(kazgar).chip)
     drozz.click(Card(drozz).chip)
-    same(Said(net), "Kazgar: Grats all! / Drozz to Odoba: Grats! / Drozz to Grimtusk: Grats! / Drozz to Zulgar: Grats! / "
-        .. "Drozz to Mortis: Grats!", "said")
-    Pass(net, 90)
-    for _, w in ipairs(all) do
-        check(not Alert(w):find("reached", 1, true), "none about one another: " .. w.short .. ": " .. Alert(w))
-        check(Alert(w):find("| Challenge |", 1, true) ~= nil, "a step of a challenge, for himself: " .. w.short .. ": " .. Alert(w))
-    end
+    local list = {}
+    for one in (Said(net) .. " / "):gmatch("(.-) / ") do list[#list + 1] = one end
+    table.sort(list)
+    same(table.concat(list, " / "), "Drozz to Grimtusk: Grats! / Drozz to Mortis: Grats! / Drozz to Odoba: Grats! / "
+        .. "Drozz to Zulgar: Grats! / Kazgar: Grats all!", "said")
     Fine(net, "a group's run")
+end
+do
+    -- Of themselves each has one for his own step of a challenge, and none about another one of them.
+    local net, odoba, grim, zul, mortis = C.Guild()
+    local all, seen = { odoba, grim, zul, mortis }, {}
+    net.group({ grim, odoba, zul, mortis })
+    Pass(net, 5)
+    Before(all, 4, true)
+    Win(net, all)
+    for _ = 1, 100 do
+        Pass(net, 1)
+        for _, w in ipairs(all) do
+            if Alert(w) ~= "none" then seen[w] = (seen[w] or "") .. Alert(w) .. "\n" end
+        end
+    end
+    for _, w in ipairs(all) do
+        check(not (seen[w] or ""):find("reached", 1, true), "none about one another: " .. w.short .. ": " .. tostring(seen[w]))
+        check((seen[w] or ""):find("| Challenge |", 1, true) ~= nil, "a step of a challenge, for himself: " .. w.short)
+    end
+    Fine(net, "a group's own steps")
 end
 do
     -- Odoba has won four by himself, the others none: the group's first.
@@ -516,6 +543,70 @@ do
     same(Said(net) .. " " .. tostring(odoba.ns.char.due), " nil", "turned off meanwhile: never")
     Fine(net, "held back")
 end
+-- One game with a Legendary step and three others, the figures of which come in as he is in a fight, with three guild members up for
+-- a battleground meanwhile: he sees each of his own, the Legendary one first. A fight that takes one away at once, or a loading
+-- screen: it comes again, once; not where he had the time to see it.
+do
+    local net, odoba, grim, zul, mortis = C.Guild()
+    Pass(net, 60)
+    odoba.fight()
+    C.Played(odoba, 60, 489, "won", "Velka Drozz")
+    local entry = odoba.ns.char.log[#odoba.ns.char.log]
+    entry.blows, entry.deaths, entry.damage, entry.group = 31, 4, 9000, 10
+    entry.stats, entry.place = { { 42, 3 } }, { damage = 1, healing = 9, of = 10 }
+    odoba.ns.Changed()
+    Pass(net, 5)
+    for i, w in ipairs({ grim, zul, mortis }) do w.queue(({ WARSONG, ARATHI, "Darkspear Islands" })[i]) end
+    Pass(net, 5)
+    odoba.peace()
+    local seen = Watch(net, odoba, 480)
+    local KEPT = "30 killing blows in one game | Legendary challenge | Step 4 of 5!"
+    same(seen:sub(1, #KEPT), KEPT, "the Legendary one first: " .. seen)
+    same(select(2, seen:gsub("| Challenge |", "")), 3, "and the three others: " .. seen)
+    local best = odoba.ns.Challenges.Get("best")
+    for _, its in ipairs({ { 0.5, KEPT }, { 5, KEPT }, { 8, "" } }) do
+        odoba.ns.Alerts.Step(best, 4)
+        Pass(net, its[1])
+        same(Alert(odoba), KEPT, "in view")
+        odoba.fight()
+        Pass(net, 20)
+        same(Alert(odoba), "none", "a fight takes it away")
+        odoba.peace()
+        same(Watch(net, odoba, 100), its[2], "after " .. its[1] .. " seconds: " .. (its[2] ~= "" and "again" or "not again"))
+    end
+    Fine(net, "his own steps")
+end
+-- A later version is out: told once, but not before he has seen it, over a login too.
+do
+    local net, odoba, grim, zul = C.Guild()
+    Pass(net, 60)
+    -- (The two tell of their own version again with each card of theirs.)
+    local function Out()
+        for _, w in ipairs({ grim, zul }) do odoba.ns.char.people[w.full].version = "3.9.9" end
+        odoba.ns.NewVersion.Heard()
+    end
+    odoba.fight()
+    Out()
+    Pass(net, 20)
+    same(Alert(odoba) .. " " .. tostring(odoba.ns.db.told), "none nil", "in a fight: not yet")
+    odoba = net.again(odoba, 100)
+    Pass(net, 60)
+    Out()
+    local seen = Watch(net, odoba, 30)
+    check(seen:find("^Version 3.9.9 is out | KinetixPVPForever | ") ~= nil, "after the next login: " .. seen)
+    same(odoba.ns.db.told, "3.9.9", "that is kept")
+    Out()
+    same(Watch(net, odoba, 100), "", "once")
+    odoba.ns.db.told = nil
+    Out()
+    Pass(net, 1)
+    odoba.fight()
+    Pass(net, 5)
+    odoba.peace()
+    seen = Watch(net, odoba, 100)
+    same(select(2, seen:gsub("Version 3.9.9 is out", "")), 1, "seen hardly at all before a fight: once more after it: " .. seen)
+    Fine(net, "a later version")
+end
 -- With the guild 25 in a row: the win's own line says that it is one, and there is no other. Where the first of them does not
 -- know that it is one for another, who has just 24 with them, each has a line that is right for him.
 do
@@ -529,6 +620,50 @@ do
     Pass(net, 40)
     same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Mortis, Odoba and Zulgar, a Legendary 25 in a row!", "the one line")
     Fine(net, "a guild's streak")
+end
+-- One of them can not read the chat as it is said, being in a dungeon by then: he says nothing as it is free again, neither the
+-- win nor that it is a Legendary step for him: a hidden message has told him.
+for _, many in ipairs({ 4, 24 }) do
+    local net, odoba, grim, zul, mortis = C.Guild()
+    local all = { grim, mortis, odoba, zul }
+    net.group(all)
+    Pass(net, 5)
+    Before(all, many, true)
+    Said(net)
+    zul.game.lockdown = true
+    Win(net, all)
+    Pass(net, 40)
+    same(Said(net), "Grimtusk: Won Arathi Basin 2,000-1,450 with Mortis, Odoba and Zulgar, " .. (many == 4 and "5 in a row!"
+        or "a Legendary 25 in a row!"), "the one line, " .. many + 1)
+    zul.game.lockdown = false
+    Pass(net, 90)
+    same(Said(net), "", "nothing of his after it, " .. many + 1)
+    Fine(net, "one who can not read it")
+end
+-- A Legendary step they come to in a raid, where the game holds all of it back: who comes out right after the first is on one
+-- line with him, who stays in there has one of his own; nobody is on two.
+for _, gap in ipairs({ 0, 2, 400 }) do
+    local net, odoba, grim, zul, mortis = C.Guild()
+    local all = { grim, mortis, odoba, zul }
+    net.group(all, true)
+    Pass(net, 5)
+    Said(net)
+    for _, w in ipairs(all) do w.dungeon(249, 500) end
+    Pass(net, 60)
+    Reach(all, "whole", 4)
+    Pass(net, 120)
+    same(Said(net), "", "nothing as they are in there")
+    for _, w in ipairs({ zul, odoba, mortis, grim }) do
+        w.out()
+        Pass(net, gap)
+    end
+    Pass(net, 120)
+    local said = Said(net)
+    same(select(2, said:gsub("Legendary challenge done", "")), gap == 400 and 4 or 1, gap .. " s from one to the next: lines: " .. said)
+    for _, w in ipairs(all) do
+        same(select(2, said:gsub(w.short, "")), 1, gap .. " s from one to the next: once about " .. w.short .. ": " .. said)
+    end
+    Fine(net, "a step in a raid")
 end
 -- Where the guild's chat is shut to addons: offered with a button on his own card, once.
 do
@@ -586,13 +721,14 @@ do
     for _, w in ipairs(net.worlds) do w.game.linked = true end
     odoba.points(14250 - 11210)
     Pass(net, 4)
-    same((Read.Rise(odoba):match("^[^|]+"):gsub("%s+$", "")), "Rank 10 Champion", "the new rank's screen")
-    local chip = odoba.ns.NewRankPage.Parts().chip
-    same(chip.shown and Read.Button(chip), "[Tell the guild]", "with a button")
-    same(Tip(odoba, chip), "Tell the guild | \"Reached Champion (Rank 10)!\" | Click: put this in your chat box, Enter sends it", "for that line")
-    odoba.click(chip)
+    same(Read.Rise(odoba), "Rank 10 | Tell the guild | Champion | Champion's Mortarplate Gauntlets | 9,750 | 10",
+        "the new rank's screen, with a button")
+    same(Read.Seen(odoba).Tip("Tell the guild"), "Tell the guild / \"Reached Champion (Rank 10)!\" / Click: put this in your chat "
+        .. "box, Enter sends it", "for that line")
+    Read.Seen(odoba).Click("Tell the guild")
     same(odoba.chat[#odoba.chat], "opened: /g Reached Champion (Rank 10)!", "in the chat's field")
-    same(tostring(chip.shown) .. " " .. tostring(odoba.ns.NewRankPage.Picked()), "false 10", "the button has gone, the screen has not")
+    check(Read.Rise(odoba):find("^Rank 10 | ") ~= nil and not Read.Rise(odoba):find("Tell the guild"), "the button has gone, the "
+        .. "screen has not: " .. Read.Rise(odoba))
     same(Alert(grim), "Odoba | reached | Champion (Rank 10) | [Grats]", "the others' card")
     same(Tip(grim, Card(grim).chip), "Grats | \"Grats Odoba!\" | Click: say this in guild chat", "not known yet that it is shut")
     grim.click(Card(grim).chip)
@@ -605,7 +741,7 @@ do
     local net, odoba = C.Guild()
     odoba.points(14250 - 11210)
     Pass(net, 4)
-    same(tostring(odoba.ns.NewRankPage.Parts().chip.shown), "false", "posted by itself: no button")
+    check(Read.Rise(odoba):find("^Rank 10 | ") ~= nil and not Read.Rise(odoba):find("Tell the guild"), "posted by itself: no button")
     same(Said(net, true), "Odoba: Reached Champion (Rank 10)!", "one line")
     Fine(net, "a rank")
 end
@@ -741,16 +877,14 @@ do
         Pass(net, 20)
     end
 
-    -- On the stage of the page History: nobody for a game he queued for alone; three by name, all of them under the pointer.
-    local match = odoba.ns.HistoryPvp.Parts().match
+    -- On the page History: nobody for a game he queued for alone; three by name, all of them under the pointer.
     local function Names()
         odoba.ns.Page("history")
         C.Come(odoba)
-        local at = C.Places(odoba)
+        local at = Read.Seen(odoba)
         same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place on the page")
-        local names = Read.Match(odoba):match("\n(with [^\n]*)$")
         -- A sign behind them that a click opens their group.
-        return names and (names:match("^(.*) ›$") or names .. " without its sign") or "nobody"
+        return at.Left():match("\n(with [^\n|]*) ›%f[\n\0]") or at.Left():match("\nwith [^\n]*") or "nobody"
     end
     same(Names(), "nobody", "alone")
     net.group({ odoba, grim })
@@ -760,7 +894,9 @@ do
     same(Names(), "with Grimtusk", "one")
     -- By their whole names, each in the color of his class.
     local function Whole()
-        odoba.enterFrame(match.over)
+        local at = Read.Seen(odoba)
+        local names = at.On(at.Left():match("\n(with [^\n]*)$"))
+        odoba.enterFrame(names)
         local list = {}
         for i, line in ipairs(odoba.tooltip.lines) do
             local first, tone = line.text:match("^%a+"), nil
@@ -768,7 +904,7 @@ do
             local wrong = i > 1 and tone and (math.abs(line.color[1] - tone[1]) > 0.01 or math.abs(line.color[2] - tone[2]) > 0.01)
             list[i] = line.text .. (wrong and " in the wrong color" or "")
         end
-        odoba.leaveFrame(match.over)
+        odoba.leaveFrame(names)
         return table.concat(list, " | ")
     end
     local OPENS = " | Click: their group, to invite them again"
@@ -777,17 +913,19 @@ do
     Pass(net, 3)
     Lose(net, { odoba, grim, zul, mortis }, WARSONG)
     Pass(net, 25)
-    same(Names(), "with Grimtusk, Zulgar and Mortis", "three")
-    same(Whole(), "Queued | Grimtusk Madeup | Zulgar Madeup | Mortis Madeup" .. OPENS, "all of them")
-    -- A click on them: the page Groups with that group open, and the way back from there; the same from a game further down.
-    odoba.click(match.over)
+    same(Names(), "with Grimtusk, Mortis and Zulgar", "three")
+    same(Whole(), "Queued | Grimtusk Madeup | Mortis Madeup | Zulgar Madeup" .. OPENS, "all of them")
+    -- A click on them: the page Groups with that group picked, and from there their games together, a click on each.
+    Read.Seen(odoba).Click(Read.Seen(odoba).Left():match("\n(with [^\n]*)$"))
     C.Come(odoba)
-    same(Read.Tabs(odoba), "Groups", "a click on them: the page Groups")
-    local open = Read.Fellows(odoba):match("^[^\n]*")
-    same(open, "Back | Group of 4, Last game 1 min ago | Your games", "with their group open")
-    odoba.click(odoba.ns.PastGroups.Parts().plate)
+    same(Read.Lit(odoba), "Groups", "a click on them: the page Groups")
+    same(Read.Seen(odoba).Right(), "Now | Past groups | Players\nGrimtusk, Mortis, Zulgar | 0–1\nGrimtusk | 1–0\nAlone | 6–1",
+        "among those from before")
+    same(Read.Seen(odoba).Left(), "0–1 | together\nYour games together ›", "their group is the one picked")
+    Read.Seen(odoba).Click("Your games together ›")
     C.Come(odoba)
-    check(Read.Fellows(odoba):find("^Record, %[Last game%]\n") ~= nil, "and back to all of them")
+    same(Read.Where(odoba) .. "\n" .. Read.Seen(odoba).Right(), "pvp history\nAll | Grimtusk, Mortis and Zulgar\nThursday, December 17 | "
+        .. "0–1\nWarsong | 1,450–2,000", "their games")
     C.Played(odoba, 10, 529, "won", "Grimtusk Velka Skarn Drozz Ulgra Hexla Moktar Brugg Gorm")
     odoba.ns.Changed()
     local words = Names()

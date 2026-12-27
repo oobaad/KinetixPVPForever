@@ -28,7 +28,7 @@ local W, Game, Share = ns.W, ns.Game, ns.Share
 local Ask = Game.Ask
 
 local FORM = "1"
-local WAIT, APART = 5, 1.5          -- seconds: while the chat is held back, tried again after so long; from line to line
+local APART = 1.5                   -- seconds: from line to line
 local MOST = 3                      -- so many he congratulates by name
 local COUNTED = 3                   -- so long after a raid's last boss the game's own count of it is asked for
 local LOOK = 2                      -- and so long after a quest or a new thing whether he has a key now
@@ -80,7 +80,7 @@ local function Post()
         char.lines = nil
         return
     end
-    local held = Ask(C_ChatInfo and C_ChatInfo.InChatMessagingLockdown) == true
+    local held = Game.Held()
     if not held then
         local line = table.remove(char.lines, 1)[1]
         if not char.lines[1] then char.lines = nil end
@@ -88,10 +88,11 @@ local function Post()
     end
     if not (held or char.lines) then return end
     posting = true
-    ns.After(held and WAIT or APART, function()
+    local function More()
         posting = false
         Post()
-    end)
+    end
+    if held then Game.Free(More) else ns.After(APART, More) end
 end
 
 -- His news: the line for the guild's chat, by its switch (key), and the word for the addon's, to all it reaches. Without
@@ -105,7 +106,8 @@ local function Tell(line, key, message)
     if message then News.Out(message) end
 end
 function News.Out(message)
-    if Share.On(PART[message:sub(1, 1)]) then Share.ToAll("E" .. FORM .. ";" .. message) end
+    local part = PART[message:sub(1, 1)]
+    if Share.On(part) then Share.ToAll("E" .. FORM .. ";" .. message, nil, part) end
 end
 
 -- Whether he has just become Exalted with the last of a battleground's factions: that is a Legendary step, which is told as

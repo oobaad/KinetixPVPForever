@@ -4,9 +4,9 @@ local _, ns = ...
 -- who run it too, as they tell it (Share.lua). As whoever makes it has each one before it can be had, one alone with a later
 -- version does not count yet: there have to be two of them, or one who has had it for a week. Nor does one count that is
 -- further off than the first number's next.
--- Of one that is out a plate at the end of the menu tells, on every page (Tabs.lua); a card once (Alerts.lua); and from his
+-- Of one that is out a word at the end of the menu tells, on every page (Menu.lua); a card once (Alerts.lua); and from his
 -- next login on a line in the chat, once a session, as long as he has not got it: all three where he wants to know
--- (Switches.lua: "own:out"); the page Settings tells it anyway. A click on the plate or the card shows
+-- (Switches.lua: "own:out"); the page Settings tells it anyway. A click on the word or the card shows
 -- where to get it (ns.OpenUpdate).
 
 local NewVersion = {}
@@ -47,10 +47,9 @@ end
 -- The same where he wants to be told of it.
 function NewVersion.News() return ns.Wants("own:out") and NewVersion.Newest() or nil end
 
--- Once for each: true where that is now.
+-- Once for each, as soon as he has seen it (Shown): true where that is still to come.
 local function Card()
     if not out or ns.db.told == out or not ns.Wants("own:out") then return false end
-    ns.db.told = out
     ns.Alerts.Release(out)
     return true
 end
@@ -76,7 +75,8 @@ function NewVersion.Tell()
 end
 
 local function Get() ns.OpenUpdate() end
-ns.GroupUp.CARDS.release = { calm = true, Open = Get, Press = Get }
+ns.GroupUp.CARDS.release = { calm = true, once = true, Open = Get, Press = Get,
+    Shown = function(its) ns.db.told = its.mark end }
 function ns.GroupUp.CARDS.release.Now(its)
     if NewVersion.Newest() ~= its.mark then return nil end
     local rank = Game.Rank()

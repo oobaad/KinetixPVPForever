@@ -9,13 +9,6 @@ local TryOn = {}
 ns.TryOn = TryOn
 local Character = ns.Character
 local BODY, RIGHT, LEFT, RANGED = { 1, 3, 5, 6, 7, 8, 9, 10, 15 }, 16, 17, 18
-local UNSEEN = { neck = true, ring = true, trinket = true }
-
--- Whether a piece can be seen on him.
-function TryOn.Seen(id)
-    local kind = Character.Place(id)
-    return kind ~= nil and not UNSEEN[kind]
-end
 
 -- What is tried on by one page: Put(slot, id), id nil: nothing there; Try(slot, id): it, or off again; On(slot): the piece
 -- there, nil for none; Any(): whether there is one at all; Clear(). Wear(): the pieces for the stage, the weapons with the

@@ -45,7 +45,7 @@ local HOOVES, STANCE = { { 0, 0, 1.15, 0.23, 0.85 }, { 0.2, 0.1, 0.85, 0.17, 0.7
 
 local scene, he, steed, grip                        -- the two actors, and what the mouse takes hold of
 local reach                                         -- how wide the stage is his scene was made for
-local at = { x = 234, y = 428, high = 316 }         -- the stage he is on (Stage.lua)
+local at = ns.Style.STAND                           -- the stage he is on (Stage.lua)
 local dressed                                       -- all that his model was made for, in one word; nil: to be made anew
 local way, mount                                    -- how he is seen now, and with which mount; nil: alone
 local size, low, top = 1, nil, nil                  -- how large he is drawn beside that, and the corners of his own measure
@@ -283,8 +283,8 @@ local function Model(where, race)
 end
 local function Dress()
     local before, tried = way, at.who ~= nil or (at.wear or ns.EMPTY)[1] ~= nil
-    way = at.ride and not tried and Mounts.Way() or nil
-    mount = way and Mounts.Picked()
+    way = at.steed and "ride" or at.ride and not tried and Mounts.Way() or nil
+    mount = at.steed or way and Mounts.Picked() or nil
     if rides and way ~= "ride" then
         steed:DetachFromMount(he)
         rides = false
@@ -354,8 +354,9 @@ function Figure.Make(window, level) Try(Make, window, level) end
 
 -- All that takes his model anew, in one word: how he is seen, with which mount, and what is put on him and away.
 local function Word()
-    local picked, words = at.ride and Mounts.Way() and Mounts.Picked(), {}
-    words[1] = at.who and at.who.name .. (at.who.extra or "") or picked and Mounts.Way() .. picked.id or ""
+    local picked, words = at.steed or at.ride and Mounts.Way() and Mounts.Picked(), {}
+    words[1] = at.who and at.who.name .. (at.who.extra or "")
+        or picked and (at.steed and "ride" or Mounts.Way()) .. picked.id or ""
     for _, its in ipairs(at.wear or ns.EMPTY) do words[#words + 1] = its.id .. (its.hand or "") end
     for _, slot in ipairs(at.empty or ns.EMPTY) do words[#words + 1] = "-" .. slot end
     return table.concat(words, " ")

@@ -3,9 +3,10 @@ local _, ns = ...
 -- His runs through dungeons and raids, as they happen: which it was, from when to when, every boss killed and how often one
 -- was not, his deaths, who was in it, what he got of rare worth, and what reputation and experience it gave. One begins as
 -- he goes in, and goes on when he comes back to the same one: from the graveyard, or after a while outside. Every copy the
--- game makes of a dungeon has a number of its own, which stands in the names it has for the creatures there: another number
--- is another run. Where it does not tell that, one is over after half an hour outside, and as a boss is fought again that
--- was dead already.
+-- game makes of a dungeon has a number of its own: another number is another run. It stands in the names the game has for
+-- the creatures there, which it keeps from addons, and in those of his own spells, which it does not: with the first spell
+-- of his in there it is known. Until then, and where it is not told, one is over after half an hour outside, and as a boss
+-- is fought again that was dead already; what has come since he went in is then the new one's (Another).
 -- They have a list of their own, ns.char.runs, as older versions could not read them in the history:
 --   map, name  the dungeon or raid by the game's number for its map (Dungeons.lua), and what the game calls it where it is
 --            none of those
@@ -17,8 +18,10 @@ local _, ns = ...
 --   role, roles   what he was there, "TANK", "HEALER" or "DAMAGER", and the same of the others by those places, where the
 --            game told
 --   kills    the bosses killed, { the game's number for the fight, how many seconds after the beginning, true where
---            everyone of the group was alive then } each; tries: the fights with one that were lost, { number, seconds, the
---            share of its health that was left, where told } each
+--            everyone of the group was alive then, what pause was by then } each, the last since 3.0.0; tries: the fights
+--            with one that were lost, { number, seconds, the share of its health that was left, where told } each
+--   clears   what many, high, deaths and fell were as the last boss of it died, or of a part of it, in that order, by the
+--            key of that (Dungeons.lua): who comes later, or dies on the way out, was not in it. Not before 3.0.0
 --   deaths, xp   how often he died, and the experience he got
 --   high, fell   the highest level there was in the group, and how often one of it was seen to die; neither before 2.1.0
 --   loot     what he got of rare worth or better, by the items' numbers
@@ -28,15 +31,18 @@ local _, ns = ...
 -- Where he does not want them written down (Switches.lua: "log:runs") there are none, nor what comes of them: no card, no
 -- line and no gesture after one.
 -- ns.char.run is the one that may go on: { n, its number in the list, since: when he went in, nil while he is outside, back:
--- what it was as he left it, where he has come back, was: the number of one left longer ago, which this may turn out to be,
--- over: true where the game said that it was reset, told: how many bosses had died as the card after it came last
--- (ResultCard.lua) }.
+-- where he has come back and nothing has told yet that it is the same, what it was as he left it (Kept), was: the number of
+-- one left some hours ago, which this may turn out to be, over: true where the game said that it was reset, done: its last
+-- boss is dead, and none was fought since, name: what the game called it, before: all this of the one he was in before he
+-- looked into another dungeon, told: how many bosses had died as the card after it came last (ResultCard.lua) }.
 
 local Runs = {}
 ns.Runs = Runs
 local Game, Dungeons, KnownPlayers = ns.Game, ns.Dungeons, ns.KnownPlayers
 local Ask, Text, Number, Hidden = Game.Ask, Game.Text, ns.Number, ns.Hidden
+local Share = ns.Share
 
+local FORM = "1"                                    -- of the messages to his group (Share.lua)
 local INSIDE = { party = true, raid = true }        -- what the game calls the two
 local BACK = 1800                                   -- so long outside and it may still be the same one
 local SAME = 21600                                  -- and so long where the copy's number says that it is
@@ -65,7 +71,7 @@ local levels = {}
 local who = {}                          -- whom of the group each of the game's words for one means, "party1", by the same
 local up, watching = {}, false          -- who of them was seen alive last; and whether they are looked at
 local fights = {}                       -- since when each fight goes on, by its number (GetTime)
-local copied                            -- the copy's number is known since he came in, or there is no asking for it
+local casts                             -- hears his own spells, until the copy's number is known
 
 local function Now() return Game.Time() end
 
@@ -77,7 +83,10 @@ local function Changed()
     ns.RunTotals.Anew()
     ns.Changed()
 end
--- fn(what, run, id) for what others do about it: "in", "kill" and "try" (id: the fight), "out" as he leaves one.
+-- fn(what, run, id) for what others do about it: "in" as he comes into one (id: the number of the one he was in there last,
+-- where that is only hours ago; its own where it goes on), "copy" as the game's number for the copy is known, "kill" and
+-- "try" (id: the fight), "out" as he leaves one, or "none" where nothing happened in it and it is in the list no longer; and
+-- "reset", without a run, as the game says that the one of a dungeon (id: its map) was.
 local ears = {}
 function Runs.Hear(fn) ears[#ears + 1] = fn end
 local function Tell(what, run, id)
@@ -108,7 +117,6 @@ end
 
 -- How long it has gone on by now, or did.
 local function Spent(run, at) return math.max(0, (at or Now()) - run.at - (run.pause or 0)) end
-Runs.Spent = Spent
 
 -- Whether anything happened in one. A while in it is enough where it gave him anything, if only some copper: who stood in
 -- there and did nothing had no run. (Of one from before gold was written down that can not be told.)
@@ -135,25 +143,28 @@ end
 -- From now on what comes is the run's.
 local function Anew() stands, xp, gold = Standings(), Experience(), Number((Ask(GetMoney))) end
 
+-- What reputation has come since it was looked at last.
+local function Gained()
+    local now, run = Standings(), Runs.Now()
+    if run and stands then
+        for id, figure in pairs(now) do
+            local more = stands[id] and figure - stands[id] or 0
+            if more > 0 then
+                run.rep = run.rep or {}
+                run.rep[id] = (run.rep[id] or 0) + more
+            end
+        end
+    end
+    stands = now
+    return run
+end
 local looks = false
 local function Reputation()
-    local run = Runs.Now()
-    if not run or looks then return end
+    if looks or not Runs.Now() then return end
     looks = true
     ns.After(LOOK, function()
         looks = false
-        local now, its = Standings(), Runs.Now()
-        if its and stands then
-            for id, figure in pairs(now) do
-                local more = stands[id] and figure - stands[id] or 0
-                if more > 0 then
-                    its.rep = its.rep or {}
-                    its.rep[id] = (its.rep[id] or 0) + more
-                end
-            end
-        end
-        stands = now
-        if its then Changed() end
+        if Gained() then Changed() end
     end)
 end
 local function Learn()
@@ -202,11 +213,8 @@ local function Everyone()
     for unit in pairs(who) do alive = alive and Ask(UnitIsDeadOrGhost, unit) ~= true end
     return alive
 end
-local function Watch()
-    watching = false
-    local run = Runs.Now()
-    if not (run and run.fell and next(who)) then return end
-    for unit, n in pairs(who) do
+local function Fallen(run)
+    for unit, n in pairs(run.fell and who or ns.EMPTY) do
         local dead = Ask(UnitIsDeadOrGhost, unit)
         -- Who is too far away to be seen may have died somewhere else.
         if dead == true and up[n] and Ask(UnitIsVisible, unit) ~= false then
@@ -215,103 +223,159 @@ local function Watch()
         end
         up[n] = dead == false
     end
+end
+local function Watch()
+    watching = false
+    local run = Runs.Now()
+    if not (run and run.fell and next(who)) then return end
+    Fallen(run)
     watching = true
     ns.After(WATCH, Watch)
 end
 
--- Who is in it with him, and what each of them is there. Whoever was in it once stays in it.
+-- Who is in it with him, and what each of them is there. Whoever was in it once stays in it; who comes once its last boss
+-- is dead was not, unless another is fought.
 local ROLES = { TANK = true, HEALER = true, DAMAGER = true }
 local function Role(unit)
     local role = Text((Ask(UnitGroupRolesAssigned, unit)))
     return ROLES[role] and role or nil
 end
+local function Take(run, one, there)
+    local n = KnownPlayers.Keep(one.name, one.guid, one, true)
+    local key = n or one.name
+    if n and not there[n] then
+        run.with, there[n] = run.with or {}, true
+        run.with[#run.with + 1] = n
+    end
+    local level = run.high and not levels[key] and Number((Ask(UnitLevel, one.unit))) or 0
+    if level > 0 then run.high, levels[key] = math.max(run.high, level), true end
+    local role = n and Role(one.unit)
+    if role then
+        run.roles = run.roles or {}
+        run.roles[n] = role
+    end
+    return key
+end
 local function Fellows(run)
     local fellows, count = KnownPlayers.Fellows()
-    run.many = math.max(run.many or 1, count)
-    run.role = Role("player") or run.role
-    local there = {}
+    local over, there = ns.char.run.done, {}
     for _, n in ipairs(run.with or ns.EMPTY) do there[n] = true end
     who = {}
-    for _, one in ipairs(fellows) do
-        local n = KnownPlayers.Keep(one.name, one.guid, one, true)
-        local key = n or one.name
-        who[one.unit] = key
-        if n and not there[n] then
-            run.with, there[n] = run.with or {}, true
-            run.with[#run.with + 1] = n
-        end
-        local level = run.high and not levels[key] and Number((Ask(UnitLevel, one.unit))) or 0
-        if level > 0 then run.high, levels[key] = math.max(run.high, level), true end
-        local role = n and Role(one.unit)
-        if role then
-            run.roles = run.roles or {}
-            run.roles[n] = role
-        end
+    for _, one in ipairs(fellows) do who[one.unit] = over and one.name or Take(run, one, there) end
+    if not over then
+        run.many, run.role = math.max(run.many or 1, count), Role("player") or run.role
+        run.guild = KnownPlayers.IsGuild(run.with)
     end
-    run.guild = KnownPlayers.IsGuild(run.with)
     if not watching then Watch() end
 end
 
 ------------------------------------------------------------------ in and out
+
+-- Whether his own spells are listened to.
+local SPELL = "UNIT_SPELLCAST_SUCCEEDED"
+local function Listen(on)
+    if on then casts:RegisterUnitEvent(SPELL, "player") else casts:UnregisterEvent(SPELL) end
+end
 
 local function Close(open, run)
     if open.since then
         run.inside, run.till = (run.inside or 0) + math.max(0, Now() - open.since), Now()
         open.since = nil
     end
+    Listen(false)
 end
--- Out of it, or somewhere else: it may go on later. One in which nothing happened is taken out again. quiet: he is in it
--- still, and nobody hears of it.
+-- Out of it, or somewhere else: it may go on later. One in which nothing happened is taken out again, and the one before it
+-- may go on: he went through the wrong door. quiet: he is in it still, and nobody hears of it.
 local function Leave(quiet)
     local open, run = ns.char.run, Runs.Now()
     if not run then return end
     Learn()
+    Gained()
     Close(open, run)
     if not Something(run) and open.n == #ns.char.runs then
         table.remove(ns.char.runs)
-        ns.char.run = nil
-        return Changed()
+        ns.char.run = open.before
+        return Tell("none", run)
     end
     if quiet then return Changed() end
     Tell("out", run)
 end
 
 local function Begin(map, name, at, was)
-    local runs = ns.char.runs
+    local runs, before = ns.char.runs, ns.char.run
     local level = Number((Ask(UnitLevel, "player")))
     local run = { map = map, name = not Dungeons.Of(map) and name or nil, day = Game.DayOf(at), at = at, level = level,
         high = level or 0, fell = 0, coins = 0 }
+    if before and runs[before.n].map ~= map then before.before = nil else before = nil end
     runs[#runs + 1] = run
     levels, up = {}, {}
-    ns.char.run = { n = #runs, since = at, was = was }
+    ns.char.run = { n = #runs, since = at, was = was, name = name, before = before }
     Anew()
     Fellows(run)
-    Tell("in", run)
+    Listen(true)
     return run
 end
 
--- He has come back, and what he does since belongs to another run than the one it was taken for: that one ended as he left
--- it, with those who were in it then.
-local STAYS = { "pause", "copy", "many", "role", "guild", "high", "fell" }
-local function Kept(run)
-    local its = { till = run.till or run.at, with = #(run.with or ns.EMPTY), roles = {} }
-    for _, key in ipairs(STAYS) do its[key] = run[key] end
-    for n, role in pairs(run.roles or ns.EMPTY) do its.roles[n] = role end
-    return its
+-- He has come back, and until something tells, what he does since may belong to another run than the one it is taken for:
+-- { run: what that one was as he left it, since: when he came back, spent: how long it had gone on by then, pause: and what
+-- that was, inside: the seconds he had been in it, done: whether its last boss was dead }.
+local function Same(its)
+    if type(its) ~= "table" then return its end
+    local same = {}
+    for key, value in pairs(its) do same[key] = Same(value) end
+    return same
 end
+local function Kept(run, gap)
+    local its = Same(run)
+    if gap > PAUSE then run.pause = (run.pause or 0) + gap end
+    return { run = its, since = Now(), spent = Spent(run), pause = run.pause or 0, inside = run.inside or 0,
+        done = ns.char.run.done }
+end
+-- It does: that one ended as he left it, and all that has come since is the new one's.
+local SUMS = { "xp", "coins", "worth", "deaths", "fell" }
 local function Another()
     local open, run = ns.char.run, Runs.Now()
-    if not (run and open.back) then return run end
-    local back, copy = open.back, run.copy
-    run.pause, run.till, run.copy = back.pause, back.till, back.copy
-    if back.many then                               -- a version before 2.1.0 kept no more than those three
-        for _, key in ipairs(STAYS) do run[key] = back[key] end
-        for i = #(run.with or ns.EMPTY), back.with + 1, -1 do run.with[i] = nil end
-        if run.with and not run.with[1] then run.with = nil end
-        run.roles = next(back.roles) and back.roles or nil
+    local back = open and open.back
+    if not (run and back and back.run) then return run end      -- older versions kept no more than a few of its figures
+    Learn()
+    Gained()
+    local now, was = {}, back.run
+    for key, value in pairs(run) do now[key] = value end
+    for key in pairs(now) do run[key] = nil end
+    for key, value in pairs(was) do run[key] = value end
+    local new = Begin(run.map, open.name or run.name, back.since)
+    for _, key in ipairs(SUMS) do
+        local more = (now[key] or 0) - (was[key] or 0)
+        if more > 0 then new[key] = (new[key] or 0) + more end
     end
-    local new = Begin(run.map, run.name, open.since)
-    new.copy = copy ~= back.copy and copy or nil
+    for id, figure in pairs(now.rep or ns.EMPTY) do
+        local more = figure - (was.rep and was.rep[id] or 0)
+        if more > 0 then
+            new.rep = new.rep or {}
+            new.rep[id] = more
+        end
+    end
+    for _, key in ipairs({ "loot", "kills", "tries" }) do
+        for i = #(was[key] or ns.EMPTY) + 1, #(now[key] or ns.EMPTY) do
+            local its = now[key][i]
+            if key ~= "loot" then its[2] = math.max(0, its[2] - back.spent) end
+            if key == "kills" then its[4] = math.max(0, (its[4] or 0) - back.pause) end
+            new[key] = new[key] or {}
+            new[key][#new[key] + 1] = its
+        end
+    end
+    for key, its in pairs(now.clears or ns.EMPTY) do
+        if not (was.clears and was.clears[key]) then
+            new.clears = new.clears or {}
+            new.clears[key] = { its[1], its[2], its[3] - (was.deaths or 0), its[4] - (was.fell or 0) }
+        end
+    end
+    local pause, inside = (now.pause or 0) - back.pause, (now.inside or 0) - back.inside
+    new.pause, new.inside = pause > 0 and pause or nil, inside > 0 and inside or nil
+    new.copy = now.copy ~= was.copy and now.copy or nil
+    ns.char.run.since = open.since                  -- since then he has been in it without a break
+    ns.char.run.done = new.clears and open.done or nil
+    Changed()
     return new
 end
 -- The one that was taken for a new one is the one he left longer ago, where nothing has happened in it yet.
@@ -321,50 +385,68 @@ local function Former()
     if Something(run) or open.n ~= #ns.char.runs then return run end
     table.remove(ns.char.runs)
     former.pause = (former.pause or 0) + open.since - former.till
-    ns.char.run = { n = open.was, since = open.since }
+    ns.char.run = { n = open.was, since = open.since, name = open.name }
     Fellows(former)
     return former
+end
+-- The number of the one he left some hours ago in that dungeon; counted: of one whose copy's number is known.
+local function Earlier(map, counted)
+    local runs = ns.char.runs
+    for number = #runs, 1, -1 do
+        local run = runs[number]
+        if Now() - (run.till or run.at) > SAME then return nil end
+        if run.map == map and (run.copy or not counted) then return number end
+    end
 end
 
 -- He stands in a dungeon or a raid: the one he left goes on where it can be that, else a new one begins.
 local function Enter(map, name)
     local open, run = ns.char.run, Runs.Open()
-    copied = false
     if run and open.since and run.map == map then return Fellows(run) end
     if open and open.since then Leave() end
     open, run = ns.char.run, Runs.Open()
-    if not run or run.map ~= map or open.over then return Begin(map, name, Now()) end
-    local gap = Now() - (run.till or run.at)
-    -- After so long it is taken for the same only once the game's number for the copy says so.
-    if gap > BACK then return Begin(map, name, Now(), gap <= SAME and run.copy and open.n or nil) end
-    open.back = Kept(run)
-    if gap > PAUSE then run.pause = (run.pause or 0) + gap end
-    open.since = Now()
+    local gap, former = run and Now() - (run.till or run.at), Earlier(map)
+    -- After so long it is taken for the same only once the game's number for the copy says so; never one that was reset.
+    if not run or run.map ~= map or open.over or gap > BACK then
+        local was = not (run and run.map == map and open.over) and Earlier(map, true) or nil
+        return Tell("in", Begin(map, name, Now(), was), former)
+    end
+    -- What it was as he first came back holds, as long as no boss has died since that could have told more; and after one
+    -- that was through, as the next is likely to be another.
+    local back = open.back
+    if back and back.run and Now() - back.since < BACK
+        and (back.done or #(back.run.kills or ns.EMPTY) == #(run.kills or ns.EMPTY)) then
+        if gap > PAUSE then run.pause = (run.pause or 0) + gap end
+    else
+        open.back = Kept(run, gap)
+    end
+    open.since, open.name = Now(), name or open.name
     Anew()
     Fellows(run)
-    Tell("in", run)
+    Listen(true)
+    Tell("in", run, open.n)
 end
 
--- The number of the copy, out of the name the game has for a creature in it: another one than the run's is another run.
-local CREATURES = { Creature = true, Vehicle = true }
-local function Copy(unit)
-    local run = not copied and Runs.Now()
-    if not run then return end
-    local guid = Text((Ask(UnitGUID, unit)))
-    if not guid then return end
-    local kind, map, copy = guid:match("^(%a+)%-%d+%-%d+%-(%d+)%-(%d+)%-")
-    copy = tonumber(copy)
-    if not (CREATURES[kind] and copy and copy > 0 and tonumber(map) == run.map) then return end
-    copied = true
+-- The number of the copy he is in, out of the name the game has for a spell of his own: "Cast-3-4372-209-7001-78-…", where
+-- 209 is the dungeon's map and 7001 the copy. Another one than the run's is another run.
+local function Copy(guid)
+    local run = Runs.Now()
+    local map, copy = (Text(guid) or ""):match("^Cast%-%d+%-%d+%-(%d+)%-(%d+)%-")
+    map, copy = tonumber(map), tonumber(copy)
+    if not (run and copy and copy > 0 and map == run.map) then return end
+    Listen(false)
     local was, known = ns.char.run.was, run.copy ~= nil
     if was and ns.char.runs[was].copy == copy then
         run = Former()
-    elseif run.copy and run.copy ~= copy then
+    elseif known and run.copy ~= copy then
         run = Another()
     end
     run.copy, ns.char.run.was = copy, nil
     if known then ns.char.run.back = nil end
+    Tell("copy", run)
 end
+casts = CreateFrame("Frame")
+ns.Script(casts, "OnEvent", function(_, _, _, guid) if ns.char then Copy(guid) end end)
 
 local function Look()
     if not ns.char then return end
@@ -399,9 +481,17 @@ local function Killed(id, name)
     end
     fights[id] = nil
     run.kills = run.kills or {}
-    run.kills[#run.kills + 1] = { id, Spent(run), Everyone() or nil }
+    run.kills[#run.kills + 1] = { id, Spent(run), Everyone() or nil, run.pause or 0 }
     run.till = Now()
+    ns.char.run.done = nil
     Fellows(run)
+    local boss = Dungeons.Boss(id)
+    if boss and boss.last then
+        Fallen(run)
+        run.clears = run.clears or {}
+        run.clears[boss.of.key] = { run.many or 1, run.high or 0, run.deaths or 0, run.fell or 0 }
+        ns.char.run.done = true
+    end
     Tell("kill", run, id)
 end
 
@@ -413,6 +503,10 @@ local function Started(id, name)
     -- One that was dead already: this is another copy, though the game does not tell its number.
     for _, kill in ipairs(run.kills or ns.EMPTY) do
         if kill[1] == id then return Another() end
+    end
+    if ns.char.run.done then
+        ns.char.run.done = nil
+        Fellows(run)
     end
 end
 
@@ -444,18 +538,19 @@ end
 
 ------------------------------------------------------------------ what he got
 
+-- One of the game's own lines, by its name there, as a pattern that finds what stands in it.
+local function Pattern(key)
+    local words = Text(_G[key])
+    if not words then return nil end
+    words = words:gsub("%%s", "\1"):gsub("%%d", "\2"):gsub("%p", "%%%0"):gsub("\1", "(.+)"):gsub("\2", "(%%d+)")
+    return "^" .. words .. "$"
+end
 -- What the game says as he himself gets something: "You receive loot: [Hand of Justice]."; and several of one.
 local patterns
 local function Patterns()
     if patterns then return patterns end
     patterns = {}
-    for _, key in ipairs({ "LOOT_ITEM_SELF_MULTIPLE", "LOOT_ITEM_SELF" }) do
-        local words = Text(_G[key])
-        if words then
-            words = words:gsub("%%s", "\1"):gsub("%%d", "\2"):gsub("%p", "%%%0"):gsub("\1", "(.+)"):gsub("\2", "(%%d+)")
-            patterns[#patterns + 1] = "^" .. words .. "$"
-        end
-    end
+    for _, key in ipairs({ "LOOT_ITEM_SELF_MULTIPLE", "LOOT_ITEM_SELF" }) do patterns[#patterns + 1] = Pattern(key) end
     return patterns
 end
 local function Loot(text)
@@ -509,23 +604,40 @@ ns.On({ "MERCHANT_SHOW", "TRADE_SHOW" }, function(event) trades[event:match("^%a
 ns.On({ "MERCHANT_CLOSED", "TRADE_CLOSED" }, function(event) trades[event:match("^%a+")], traded = nil, GetTime() end)
 ns.On({ "UPDATE_FACTION" }, function() if ns.char then Reputation() end end)
 ns.On({ "PLAYER_XP_UPDATE" }, function() if ns.char then Learn() end end)
-ns.On({ "PLAYER_TARGET_CHANGED" }, function() Copy("target") end)
-ns.On({ "UPDATE_MOUSEOVER_UNIT" }, function() Copy("mouseover") end)
-ns.On({ "NAME_PLATE_UNIT_ADDED" }, function(_, unit) if Text(unit) then Copy(unit) end end)
--- "Scarlet Monastery has been reset.": what he left is over.
+-- "The Deadmines has been reset.": what he left there is over. The game tells it by its own name for the map, and only to
+-- him who did it: he passes it on to his group, "I1;36", as nobody is in there then, and what is sent arrives.
+local function Over(map)
+    local run = Runs.Open()
+    if run and run.map == map and not ns.char.run.since then ns.char.run.over = true end
+    Tell("reset", nil, map)
+end
+local function MapOf(name)
+    local run = Runs.Open()
+    if run and (name == run.name or name == ns.char.run.name) then return run.map end
+    for _, its in ipairs(Dungeons.LIST) do
+        if name == Dungeons.MapName(its.map) or name == Text((Ask(GetRealZoneText, its.map))) then return its.map end
+    end
+end
+local reset
 ns.On({ "CHAT_MSG_SYSTEM" }, function(_, text)
-    local open, run = ns.char and ns.char.run, ns.char and Runs.Open()
-    local words = Text(_G.INSTANCE_RESET_SUCCESS)
-    text = Text(text)
-    if not (run and text and words) or open.since then return end
-    local name = Dungeons.MapName(run.map) or run.name
-    if text == words:format(name or "") then open.over = true end
+    text, reset = Text(text), reset or Pattern("INSTANCE_RESET_SUCCESS")
+    local name = ns.char and text and reset and text:match(reset)
+    local map = name and MapOf(name)
+    if not map then return end
+    Over(map)
+    Share.ToGroup("I" .. FORM .. ";" .. map)
+end)
+Share.Hear("I", function(_, text, how)
+    local map = how == "GROUP" and ns.char and text:match("^I" .. FORM .. ";(%d+)")
+    if map then Over(tonumber(map)) end
 end)
 -- The game is left, or the interface loaded anew: as if he had gone out of it.
 ns.On({ "PLAYER_LOGOUT" }, function()
     local run = Runs.Now()
-    if run then Close(ns.char.run, run) end
+    if not run then return end
+    Gained()
+    Close(ns.char.run, run)
 end)
 
 -- What is known now, for the tests.
-function Runs.Parts() return { copied = copied, stands = stands, xp = xp, gold = gold, dues = dues, watching = watching } end
+function Runs.Parts() return { stands = stands, xp = xp, gold = gold, dues = dues, watching = watching } end

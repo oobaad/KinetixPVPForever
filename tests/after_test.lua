@@ -49,7 +49,7 @@ local function Bosses(w, key) return w.ns.Dungeons.Get(key).bosses end
 local function Into(net, list, key, copy)
     for _, w in ipairs(list) do
         w.dungeon(w.ns.Dungeons.Get(key).map, copy or 500)
-        w.sees("target")
+        w.casts()
     end
     Pass(net, 1)
 end
@@ -87,14 +87,14 @@ do
     Pass(net, 2)
     local words = Card(odoba)
     check(words:find("^Cleared / Scholomance, Cleared 7 times | Time %d+:%d%d | "), "cleared: " .. words)
-    check(words:find("Tooth of Gnarr$") ~= nil, "what he got, by its name: " .. words)
+    check(words:find("Tooth of Gnarr | Reset all instances %[Reset%]$") ~= nil, "what he got, by its name: " .. words)
     local COIN = "|TInterface\\MoneyFrame\\UI-%sIcon:0:0:2:0|t"
     same(Tip(odoba, Frame(odoba)), ("Scholomance | Looted items: 1%s 21%s | Click: show it"):format(COIN:format("Gold"),
         COIN:format("Silver")), "under the pointer")
     local at = Places(odoba)
     same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place or cut on it")
-    Pass(net, 6)
-    check(Card(odoba) ~= "", "it stays")
+    Pass(net, 16)
+    check(Card(odoba) ~= "", "it stays, as there is a button on it")
     Pass(net, 6)
     same(Card(odoba), "", "and goes")
     -- In again for a look, and out: nothing new.
@@ -111,15 +111,87 @@ do
     Out(net, { odoba })
     words = Card(odoba)
     check(words:find("^Cleared / Scholomance, Cleared 8 times | Best time %d+:%d%d%* | ") ~= nil, "the best time: " .. words)
-    check(words:find("3 pieces$") ~= nil, "three pieces: " .. words)
+    check(words:find("3 pieces | ") ~= nil, "three pieces: " .. words)
     -- A click opens that run in the half for dungeons and raids.
-    odoba.ns.Tabs.Turned("pvp")
+    odoba.ns.Menu.Turned("pvp")
     odoba.click(Frame(odoba))
     Come(odoba)
-    same(odoba.ns.Tabs.Side() .. " " .. tostring(odoba.ns.Tabs.Picked()), "pve history", "a click: the History of that half")
-    same(odoba.ns.HistoryPve.Parts().picked, 2, "that run")
+    same(Read.Where(odoba), "pve history", "a click: the History of that half")
+    same(odoba.ns.Menu.At().here.pick, 2, "that run")
     same(Card(odoba), "", "and the card is gone")
     Fine(net, "the card")
+end
+
+-- To begin it anew: the game asks him first, and tells of it once it is done.
+do
+    local net, odoba, grim = Guild()
+    local last = Last(odoba, SCHOLO)
+    local LINE, TIP = "Reset all instances %[Reset%]", "Resets every dungeon that nobody of your group is in | "
+        .. "Runs begun in the last hour: %d | Click: the game asks you first"
+    -- The line for it on the card, with where its button is, and what is told under the pointer.
+    local function Reset(w)
+        local _, _, lines = w.ns.ResultCard.Frame()
+        for _, line in ipairs(lines) do
+            if line.words.shown and (line.words.text:find("eset")) then return line end
+        end
+    end
+    Into(net, { odoba }, SCHOLO)
+    Kill(net, { odoba }, SCHOLO, 1, last, 10)
+    Out(net, { odoba })
+    check(Card(odoba):find(LINE), "alone: " .. Card(odoba))
+    same(Tip(odoba, Reset(odoba).chip), TIP:format(1), "under the pointer")
+    same(Tip(odoba, Reset(odoba).over), TIP:format(1), "and at its words")
+    local at = Places(odoba)
+    same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place or cut on it")
+    odoba.click(Reset(odoba).chip)
+    Pass(net, 1)
+    same(tostring(odoba.resets) .. " " .. tostring(Card(odoba):find(LINE) ~= nil), "true true", "asked, and not done yet")
+    odoba.agrees()
+    Pass(net, 1)
+    same(Reset(odoba).words.text .. tostring(Reset(odoba).chip.shown), "It has been resetfalse", "done")
+    same(Tip(odoba, Reset(odoba).over), "It has been reset | Runs begun in the last hour: 1", "what is told then")
+    Pass(net, 30)
+    same(Card(odoba), "", "and the card goes")
+
+    -- A second one within the hour, of a dungeon left before its end.
+    Into(net, { odoba }, SCHOLO, 501)
+    Kill(net, { odoba }, SCHOLO, 1, 3, 10)
+    Out(net, { odoba })
+    same(Tip(odoba, Reset(odoba).chip), TIP:format(2), "the second of the hour")
+    -- He does not want the button.
+    C.Turn(odoba, "reset", false)
+    check(Card(odoba) ~= "" and not Reset(odoba), "turned off: gone from the card at once: " .. Card(odoba))
+    C.Turn(odoba, "reset", true)
+    check(Reset(odoba), "and there again")
+    -- Where the game knows of none that can be reset there is no button.
+    odoba.env.CanShowResetInstances = function() return false end
+    odoba.ns.ResultCard.Again()
+    check(not Reset(odoba), "nothing to reset")
+    Pass(net, 30)
+
+    -- In a group only he who leads it; the others see that it was done.
+    net.group({ grim, odoba })
+    Pass(net, 5)
+    Into(net, { odoba, grim }, SCHOLO, 502)
+    Kill(net, { odoba, grim }, SCHOLO, 1, 3, 10)
+    odoba.env.CanShowResetInstances = grim.env.CanShowResetInstances
+    Out(net, { odoba, grim })
+    check(Card(odoba) ~= "" and not Reset(odoba), "he does not lead: " .. Card(odoba))
+    check(Reset(grim), "she does: " .. Card(grim))
+    grim.click(Reset(grim).chip)
+    grim.agrees()
+    Pass(net, 2)
+    same(Reset(odoba) and Reset(odoba).words.text, "It has been reset", "and tells the others")
+    Pass(net, 30)
+
+    -- A raid's is nobody's to reset.
+    net.group({ odoba, grim }, true)
+    Pass(net, 5)
+    Into(net, { odoba, grim }, ONYXIA, 503)
+    Kill(net, { odoba, grim }, ONYXIA, 1, 1, 10)
+    Out(net, { odoba, grim })
+    check(Card(odoba) ~= "" and not Reset(odoba), "a raid: " .. Card(odoba))
+    Fine(net, "the reset")
 end
 
 -- Not cleared; dead on the way out: it comes once he lives again, and not where he is back in before.
@@ -179,9 +251,9 @@ do
     Pass(net, 3)
     local words = Card(odoba)
     check(words:find("^Victory") ~= nil and not words:find("Gnarr") and not words:find("Time"), "a battleground's own: " .. words)
-    odoba.ns.Tabs.Turned("pve")
+    odoba.ns.Menu.Turned("pve")
     odoba.click(Frame(odoba))
-    same(odoba.ns.Tabs.Side() .. " " .. tostring(odoba.ns.Tabs.Picked()), "pvp history", "its click: the PVP half")
+    same(Read.Where(odoba), "pvp history", "its click: the PVP half")
     Fine(net, "a battleground after it")
 end
 
@@ -199,31 +271,73 @@ do
     Pass(net, 30)
     same(Said(net), "", "nothing before the last boss")
     Kill(net, all, SCHOLO, last, last)
-    Pass(net, 60)
+    Pass(net, 200)
+    same(Said(net), "", "nor in there: the game lets no addon write as long as they are inside")
+    Out(net, { grim }, 5)
     local words = Said(net)
     check(words:find("^Grimtusk: Cleared Scholomance in %d+ minutes with Zulgar, Odoba and Mortis!$") ~= nil, "one says it: " .. words)
-    Out(net, all, 30)
+    Pass(net, 300)
+    Out(net, { odoba, zul, mortis }, 60)
+    same(Said(net), "", "nobody else, though they could not read it")
     -- He wants none: the next by name; in a lower dungeon nobody of level 60.
     C.Turn(grim, "wins", false)
     Into(net, all, SCHOLO, 600)
     Kill(net, all, SCHOLO, 1, last, 60)
-    Pass(net, 60)
+    Pass(net, 10)
+    Out(net, all, 30)
     words = Said(net)
     check(words:find("^Mortis: Cleared Scholomance in %d+ minutes with ") ~= nil and not words:find(" / "), "the next one: " .. words)
-    Out(net, all, 30)
     Into(net, all, LIBRARY, 700)
     Kill(net, all, LIBRARY, 1, Last(odoba, LIBRARY))
-    Pass(net, 60)
+    Out(net, all, 60)
     same(Said(net), "", "a dungeon far below their level: nothing")
-    Out(net, all, 30)
     -- Two of the guild alone are no group of it.
     net.group({ odoba, zul })
     Pass(net, 5)
     Into(net, { odoba, zul }, SCHOLO, 800)
     Kill(net, { odoba, zul }, SCHOLO, 1, last, 60)
-    Pass(net, 60)
+    Out(net, { odoba, zul }, 60)
     same(Said(net), "", "two alone: nothing")
     Fine(net, "the guild's line")
+end
+
+-- They come out one after the other, so many seconds between them, the first by name or the last, with the group gone by
+-- then or not, and one of them shares with nobody: one line. Who stays in there for more than an hour says nothing of it.
+for _, gap in ipairs({ 0, 1, 5, 20, 40, 400 }) do
+    for turn = 1, 3 do
+        local net, odoba, grim, zul, mortis = Guild()
+        local all = { odoba, grim, zul, mortis }
+        net.group(all)
+        if turn == 3 then C.Turn(zul, "share", false) end
+        Pass(net, 5)
+        Said(net)
+        Into(net, all, SCHOLO)
+        Kill(net, all, SCHOLO, 1, Last(odoba, SCHOLO), 60)
+        Pass(net, 5)
+        for _, w in ipairs(turn == 1 and { grim, mortis, odoba, zul } or turn == 2 and { zul, odoba, mortis, grim }
+            or { odoba, zul, grim, mortis }) do
+            Out(net, { w }, gap)
+            if turn == 2 and w == zul then for _, one in ipairs(all) do net.group({ one }) end end
+        end
+        Pass(net, 240)
+        local _, many = Said(net):gsub("Cleared Scholomance", "")
+        same(many, 1, ("%d s from one to the next, %s"):format(gap, turn == 1 and "the first by name first" or turn == 2
+            and "the last first, and the group is gone" or "one of them shares nothing"))
+        Fine(net, "one line")
+    end
+end
+do
+    local net, odoba, grim, zul, mortis = Guild()
+    local all = { odoba, grim, zul, mortis }
+    net.group(all)
+    Pass(net, 5)
+    Said(net)
+    Into(net, all, SCHOLO)
+    Kill(net, all, SCHOLO, 1, Last(odoba, SCHOLO), 60)
+    Pass(net, 3700)
+    Out(net, all, 60)
+    same(Said(net), "", "more than an hour later: nothing")
+    Fine(net, "no line")
 end
 
 -- A guild whose chat is one with Discord's: the line is offered at the foot of the card, once.
@@ -236,7 +350,7 @@ do
     Into(net, all, SCHOLO)
     Kill(net, all, SCHOLO, 1, Last(odoba, SCHOLO), 60)
     Pass(net, 30)
-    Out(net, all)
+    Out(net, all, 5)
     local words = Card(grim)
     check(words:find("| Guild clear %[lit%]?") ~= nil or words:find("Guild clear") ~= nil, "offered: " .. words)
     Fine(net, "a linked chat")
@@ -260,6 +374,8 @@ do
     Pass(net, 60)
     for _, w in ipairs(all) do w.boss(1084, "Onyxia", 0) end
     for _, w in ipairs(all) do Count(w, ONYXIA, w == mortis and 5 or 1) end
+    Pass(net, 40)
+    Out(net, all, 0)
     local seen = {}
     for _ = 1, 150 do
         Pass(net, 1)
@@ -285,21 +401,23 @@ do
     odoba.boss(1084, "Onyxia", 0)
     Count(odoba, ONYXIA, 1)
     Pass(net, 10)
+    same(Said(net) .. Alert(grim), "none", "nothing as long as he is in there")
+    Out(net, { odoba }, 7)
     same(Said(net), "Odoba: Cleared Onyxia's Lair for the first time!", "his own line")
     same(Alert(grim), "Odoba | cleared for the first time | Onyxia's Lair | [Grats]", "the card")
     grim.click(C.Card(grim).chip)
     Pass(net, 2)
     same(Said(net), "Grimtusk: Grats Odoba!", "the button")
-    grim.ns.Tabs.Turned("pvp")
+    grim.ns.Menu.Turned("pvp")
     grim.click(C.Card(grim))
     Come(grim)
-    same(grim.ns.Tabs.Side() .. " " .. tostring(grim.ns.Tabs.Picked()), "pve people", "a click: Guild in that half")
+    same(Read.Where(grim), "pve people", "a click: Guild in that half")
     -- A second time it is none.
-    Out(net, { odoba }, 5)
     Into(net, { odoba }, ONYXIA, 501)
     odoba.boss(1084, "Onyxia", 0)
     Count(odoba, ONYXIA, 2)
-    Pass(net, 70)
+    Pass(net, 5)
+    Out(net, { odoba }, 70)
     same(Said(net), "", "the second time: no line")
     same(Alert(grim), "none", "and no card")
     -- Without the game's own count it can not be known.
@@ -307,9 +425,42 @@ do
     Into(net, { zul }, ONYXIA, 502)
     zul.game.stats[1197] = nil
     zul.boss(1084, "Onyxia", 0)
-    Pass(net, 70)
+    Pass(net, 5)
+    Out(net, { zul }, 70)
     same(Said(net) .. Alert(grim), "none", "the game's count is not known: nothing")
     Fine(net, "his own first one")
+end
+
+-- A card with the button "Grats" as he is in a dungeon: the game lets no addon write there, so his line stands in the chat's
+-- field; and that is not remembered: outside it is said at once.
+do
+    local net, odoba, grim, zul = Guild()
+    Into(net, { grim }, SCHOLO)
+    Said(net)
+    for turn, w in ipairs({ odoba, zul }) do
+        w.game.items = { [16309] = 1 }
+        w.fire("BAG_UPDATE_DELAYED")
+        Pass(net, 5)
+        -- A minute after the last one.
+        for _ = 1, 70 do
+            if Alert(grim) ~= "none" then break end
+            Pass(net, 1)
+        end
+        check(Alert(grim):find("is attuned to | Onyxia's Lair | [Grats]", 1, true) ~= nil, "a card: " .. Alert(grim))
+        local fields = #grim.chat
+        grim.click(C.Card(grim).chip)
+        Pass(net, 3)
+        local line = ("Grats %s!"):format(w.short)
+        if turn == 1 then
+            same(Said(net), "Odoba: Attuned to Onyxia's Lair!", "in there: not said")
+            same(#grim.chat .. " " .. tostring(grim.chat[#grim.chat]), fields + 1 .. " opened: /g " .. line, "but written into the field")
+            same(#grim.blocked, 0, "and nothing the game would have to refuse")
+            Out(net, { grim }, 5)
+        else
+            same(Said(net), "Grimtusk: " .. line .. " / Zulgar: Attuned to Onyxia's Lair!", "outside: said")
+        end
+    end
+    Fine(net, "grats from a dungeon")
 end
 
 -- An attunement: once he has the thing, not where he had it as he logged in, and once.
@@ -368,33 +519,27 @@ end
 
 ------------------------------------------------------------------ what his character does
 
+-- Nothing in there, where the game lets no addon do that; in the window he does.
 do
     local net, odoba = Guild()
     local last = Last(odoba, SCHOLO)
     odoba.emotes = {}
     Into(net, { odoba }, SCHOLO)
-    Kill(net, { odoba }, SCHOLO, 1, last - 1)
+    Kill(net, { odoba }, SCHOLO, 1, last)
     Pass(net, 10)
-    same(#odoba.emotes, 0, "nothing for a boss on the way")
-    Kill(net, { odoba }, SCHOLO, last, last)
-    Pass(net, 10)
-    same(#odoba.emotes, 1, "one for the last")
-    check(("CHEER FLEX ROAR"):find(tostring(odoba.emotes[1]):match("^%a+") or "?", 1, true) ~= nil, "a glad one: " .. tostring(odoba.emotes[1]))
-    odoba.ns.Tabs.Turned("pve")
+    odoba.ns.Menu.Turned("pve")
     same((odoba.ns.Moves.Next() or {}).result, "won", "the window opens with it")
-    odoba.ns.Tabs.Turned("pvp")
+    odoba.ns.Menu.Turned("pvp")
     same(odoba.ns.Moves.Next(), nil, "the other half goes by the battlegrounds")
     Out(net, { odoba })
     Into(net, { odoba }, DEEPS, 900)
     Kill(net, { odoba }, DEEPS, 1, 2)
     same(#(odoba.ns.Runs.Now() or { kills = {} }).kills, 2, "two of a raid's")
-    odoba.ns.Tabs.Turned("pve")
+    odoba.ns.Menu.Turned("pve")
     same(odoba.ns.Moves.Next(), nil, "a raid not cleared yet: nothing")
-    C.Turn(odoba, "emote", false)
-    odoba.emotes = {}
     Kill(net, { odoba }, DEEPS, 3, Last(odoba, DEEPS))
-    Pass(net, 10)
-    same(#odoba.emotes, 0, "turned off")
+    Out(net, { odoba }, 10)
+    same(#odoba.emotes, 0, "and no gesture for others to see")
     Fine(net, "what he does")
 end
 

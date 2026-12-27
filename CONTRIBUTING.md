@@ -56,7 +56,7 @@ If it can't find the game, tell it where it is: `python tools/link.py "D:\Games\
 - `KinetixPVPForever` is always there: it writes things down, talks to other players' addons and shows the cards. `KinetixPVPForever_Window` is the window, loaded when somebody opens it. The first never uses anything of the second.
 - Each file says at its top what it's for. A new file needs a line in its folder's `.toc`.
 - The game runs Lua 5.1. Lines are at most 125 characters long.
-- Every word the player reads is in a file of one of the two `Words` folders.
+- Every word the player reads is in a file of one of the two `Words` folders, under a name no other file there uses.
 - What's saved is listed at the top of `Core/Core.lua`. Never rename something there: players would lose it.
 - What players' addons tell each other must still make sense to older versions. New things go at the end of a message, and the order of challenges, attunements and dungeons in a list never changes.
 - Something the player will notice? Add a line to `KinetixPVPForever/CHANGELOG.md` under the next version.
@@ -109,7 +109,7 @@ If you change how a challenge counts, add `fair = "<the next version>"` to its l
 ### A switch in Settings
 
 1. Its key goes into a group of `GROUPS` in `Core/Switches.lua`.
-2. Its words go into `W.SWITCHES` in `KinetixPVPForever_Window/Words/WordsSettings.lua`: a name, a line of at most 48 letters, and in `find` other words somebody might search for.
+2. Its words go into `W.SWITCHES` in `KinetixPVPForever_Window/Words/WordsSettings.lua`: a name, a short line on what it does, and in `find` other words somebody might search for. If it's about one tab only, add `half = "pvp"` or `half = "pve"`. The tests tell you if a line is too long.
 3. Where the thing happens, ask first: `if ns.Wants("your:key") then`.
 4. In `tests/switches_test.lua`, show that it does something. The tests fail as long as nothing tries it.
 
@@ -121,45 +121,49 @@ Talk to us before you make one: the menu is about full. This is a whole page, `K
 local _, ns = ...
 if not ns.NAME then return end
 
--- The page Notes: how much honor you have.
+-- The page Notes: how much honor you have, and how many games of each battleground you've won.
 
 local NotesPage = {}
 ns.NotesPage = NotesPage
-local W, Look = ns.W, ns.Look
+local W, Game, Style, Rows = ns.W, ns.Game, ns.Style, ns.Rows
 
-local page, words
-
--- Its pieces: once, when it's opened for the first time.
-function NotesPage.Make(window)
-    page = ns.Stage.Page(window)
-    words = Look.Write(page, Look.LARGE, Look.CREAM)
+-- What's at the left: your character, and what the page is about.
+function NotesPage.Left()
+    return { name = W.PAGES.notes, tone = Style.GOLD, big = ns.Thousands(Game.Honor() or 0), after = W.FIGURES.honor }
 end
 
--- What they show: each time something changed.
-function NotesPage.Draw()
-    Look.Say(words, W.HONOR_NOW:format(ns.Thousands(ns.Game.Honor() or 0)), "LEFT", Look.LEFT, Look.FIRST)
+-- The list at the right: one row after the other. A click on a row opens that battleground's page.
+function NotesPage.Right()
+    local list = { Rows.Heading({ words = W.FIELDS }) }
+    for _, key in ipairs(Game.FIELDS) do
+        local won = Game.GamesOf(key)
+        list[#list + 1] = Rows.Place({ place = key, name = Game.FieldName(key), right = won,
+            Click = function() ns.Go("field", { place = key }) end,
+            Tip = function() return { Game.FieldName(key), { W.WINS, won } } end })
+    end
+    return list
 end
 
--- The character at the left, and whether the page is in view.
-function NotesPage.Stage() return { x = 234, y = 410, high = 300 } end
-function NotesPage.Show(on) page.Turn(on) end
-
-ns.Pages.Add(NotesPage, { key = "notes", menu = 85 })
+ns.Pages.Add(NotesPage, { key = "notes", menu = 85, side = "pvp" })
 ```
 
-It also needs its line in `KinetixPVPForever_Window.toc`, its name in `W.PAGES` and its tip in `W.PAGE_TIPS` (`Words/WordsPages.lua`) and `W.PVE_TIPS` (`Words/WordsPagesPve.lua`), and a switch with the key `page:notes`. `tests/structure_test.lua` tells you which of them is missing.
+It also needs its line in `KinetixPVPForever_Window.toc`, its name in `W.PAGES` and its tip in `W.PAGE_TIPS` (`Words/WordsPages.lua`; for the PVE tab `W.PVE_TIPS` in `Words/WordsPagesPve.lua`), and a switch with the key `page:notes`. `tests/structure_test.lua` tells you which of them is missing.
+
+Changed a page? `tests/tour_test.lua` goes through all of them, reads every word and everything under the pointer, notes how each one looks, and compares it with what was there before. If you meant the change, `python tests/run.py --write tour` writes it down anew.
 
 ### Where other things are
 
 | You want to change | Look in |
 | --- | --- |
-| A page | `KinetixPVPForever_Window/Pages`: each file is named after its page, with `Pvp` or `Pve` at the end where the two tabs differ |
+| A page | `KinetixPVPForever_Window/Pages`: each file is named after its page, with `Pvp` or `Pve` at the end where the two tabs have one each |
+| The two tabs, the menu and the way back | `Menu.lua` in the window's folder |
 | Dungeons, raids and their bosses; attunements and keys | `Data/Dungeons.lua`, `Data/Attunements.lua` |
 | What gets written down | `Log/Recorder.lua` (battlegrounds and honor), `Log/WorldPvp.lua`, `Log/Runs.lua` (dungeons and raids) |
 | What it adds up to | `Totals` in both folders |
-| Who's up for what, and invites | `People/Queue.lua`, `People/DungeonGroups.lua`, `People/GroupUp.lua` |
+| Who's up for what, and invites | `People/Queue.lua`, `People/DungeonGroups.lua`, `People/GroupUp.lua`; the game's group finder: `People/Activity.lua` |
 | What other players see of you | `People/Share.lua`, `People/SharedFigures.lua`, `People/SharePve.lua` |
 | The lines in guild chat | `People/GuildChat.lua`, `Cards/Wins.lua` |
 | The cards at the top of the screen | `Cards/Alerts.lua`, `Cards/ResultCard.lua` |
-| Colors, sizes and buttons | `Look/Look.lua`, and `Parts/Controls.lua` in the window's folder |
+| The line as you zone in, the time left to enter | `Cards/Arrivals.lua`, `Cards/ReadyTime.lua` |
+| Colors, sizes, rows and buttons | `Parts/Style.lua`, `Parts/Rows.lua` and `Parts/Pen.lua` in the window's folder; of the cards `Look/Look.lua` |
 | The character at the left | `Stage` in the window's folder |

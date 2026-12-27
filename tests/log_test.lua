@@ -55,7 +55,7 @@ local function History(w)
     local lines, days = {}, {}
     for ago, word in ipairs({ "Today", "Yesterday" }) do
         local noon = (w.ns.Game.DayOf(w.ns.Game.Time()) + 1 - ago) * 86400 + 43200
-        days[os.date("!%A, %b ", noon) .. tonumber(os.date("!%d", noon))] = word
+        days[os.date("!%A, %B ", noon) .. tonumber(os.date("!%d", noon))] = word
     end
     for _, line in ipairs(w.history()) do
         local day, rest = line:match("^(.-): (.*)$")
@@ -659,7 +659,7 @@ do
     w.pass(8)
     local row = w.rows("all")["quest:Invaders of Alterac Valley"]
     same(("%d honor, %d times"):format(row.honor, row.times), "225 honor, 3 times", "a quest handed in again and again")
-    same(w.days(), "Friday, Dec 18 0W 0L 75/0 (1); Thursday, Dec 17 0W 0L 75/0 (1); "
+    same(w.days(), "Friday, December 18 0W 0L 75/0 (1); Thursday, December 17 0W 0L 75/0 (1); "
         .. "Before December 17 0W 0L 3145/5350 (17)", "the first time before the log")
 end
 
@@ -916,7 +916,7 @@ do
     w.pass(30)
     local _, all = w.rows("all")
     same(w.rows("all")["bg:Arathi Basin"].points .. " " .. all.before .. " " .. all.points, "100 850 5550", "its first points are gains")
-    same(w.days(), "Thursday, Dec 17 1W 0L 300/200 (2); Before December 17 0W 0L 3145/5350 (17)",
+    same(w.days(), "Thursday, December 17 1W 0L 300/200 (2); Before December 17 0W 0L 3145/5350 (17)",
         "the day has both seasons' games, what was before the log stays as it was")
     -- At its very start: the points of the first quest and the first match within the first minute.
     w = New({ game = Odoba({ finished = {}, here = { [96918] = true } }) }).ready()
@@ -991,7 +991,7 @@ do
     w.pass(90)
     w.honor(5, 6)
     w.pass(5)
-    same(w.days(), "Thursday, Dec 17 0W 0L 5/0 (1); Before December 17 0W 0L 3145/5350 (17)",
+    same(w.days(), "Thursday, December 17 0W 0L 5/0 (1); Before December 17 0W 0L 3145/5350 (17)",
         "no number, nothing recorded in the one before")
     w = w.again({ total = 50 }, 4000)
     w.ready()
@@ -1889,21 +1889,21 @@ do
     same(w.rows("today")["world:Tanaris"].honor, 20, "the new day's")
     same(w.rows("week")["world:Tanaris"].honor, 30, "the week's two days")
     local BEFORE = "Before December 17 0W 0L 0/5350 (1)"
-    same(w.days(), "Friday, Dec 18 0W 0L 20/0 (1); Thursday, Dec 17 0W 0L 10/0 (1); " .. BEFORE, "day by day, the newest first")
+    same(w.days(), "Friday, December 18 0W 0L 20/0 (1); Thursday, December 17 0W 0L 10/0 (1); " .. BEFORE, "day by day, the newest first")
     w.nextWeek()                 -- Tuesday's
     same(w.line("week"), "", "a new week begins with nothing")
     w.honor(40, 6)
     w.pass(5)
     same(w.rows("week")["world:Tanaris"].honor, 40, "the new week's")
     same(w.rows("all")["world:Tanaris"].honor, 70, "all of it")
-    same(w.days(), "Tuesday, Dec 22 0W 0L 40/0 (1); Friday, Dec 18 0W 0L 20/0 (1); Thursday, Dec 17 0W 0L 10/0 (1); "
+    same(w.days(), "Tuesday, December 22 0W 0L 40/0 (1); Friday, December 18 0W 0L 20/0 (1); Thursday, December 17 0W 0L 10/0 (1); "
         .. BEFORE, "only days that had something")
     w.nextWeek()
     w.nextWeek()
     w.nextWeek()
     w.honor(5, 6)
     w.pass(5)
-    same(w.days():match("^[^;]+"), "Tuesday, Jan 12 0W 0L 5/0 (1)", "in the new year")
+    same(w.days():match("^[^;]+"), "Tuesday, January 12 0W 0L 5/0 (1)", "in the new year")
 end
 
 -- A day of the log begins at four in the morning by the player's own clock, so a night's games stay together.
@@ -1935,7 +1935,7 @@ do
     w.pass(5)
     same(w.line("week") .. " | " .. w.line("today"), "world:Tanaris 8/0 | world:Tanaris 15/0", "each week has its own, the day both")
     same(#w.ns.PageTotals.History()[1].rows .. " " .. #Char(w).log, "1 3", "in one row of the day, from two entries")
-    same(w.days(), "Tuesday, Dec 22 0W 0L 15/0 (1); Thursday, Dec 17 0W 0L 10/0 (1); Before December 17 0W 0L 0/5350 (1)",
+    same(w.days(), "Tuesday, December 22 0W 0L 15/0 (1); Thursday, December 17 0W 0L 10/0 (1); Before December 17 0W 0L 0/5350 (1)",
         "one row of one day in the history")
     -- A moment before or after the reset, as the countdown is off by: never another week but by those seconds.
     for _, drift in ipairs({ -3, -1, 1, 3 }) do
@@ -2010,8 +2010,8 @@ do
     local w = Scenes.week(addonDir)
     same(w.summary(), "Warsong Gulch 4W 8L 1930/495, Arathi Basin 0W 1L 212/25, Alterac Valley 4W 8L 2796/540, "
         .. "Darkspear Islands 1W 0L 490/120, World PVP 118/0, Quests (7) 4085/5500", "a week, of the quests with what was before")
-    same(w.days(), "Friday, Dec 18 1W 4L 635/200 (5); Thursday, Dec 17 2W 2L 1881/1020 (7); "
-        .. "Wednesday, Dec 16 3W 8L 2310/440 (11); Tuesday, Dec 15 3W 3L 1420/520 (7); Before December 14 0W 0L 3385/5705 (7)",
+    same(w.days(), "Friday, December 18 1W 4L 635/200 (5); Thursday, December 17 2W 2L 1881/1020 (7); "
+        .. "Wednesday, December 16 3W 8L 2310/440 (11); Tuesday, December 15 3W 3L 1420/520 (7); Before December 14 0W 0L 3385/5705 (7)",
         "day by day")
     w = Scenes.odds(addonDir)
     same(w.summary(), "Warsong Gulch 0W 0L 50/0, Arathi Basin 0W 1L 243/25, Alterac Valley 1W 0L 11/0, Darkspear Islands 0W 0L 140/50, "
@@ -2022,7 +2022,7 @@ do
         .. "Today: Tanaris 140/0, 3 kills\nToday: Alterac Valley 0/0, 41 kills, won\nToday: Hillsbrad Foothills 14/0, 1 kills\n"
         .. "Today: Warsong Gulch 50/0, 5 kills, over\nToday: Arathi Basin 31/0, 3 kills, left\n"
         .. "Today: Arathi Basin 212/25, 28 kills, lost", "the same in the history")
-    same(w.days(), "Friday, Dec 18 1W 1L 1076/150 (11); Before December 18 0W 0L 3385/7735 (7)", "and its day")
+    same(w.days(), "Friday, December 18 1W 1L 1076/150 (11); Before December 18 0W 0L 3385/7735 (7)", "and its day")
     w = Scenes.turnins(addonDir)
     same(w.summary(), "Warsong Gulch 1W 1L 579/125, Quests (7) 5535/5000", "quests over and over")
     same(History(w), "Today: Field of Honor: Week 7 x2 600/500, 0 kills\nToday: Warsong Gulch 14/25, 7 kills, lost\n"
@@ -2121,11 +2121,11 @@ do
     Put(w, "bg:3002", 1, { honor = 5, games = 1, result = "left" })
     Put(w, "bg:3003", 1, Fight(7, nil, "won"))
     same(Cards() .. "|" .. w.summary(), "Warsong 1, Arathi 1, Alterac 0, Darkspear 0|Warsong Gulch 0W 0L 40/0, Arathi Basin 0W 0L 50/0, "
-        .. "Blackrock Pit 5/0, Other 67/25", "of three it has no place for one by its name, the others together")
+        .. "Blackrock Pit 5/0, Unknown 7/0, Zul'Aman Ring 60/25", "three it has no place for, one of them without a name: each has its line")
     table.remove(Char(w).log)
     same(w.summary():match("Blackrock.*$"), "Blackrock Pit 5/0, Zul'Aman Ring 60/25", "two of them each by its name")
     Put(w, "other:loot", 1, { honor = 3 })
-    same(w.summary():match("Blackrock.*$"), "Blackrock Pit 5/0, Other 63/25", "but one where there is something else too")
+    same(w.summary():match("Blackrock.*$"), "Blackrock Pit 5/0, Zul'Aman Ring 60/25, Other 3/0", "and behind them something else there was")
     for _, other in ipairs({ { honor = 1 }, { points = 1 } }) do
         w = New({ game = { total = 0 } }).ready()
         local honor, points = other.honor or 0, other.points or 0
@@ -2134,7 +2134,7 @@ do
         Char(w).names["bg:3001"], Char(w).names["bg:3002"] = "Zul'Aman Ring", "Blackrock Pit"
         Put(w, "bg:3001", 1, Fight(60, 25, "lost"))
         Put(w, "bg:3002", 1, Fight(5, nil, "lost"))
-        same(w.summary(), ("Blackrock Pit 5/0, Other %d/%d"):format(60 + honor, 25 + points), "and it takes the second's place")
+        same(w.summary(), ("Blackrock Pit 5/0, Zul'Aman Ring 60/25, Other %d/%d"):format(honor, points), "and it stands behind them")
     end
     -- In another tongue the whole name.
     w = New({ game = { total = 0 } }).ready()
@@ -2517,7 +2517,7 @@ do
     w.honor(11, 6)
     w.pass(3)
     same(History(w), "Today: Warsong Gulch 11/0, 1 kills, on", "with the first that came it is")
-    same(w.days():match("^[^;]+"), "Thursday, Dec 17 0W 0L 11/0 (1)", "no game won or lost yet")
+    same(w.days():match("^[^;]+"), "Thursday, December 17 0W 0L 11/0 (1)", "no game won or lost yet")
     w.kill()
     w.honor(9, 6)
     w.pass(600)
@@ -2813,7 +2813,7 @@ do
     same(History(w), "Today: Warsong Gulch 12/0, 1 kills, left", "left early")
     local entry = Char(w).log[1]
     same(entry.games .. " " .. tostring(entry.won) .. " " .. entry.till - left, "1 nil 0", "a game not won, left then")
-    same(w.days():match("^[^;]+"), "Thursday, Dec 17 0W 0L 12/0 (1)", "neither won nor lost")
+    same(w.days():match("^[^;]+"), "Thursday, December 17 0W 0L 12/0 (1)", "neither won nor lost")
     w.travel(AB)
     w.pass(60)
     local off = w.ns.Game.Time()
@@ -2909,7 +2909,7 @@ do
     w.kill()
     w.honor(5, 6)
     w.pass(5)
-    same(w.days(), "Friday, Dec 18 0W 0L 5/0 (1); Thursday, Dec 17 0W 0L 173/0 (3); Before December 17 0W 0L 3145/5350 (7)",
+    same(w.days(), "Friday, December 18 0W 0L 5/0 (1); Thursday, December 17 0W 0L 173/0 (3); Before December 17 0W 0L 3145/5350 (7)",
         "a group for each day with its sums")
 end
 
@@ -3301,7 +3301,7 @@ if OLD then
     w = w.again(nil, 3, addonDir)
     w.enter(nil, true)
     w.pass(10)
-    same(w.days():match("^[^;]+"), "Friday, Dec 18 0W 0L 75/0 (1)", "in the new day")
+    same(w.days():match("^[^;]+"), "Friday, December 18 0W 0L 75/0 (1)", "in the new day")
     local day = w.ns.Game.DayOf(w.ns.Game.Time())
     same(Char(w).log[1].day, day, "by its own number")
     -- Once alone: a season that really ends later is not taken back, nor what is there touched again.
@@ -3607,8 +3607,9 @@ end
 -- It looks only when something happened.
 do
     local w = New({ game = { total = false } }).ready()
-    -- Half a minute after logging in it is looked at once whether there is a newer version (NewVersion.lua).
-    same(#w.timers, 1, "that alone is left to do once settled, no rank told")
+    -- Twenty seconds after logging in it is looked at once more what he is listed for in the game's group finder (Queue.lua),
+    -- half a minute after it whether there is a newer version (NewVersion.lua).
+    same(#w.timers, 2, "these two alone are left to do once settled, no rank told")
     w.pass(40)
     same(#w.timers, 0, "then nothing is")
     w.honor(5, 6)
@@ -4821,6 +4822,67 @@ do
     for _, edge in ipairs({ "file", "leftTexCoord", "rightTexCoord", "topTexCoord", "bottomTexCoord" }) do
         same(Piece({ [edge] = false }), "none", "without its " .. edge)
     end
+end
+
+-- Into a battleground that is over already: none of his games, and his streak goes on, but where it gives him something.
+do
+    local w = New({ game = Odoba() }).ready()
+    w.pass(10)
+    local log = Char(w).log
+    local function Late(winner)
+        w.travel(489)
+        w.pass(100)
+        w.matchOver(winner)
+        w.pass(5)
+        w.travel(1446)
+        w.pass(30)
+    end
+    local function Row() return tostring((w.ns.Teammates.Runs()).now) end
+    for _ = 1, 3 do Late(0) end
+    local before, many = Row(), #log
+    w.travel(489)
+    w.game.over, w.game.winner = true, 1
+    w.pass(40)
+    w.travel(1446)
+    w.pass(5)
+    same(#log .. " " .. Row(), many .. " " .. before, "over before he came: no game, and no end of his streak")
+    check(Char(w).match == nil, "nor is one still on")
+    -- The same with a quest handed in there: that has its own row, and the game's, with nothing in it, is not the last one.
+    w.travel(489)
+    w.game.over, w.game.winner = true, 1
+    w.pass(5)
+    w.kill()
+    w.pass(5)
+    w.travel(1446)
+    w.pass(5)
+    same(#log .. " " .. tostring(log[#log].result) .. " " .. tostring(log[#log].games) .. " " .. log[#log].kills,
+        many + 1 .. " nil nil 1", "with a kill in it: a row, but no game")
+    same(Row(), before, "and no end of his streak either")
+    -- It gives him what only its end gives: he was in it.
+    w.travel(489)
+    w.game.over, w.game.winner = true, 0
+    w.pass(5)
+    w.points(100, nil, "faction")
+    w.marks(20558, 3)
+    w.pass(5)
+    w.travel(1446)
+    w.pass(10)
+    local last = log[#log]
+    same(("%s %s %s %s"):format(tostring(last.result), tostring(last.points), tostring(last.marks), Row()),
+        "won 100 3 " .. tonumber(before) + 1, "but where it gave him its Rank Points and marks it is a win")
+    -- Straight from one that is over into the next, of which the game tells for a moment that it was over.
+    w.travel(489)
+    w.pass(100)
+    w.matchOver(0)
+    w.pass(5)
+    w.travel(529)
+    w.game.over, w.game.winner = true, 0
+    w.pass(4)
+    w.game.over, w.game.winner = false, nil
+    w.pass(60)
+    w.travel(1446)
+    w.pass(5)
+    same(log[#log].key .. " " .. tostring(log[#log].result), "bg:529 left", "one left early is one, whatever it told at first")
 end
 
 -- Nothing of the addon's stands among the game's own names but these.

@@ -35,6 +35,8 @@ ns.W = {
     QUESTS = "Quests",
     WORLD = "World PVP",
     WEEK_TOO = { "is on it too", "are on it too" },
+    WEEK_NAME = "Week %d",
+    WEEK_LONG = "Field of Honor: Week %d",
     WEEK_ASKS = { "Win 10 duels", "Complete 3 Warsong Gulch battles", "Kill 25 players in Warsong Gulch",
         "Complete 3 Arathi Basin battles", "Kill 25 players in Arathi Basin", "Complete 3 Darkspear Islands battles",
         "Kill 25 players in Darkspear Islands", "Kill 25 players in the Battle Ring", "Kill 200 players in Alterac Valley",
@@ -224,7 +226,7 @@ ns.W = {
     LEGEND_SAY = "Legendary challenge done%s: %s!",
     LEGEND_SIGN = "^Legendary ",
 
-    RUN_OF = { runs = "%d wins in a row", ours = "%d wins in a row with the guild" },
+    RUN_OF = "%d wins in a row",
     TODAY = "Today",
     TODAY_AT = "Today, %s",
     YESTERDAY_AT = "Yesterday, %s",
@@ -281,7 +283,7 @@ ns.W = {
     FOR_NEXT = "For the next battleground",
     IN_NOW = { "is in your group now", "are in your group now" },
     NEXT = { leave = "Leave your queue, then queue together", here = "Queue now as a group",
-        go = "Queue as a group at a battlemaster", wait = "%s queues the group", out = "Meet in %s",
+        go = "Queue as a group at a battlemaster", wait = "%s queues the group", out = "In %s",
         pin = "Pinned on your map" },
     -- One more with the same group: who is in for it, how many of them; on the card after a game, before anyone has said so,
     -- some of them, how many with himself, and all. Who else he knows was in that game.
@@ -323,6 +325,14 @@ ns.W = {
     COMES = { "is on the way to you in", "are on the way to you in" },
     NEED_HELP = "Need help?",
     KILLED_TWICE = "You were killed twice in",
+
+    -- As he zones in (Arrivals.lua): the copy of a dungeon or raid, how many of its bosses are dead, and when he left it;
+    -- the game in a battleground.
+    ZONED = { new = "New instance", old = "Existing instance", dead = "%d of %d bosses dead", some = "%d bosses dead",
+        one = "1 boss dead", both = "%s, you left %s ago", left = "You left %s ago", game = "New game",
+        on = "Game in progress", long = "Running for %s" },
+    -- Under the game's window for a battleground that is ready (ReadyTime.lua).
+    TO_ENTER = { "1 second left to enter", "%d seconds left to enter" },
 
     -- The minimap button, and the key's name among the game's own.
     DRAG = "Drag to move",

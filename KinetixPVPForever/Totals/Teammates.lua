@@ -173,6 +173,20 @@ local function Sums(its_, List, Each)
     function its_.Grouped() return All().grouped.games > 0 and All().grouped or nil end
     function its_.Guild() return All().guild.games > 0 and All().guild or nil end
 
+    -- The names of so many, each by his place in the list of those he has met: the one he has played with most first.
+    function its_.Names(with)
+        local names, played = {}, {}
+        for i, n in ipairs(with) do
+            names[i] = KnownPlayers.Get(n).name
+            played[names[i]] = (All().people[n] or ns.EMPTY).games or 0
+        end
+        table.sort(names, function(a, b)
+            if played[a] ~= played[b] then return played[a] > played[b] end
+            return a < b
+        end)
+        return names
+    end
+
     -- The group among those that a list of names is, as far as he has met them; nil for none.
     function its_.Known(list)
         local with = {}

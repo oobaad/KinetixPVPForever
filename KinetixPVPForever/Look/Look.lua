@@ -1,10 +1,9 @@
 local _, ns = ...
 
 -- The pieces the cards and the window are drawn with: pictures and the game's newer art, light and shade, the battlegrounds'
--- paintings, writing, tooltips, plates to click; the colors, the sizes of writing and the places every page keeps to. What
--- the window's pages alone need is in its own folder (Controls.lua). Each piece is made once and given what it shows as
--- often as the window is drawn. Places are in the window's units: so far to the right and so far down from the top left of
--- what the piece stands in.
+-- paintings, writing, tooltips, plates to click; and the colors and sizes of the cards. What the window's pages alone need
+-- is in its own folder (Style.lua, Pen.lua). Each piece is made once and given what it shows as often as it is drawn anew.
+-- Places are in the window's units: so far to the right and so far down from the top left of what the piece stands in.
 
 local Look = {}
 ns.Look = Look
@@ -19,14 +18,9 @@ local function Color(hex)
     for part in hex:gmatch("%x%x") do color[#color + 1] = tonumber(part, 16) / 255 end
     return color
 end
--- The window's size; how wide its left part is, the stage (Stage.lua), and where what is written on that begins and ends;
--- where the pages at its right begin and end; how far in what the edge holds begins, and where the menu along its top ends
--- (Tabs.lua); and how far in the edge's metal ends, for a shade that lies over it.
-Look.WIDE, Look.HIGH, Look.PART, Look.SIDE, Look.END = 1040, 600, 489, 32, 468
-Look.LEFT, Look.RIGHT, Look.RIM, Look.MENU, Look.METAL = 512, 1016, 3, 50, 6.5
--- The same on every page: the middle of its first line, which has what there is to choose from there, or the heads of its
--- columns; where the list under that begins; and where all of it ends.
-Look.FIRST, Look.TOP, Look.FOOT = 84, 98, 580
+-- The window's size; how wide the character's part of it is (Figure.lua); how far in what a card's edge holds begins; and
+-- where the menu along the window's top ends (Menu.lua).
+Look.WIDE, Look.HIGH, Look.PART, Look.RIM, Look.MENU = 1040, 600, 489, 3, 50
 -- The five sizes all writing has: a label, what is read, a name, a title or a figure, and the one that comes first.
 Look.SMALL, Look.PLAIN, Look.LARGE, Look.BIG, Look.GREAT = 12, 15, 18, 28, 40
 Look.NIGHT = Color("0d0a14")                             -- the window's ground
@@ -36,8 +30,9 @@ Look.BRONZE = Color("8a6a43")                            -- the edge of a plate,
 Look.WHITE, Look.BLACK = { 1, 1, 1 }, { 0, 0, 0 }
 Look.WARM = { 1, 0.745, 0.353 }                          -- the ground of what is on, or in use
 Look.UNKNOWN = 134400                                    -- the picture of what the game has none for
-Look.RARE, Look.EPIC = Color("4a9dff"), Color("c07bff")  -- the game's colors for these, a little lighter on this ground
-Look.LEGENDARY, Look.EMBER = Color("ff8000"), Color("cc6b0f")    -- the game's own for that; and of one not reached yet
+Look.RARE, Look.EPIC = Color("4a9dff"), Color("c07bff")  -- the game's colors for these, a little lighter on this ground;
+                                                         -- and its own for that
+Look.LEGENDARY = Color("ff8000")
 Look.GREEN, Look.RED = { 0.45, 0.88, 0.45 }, { 1, 0.45, 0.38 }   -- a game won and one lost; more and less
 local BLANK, DISC = "Interface\\Buttons\\WHITE8X8", "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
@@ -139,17 +134,10 @@ function Look.Rim(parent, layer, color)
     return rim
 end
 
--- Where a piece of the game's newer art is. The window's edge is looked at twice (Art.KNOWN).
-local function Find(name)
-    local told, known = Game.Piece(name), Art.KNOWN[name]
-    if known and not (told and told.shape and math.abs(told.shape / known.shape - 1) < 0.02) then return known end
-    return told
-end
-
 -- A picture given a piece of the game's newer art by its name, or the part of that from a to b across and from c to d down,
 -- as shares of it: mirrored where b is before a, or d above c.
 function Look.Cut(picture, name, a, b, c, d)
-    local piece = Find(name)
+    local piece = Game.Piece(name)
     if not piece then return picture:Hide() end
     Look.Show(picture, piece.file)
     local left, top, wide, high = piece[1], piece[3], piece[2] - piece[1], piece[4] - piece[3]
@@ -161,53 +149,56 @@ function Look.Piece(parent, name, layer, sub, a, b, c, d)
     return picture
 end
 
------------------------------------------------------------------- the battlegrounds' paintings
+------------------------------------------------------------------ the paintings of places
 
--- A battleground's painting in a place: the picture, and itself over it as light. fading: it is gone at its right end, from
--- that share of its width on. Put(key, part, x, y, wide, high, dim): of which battleground, which part of its painting
--- (line, row, wide), where, and how bright; under 0.8 it loses most of its colors too. None in the minimal view.
-function Look.Painting(parent, layer, sub, fading)
-    local painting = { whole = {}, ends = {} }
-    for i = 1, 2 do
-        painting.whole[i] = Look.Picture(parent, nil, layer, sub + i - 1)
-        painting.ends[i] = fading and Look.Picture(parent, nil, layer, sub + i - 1) or nil
+-- The part of a painting for a box of a shape (how wide it is to its height), by what it is for (how, Art.lua): its left,
+-- right, top and foot, as shares of it. At the window's left (open) the middle of what is to be seen stands so far across.
+local ACROSS = 0.44
+local function Between(least, value, most) return math.max(least, math.min(most, value)) end
+local function Part(face, how, shape)
+    local its, per = face[how], shape / face.shape
+    local left, top, wide, high
+    if how == "open" then
+        high = math.min(its[2] - its[1], 1 / per)
+        wide = high * per
+        left, top = Between(0, face.cut[1] - wide * ACROSS, 1 - wide), (its[1] + its[2] - high) / 2
+    elseif how == "cut" then
+        local from, to = its[4] or 0, its[5] or 1
+        high = math.min(its[3], (to - from) / per)
+        wide = high * per
+        left, top = Between(from, its[1] - wide / 2, to - wide), Between(0, its[2] - high / 2, 1 - high)
+    else
+        top, high = its[2], its[3] - its[2]
+        wide = math.min(1, high * per)
+        left = Between(0, its[1] - wide / 2, 1 - wide)
     end
-    painting.whole[2]:SetBlendMode("ADD")
-    if fading then painting.ends[2]:SetBlendMode("ADD") end
+    if face.flip and how ~= "wide" then return left + wide, left, top, top + high end
+    return left, left + wide, top, top + high
+end
 
-    function painting.Put(key, part, x, y, wide, high, dim)
+-- A place's painting: the picture, and itself over it as light. Put(key, how, x, y, wide, high, dim): of which place, which
+-- part of it (Art.lua): "wide", on a card, "cut", a small picture, or "open", at the window's left; where, and how bright: a
+-- card's under 0.8 loses most of its colors too. None in the minimal view.
+local SOFT = 0.6                                    -- in the window there is so much less of that light
+function Look.Painting(parent, layer, sub)
+    local painting = { Look.Picture(parent, nil, layer, sub), Look.Picture(parent, nil, layer, sub + 1) }
+    painting[2]:SetBlendMode("ADD")
+    function painting.Put(key, how, x, y, wide, high, dim)
         if ns.Minimal() then return painting.Hide() end
-        local face = Art.Face(key)
-        local middle, top, foot = face[part][1], face[part][2], face[part][3]
-        local across, at, flip = math.min(1, (foot - top) * wide / high / face.shape), face[part].at or 0.5, face[part].flip
-        local from = math.min(math.max(0, middle - across * (flip and 1 - at or at)), 1 - across)
-        local function U(share) return from + across * (flip and 1 - share or share) end
-        local pale = dim < 0.8 and 0.85 or 0
+        dim = dim or 1
+        local face, pale, color = Art.Face(key), how == "wide" and dim < 0.8 and 0.85 or 0, {}
         local gray = 0.3 * face.color[1] + 0.59 * face.color[2] + 0.11 * face.color[3]
-        local color = {}
         for i = 1, 3 do color[i] = dim * (face.color[i] + (gray - face.color[i]) * pale) end
-        local solid = fading or 1
-        for i = 1, 2 do
-            local picture, its, strength = painting.whole[i], painting.ends[i], i == 1 and 1 or face.light
+        for i, picture in ipairs(painting) do
             Look.Show(picture, face.file)
-            picture:SetTexCoord(U(0), U(solid), top, foot)
+            picture:SetTexCoord(Part(face, how, wide / high))
             picture:SetDesaturation(face.plain and 1 or pale)
-            Look.Tint(picture, color, strength)
-            Look.Place(picture, x, y, wide * solid, high)
-            if its then
-                Look.Show(its, face.file)
-                its:SetTexCoord(U(solid), U(1), top, foot)
-                its:SetDesaturation(face.plain and 1 or pale)
-                Look.Fade(its, "HORIZONTAL", color, strength, color, 0)
-                Look.Place(its, x + wide * solid, y, wide * (1 - solid), high)
-            end
+            Look.Tint(picture, color, i == 1 and 1 or face.light * (how == "wide" and 1 or SOFT))
+            Look.Place(picture, x, y, wide, high)
         end
     end
     function painting.Hide()
-        for i = 1, 2 do
-            painting.whole[i]:Hide()
-            if fading then painting.ends[i]:Hide() end
-        end
+        for _, picture in ipairs(painting) do picture:Hide() end
     end
     return painting
 end
@@ -215,9 +206,9 @@ end
 ------------------------------------------------------------------ writing
 
 -- Writing in the game's own font, or in another one of its.
-function Look.Write(parent, size, color, font)
+function Look.Write(parent, size, color, font, line)
     local text = parent:CreateFontString(nil, "OVERLAY", font or "GameFontNormal")
-    text.file, text.size = text:GetFont(), size
+    text.file, text.size, text.line = text:GetFont(), size, line or ""
     text:SetShadowOffset(1, size < 24 and -1 or -2)
     text:SetShadowColor(0, 0, 0, 0.9)
     text:SetTextColor(color[1], color[2], color[3])
@@ -225,14 +216,11 @@ function Look.Write(parent, size, color, font)
     return text
 end
 function Look.Tone(text, color) text:SetTextColor(color[1], color[2], color[3]) end
--- Words in a color within a line, by the game's own signs for one; and "14–3" so, what was won green, what was lost red.
+-- Words in a color within a line, by the game's own signs for one.
 function Look.Signed(words, color)
     local hue = {}
     for i = 1, 3 do hue[i] = ("%02x"):format(math.floor(color[i] * 255 + 0.5)) end
     return "|cff" .. table.concat(hue) .. words .. "|r"
-end
-function Look.Scored(won, lost)
-    return Look.Signed(ns.Thousands(won), Look.GREEN) .. "–" .. Look.Signed(ns.Thousands(lost), Look.RED)
 end
 -- So much gold, out of copper, as the game writes it: each number with its coin, as high as the letters beside it, and none
 -- for what there is none of; or with a letter, where the game writes those. Of the three the two largest: silver with gold,
@@ -251,18 +239,18 @@ function Look.Gold(copper)
     return table.concat(words, " ")
 end
 
-function Look.Long(text) return text:GetUnboundedStringWidth() end
+local function Long(text) return text:GetUnboundedStringWidth() end
 
--- The largest size, in halves and down to least, at which something is no wider than wide: Long(size) writes it so and tells
--- how wide it is then; long: how wide it is at that size. Each letter stands on whole pixels, so that a line does not get
--- narrower by as much as its size: it is measured again until it fits. How wide it is, and its size.
-function Look.Fit(size, long, wide, least, Long)
+-- The largest size, in halves and down to least, at which something is no wider than wide: Sized(size) writes it so and
+-- tells how wide it is then; long: how wide it is at that size. Each letter stands on whole pixels, so that a line does not
+-- get narrower by as much as its size: it is measured again until it fits. How wide it is, and its size.
+local function Fit(size, long, wide, least, Sized)
     if long <= wide or size <= least then return long, size end
     size = math.max(least, math.floor(size * wide / long * 2) / 2)
-    long = Long(size)
+    long = Sized(size)
     while long > wide and size > least do
         size = math.max(least, size - 0.5)
-        long = Long(size)
+        long = Sized(size)
     end
     return long, size
 end
@@ -273,14 +261,14 @@ end
 function Look.Say(text, words, side, x, y, wide, least)
     local size = text.size
     text:SetWidth(0)
-    text:SetFont(text.file, size, "")
+    text:SetFont(text.file, size, text.line)
     text:SetText(words)
-    local long, cut = Look.Long(text), false
+    local long, cut = Long(text), false
     if wide and long > wide then
         if least then
-            long, size = Look.Fit(size, long, wide, least, function(now)
-                text:SetFont(text.file, now, "")
-                return Look.Long(text)
+            long, size = Fit(size, long, wide, least, function(now)
+                text:SetFont(text.file, now, text.line)
+                return Long(text)
             end)
         end
         cut = long > wide
@@ -309,7 +297,7 @@ function Look.Lines(parent, size, color)
         for word in words:gmatch("%S+") do
             local longer = held and held .. " " .. word or word
             text:SetText(longer)
-            if held and Look.Long(text) > wide then
+            if held and Long(text) > wide then
                 all[#all + 1], held = held, word
             else
                 held = longer
@@ -317,7 +305,7 @@ function Look.Lines(parent, size, color)
         end
         all[#all + 1] = held
         text:SetText(held or "")
-        if #all > 1 and not again and Look.Long(text) < ALONE * wide then
+        if #all > 1 and not again and Long(text) < ALONE * wide then
             return lines.Put(words, x, y, wide * (1 - ALONE / #all), step, true)
         end
         for i, its in ipairs(all) do Look.Say(Line(i), its, "LEFT", x, y + (i - 1) * step) end
@@ -398,13 +386,9 @@ end
 
 -- A place that tells of what is drawn there, under the pointer. Put(x, y, wide, high): where. It is made before what is
 -- to be clicked there, or stands under that.
-function Look.Over(parent, Tip, Click)
-    local over = CreateFrame(Click and "Button" or "Frame", nil, parent)
+function Look.Over(parent, Tip)
+    local over = CreateFrame("Frame", nil, parent)
     Look.Tip(over, Tip)
-    if Click then
-        over:RegisterForClicks("LeftButtonUp")
-        ns.Script(over, "OnClick", Click)
-    end
     function over.Put(x, y, wide, high)
         Look.Place(over, x, y, wide, high)
         over:Show()
@@ -449,12 +433,10 @@ end
 -- A small plate with a word on it, to be clicked; Tip() gives its tooltip, where it has one. Put(words, side, x, y, its):
 -- its left or its right end, its middle, and of these what it has: lit, as the one that comes first; least and most, how
 -- wide it is, or wide, where it is that wide whatever it says, its words written smaller for it; high, for a lower one; pad,
--- the room at either side of its words; tone, their color. Low(words, right, y, lit): in a row of one line, where each is as
--- wide as the next one's.
+-- the room at either side of its words; tone, their color.
 local PLATE, PAD, LEAST = 26, 14, 11
-local LOW, NARROW, LESS = 22, 76, 8
 local DARK, WARM = { Color("16121d"), Color("241f2b") }, { Color("2a2016"), Color("4a3a24") }
-Look.PLATE, Look.NARROW = PLATE, NARROW
+Look.PLATE = PLATE
 function Look.Chip(parent, Click, Tip)
     local chip = CreateFrame("Button", nil, parent)
     chip.wide, chip.high = PLATE, PLATE
@@ -481,9 +463,6 @@ function Look.Chip(parent, Click, Tip)
         Look.Say(chip.text, words, "CENTER", chip.wide / 2, high / 2, room, least)
         chip.Light(chip:IsMouseOver())
         chip:Show()
-    end
-    function chip.Low(words, right, y, lit)
-        chip.Put(words, "RIGHT", right, y, { wide = NARROW, high = LOW, pad = LESS, lit = lit })
     end
     Look.Tip(chip, Tip or function() end)
     chip:RegisterForClicks("LeftButtonUp")

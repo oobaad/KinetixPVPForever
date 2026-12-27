@@ -136,8 +136,3 @@ function SharePve.Of(name)
     if name == Share.Me() then return SharePve.Mine() end
     return (ns.char.people[name] or ns.EMPTY).pve
 end
--- How many of a raid's bosses are dead for one this week; 0 where none is, or the week is over.
-function SharePve.Dead(pve, key)
-    local raid = pve and pve.raids[key]
-    return raid and raid.reset and raid.reset > Game.Time() and raid.dead or 0
-end

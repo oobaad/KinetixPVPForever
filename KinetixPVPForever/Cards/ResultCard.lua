@@ -11,7 +11,8 @@ local _, ns = ...
 -- those it stays longer.
 -- The same card comes after a run through a dungeon or raid (Runs.lua), as he is out of it alive, where a boss has died in
 -- it since there was one: how far he came, how often he has cleared it by now, what the History has of the run, its best
--- time in gold, and the rare pieces he got; at its foot the line for the guild's chat alone.
+-- time in gold, and the rare pieces he got; at its foot the line for the guild's chat, and where he can reset a dungeon, as
+-- he is alone or leads, a button that does: the game asks him first.
 
 local ResultCard = {}
 ns.ResultCard = ResultCard
@@ -115,8 +116,30 @@ local function NewLine()
     line.over = Look.Over(frame, function() return line.its and line.its.Tell() end)
     return line
 end
+-- The game's own way to begin a dungeon anew, as on his own portrait: for those he has been in, all of them. Not a raid's.
+local HOUR = 3600
+local function Reset(number)
+    local char, open = ns.char, ns.char.run
+    if not ns.Wants("reset") or not open or open.n ~= number or open.since then return nil end
+    if ns.RunTotals.IsRaid(ns.RunTotals.Run(number)) then return nil end
+    local function Tell()
+        local many = 0
+        for i = #char.runs, 1, -1 do
+            if Game.Time() - char.runs[i].at > HOUR then break end
+            many = many + 1
+        end
+        return { open.over and W.RESET_DONE or W.RESET_TIPS[1], { W.RUNS_HOUR, many },
+            not open.over and { W.RESET_TIPS[2], tone = Look.GRAY } or nil }
+    end
+    if open.over then return { words = W.RESET_DONE, Tell = Tell } end
+    if not Game.Leads() or Game.Ask(CanShowResetInstances) == false then return nil end
+    return { words = Game.Text(RESET_INSTANCES) or W.RESET_ALL, button = W.RESET, Tell = Tell, Press = function()
+        Game.Ask(StaticPopup_Show, "CONFIRM_RESET_INSTANCES")
+    end }
+end
 local function Lines(y)
     local list = game.run and { ns.Wins.After() } or ns.GroupUp.After()
+    if game.run then list[#list + 1] = Reset(game.run) end
     asks = false
     for i, its in ipairs(list) do
         lines[i] = lines[i] or NewLine()
@@ -221,7 +244,7 @@ local function Draw()
     frame.row:SetShown(run > 1)
     if run > 1 then
         Look.Tone(frame.row, run >= (ns.Teammates.Runs()).best and Look.GOLD or Look.PALE)
-        Look.Say(frame.row, W.RUN_OF.runs:format(run), "RIGHT", RIGHT, TITLE + ROW)
+        Look.Say(frame.row, W.RUN_OF:format(run), "RIGHT", RIGHT, TITLE + ROW)
     end
 
     local best, points, honor = Totals.Beaten(game.entry), Totals.Why(entry, name)

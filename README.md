@@ -4,9 +4,9 @@ An addon for World of Warcraft: Forever. It keeps a history of everything you do
 
 **[Get it on CurseForge](https://www.curseforge.com/wow/addons/kinetixpvpforever)**, or take the zip of the newest version from [Releases](../../releases) and put both folders in it into `World of Warcraft\_forever_\Interface\AddOns`. Type `/kpp` in the game or click the button on the minimap.
 
-![The PVP tab: a record and what every battleground gave](.github/pictures/pvp.jpg)
+![The PVP tab: the record and the honor of every battleground, World PVP and the quests](.github/pictures/pvp.jpg)
 
-![The PVE tab: every raid and dungeon, what is cleared and what is left this week](.github/pictures/pve.jpg)
+![The PVE tab: the raids, what is left in them this week, and the dungeons with the gold they gave](.github/pictures/pve.jpg)
 
 ## Want to help?
 

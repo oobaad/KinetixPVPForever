@@ -20,31 +20,71 @@ local kept                              -- all of it, for the runs as they are
 -- Some gold, in copper, to a whole silver: so what is written of several adds up.
 local function Silver(copper) return math.floor((copper or 0) / 100 + 0.5) * 100 end
 
+-- The part of a run a boss is in, begun where the last boss of another died: at that second of it.
+local function Part(its, boss, from)
+    local key = boss.of.key
+    if not its.parts[key] then
+        its.parts[key] = { key = key, place = boss.of.place, dead = 0, extra = 0, from = from }
+        its.came[#its.came + 1] = its.parts[key]
+        its.several = its.came[2] ~= nil
+    end
+    return its.parts[key]
+end
+-- Of two parts the one the run is named for: one that was cleared, that with more bosses dead, the later one.
+local function Above(one, other)
+    if one.cleared ~= other.cleared then return one.cleared == true end
+    if one.dead ~= other.dead then return one.dead > other.dead end
+    return one.place > other.place
+end
+-- What there was of each part that was cleared, by the time its last boss died: how many they were at the most, their
+-- highest level (nil: not known), and how often he and others of them died in it, since the one before was cleared; and how
+-- often since the last of them. In a run from before that was written down all of it counts for each.
+local function Died(its, run)
+    local own, others = 0, 0
+    for _, part in ipairs(its.all) do
+        local at = run.clears and run.clears[part.key] or { run.many or 1, run.high, run.deaths or 0, run.fell or 0 }
+        if not run.clears then own, others = 0, 0 end
+        part.many, part.high, part.deaths, part.fell = at[1], at[2], at[3] - own, at[4] - others
+        own, others = at[3], at[4]
+    end
+    its.late = (run.deaths or 0) - own + (run.fell or 0) - others
+end
+
 -- One run by its number: { run, number, key (its part, or the only one there is; nil where it is none of ours, or nothing
--- tells which part it was), name, parts: { [key] = { dead: how many of all its bosses, extra: how many of those met only at
--- times, cleared, took: the seconds to its last boss } }, dead, of: the same of its own part, cleared, took, spent: how long
--- it went on, time: what it took, to its last boss where it was cleared, else all of that }.
+-- tells which part it was), name, parts: { [key] = { key, dead: how many of all its bosses, extra: how many of those met
+-- only at times, cleared, took: the seconds to its last boss, and of one that was cleared many, high, deaths, fell (Died)
+-- } }, came: the same in the order he came to them, several: there is more than one, all: those that were cleared, in that
+-- order, late: how often he and others died after that, left: the key of one that was begun and not cleared; dead, of,
+-- cleared, took: the same of its own part, spent: how long it went on, time: what it took, to its last boss where it was
+-- cleared, else all of that }.
 local function One(number, run)
-    local its = { run = run, number = number, parts = {}, dead = 0, killed = #(run.kills or ns.EMPTY) }
-    local list, most = Dungeons.Of(run.map), nil
+    local its = { run = run, number = number, parts = {}, came = {}, all = {}, dead = 0,
+        killed = #(run.kills or ns.EMPTY) }
+    local list, most, till = Dungeons.Of(run.map), nil, 0
     for _, kill in ipairs(run.kills or ns.EMPTY) do
         local boss = Dungeons.Boss(kill[1])
         if boss then
-            local key = boss.of.key
-            local part = its.parts[key] or { key = key, dead = 0, extra = 0 }
-            its.parts[key] = part
+            local part = Part(its, boss, till)
             if boss.extra then part.extra = part.extra + 1 else part.dead = part.dead + 1 end
-            if boss.last then part.cleared, part.took = true, kill[2] end
-            if not most or part.dead > most.dead or part.dead == most.dead and boss.of.place > most.place then
-                most = part
-                most.place = boss.of.place
+            if boss.last then
+                part.cleared, part.took = true, kill[2] - part.from
+                its.all[#its.all + 1] = part
             end
+            till = kill[2]
         end
     end
-    if not most and list and not list[2] then
-        most = { key = list[1].key, dead = 0, extra = 0 }
-        its.parts[most.key] = most
+    for _, try in ipairs(run.tries or ns.EMPTY) do
+        local boss = Dungeons.Boss(try[1])
+        if boss then Part(its, boss, till) end
     end
+    if list and not list[2] and not next(its.parts) then Part(its, { of = list[1] }, 0) end
+    local left
+    for _, part in ipairs(its.came) do
+        if not most or Above(part, most) then most = part end
+        if not part.cleared and (not left or Above(part, left)) then left = part end
+    end
+    its.left = left and left.key
+    Died(its, run)
     if most then
         its.key, its.dead, its.cleared, its.took = most.key, most.dead, most.cleared, most.took
         its.of = Dungeons.Get(most.key).usual
@@ -75,7 +115,8 @@ RunTotals.Timed = Timed
 -- but nothing that praises him or tells others of it counts it: the challenges and their Milestones, "Your best" on the page
 -- Career, the line in the guild's chat, the gesture after it. All of those ask here, and whatever comes to them has to.
 function RunTotals.Trivial(run, key)
-    return Dungeons.Outgrown(Dungeons.Get(key), math.max(run.high or 0, run.level or 0))
+    local at = run.clears and run.clears[key]
+    return Dungeons.Outgrown(Dungeons.Get(key), math.max(at and at[2] or run.high or 0, run.level or 0))
 end
 
 ------------------------------------------------------------------ all of them
@@ -90,7 +131,7 @@ local function All()
     if kept and kept.list == runs and kept.many == #runs and not kept.stale then return kept end
     kept = { list = runs, many = #runs, of = {}, one = {}, last = nil }
     for number, run in ipairs(runs) do
-        local its = One(number, run)
+        local its, main, late = One(number, run), nil, run.deaths or 0
         its.on = run == now
         kept.one[number] = its
         for key, part in pairs(its.parts) do
@@ -101,12 +142,14 @@ local function All()
                 sum.cleared = sum.cleared + 1
                 if RunTotals.Trivial(run, key) then sum.trivial = sum.trivial + 1 end
             end
+            if run.clears and part.cleared then sum.deaths, late = sum.deaths + part.deaths, late - part.deaths end
             if part.key == its.key then
-                sum.deaths, sum.tries = sum.deaths + (run.deaths or 0), sum.tries + #(run.tries or ns.EMPTY)
+                main = sum
                 for id, more in pairs(run.rep or ns.EMPTY) do sum.rep[id] = (sum.rep[id] or 0) + more end
                 for _, id in ipairs(run.loot or ns.EMPTY) do sum.loot[#sum.loot + 1] = id end
-                -- The one that goes on now still has some to come.
-                if run.coins and (its.cleared or not its.on) then
+                -- The one that goes on now still has some to come; and of a run through several nothing tells what each
+                -- gave.
+                if run.coins and not its.several and (its.cleared or not its.on) then
                     sum.golden, sum.gold = sum.golden + 1, sum.gold + its.gold
                     sum.coins, sum.worth = sum.coins + its.coins, sum.worth + its.worth
                     if its.gold > (sum.most or 0) then sum.most, sum.richest = its.gold, number end
@@ -118,6 +161,9 @@ local function All()
             end
             sum.last, sum.latest = its.at, number
         end
+        -- What he died after the last one was cleared he did in the one he went on to, or on the way out of that.
+        local last = run.clears and (its.left or its.all[#its.all].key) or its.key
+        if last then kept.of[last].deaths = kept.of[last].deaths + late end
         for _, kill in ipairs(run.kills or ns.EMPTY) do
             local boss = Dungeons.Boss(kill[1])
             local sum = boss and kept.of[boss.of.key]
@@ -125,8 +171,9 @@ local function All()
         end
         for _, try in ipairs(run.tries or ns.EMPTY) do
             local boss = Dungeons.Boss(try[1])
-            local sum = boss and kept.of[boss.of.key]
-            if sum then sum.lost[boss.place] = (sum.lost[boss.place] or 0) + 1 end
+            local sum = boss and kept.of[boss.of.key] or main
+            if sum then sum.tries = sum.tries + 1 end
+            if boss then sum.lost[boss.place] = (sum.lost[boss.place] or 0) + 1 end
         end
     end
     return kept
@@ -183,7 +230,7 @@ function RunTotals.Boss(key, place)
     for number, run in ipairs(ns.char.runs) do
         for _, kill in ipairs(run.map == its.map and run.kills or ns.EMPTY) do
             if Dungeons.Boss(kill[1]) == its.bosses[place] then
-                boss.last, boss.latest = run.at + (run.pause or 0) + kill[2], number
+                boss.last, boss.latest = run.at + (kill[4] or run.pause or 0) + kill[2], number
             end
         end
         for _, try in ipairs(run.map == its.map and run.tries or ns.EMPTY) do

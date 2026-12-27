@@ -6,7 +6,7 @@ local _, ns = ...
 
 local Roles = {}
 ns.Roles = Roles
-local Character = ns.Character
+local Character, Game = ns.Character, ns.Game
 
 Roles.ALL = { "T", "H", "D" }
 -- What a class can be; the game's own words for them, and its signs.
@@ -55,6 +55,16 @@ function Roles.Mine()
         if role then return Sorted(role, class), false end
     end
     return "", false
+end
+
+-- What he has ticked in the game's own group finder, which goes for who is listed there by himself; nil for nothing his
+-- class can be.
+function Roles.Listed()
+    local its = Game.Ask(C_LFGListRoles and C_LFGListRoles.GetRoles)
+    if ns.Hidden(its) or type(its) ~= "table" then return nil end
+    local plays = Sorted((its.tank == true and "T" or "") .. (its.healer == true and "H" or "")
+        .. (its.dps == true and "D" or ""), Character.Class())
+    return plays ~= "" and plays or nil
 end
 
 -- He plays one from now on, or no longer.

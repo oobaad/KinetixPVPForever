@@ -13,33 +13,33 @@ local _, ns = ...
 local Switches = {}
 ns.Switches = Switches
 
--- A group: its parts, each a list of keys; box: it has a switch of its own; apart: a little room before it in the list;
--- said: under a switch stands the very line it is about. A part: word, a small line over it (SWITCH_PARTS);
--- two: they stand two to a line, by their names alone.
+-- A group: its parts, each a list of keys; box: it has a switch of its own. A part: word, a small line over it
+-- (SWITCH_PARTS). A switch that is about one of the two tabs alone says so with its words (half).
 Switches.GROUPS = {
     { key = "window", { "size", "middle", "place", "minimal", "react", "badge", "numbers", "button", "count" } },
     { key = "pages", { "page:pvp", "page:pve", "page:history", "page:ranks", "page:attune", "page:career", "page:challenges",
         "page:people", "page:groups", "page:gear", "page:macros" } },
-    { key = "after", box = true, apart = true, { "card:bg", "card:run", "rise", "emote:bg", "emote:run" } },
-    { key = "calls", box = true, { word = "up", two = true, "bg:489", "world", "bg:529", "dungeon", "bg:30", "raid",
-        "bg:2997" }, { word = "yours", "pair", "made", "more", "room", "asks" } },
+    { key = "zone", box = true, { word = "enter", "in:run", "in:bg", "in:time" },
+        { word = "leave", "card:bg", "card:run", "reset", "rise", "emote:bg" } },
+    { key = "calls", box = true, { word = "up", "bg:489", "bg:529", "bg:30", "bg:2997", "world", "week", "raid", "dungeon" },
+        { word = "yours", "match", "pair", "made", "more", "room", "asks" } },
     { key = "fights", box = true, { "fight", "help", "offer", "comes" } },
     { key = "news", box = true, { "news:rank", "news:exalted", "news:run", "news:legend", "news:key", "news:raid" } },
     { key = "own", box = true, { "own:step", "own:mile", "own:week", "own:out" } },
-    { key = "sound", box = true, apart = true, { "sound:alert", "sound:ask", "sound:rank", "sound:click" } },
-    { key = "chat", box = true, said = true, { "post:rank", "post:exalted", "post:run", "post:legend", "post:key",
+    { key = "sound", box = true, { "sound:alert", "sound:ask", "sound:rank", "sound:click" } },
+    { key = "chat", box = true, { "post:rank", "post:exalted", "post:run", "post:legend", "post:key",
         "post:raid", "post:wins", "post:clears" } },
-    { key = "share", box = true, { word = "with", two = true, "share:guild", "share:friends" }, { word = "seen",
+    { key = "share", box = true, { word = "with", "share:guild", "share:friends" }, { word = "seen",
         "tell:rank", "tell:gear", "tell:queue", "tell:fight", "tell:feats", "tell:runs" } },
-    { key = "auto", box = true, apart = true, { "auto:accept", "auto:invite", "auto:pin", "auto:look", "auto:macros" } },
+    { key = "auto", box = true, { "auto:accept", "auto:invite", "auto:pin", "auto:look", "auto:macros" } },
     { key = "log", box = true, { "log:world", "log:duels", "log:runs", "log:players" } },
-    { key = "about", apart = true, { "version", "report", "commands" } },
+    { key = "about", { "version", "report", "commands" } },
 }
 -- Those among them that are nothing to turn on and off: one of several sizes, and what a plate does.
 local OTHERS = { size = true, middle = true, place = true, version = true, report = true, commands = true }
 function Switches.Is(key) return not OTHERS[key] end
 
-local QUIET = { world = true, dungeon = true, raid = true }
+local QUIET = { world = true, week = true, dungeon = true, raid = true }
 local function Club(key) return key:match("^club:(.+)$") end
 local function Quiet(key) return QUIET[key] or key:find("^bg:") ~= nil end
 local HALVES = { ["page:pvp"] = "page:pve", ["page:pve"] = "page:pvp" }
@@ -87,7 +87,7 @@ function Switches.Parts(group)
     for i, part in ipairs(group) do
         parts[i] = part
         if part.word == "with" then
-            local all = { word = part.word, two = part.two }
+            local all = { word = part.word }
             for n, key in ipairs(part) do all[n] = key end
             for _, its in ipairs(ns.Share.Communities()) do all[#all + 1] = "club:" .. its.key end
             parts[i] = all
@@ -124,10 +124,15 @@ local SOUNDS = { alert = function() return ns.Alerts.SOUND end, ask = function()
     rank = function() return ns.NewRank.SOUND end }
 local AFTER = { ["log:runs"] = function() ns.Runs.Turned() end, page = function() ns.Settle() end,
     button = function() ns.MinimapButton.Show() end, count = function() ns.MinimapButton.Count() end, card = Result,
+    ["in"] = function(_, on)
+        if not on then ns.Arrivals.Off() end
+        ns.ReadyTime.Look()
+    end,
+    reset = function() ns.ResultCard.Again() end,
     rise = Result, news = Cards,
-    own = Cards, bg = Cards, world = Cards, dungeon = Cards, raid = Cards, pair = Cards, made = Cards,
-    more = Cards, room = Cards, asks = Cards, fight = Cards, help = Cards, offer = Cards, comes = Cards, share = Shares,
-    club = Shares, tell = Shares,
+    own = Cards, bg = Cards, world = Cards, week = Cards, dungeon = Cards, raid = Cards, match = Cards, pair = Cards,
+    made = Cards, more = Cards, room = Cards, asks = Cards, fight = Cards, help = Cards, offer = Cards, comes = Cards,
+    share = Shares, club = Shares, tell = Shares,
     auto = function(_, on)
         if not on then return end
         ns.KnownPlayers.Look()
@@ -154,21 +159,26 @@ function Switches.Set(keys, on)
     for _, fn in ipairs(order) do fn(some[fn], on) end
 end
 
--- How many of a group are on, and of how many.
-function Switches.Many(group)
-    local keys, many = Switches.Keys(group), 0
+-- How many of a group, or of those keys, are on, and of how many.
+function Switches.Many(group, keys)
+    keys = keys or Switches.Keys(group)
+    local many = 0
     for _, key in ipairs(keys) do many = many + (Switches.On(key) and 1 or 0) end
     return many, #keys
 end
--- A group's own switch: with any of it on all of it goes off, and which of them were on is kept; with none on those are
--- again, all of them where nothing is known of that. Of the communities those too that he joins later.
+-- A group's own switch, for all of it or for those keys: with any on all go off, and which of them were off before is kept;
+-- with none on the others are again, all of them where nothing is known of that. Of the communities those too that he joins
+-- later.
 local before = {}
-function Switches.Turn(group)
-    local keys, some = Switches.Keys(group), {}
-    if Switches.Many(group) > 0 then
-        local off = {}
-        for _, key in ipairs(keys) do if Switches.On(key) then some[#some + 1] = key else off[key] = true end end
-        before[group.key] = off
+function Switches.Turn(group, keys)
+    local some = {}
+    keys = keys or Switches.Keys(group)
+    if Switches.Many(group, keys) > 0 then
+        for _, key in ipairs(keys) do
+            local on = Switches.On(key)
+            before[key] = not on or nil
+            if on then some[#some + 1] = key end
+        end
         Switches.Set(some, false)
         if group.key == "share" then
             ns.db.clubs = ns.db.clubs or {}
@@ -176,10 +186,11 @@ function Switches.Turn(group)
         end
         return
     end
-    local off = before[group.key] or ns.EMPTY
-    before[group.key] = nil
     if group.key == "share" and ns.db.clubs then ns.db.clubs.rest = nil end
-    for _, key in ipairs(keys) do if not off[key] then some[#some + 1] = key end end
+    for _, key in ipairs(keys) do
+        if not before[key] then some[#some + 1] = key end
+        before[key] = nil
+    end
     -- Of those that were off to begin with nothing comes back: then all of them.
     Switches.Set(some[1] and some or keys, true)
 end
@@ -219,7 +230,7 @@ end
 
 -- What a version before 2.1.0 had one box for, by the name it was kept under: false there turned off all of these.
 local OLD = {
-    card = { "card:bg", "card:run", "rise" }, emote = { "emote:bg", "emote:run" },
+    card = { "card:bg", "card:run", "rise" }, emote = { "emote:bg" },
     news = { "news:rank", "news:exalted", "news:run", "news:legend", "news:key", "news:raid" },
     post = { "post:rank", "post:exalted", "post:run", "post:legend", "post:key", "post:raid" },
     wins = { "post:wins", "post:clears" }, sound = { "sound:alert", "sound:ask", "sound:rank" },

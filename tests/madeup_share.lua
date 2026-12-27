@@ -23,7 +23,9 @@
 -- (CLUB_MEMBERS_UPDATED); nobodyComes: of who comes and goes after that it tells nothing, and says of each what it said then.
 -- What it tells while the chat is held back is hidden in the real game: w.clubHeld counts the calls then, which the addon
 -- makes none of.
--- lockdown: the game sends no addon's messages now; throttle: so many messages more are refused as too many at once;
+-- lockdown: the game sends no addon's messages now, and what is said in the chat is hidden from addons (w.locked()); by itself
+-- it is so in a dungeon, in a raid and as long as a match goes on, where this is not false; throttle: so many messages more
+-- are refused as too many at once;
 -- tellsAway: a whisper to one who is not in the game is refused (else, as in the network, a line in the chat says so).
 -- w.system(text): a line of the game's own in his two chat windows: heard as an event, and shown (w.chat) where no addon's
 -- filter keeps it out.
@@ -198,8 +200,23 @@ return function(w, env, g)
             if club.id == id then return club end
         end
     end
+    function w.locked()
+        if g.lockdown ~= nil then return g.lockdown end
+        return g.field ~= nil and not g.over or type(g.inside) == "table" and (g.inside.kind == "party" or g.inside.kind == "raid")
+    end
+    -- As it may have changed (was: how it stood before), the game tells so; not where untold is set.
+    function w.relocked(was)
+        if w.locked() ~= was and not g.untold then w.fire("ADDON_RESTRICTION_STATE_CHANGED", 5, was and 0 or 2) end
+    end
+    -- What the chat says, as an addon gets it: hidden then, each time something of its own.
+    local hidden = 0
+    function w.heard(value)
+        if not value or not w.locked() then return value end
+        hidden = hidden + 1
+        return w.secret(("%s (hidden %d)"):format(value, hidden))
+    end
     local function Held()
-        if g.lockdown then w.clubHeld = (w.clubHeld or 0) + 1 end
+        if w.locked() then w.clubHeld = (w.clubHeld or 0) + 1 end
     end
     -- By a community's number: where each of its members was as the game got them; nil until it has. It keeps them as the
     -- interface is loaded anew (g.clubsHad), not as the game is left (madeup_game.lua, w.again).
@@ -277,7 +294,7 @@ return function(w, env, g)
                     and its[2]({}, its[1], text, "", "", "", "", "", 0, 0, "", 0, lines, "") then out = true end
             end
         end
-        w.fire("CHAT_MSG_SYSTEM", text, "", "", "", "", "", 0, 0, "", 0, lines, "")
+        w.fire("CHAT_MSG_SYSTEM", w.heard(text), "", "", "", "", "", 0, 0, "", 0, lines, "")
         if not out then w.chat[#w.chat + 1] = text end
     end
     -- The game has the communities now, and tells so.
@@ -291,7 +308,7 @@ return function(w, env, g)
         local why
         if type(text) ~= "string" or #text > 255 then why = RESULT.InvalidMessage
         elseif type(prefix) ~= "string" or #prefix > 16 or prefix == "" then why = RESULT.InvalidPrefix
-        elseif g.lockdown then why = RESULT.AddOnMessageLockdown
+        elseif w.locked() then why = RESULT.AddOnMessageLockdown
         elseif how == "GUILD" and not g.guild then why = RESULT.NotInGuild
         elseif how == "WHISPER" and not to then why = RESULT.TargetRequired
         elseif (how == "PARTY" or how == "RAID") and not g.group then why = RESULT.NotInGroup
@@ -314,7 +331,7 @@ return function(w, env, g)
             return 0
         end,
         IsAddonMessagePrefixRegistered = function(prefix) return w.prefixes[prefix] == true end,
-        InChatMessagingLockdown = function() return g.lockdown == true end,
+        InChatMessagingLockdown = function() return w.locked() end,
         SendAddonMessage = function(prefix, text, how, to) return Take(how, to, prefix, text) end,
     }
     env.C_BattleNet.SendGameData = function(id, prefix, text)

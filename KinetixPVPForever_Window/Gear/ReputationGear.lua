@@ -15,7 +15,8 @@ local Game, Character = ns.Game, ns.Character
 local FRIENDLY, HONORED, REVERED, EXALTED = 5, 6, 7, 8
 local HEALERS = "PRIEST PALADIN SHAMAN DRUID"
 -- For each battleground who sells them and where, the Horde's and the Alliance's; then the pieces: from which standing on,
--- for whom (fighter, caster, all, or some classes by name), their numbers on either side, and the quest they come from.
+-- for whom (fighter, caster, all, or some classes by name), their numbers on either side, and the quest they come from: its
+-- name on either side, and done, its number there.
 local FORCES = {
     ["bg:489"] = {
         sellers = { { "Kelm Hargunth", "Mor'shan Base Camp" }, { "Illiyana Moonblaze", "Silverwing Grove" } },
@@ -51,9 +52,10 @@ local FORCES = {
         { EXALTED, "MAGE", "19308 19310", "19308 19310" },
         { EXALTED, "MAGE WARLOCK", "19311", "19311" },
         { EXALTED, "WARLOCK PRIEST", "19309", "19309" },
-        { EXALTED, "all", "17909", "17904", "The Eye of Command" },
-        { nil, "fighter", "19106 20648 19107", "19106 20648 19107", "Hero of the Frostwolf", "Hero of the Stormpike" },
-        { nil, "caster", "19108", "19108", "Hero of the Frostwolf", "Hero of the Stormpike" },
+        { EXALTED, "all", "17909", "17904", "The Eye of Command", "The Eye of Command", done = { 7167, 7172 } },
+        { nil, "fighter", "19106 20648 19107", "19106 20648 19107", "Hero of the Frostwolf", "Hero of the Stormpike",
+            done = { 8272, 8271 } },
+        { nil, "caster", "19108", "19108", "Hero of the Frostwolf", "Hero of the Stormpike", done = { 8272, 8271 } },
     },
     ["bg:2997"] = {
         sellers = { { "Creeg Bothunk", "Merchant Coast" }, { "Bryanna Embreeze", "Northwatch Hold" } },
@@ -169,16 +171,18 @@ end
 ------------------------------------------------------------------ all of them
 
 -- What a battleground has for a class and his level: { id, level (nil where it is not told here), standing (nil for none),
--- quest (its name, nil where it is bought) } each, what comes first before the rest.
+-- quest (its name, nil where it is bought) } each, what comes first before the rest. Of a quest he has done, which gives
+-- one of its pieces and that once, only what he has.
 function ReputationGear.Of(key, class)
     local pieces, side = {}, Game.Alliance() and 2 or 1
     for _, its in ipairs(FORCES[key] or ns.EMPTY) do
         if class and Meant(class, its[2]) then
+            local over = its.done and Game.Finished(its.done[side])
             for number in its[2 + side]:gmatch("%d+") do
                 local id = tonumber(number)
-                if Fits(class, id) then
+                if Fits(class, id) and (not over or Character.Has(id)) then
                     local own, level = ReputationGear.Version(id)
-                    pieces[#pieces + 1] = { id = own, level = level, standing = its[1], quest = its[4 + side] or its[5] }
+                    pieces[#pieces + 1] = { id = own, level = level, standing = its[1], quest = its[4 + side] }
                 end
             end
         end

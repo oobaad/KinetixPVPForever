@@ -40,9 +40,10 @@ local GAME = {
         "InspectFrame", "PlayerSpellsFrame", "UnitIsPlayer", "UnitCanAttack", "C_MapExplorationInfo", "C_SuperTrack",
         "CanInspect", "NotifyInspect", "GetInspectHonorData", "UnitGroupRolesAssigned", "UnitIsVisible",
         "hooksecurefunc", "ClearInspectPlayer",
-        "UnitIsDeadOrGhost", "C_LFGList", "UiMapPoint",
+        "UnitIsDeadOrGhost", "C_LFGList", "C_LFGListRoles", "UiMapPoint",
         -- Grouping up: an invitation, a battlemaster's talk window (GroupUp.lua).
-        "AcceptGroup", "StaticPopup_FindVisible", "C_GossipInfo",
+        "AcceptGroup", "StaticPopup_FindVisible", "StaticPopup_Show", "GetNextPendingInviteConfirmation", "GetInviteConfirmationInfo", "C_GossipInfo",
+        "GetInstanceLockTimeRemaining", "CanShowResetInstances", "RESET_INSTANCES", "GetBattlefieldPortExpiration",
         -- The addon's name in the game's own Options (Commands.lua).
         "Settings", "SettingsPanel",
         -- A druid's forms, and the game's word for the ranks of an ability (Character.lua).

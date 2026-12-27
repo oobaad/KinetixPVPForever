@@ -277,13 +277,15 @@ function UpgradesPve.All(family)
     return all
 end
 
--- What one place has for him, whatever his level, and with it what is had anywhere in all its parts: { from, pieces } each.
+-- What a dungeon or raid has for him, and with it what is had anywhere in all its parts: { from, pieces } each; of one that
+-- is not for his level what it has for those it is for.
 function UpgradesPve.Of(place, family)
-    local list, whole, span = {}, Upgrades.WHOLE[place], Span(place)
+    local list, span, level = {}, Span(place.from), Character.Level()
+    local at = level > 0 and Reach(place.from, level) and level or span and span[2] or HIGHEST
     for _, from in ipairs(Upgrades.Lines()) do
-        if Mine(from) and (from[1] == place or from[1] == whole) then
+        if Mine(from) and Upgrades.Within(place, from) then
             local pieces = {}
-            Collect(pieces, from, family, span and span[2] or HIGHEST)
+            Collect(pieces, from, family, at)
             if pieces[1] then list[#list + 1] = { from = from, pieces = pieces } end
         end
     end

@@ -1,278 +1,48 @@
--- The PVE half of KinetixPVPForever's window: the two plates that lead from one half to the other; every word on each of its
--- pages, and under the pointer there, as they were read and judged (tests/pve_pages.txt); that nothing stands where it
--- should not, is cut short or asks for a picture the game has not, whoever plays and wherever he clicks; and that what the
--- pages say adds up, for runs made up at random. Every name in it but the game's own is made up.
--- usage (from the project's folder): lua tests/pve_test.lua KinetixPVPForever [stop|write|-] [how many random logs] [seed]
-local C = dofile("tests/company.lua")("pvp pve half")
+-- The PVE tab of KinetixPVPForever's window: gold as the game writes it; the game's settings and the alerts there; what he
+-- picked is there again after the next login; how far he is with each attunement, whatever of it is done; what all that comes
+-- to at the others; and that what the pages say adds up, for runs made up at random. Every word on its pages, and that all
+-- stands where it should, is tour_test.lua's. Every name in it but the game's own is made up.
+-- usage (from the project's folder): lua tests/pve_test.lua KinetixPVPForever [stop|-] [how many random logs] [seed]
+local C = dofile("tests/company.lua")("pvp pve tab")
 local check, same, Read = C.check, C.same, C.Read
-local Scenes = dofile("tests/scenes.lua")
+local Seen, Scenes, Boxes = Read.Seen, dofile("tests/scenes.lua"), dofile("tests/boxes.lua")
 local LOGS, SEED = tonumber(arg[3]) or 24, tonumber(arg[4]) or 1
-local KEPT = "tests/pve_pages.txt"
-local PVE = { "summary", "history", "attune", "career", "challenges", "people", "groups", "gear", "macros", "settings" }
-local PVP = { "summary", "history", "ranks", "career", "challenges", "people", "groups", "gear", "macros", "settings" }
 
-local Boxes = dofile("tests/boxes.lua")
 local function Char(w) return w.env.KinetixPVPForeverChar end
-
------------------------------------------------------------------- what is asked of every page
-
--- The pictures the game has (pictures.txt), and the addon's own.
-local known, asked = {}, 0
-for line in io.lines("tests/pictures.txt") do known[line:gsub("\r", "")] = true end
-for _, name in ipairs({ "Glow", "Cross", "Diamond" }) do known["Interface\\AddOns\\KinetixPVPForever\\" .. name .. ".tga"] = true end
-local missing = {}
-local function Pictures(w)
-    for file in pairs(w.pictures) do
-        asked = asked + 1
-        if not known[tostring(file)] then missing[tostring(file)] = true end
-    end
-    for name in pairs(w.strange or {}) do missing[tostring(name)] = true end
-end
-
 -- What is wrong with where things stand, and what was cut short.
 local function Stands(w, what)
+    C.Come(w)
     local at = C.Places(w)
     if at.wrong[1] then same(table.concat(at.wrong, "; "), "", "out of place: " .. what) end
     if at.cut[1] then same(table.concat(at.cut, "; "), "", "cut short: " .. what) end
 end
-local function Go(w, page)
-    if page:find("^run:") then w.ns.OpenPlace(page) else
-        w.ns.Tabs.Turned("pve")
-        w.ns.Page(page)
-    end
+local function Go(w, page, here)
+    if page:find("^run:") then w.ns.OpenPlace(page) else w.ns.Page(page, "pve", here) end
     w.ns.Redraw()
     C.Come(w)
+    return Seen(w)
 end
 local function Fine(w, what)
     same(#w.errors .. " " .. #w.blocked .. " " .. (Char(w).refused and "refused" or ""), "0 0 ", "nothing red: " .. what)
 end
 
--- The words of everything the pointer finds on a page, each once, one after the other from the top, the stage first; menu:
--- those of the menu too.
-local function Under(w, menu)
-    local at, list, seen = C.Places(w), {}, {}
-    for i = 1, #w.frames do
-        local f = w.frames[i]
-        if f:IsVisible() and f.scripts.OnEnter and f ~= w.env.KinetixPVPForeverMinimapButton and at.Inside(f) then
-            local rect = at.Rect(f)
-            w.enterFrame(f)
-            local words = {}
-            for _, line in ipairs(w.tooltip.shown and w.tooltip.lines or {}) do
-                words[#words + 1] = Read.Plain(line.text or "") .. (line.right and ": " .. Read.Plain(line.right) or "")
-            end
-            w.leaveFrame(f)
-            local text = table.concat(words, " | ")
-            if text ~= "" and not seen[text] and (menu or rect[2] > 60) then
-                seen[text] = true
-                list[#list + 1] = { text = text, half = rect[2] > 60 and rect[1] < 500 and 1 or 2, y = rect[2], x = rect[1] }
-            end
-        end
-    end
-    table.sort(list, function(a, b)
-        if a.half ~= b.half then return a.half < b.half end
-        if math.abs(a.y - b.y) > 0.5 then return a.y < b.y end
-        if a.x ~= b.x then return a.x < b.x end
-        return a.text < b.text
-    end)
-    for i, one in ipairs(list) do list[i] = "> " .. one.text end
-    return table.concat(list, "\n")
-end
-
------------------------------------------------------------------- the plates
-
-do
-    local w = C.World(C.addonDir, { game = { level = 60 } }):load():ready()
-    local function Sides() return Read.Button(w.ns.Tabs.Parts().sides[1]) .. " " .. Read.Button(w.ns.Tabs.Parts().sides[2]) end
-    local function Turn(i) check(w.click(w.ns.Tabs.Parts().sides[i]), "a click on a plate") end
-    w.ns.Toggle()
-    same(Sides() .. ", " .. w.ns.Tabs.Picked(), "[PVP] PVE, summary", "a new one's window opens on the PVP half")
-    for i, page in ipairs(PVP) do
-        w.ns.Page(page)
-        Turn(2)
-        same(Sides() .. ", " .. w.ns.Tabs.Picked(), "PVP [PVE], " .. (PVE[i] == page and page or "summary"), "from " .. page)
-        w.ns.Page(PVE[i])
-        Turn(1)
-        same(Sides() .. ", " .. w.ns.Tabs.Picked(), "[PVP] PVE, " .. (PVE[i] == page and page or "summary"), "and back from " .. PVE[i])
-    end
-    Turn(2)
-    w.ns.Page("gear")
-    w.ns.Toggle()
-    w.ns.Toggle()
-    same(Sides() .. ", " .. w.ns.Tabs.Picked(), "PVP [PVE], summary", "opened again: the same half, on its Summary")
-    Fine(w, "the plates")
-    w = w.again().ready()
-    w.ns.Toggle()
-    same(Sides() .. ", " .. w.ns.Tabs.Picked(), "PVP [PVE], summary", "and at the next login")
-    -- A battleground's page over the Summary goes as the half is turned; that of a dungeon too.
-    w.ns.OpenPlace("bg:489")
-    same(w.ns.Tabs.Side() .. " " .. tostring(w.ns.DetailPage.Picked()), "pvp bg:489", "a battleground's page is of the PVP half")
-    Turn(2)
-    same(tostring(w.ns.DetailPage.Picked()), "nil", "closed as the half is turned")
-    w.ns.OpenPlace("run:797")
-    same(w.ns.Tabs.Side() .. " " .. tostring(w.ns.DetailPage.Picked()), "pve run:797", "a dungeon's is of this one")
-    Turn(1)
-    same(w.ns.Tabs.Side() .. " " .. tostring(w.ns.DetailPage.Picked()), "pvp nil", "closed again")
-    Fine(w, "the plates again")
-end
-
--- A click on what stands at his feet opens the page that has all of it, of this half: the item level the gear, bosses and
--- what he cleared the Career. His class and his level open nothing.
+-- A click on what stands under the player opens the page that has all of it: the item level the gear, bosses and what he
+-- cleared the Career.
 do
     local w = Scenes.runs(C.addonDir)
-    Go(w, "summary")
-    local block = w.ns.SummaryPve.Parts().block
-    for i, page in ipairs({ "gear", "career", "career" }) do
-        local fact = block.facts[i]
-        local words = fact.words.text
-        check(fact.words:IsVisible() and w.click(fact.over), "a click on " .. words)
-        w.pass(1)
-        same(w.ns.Tabs.Side() .. " " .. w.ns.Tabs.Picked(), "pve " .. page, "a click on " .. words)
+    for words, page in pairs({ ["Item level 61"] = "gear", ["236 {bosses}"] = "career", ["142 {dungeons cleared}"] = "career" }) do
         Go(w, "summary")
-        same(block.facts[i].words.text, words, "and back from it")
-    end
-    for i = 1, 3 do
-        if block.overs[i]:IsVisible() then w.click(block.overs[i]) end
-        same(w.ns.Tabs.Picked(), "summary", "nothing opens there, " .. i)
-    end
-    Fine(w, "the clicks at his feet")
-end
-
------------------------------------------------------------------- every word on every page
-
-local pages, names = {}, {}
-local function Keep(w, name, under)
-    C.Come(w)
-    Pictures(w)
-    Stands(w, name)
-    names[#names + 1] = name
-    pages[name] = Read.Page(w) .. (under and "\n" .. Under(w, name == "summary") or "")
-    Pictures(w)
-end
--- A click on the choice of a switch with that name.
-local function Choose(w, switch, words)
-    for _, choice in ipairs(switch.choices) do
-        if choice.shown and choice.text and choice.text.text == words then return check(w.click(choice), "a click on " .. words) end
-    end
-    check(false, "no such choice: " .. words)
-end
-
-do
-    local w = Scenes.runs(C.addonDir)
-    for _, page in ipairs(PVE) do
-        Go(w, page)
-        Keep(w, page, true)
-    end
-    for _, key in ipairs({ "run:3052", "run:797", "run:811", "run:838", "run:815", "run:828", "run:798" }) do
-        Go(w, key)
-        Keep(w, key, true)
-    end
-    -- The page History: one kind alone, one place alone, by a column; a run picked.
-    local HistoryPve = w.ns.HistoryPve
-    Go(w, "history")
-    Choose(w, HistoryPve.Parts().switch, "Raids")
-    Keep(w, "history, raids")
-    Choose(w, HistoryPve.Parts().switch, "Dungeons")
-    w.click(HistoryPve.Parts().rows[2])
-    Keep(w, "history, dungeons, the second picked")
-    w.click(HistoryPve.Parts().plate)
-    Keep(w, "history, only that place")
-    w.click(HistoryPve.Parts().plate)
-    w.click(HistoryPve.Parts().heads.took.over)
-    Keep(w, "history, the fastest first")
-    w.click(HistoryPve.Parts().heads.loot.over)
-    Keep(w, "history, the most drops first")
-    -- Career: a run on average. Challenges: a raid's. Attunements: others.
-    Go(w, "career")
-    Choose(w, w.ns.CareerPve.Parts().views, "Per run")
-    Keep(w, "career, per run")
-    Go(w, "challenges")
-    w.ns.OpenChallenge("heads")
-    Keep(w, "challenges, one picked")
-    w.click(w.ns.ChallengesPage.Parts().switch.choices[2])
-    Keep(w, "challenges, the Milestones")
-    w.click(w.ns.ChallengesPage.Parts().switch.choices[1])
-    Go(w, "attune")
-    for _, place in ipairs({ 2, 3, 4, 5, 9, 10 }) do
-        w.ns.Page("attune", nil, w.ns.AttunementsPage.Pick, w.ns.Attunements.LIST[place])
-        Keep(w, "attune " .. place)
-    end
-    -- Guild: himself, and one who is not there. Gear: another role, one slot.
-    Go(w, "people")
-    for _, row in ipairs(w.ns.GuildPage.Parts().rows) do
-        if row:IsVisible() and (row.name.text:find("^Odoba") or row.name.text:find("^Kazgar")) then
-            w.click(row)
-            Keep(w, "people, " .. row.name.text:match("^%S+"))
+        local plain = words:gsub("[{}]", "")
+        check(Seen(w).Has(words:match("^[^{]+[^{ ]")), "it stands there: " .. plain)
+        Seen(w).Click(words:match("^[^{]+[^{ ]"))
+        same(Read.Where(w), "pve " .. page, "a click on " .. plain)
+        if page == "career" then
+            w.ns.Back()
+            same(Read.Where(w), "pve summary", "and back from it")
         end
     end
-    Go(w, "gear")
-    Choose(w, w.ns.GearPage.Parts().roles, "Damage")
-    Keep(w, "gear, damage")
-    w.ns.GearPage.Open(5)
-    w.ns.Redraw()
-    Keep(w, "gear, chest")
-    Go(w, "macros")
-    w.click(w.ns.MacrosPage.Parts().kinds.choices[2])
-    Keep(w, "macros, advanced")
-    Fine(w, "the runs")
+    Fine(w, "the clicks under him")
 end
--- Nothing at all yet, for one of the highest level, one on the way there and one too low for any dungeon; and for the Alliance.
-for _, its in ipairs({ { 60, "Horde" }, { 27, "Horde" }, { 9, "Horde" }, { 41, "Alliance" } }) do
-    local w = C.World(C.addonDir, { game = { level = its[1], total = 0, faction = its[2], race = its[2] == "Alliance" and "Human" or nil } })
-        :load():ready()
-    for _, page in ipairs({ "summary", "history", "attune", "career", "challenges", "people", "groups", "gear" }) do
-        Go(w, page)
-        Keep(w, ("nothing yet, level %d, %s, %s"):format(its[1], its[2], page))
-    end
-    Go(w, "run:797")
-    Keep(w, ("nothing yet, level %d, %s, run:797"):format(its[1], its[2]))
-    Fine(w, "nothing yet, level " .. its[1])
-end
--- The first look of one who has played for months: the game's own counts are there, the log has no run yet. What is the same
--- by those counts (a last boss killed, a dungeon cleared) stands there once.
-do
-    local w = C.World(C.addonDir, { game = { level = 60, total = 0, gearLevel = 62.3, stats = { [1095] = "14",
-        [6145] = "9", [1096] = "6", [1097] = "31", [15030] = "17", [6146] = "4", [1094] = "5", [932] = "171", [933] = "2",
-        [321] = "143", [918] = "129", [917] = "14", [927] = "2", [377] = "1" } } }):load():ready()
-    for _, page in ipairs({ "summary", "history", "career", "challenges", "run:811", "run:797", "run:1603" }) do
-        Go(w, page)
-        Keep(w, "the first look, " .. page, true)
-    end
-    Fine(w, "the first look")
-end
-
--- No scene of its own (part.lua): each part has pages, and looks at those.
-local function Judged()
-    local list = {}
-    for _, name in ipairs(names) do list[#list + 1] = "== " .. name .. "\n" .. pages[name] end
-    local now = table.concat(list, "\n") .. "\n"
-    if arg[2] == "write" then
-        local file = assert(io.open(KEPT, "wb"))
-        file:write("-- Every word on the pages of KinetixPVPForever's PVE half, line by line, and under the pointer (>), as read and judged.\n",
-            "-- Written anew by: lua tests/pve_test.lua KinetixPVPForever write\n", now)
-        file:close()
-        print("written: " .. KEPT)
-    end
-    local file, was, name = io.open(KEPT, "rb"), {}, nil
-    for line in file and file:lines() or function() end do
-        line = line:gsub("\r", "")
-        local head = line:match("^== (.+)$")
-        if head then
-            name, was[head] = head, {}
-        elseif name then
-            was[name][#was[name] + 1] = line
-        end
-    end
-    if file then file:close() end
-    for _, one in ipairs(names) do
-        local before, n = was[one] or {}, 0
-        for line in (pages[one] .. "\n"):gmatch("([^\n]*)\n") do
-            n = n + 1
-            same(line, before[n], ("%s, line %d"):format(one, n))
-        end
-        same(before[n + 1], nil, one .. ": no more")
-    end
-end
-Judged()
 
 ------------------------------------------------------------------ gold
 
@@ -309,67 +79,9 @@ do
     w.game.settings.colorblindMode = { "0", "0" }
     same((Words()), coins, "coins again")
     Fine(w, "gold")
-    Pictures(w)
 end
 
------------------------------------------------------------------- a click on everything
-
-do
-    local PAGES = { "summary", "history", "attune", "career", "challenges", "people", "groups", "gear", "macros", "settings", "run:797",
-        "run:3052" }
-    for _, page in ipairs(PAGES) do                                                                                 -- in parts
-        local w = Scenes.runs(C.addonDir)
-        Go(w, page)
-        local clicks, i = 0, 1
-        while i <= #w.frames and clicks < 60 do
-            local f = w.frames[i]
-            if f:IsVisible() and f.scripts.OnClick and f ~= w.env.KinetixPVPForeverMinimapButton and f ~= w.ns.Tabs.Parts().cross then
-                clicks = clicks + 1
-                w.click(f)
-                C.Come(w)
-                local at = C.Places(w)
-                if at.wrong[1] then same(table.concat(at.wrong, "; "), "", ("out of place after click %d on %s"):format(clicks, page)) end
-                w.ns.Dialog.Close()
-                w.pass(0.3)
-                if not w.env.KinetixPVPForeverFrame.shown then w.ns.Toggle() end
-                Go(w, page)
-            end
-            i = i + 1
-        end
-        check(clicks > 8, "enough to click on " .. page .. ": " .. clicks)
-        Fine(w, "clicks on " .. page)
-        Pictures(w)
-    end
-end
-
------------------------------------------------------------------- whoever plays
-
-do
-    local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
-    local LEVELS = { 1, 10, 13, 19, 26, 34, 45, 52, 57, 59, 60, 60, 60 }
-    for n = 1, 36 do                                                                                                -- in parts
-        math.randomseed(1000 * SEED + n)
-        local class, level = CLASSES[(n - 1) % 9 + 1], LEVELS[math.random(#LEVELS)]
-        local side = (n % 2 == 0) and "Alliance" or "Horde"
-        local w = Scenes[n % 3 == 0 and "runs" or "empty"](C.addonDir, { game = { class = class, level = level, faction = side } })
-        local what = ("a %s of level %d, %s"):format(class, level, side)
-        Char(w).side = "pve"
-        w.ns.Toggle()
-        for _, page in ipairs(PVE) do
-            Go(w, page)
-            Stands(w, what .. ", " .. page)
-        end
-        local list = w.ns.Dungeons.LIST
-        for _ = 1, 4 do
-            local its = list[math.random(#list)]
-            Go(w, its.key)
-            Stands(w, what .. ", " .. its.key)
-        end
-        Fine(w, what)
-        Pictures(w)
-    end
-end
------------------------------------------------------------------- the settings of this half
+------------------------------------------------------------------ the settings
 
 -- All the game's settings as words; which of them are others now.
 local function Settings(w)
@@ -391,72 +103,52 @@ end
 
 do
     local w = C.World(C.addonDir, { game = { level = 60 } }):load():ready()
-    Char(w).side = "pve"
-    w.ns.Toggle()
-    Go(w, "settings")
-    local parts = w.ns.SettingsPage.Parts()
-    -- The game's settings are the same ones in both halves (keys_test.lua clicks each of them).
-    local function Row(name, group)
-        parts.Lead("game", group or "group")
-        w.ns.Redraw()
-        for _, row in ipairs(parts.rows) do if row.shown and row.name.text == name then return row end end
-    end
-    local first, heals = Settings(w), Row("Incoming heals").box.state
-    w.click(Row("Incoming heals"))
-    C.Come(w)
-    same(Changed(first, Settings(w)) .. " " .. tostring(Row("Incoming heals").box.state ~= heals), "raidFramesDisplayIncomingHeals true",
-        "a click changes that one alone")
-    w.click(Row("Incoming heals"))
-    C.Come(w)
-    same(Changed(first, Settings(w)), "", "and back")
-    w.click(parts.foot)
-    C.Come(w)
-    for _, name in ipairs({ "raidFramesDisplayPowerBars", "showSwingTimer", "nameplateShowEnemyMinions", "TargetPriorityPvp" }) do
-        check((" " .. Changed(first, Settings(w)) .. " "):find(" " .. name .. " ", 1, true), "all on: " .. name)
-    end
-    w.click(parts.foot)
-    C.Come(w)
-    same(Changed(first, Settings(w)), "", "all as they were")
-    -- A profile keeps the settings of both halves, whichever is in view.
-    local function Profile(name)
-        parts.Lead("profiles")
-        w.ns.Redraw()
-        for _, card in ipairs(parts.cards) do
-            if card.shown and card.name.text == name and card.use.shown then return check(w.click(card.use), "a click on the profile " .. name) end
-        end
-        check(false, "no such profile: " .. name)
+    -- The game's settings are the same ones in both tabs, but for the raid frames, which stand here alone (keys_test.lua clicks
+    -- each of them).
+    local function Heals() return Go(w, "settings", { part = "game", group = "group" }) end
+    local first, heals = Settings(w), Heals().Box("Incoming heals")
+    local function Click(at)
+        at.Click("Incoming heals")
         C.Come(w)
     end
-    w.click(Row("Incoming heals"))
+    Click(Seen(w))
+    same(Changed(first, Settings(w)) .. " " .. tostring(Seen(w).Box("Incoming heals") ~= heals), "raidFramesDisplayIncomingHeals true",
+        "a click changes that one alone")
+    Click(Seen(w))
+    same(Changed(first, Settings(w)), "", "and back")
+    -- A profile keeps the settings of both tabs, whichever is in view.
+    local function Profile(name)
+        -- The one not in use has the button.
+        local at = Go(w, "settings", { part = "profiles" })
+        check(at.Row("Use it").its.name == name or at.Right():find("\n" .. name .. " | Use it", 1, true), "the button is that of " .. name)
+        at.Click("Use it")
+        C.Come(w)
+        same(w.ns.Profiles.Used(), name, "a click on the profile " .. name)
+    end
+    Click(Heals())
     w.env.C_CVar.SetCVar("TargetPriorityPvp", "3")
     w.pass(0.5)
     Profile("PVP")
-    w.click(Row("Incoming heals"))
+    Click(Heals())
     w.env.C_CVar.SetCVar("TargetPriorityPvp", "1")
     w.pass(0.5)
     Profile("PVE")
-    same(tostring(Row("Incoming heals").box.state ~= heals) .. " " .. w.game.settings.TargetPriorityPvp[1], "true 3",
-        "a profile brings back those of both halves")
+    same(tostring(Heals().Box("Incoming heals") ~= heals) .. " " .. w.game.settings.TargetPriorityPvp[1], "true 3",
+        "a profile brings back those of both tabs")
     -- The alerts for dungeons and for raids.
     for _, its in ipairs({ { "raid", "dungeon" }, { "dungeon", "raid" } }) do
-        w.click(Boxes.Row(w, its[1]))
-        C.Come(w)
-        same(tostring(w.ns.db.quiet[its[1]]) .. " " .. tostring(w.ns.db.quiet[its[2]]) .. " " .. Boxes.Row(w, its[1]).box.state, "true nil off",
+        Boxes.Click(w, its[1])
+        same(tostring(w.ns.db.quiet[its[1]]) .. " " .. tostring(w.ns.db.quiet[its[2]]) .. " " .. Boxes.State(w, its[1]), "true nil off",
             "no more alerts: " .. its[1])
-        w.click(Boxes.Row(w, its[1]))
-        same(tostring(w.ns.db.quiet[its[1]]) .. " " .. Boxes.Row(w, its[1]).box.state, "nil on", "and again: " .. its[1])
+        Boxes.Click(w, its[1])
+        same(tostring(w.ns.db.quiet[its[1]]) .. " " .. Boxes.State(w, its[1]), "nil on", "and again: " .. its[1])
     end
-    -- In the other half it is the same page, where he left it.
-    local words = Read.Settings(w)
-    w.click(w.ns.Tabs.Parts().sides[1])
-    C.Come(w)
-    same(tostring(w.ns.Pve()) .. " " .. Read.Settings(w), "false " .. words, "the other half: the same page")
     Fine(w, "the settings")
 end
 
 ------------------------------------------------------------------ what he picked stays
 
--- All that this half keeps is still there after the next login, and nothing the other half or his profiles keep is written over:
+-- All that this tab keeps is still there after the next login, and nothing the other one or his profiles keep is written over:
 -- the role picked on Gear once had the name under which his specialization stands, by which the profiles know their bars.
 do
     local w = Scenes.runs(C.addonDir)
@@ -464,14 +156,14 @@ do
     local first = w.ns.UpgradesPve.Role()
     local other = first == "Tank" and "Damage" or "Tank"
     same(tostring(Char(w).role), "nil", "none picked yet")
-    Choose(w, w.ns.GearPage.Parts().roles, other)
+    Seen(w).Click(other)
     Go(w, "groups")
     w.ns.DungeonGroups.Turn("run:797")
     Go(w, "attune")
     local used, kinds = w.ns.Profiles.Used(), {}
     for key, value in pairs(Char(w)) do kinds[key] = type(value) end
     local next = w.again({}, 3600).ready()
-    same(next.ns.Pve(), true, "the half he left it in")
+    same(next.ns.Pve(), true, "the tab he left it in")
     same(next.ns.UpgradesPve.Role(), other, "the role he picked")
     same(tostring(Char(next).spec), tostring(next.game.spec), "his specialization is one of the game's")
     same(next.ns.Profiles.Used(), used, "the same profile")
@@ -480,6 +172,7 @@ do
         if kinds[key] then same(type(value), kinds[key], "saved as " .. key) end
     end
     Go(next, "gear")
+    same(next.ns.Column.Parts().list.picked, other, "and it is lit on Gear")
     Fine(next, "the next login")
 end
 
@@ -541,19 +234,21 @@ do
         end
         same(#Attunements.All(), seen, "as many are shown")
         if n <= 14 then
-            Char(w).side = "pve"
-            w.ns.Toggle()
             Go(w, "attune")
-            local tiles = 0
-            for _, tile in ipairs(w.ns.AttunementsPage.Parts().tiles) do tiles = tiles + (tile.shown and 1 or 0) end
-            same(tiles, seen, "a tile for each")
-            Stands(w, ("attunements %d, %s"):format(n, side))
-            for _, tile in ipairs(w.ns.AttunementsPage.Parts().tiles) do
-                if tile.shown then
-                    w.click(tile)
-                    C.Come(w)
-                    Stands(w, ("attunements %d, %s, %s"):format(n, side, tile.name.text))
-                end
+            local rows = 0
+            Seen.Each(w, function(row) rows = rows + (row.frame.its.Click and 1 or 0) end)
+            same(rows, seen, "a row for each")
+            for _, sum in ipairs(Attunements.All()) do
+                local name = Attunements.Name(sum.its, true)
+                local at = Seen.To(w, name)
+                local right = sum.had and "" or sum.begun and (" | %d of %d"):format(sum.done, sum.of) or " | " .. sum.of
+                same(at.Row(name) and table.concat({ name, right }), Seen.Whole(w):match("\n(" .. name:gsub("%p", "%%%0") .. "[^\n]*)"),
+                    ("attunements %d, %s: how far with %s"):format(n, side, name))
+                at.Click(name)
+                Stands(w, ("attunements %d, %s, %s"):format(n, side, name))
+                local left = Seen(w).Left()
+                check(left:find(sum.had and "Done" or ("%d | of | %d | step"):format(sum.done, sum.of), 1, true),
+                    ("attunements %d, %s, %s at the left: %s"):format(n, side, name, left))
             end
             Fine(w, "attunements " .. n)
         end
@@ -565,16 +260,96 @@ do
         game = game or {}
         game.level, game.faction = level, side
         local w = C.World(C.addonDir, { game = game }):load():ready()
-        Char(w).side = "pve"
-        w.ns.Toggle()
-        Go(w, "attune")
-        return w.ns.AttunementsPage.Parts().name.text
+        return Go(w, "attune").Left():match("^[^\n]*")
     end
     same(First(60, "Horde"), "Onyxia's Lair", "at the highest level: the raid's")
     same(First(27, "Horde"), "City of Dalaran", "the nearest one, though it is not for his level yet")
     same(First(12, "Alliance"), "Scarlet Monastery", "for the Alliance there is none of Dalaran's")
     same(First(45, "Alliance"), "Zul'Farrak", "of those for his level the highest")
     same(First(60, "Horde", { finished = { [838] = true, [5098] = true } }), "Scholomance", "the one he is in the middle of")
+end
+
+------------------------------------------------------------------ a dungeon's upgrades
+
+-- So many upgrades as All dungeons tells of each, and what is under the pointer there and on the Summary, where the raids are,
+-- are on its page, every piece once, whoever has it: in the two halves of one, too, and for whoever wears little or much. It
+-- tells none of those whose level he has long left behind, or is far from yet.
+do
+    local WORN = { 16866, 16861, 16867, 16868, 16864, 16865, 16862, 16863, 17076 }
+    for _, its in ipairs({ { "WARRIOR", 60, false }, { "WARRIOR", 60, true }, { "PRIEST", 60, false }, { "HUNTER", 41, false } }) do -- in parts
+        local worn = {}
+        for i, slot in ipairs(its[3] and { 1, 9, 3, 7, 6, 10, 8, 5, 16 } or {}) do worn[slot] = WORN[i] end
+        local w = C.World(C.addonDir, { game = { class = its[1], level = its[2], worn = worn } }).load().ready()
+        Go(w, "dungeons")
+        w.pass(3)
+        w.ns.Redraw()
+        local ns, told, under, sum = w.ns, {}, {}, 0
+        for line in Seen.Whole(w):gmatch("[^\n]+") do
+            local name, many = line:match("^(.-) | (%d+)$")
+            if name then told[name] = tonumber(many) end
+        end
+        for _, page in ipairs({ "dungeons", "summary" }) do
+            Go(w, page)
+            for line in Seen.Tips(w):gmatch("[^\n]+") do
+                local name, many = line:match("^(.-) / .*Upgrades for you = (%d+)")
+                if name then under[name] = tonumber(many) end
+            end
+        end
+        for _, place in ipairs(ns.Dungeons.LIST) do
+            Go(w, "dungeon", { place = place.key, all = true })
+            local there, many = {}, 0
+            local name, whole = ns.Dungeons.Name(place.key, true), ns.Dungeons.Name(place.key)
+            for line in Seen.Tips(w):gmatch("[^\n]+") do
+                for piece in line:gmatch("/ ([^/=]+) = Upgrade") do
+                    if not there[piece] then there[piece], many = true, many + 1 end
+                end
+            end
+            local what = ("%s of level %d, %s: "):format(its[1], its[2], name)
+            if under[whole] then
+                same(under[whole], many, what .. "under the pointer")
+                sum = sum + 1
+            else
+                check(many == 0 or place.high < its[2] - 5 or place.low > its[2], what .. many .. " on its page, none told")
+            end
+            if not place.raid and its[2] >= place.low then same(told[name], under[whole], what .. "in the list as under the pointer") end
+        end
+        check(sum >= 5, "there are some with upgrades in the list: " .. sum)
+        Fine(w, "the upgrades of each")
+    end
+end
+
+-- A run through both halves of Stratholme: one run, named for the half where more bosses died, with the other told beside it;
+-- under the pointer both in the order he came to them, and every boss with the time it took until then; each cleared once.
+do
+    local w = C.World(C.addonDir, { game = { class = "WARRIOR", level = 60 } }).load().ready()
+    w.dungeon(329)
+    w.casts()
+    for _, key in ipairs({ "run:816", "run:1603" }) do
+        for _, boss in ipairs(w.ns.Dungeons.Get(key).bosses) do
+            if not boss.extra then w.boss(boss.id, boss.name, 60) end
+        end
+    end
+    w.pass(5)
+    w.earns(120000)
+    w.out()
+    w.pass(5)
+    local at = Go(w, "history")
+    same(at.Left(), "Stratholme Main Gate | 8:13 PM, 7:00\nCleared | and Strat Service\n12g gold", "the run at the left")
+    same(Seen.Whole(w), "Thursday, December 17\nStrat Main | cleared | 12g", "a row for it")
+    local both = at.Tip("Strat Main", 1)
+    same(both, "Stratholme Main Gate / When = 8:00 PM to 8:13 PM / Stratholme Main Gate = cleared / Stratholme Service "
+        .. "Gate = cleared / The Unforgiven = 1:00 / Hearthsinger Forresten = 2:00 / Timmy the Cruel = 3:00 / Malor the Zealous = 4:00 / "
+        .. "Cannon Master Willey = 5:00 / Archivist Galford = 6:00 / Balnazzar = 7:00 / Baroness Anastari = 8:00 / Nerub'enkan = 9:00 / "
+        .. "Maleki the Pallid = 10:00 / Magistrate Barthilas = 11:00 / Ramstein the Gorger = 12:00 / Baron Rivendare = 13:00",
+        "under the pointer both of them, and all their bosses")
+    Stands(w, "a run through both halves")
+    for place, words in pairs({ ["run:816"] = "‹ History\nStratholme Main Gate\n1 | cleared\n7:00 best time\nYour run › | I'm up for it",
+        ["run:1603"] = "‹ History\nStratholme Service Gate\n1 | cleared\n6:00 best time\nYour run › | I'm up for it" }) do
+        Go(w, "history")
+        same(Go(w, place).Left(), words, "the page of " .. place)
+    end
+    same(Go(w, "career").Left(), "2 | dungeons cleared", "the Career counts two")
+    Fine(w, "a run through both halves")
 end
 
 ------------------------------------------------------------------ what is told to the others
@@ -655,29 +430,22 @@ end
 ------------------------------------------------------------------ from a run to its group, and the greeting
 
 do
-    -- The names under a run lead to their group, whichever half the page Groups showed last.
+    -- The names under a run lead to their group.
     local w = Scenes.runs(C.addonDir)
-    w.ns.Tabs.Turned("pvp")
-    w.ns.Page("groups")
+    Go(w, "history").Click("with Zulgar, Mortis and 2 more ›")
     C.Come(w)
-    w.ns.Tabs.Turned("pve")
-    Go(w, "history")
-    local over = w.ns.HistoryPve.Parts().over
-    check(over.opens and w.click(over), "a click on the names under a run")
-    C.Come(w)
-    local page = Read.Page(w)
-    same(w.ns.Tabs.Side() .. " " .. w.ns.Tabs.Picked(), "pve groups", "their group is shown")
-    check(page:find("Group of 5", 1, true) and page:find("Grimtusk Ironjaw", 1, true) and page:find("Your runs", 1, true),
-        "with those who were there: " .. page)
+    same(Read.Where(w) .. " " .. w.ns.Menu.At().here.list, "pve groups past", "the past groups")
+    same(Seen(w).Left(), "7 | cleared together\nYour runs together › | Invite 2", "their group is the one at the left")
+    local lit = {}
+    for _, row in ipairs(Seen(w).Rows()) do if row.frame.its.lit then lit[#lit + 1] = row.words end end
+    same(table.concat(lit, "; "), "Zulgar, Mortis, Kazgar and 1 more | 7 cleared", "and lit in the list")
     Stands(w, "a past group from the history")
     Fine(w, "a past group from the history")
 end
 do
-    -- A group that lacks what he plays: he hears of it as he logs in, in the half it is about.
+    -- A group that lacks what he plays: he hears of it as he logs in.
     local net, odoba, grim, zul = C.Guild()
     net.logout(odoba)
-    grim.ns.Tabs.Turned("pve")
-    zul.ns.Tabs.Turned("pve")
     zul.ns.DungeonGroups.Role("H")
     net.unite(grim, zul)
     net.group({ grim, zul })
@@ -698,7 +466,7 @@ do
     same(got, "Grimtusk +1 | need a tank and damage for | Scholomance | [Ask to join]", "the greeting")
     check(next.ns.Alerts.Parts().frame:IsVisible() and next.click(next.ns.Alerts.Parts().frame), "a click on it")
     C.Come(next)
-    same(next.ns.Tabs.Side() .. " " .. next.ns.Tabs.Picked(), "pve groups", "leads to the groups of this half")
+    same(Read.Where(next), "pve groups", "leads to the groups for dungeons and raids")
     C.Fine(net, "the greeting")
 end
 
@@ -795,12 +563,14 @@ local function Log(w, many)
         end
         local day = want.days[#want.days]
         if not day or day.day ~= run.day then
-            day = { day = run.day, runs = {}, bosses = 0, deaths = 0, rep = 0, loot = 0, time = 0, gold = 0 }
+            day = { day = run.day, runs = {}, bosses = 0, deaths = 0, rep = 0, loot = 0, time = 0, gold = 0, spent = 0, wipes = 0,
+                cleared = 0 }
             want.days[#want.days + 1] = day
         end
         day.runs[#day.runs + 1] = its
         day.bosses, day.deaths, day.rep = day.bosses + its.killed, day.deaths + its.deaths, day.rep + its.rep
         day.loot, day.time, day.gold = day.loot + its.loot, day.time + its.time, day.gold + its.gold
+        day.spent, day.wipes, day.cleared = day.spent + its.spent, day.wipes + its.wipes, day.cleared + (its.cleared and 1 or 0)
         at = run.till
     end
     -- All of it is behind him, however long it took.
@@ -831,55 +601,11 @@ local function Join(cells)
     return table.concat(list, " | ")
 end
 
--- The writing within a list that scrolls, all of it: read from the top to the bottom, turn by turn; each line once.
-local function Scrolled(w, pane)
-    local got = {}
-    local seen = C.Places(w).Rect(pane.scroll)
-    pane.Set(pane.height, 0)
-    repeat
-        local last = pane.offset
-        C.Come(w)
-        local at, now = C.Places(w), {}
-        for _, p in ipairs(at.pieces) do
-            local r, frame = p.r, p.r.parent
-            while frame and frame ~= pane.content do frame = frame.parent end
-            if frame and r.kind == "FontString" and r.text and r.text ~= "" and p.seen and at.Alpha(r) > 0 then
-                local rect, top = at.Rect(r), at.Rect(pane.content)[2]
-                now[#now + 1] = { text = Read.Plain(r.text), x = rect[1], y = (rect[2] + rect[4]) / 2 - top }
-            end
-        end
-        for _, one in ipairs(now) do
-            local y = math.floor(one.y / 7 + 0.5)
-            local line = got[y] or got[y - 1] or got[y + 1]
-            if not line then
-                line = { y = one.y, cells = {} }
-                got[y] = line
-            end
-            line.cells[math.floor(one.x + 0.5) .. one.text] = one
-        end
-        pane.Move(math.max(10, (seen[4] - seen[2]) / 2))
-    until pane.offset == last
-    local lines = {}
-    for _, line in pairs(got) do
-        local cells = {}
-        for _, one in pairs(line.cells) do cells[#cells + 1] = one end
-        table.sort(cells, function(a, b) return a.x < b.x end)
-        for i, one in ipairs(cells) do cells[i] = one.text end
-        lines[#lines + 1] = { y = line.y, text = table.concat(cells, " | ") }
-    end
-    table.sort(lines, function(a, b) return a.y < b.y end)
-    for i, line in ipairs(lines) do lines[i] = line.text end
-    pane.Set(pane.height, 0)
-    return lines
-end
-
 for n = 1, LOGS do
     math.randomseed(1000 * SEED + n)
     local w = C.World(C.addonDir, { game = { level = 60 } }):load():ready()
     local ns, what = w.ns, ("log %d of seed %d"):format(n, SEED)
     local want = Log(w, math.random(1, n % 4 == 0 and 60 or 12))
-    Char(w).side = "pve"
-    ns.Toggle()
 
     -- The sums of each dungeon and raid.
     for _, place in ipairs(ns.Dungeons.LIST) do
@@ -894,151 +620,123 @@ for n = 1, LOGS do
         end
     end
 
-    -- The page History: the sums over it, and every line, as it opens.
+    -- The page History: every line of it, and what each day comes to under the pointer.
     Go(w, "history")
-    local all = { bosses = 0, time = 0, gold = 0, deaths = 0, rep = 0, loot = 0 }
-    for _, day in ipairs(want.days) do for key in pairs(all) do all[key] = all[key] + day[key] end end
-    local function Cells(its, sum)
-        local plus = sum and "" or "+"
-        return { its.bosses > 0 and Thousands(its.bosses), its.time > 0 and Clock(its.time), its.gold > 0 and Gold(its.gold),
-            its.deaths > 0 and Thousands(its.deaths), its.rep > 0 and plus .. Thousands(its.rep), its.loot > 0 and Thousands(its.loot) }
-    end
-    local function Row(its, clock)
-        local name, brief = its.key and ns.Dungeons.Name(its.key) or ns.Dungeons.MapName(its.place.map),
-            its.key and ns.Dungeons.Name(its.key, true)
-        -- Those not there every time stand beside the others: so the rows add up to what the day has.
-        local more = its.killed > its.dead and " +" .. its.killed - its.dead or ""
-        local rest = Join({ clock or false, its.key and its.killed > 0 and its.dead .. "/" .. its.of .. more
-            or its.killed > 0 and tostring(its.killed), Clock(its.time), its.gold > 0 and Gold(its.gold), its.deaths > 0 and tostring(its.deaths),
-            its.rep > 0 and "+" .. Thousands(its.rep), its.loot > 0 and tostring(its.loot) })
-        return Join({ name, rest }), brief and Join({ brief, rest })
-    end
-    local lines, lists = Scrolled(w, ns.HistoryPve.Parts().pane), {}
+    local lines, tips = {}, {}
     for d = #want.days, 1, -1 do
         local day = want.days[d]
-        -- Of a day with one run the name alone: the run under it says the rest.
-        lists[#lists + 1] = { Join({ ns.Dates.DayLine(day.day), day.runs[2] and Join(Cells(day)) or false }) }
-        for r = #day.runs, 1, -1 do lists[#lists + 1] = { Row(day.runs[r]) } end
-    end
-    same(#lines, #lists, what .. ": as many lines in the History")
-    for i, line in ipairs(lists) do
-        same(lines[i] == line[2] and line[1] or lines[i], line[1], ("%s: line %d of the History"):format(what, i))
-    end
-    local page = Read.Page(w)
-    check(page:find("| " .. Join(Cells(all, true)), 1, true) or page:find(Join(Cells(all, true)), 1, true),
-        what .. ": the sums over the History: " .. Join(Cells(all, true)))
-
-    -- By a column: the most first; of the time the fastest of those cleared.
-    for _, key in ipairs({ "bosses", "took", "gold", "deaths", "rep", "loot" }) do
-        local head = ns.HistoryPve.Parts().heads[key]
-        if head.shown then
-            local list = {}
-            for i, its in ipairs(want.runs) do
-                local figure = key == "took" and (its.cleared and -its.took or 0) or key == "bosses" and its.killed or key ~= "took" and its[key]
-                if figure ~= 0 then list[#list + 1] = { its = its, figure = figure, number = i } end
-            end
-            table.sort(list, function(a, b)
-                if a.figure ~= b.figure then return a.figure > b.figure end
-                return a.number > b.number
-            end)
-            w.click(head.over)
-            lines = Scrolled(w, ns.HistoryPve.Parts().pane)
-            same(#lines, #list, ("%s: as many by %s"):format(what, key))
-            for i, one in ipairs(list) do
-                local date = ns.HistoryPve.Parts().dated and ns.Dates.DateShort(ns.Game.DayOf(one.its.at)) or nil
-                local full, brief = Row(one.its, date)
-                -- A name as long as "Wailing Caverns", which has no shorter one, may need the room of the day.
-                local bare, short = Row(one.its)
-                local long = #(one.its.key and ns.Dungeons.Name(one.its.key, true) or "Scarlet Monastery") > 14
-                local line = (lines[i] == brief or long and (lines[i] == bare or lines[i] == short)) and full or lines[i]
-                same(line, full, ("%s: line %d by %s"):format(what, i, key))
-            end
-            Stands(w, what .. ", by " .. key)
-            w.click(head.over)
+        lines[#lines + 1] = ns.Dates.DayName(day.day)
+        tips[#tips + 1] = Join({ ns.Dates.DayName(day.day), "Runs = " .. #day.runs, day.cleared > 0 and "Cleared = " .. day.cleared,
+            "Time inside = " .. ns.Totals.Span(day.spent), day.gold > 0 and "Gold = " .. Gold(day.gold),
+            day.wipes > 0 and "Wipes = " .. day.wipes }):gsub(" | ", " / ")
+        for r = #day.runs, 1, -1 do
+            local its = day.runs[r]
+            lines[#lines + 1] = Join({ its.key and ns.Dungeons.Name(its.key, true) or ns.Dungeons.MapName(its.place.map),
+                its.cleared and "cleared" or its.key and its.dead .. " of " .. its.of or false, its.gold > 0 and Gold(its.gold) })
         end
     end
+    local got, i = Seen.Whole(w), 0
+    for line in got:gmatch("[^\n]+") do
+        i = i + 1
+        same(line, lines[i], ("%s: line %d of the History"):format(what, i))
+    end
+    same(i, #lines, what .. ": as many lines in the History")
+    got = "\n" .. Seen.Tips(w) .. "\n"
+    for _, tip in ipairs(tips) do check(got:find("\n" .. tip .. "\n", 1, true), what .. ": a day comes to " .. tip) end
+    -- The newest at the left: how far he came, and what it brought.
+    local last = want.runs[#want.runs]
+    local left = Seen(w).Left()
+    for _, words in ipairs({ last.key and ns.Dungeons.Name(last.key) or ns.Dungeons.MapName(last.place.map),
+        last.cleared and "Cleared" or last.key and ("%d | of | %d | bosses"):format(last.dead, last.of) or "0 | bosses",
+        last.gold > 0 and Gold(last.gold) or "", last.deaths > 0 and last.deaths .. " | death" or "",
+        last.wipes > 0 and last.wipes .. " | wipe" or "" }) do
+        check(left:gsub("(%d) (%l)", "%1 | %2"):find(words, 1, true), ("%s: at the left %s, got %s"):format(what, words, left))
+    end
 
-    -- The page Career, in all: what comes from the log alone; and the bosses of the raids.
-    Go(w, "career")
-    local by = { all = {}, dungeon = {}, raid = {} }
+    -- The page Career, in all and for one run: what comes from the log alone.
+    local sum = { runs = 0, golden = 0 }
     for _, its in ipairs(want.runs) do
-        for _, column in ipairs({ by.all, by[its.place.raid and "raid" or "dungeon"] }) do
-            for key, more in pairs({ runs = 1, wipes = its.wipes, spent = its.spent, loot = its.loot, xp = its.xp, cleared = its.cleared and 1 or 0,
-                bosses = its.killed, deaths = its.deaths, gold = its.gold }) do column[key] = (column[key] or 0) + more end
-            if its.role then column[its.role] = (column[its.role] or 0) + 1 end
+        for key, more in pairs({ runs = 1, wipes = its.wipes, spent = its.spent, loot = its.loot, cleared = its.cleared and 1 or 0,
+            bosses = its.killed, deaths = its.deaths, gold = its.gold, golden = its.golden and 1 or 0 }) do
+            sum[key] = (sum[key] or 0) + more
         end
+        if its.role then sum[its.role] = (sum[its.role] or 0) + 1 end
     end
-    -- A run of which nothing is known but the map counts with its kind all the same.
-    lines = "\n" .. table.concat(Scrolled(w, ns.CareerPve.Parts().pane), "\n") .. "\n"
-    local columns = by.raid.runs and by.dungeon.runs and { by.all, by.dungeon, by.raid } or { by.dungeon.runs and by.dungeon or by.raid }
-    for word, key in pairs({ Entered = "runs", Cleared = "cleared", ["Bosses killed"] = "bosses", Wipes = "wipes", Deaths = "deaths",
-        ["Time inside"] = "spent", ["Rare and epic items"] = "loot", Experience = "xp", ["Runs as tank"] = "TANK", ["Runs as healer"] = "HEALER",
-        ["Runs as damage"] = "DAMAGER", Gold = "gold" }) do
-        local cells = { word }
+    local role, most = nil, 0
+    for _, one in ipairs({ { "TANK", "Runs as tank" }, { "HEALER", "Runs as healer" }, { "DAMAGER", "Runs as damage" } }) do
+        if (sum[one[1]] or 0) > most then role, most = one[2], sum[one[1]] end
+    end
+    local function Each(figure)
+        if figure < 0.005 then return nil end
+        return figure >= 100 and Thousands(math.floor(figure + 0.5)) or (figure < 0.095 and "%.2f" or "%.1f"):format(figure)
+    end
+    local function Line(words, figure) return figure and figure ~= 0 and Join({ words, tostring(figure) }) or nil end
+    local function Count(figure) return figure > 0 and Thousands(figure) or nil end
+    local wanted = {
         -- As many bosses as were cleared are no other fact.
-        local twice = key == "bosses" and columns[1].bosses == columns[1].cleared
-        for i, column in ipairs(columns) do
-            local figure = twice and 0 or column[key] or 0
-            cells[i + 1] = figure > 0 and (key == "spent" and ns.Totals.Span(figure) or key == "gold" and Gold(figure)
-                or ns.Thousands(figure)) or false
-        end
-        local line, some = Join(cells), false
-        for i = 2, #cells do some = some or cells[i] end
-        if some then
-            check(lines:find("\n" .. line .. "\n", 1, true) ~= nil, ("%s: in the Career: %s, got %s"):format(what, line,
-                lines:match("\n(" .. word .. " |[^\n]*)") or "nothing"))
-        else
-            check(lines:find("\n" .. word .. " |", 1, true) == nil, ("%s: nothing in the Career: %s"):format(what, word))
-        end
+        all = { Line("Bosses killed", sum.bosses ~= sum.cleared and Count(sum.bosses)), Line("Deaths", Count(sum.deaths)),
+            Line("Wipes", Count(sum.wipes)), Line("Time inside", sum.spent > 0 and ns.Totals.Span(sum.spent)),
+            Line("Gold", sum.gold > 0 and Gold(sum.gold)), Line("Rare and epic items", Count(sum.loot)), Line(role or "", role and most) },
+        each = { Line("Bosses", Each(sum.bosses / sum.runs)), Line("Deaths", Each(sum.deaths / sum.runs)),
+            Line("Wipes", Each(sum.wipes / sum.runs)), Line("Time", Clock(math.floor(sum.spent / sum.runs + 0.5))),
+            Line("Gold", sum.gold > 0 and Gold(sum.gold / sum.golden)) } }
+    for view, name in pairs({ all = "Total", each = "Per game" }) do
+        Go(w, "career", { view = view })
+        local list = {}
+        for k = 1, 7 do if wanted[view][k] then list[#list + 1] = wanted[view][k] end end
+        got = Seen.Whole(w)
+        same(got, table.concat(list, "\n"), ("%s: in the Career, %s"):format(what, name))
     end
 
-    -- The Summary's rows: how often cleared, the best time, and the gold of a run. The names of the raids he has
-    -- not cleared stand in one size: they have the room up to the first figure of their row.
-    Go(w, "summary")
-    for _, row in ipairs(ns.SummaryPve.Parts().rows) do
-        if row:IsVisible() and row.its.many > 10 and not row.figures.cleared:IsShown() then
-            check(select(2, row.name:GetFont()) == ns.Look.LARGE, ("%s: smaller than the other raids: %s"):format(what, row.its.name))
-        end
-    end
-    lines = Scrolled(w, ns.SummaryPve.Parts().pane)
+    -- All dungeons: how often cleared; and on the Summary, for those he was in last, the gold of a run too.
+    Go(w, "dungeons")
+    got = "\n" .. Seen.Whole(w) .. "\n"
     for _, place in ipairs(ns.Dungeons.LIST) do
         local its = want.of[place.key]
-        if its or not place.later then
-            local found, name
-            for _, line in ipairs(lines) do
-                for _, one in ipairs({ place.name, ns.Dungeons.Name(place.key, true) }) do
-                    if line == one or line:find(one .. " |", 1, true) == 1 then found, name = line, one end
-                end
-            end
-            local start = Join({ name or place.name, its and its.cleared > 0 and tostring(its.cleared), its and its.best and Clock(its.best),
-                its and its.gold > 0 and Gold(its.gold / its.golden) })
-            check(found and (found == start or found:find(start .. " |", 1, true) == 1), ("%s: in the Summary: %s, got %s"):format(what, start,
-                tostring(found)))
+        if not place.raid then
+            local start = Join({ ns.Dungeons.Name(place.key, true), its and its.cleared > 0 and tostring(its.cleared) })
+            check(got:find("\n" .. start .. "\n", 1, true) or got:find("\n" .. start .. " |", 1, true),
+                ("%s: among all dungeons: %s"):format(what, start))
+        end
+    end
+    Go(w, "summary")
+    got = "\n" .. Seen.Whole(w) .. "\n"
+    local lately, has = 0, {}
+    for k = #want.runs, 1, -1 do
+        local place = want.runs[k].place
+        if want.runs[k].key and not place.raid and not has[place] and lately < 4 then
+            lately, has[place] = lately + 1, true
+            local its = want.of[place.key]
+            local start = Join({ ns.Dungeons.Name(place.key, true), its.cleared > 0 and tostring(its.cleared),
+                its.gold > 0 and Gold(its.gold / its.golden) })
+            check(got:find("\n" .. start .. "\n", 1, true) or got:find("\n" .. start .. " |", 1, true),
+                ("%s: on the Summary: %s, got %s"):format(what, start, got))
         end
     end
 
-    -- The own page of each he was in: how often each boss fell to him, and the fights lost.
+    -- The own page of each he was in: how often he cleared it, his best time and the gold of a run; how often each boss fell to
+    -- him, and the fights lost.
     for key, its in pairs(want.of) do
-        Go(w, key)
-        Stands(w, what .. ", " .. key)
         local place = ns.Dungeons.Get(key)
-        lines = Scrolled(w, ns.DungeonPage.Parts().pane)
-        for i, boss in ipairs(place.bosses) do
+        Go(w, key)
+        w.ns.Menu.At().here.all = true
+        w.ns.Redraw()
+        Stands(w, what .. ", " .. key)
+        left = Seen(w).Left():gsub(" | ", " ")
+        for _, words in ipairs({ its.cleared > 0 and not place.raid and its.cleared .. " cleared" or "",
+            its.best and not place.raid and Clock(its.best) .. " best time" or "", its.gold > 0 and Gold(its.gold / its.golden) .. " a run"
+            or "" }) do
+            check(left:find(words, 1, true), ("%s: %s, wanted %s, got %s"):format(what, key, words, left))
+        end
+        got = "\n" .. Seen.Tips(w) .. "\n"
+        for _, boss in ipairs(place.bosses) do
             local id = boss.id > 0 and boss.id or 9000 + place.place * 50 + boss.place
-            local kills, lost = its.kills[id] or 0, its.lost[id] or 0
-            if boss.last then kills = math.max(kills, 0) end
-            local start = Join({ boss.name, kills > 0 and tostring(kills), lost > 0 and tostring(lost) })
-            check(lines[i] and (lines[i] == start or lines[i]:find(start, 1, true) == 1), ("%s: %s, wanted %s, got %s"):format(what, key, start,
-                tostring(lines[i])))
+            local tip = got:match("\n(" .. boss.name:gsub("%p", "%%%0") .. "[^\n]*)") or "none"
+            same((tip:match("Killed = (%d+)") or 0) .. " " .. (tip:match("Wipes = (%d+)") or 0), (its.kills[id] or 0) .. " " .. (its.lost[id] or 0),
+                ("%s: %s, %s, killed and lost"):format(what, key, boss.name))
         end
     end
     Fine(w, what)
 end
 
--- Every picture any of them asked for is one the game has: in each part of the test those of its own scenes.
-local list = {}
-for name in pairs(missing) do list[#list + 1] = name end
-table.sort(list)
-check(asked > (_G.PART and 100 or 1000), "enough pictures asked for: " .. asked)
-same(table.concat(list, " "), "", "every picture is one the game has (tests/pictures.txt)")
 C.Done()

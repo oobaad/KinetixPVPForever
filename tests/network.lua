@@ -135,7 +135,16 @@ local function Network()
             w.joins(others[1] and others or nil, i == 1, raid)
         end
     end
-    -- The group one leads, or is alone in, with another in it from now on; he leaves all queues he stands in by himself.
+    -- What a group is listed for in the game's group finder from now on (nothing: no longer), by who leads it or is alone:
+    -- all of it have it there.
+    local function Lists(w, ids)
+        local all = { w }
+        for _, its in ipairs(w.game.group and w.game.group.members or {}) do all[#all + 1] = Find(its.name) end
+        for _, one in ipairs(all) do one.lists(table.unpack(ids or {})) end
+    end
+    function net.lists(w, ...) Lists(w, { ... }) end
+    -- The group one leads, or is alone in, with another in it from now on; he leaves all queues he stands in by himself, and
+    -- what he has listed himself for is over: he is in a group that has its own.
     function net.unite(from, to)
         local list = { from }
         for _, its in ipairs(from.game.group and from.game.group.members or {}) do
@@ -145,7 +154,10 @@ local function Network()
         end
         list[#list + 1] = to
         to.leaves()
+        local ids, own = from.game.finder, to.game.finder
+        to.game.finder = nil
         net.group(list, #list > 5)
+        if ids or own then Lists(from, ids) end
     end
     -- What one has invited to is asked of who is in the game and in no group; what he has not taken himself (auto: his addon
     -- does not), the test does (w.pending). Who does not lead his group only suggests it, and who leads it says yes to that:
@@ -348,13 +360,13 @@ local function Network()
         end
     end
     -- A player's game left and come back: the next session with what this one saved.
-    function net.again(w, gap, change)
-        net.logout(w)
+    function net.again(w, gap, change, stays)
+        if not stays then net.logout(w) end
         local next = w.again(change, gap or 100)
         for _, other in ipairs(net.worlds) do
             if other ~= w then other.pass(gap or 100) end
         end
-        next.full, next.short, next.online = w.full, w.short, false
+        next.full, next.short, next.online = w.full, w.short, stays == true
         next.absent = function(full) return not net.present(next, full) end
         for i, its in ipairs(net.worlds) do
             if its == w then net.worlds[i] = next end
@@ -371,6 +383,13 @@ local function Network()
                 if other == w then links[id] = next end
             end
         end
+        return next
+    end
+    -- The interface loaded anew: a moment, in which the others see him in the game all the same.
+    function net.reload(w)
+        local next = net.again(w, 5, nil, true)
+        next.old = {}
+        next.enter(next, true)
         return next
     end
     -- All messages one sent: "how to text" each, from the index on.

@@ -9,7 +9,8 @@ local W = ns.W
 -- The pages.
 W.PAGES = { summary = "Summary", history = "History", ranks = "Ranks", career = "Career", macros = "Macros",
     challenges = "Challenges", gear = "Gear", groups = "Groups", people = "Guild", settings = "Settings",
-    mount = "Mount" }
+    mount = "Mount", dungeons = "All dungeons", look = "Look for a group", world = W.WORLD, quests = W.QUESTS,
+    once = "One-time quests", climb = W.POINTS }
 W.PAGE_TIPS = { summary = "Where your honor and Rank Points come from.",
     history = "Every game, quest and kill, day by day.", ranks = "What each rank takes and unlocks.",
     career = "Your totals, by the game's own count.",
@@ -20,34 +21,84 @@ W.PAGE_TIPS = { summary = "Where your honor and Rank Points come from.",
     people = "Your guild, communities and friends: their ranks, kills and gear.",
     settings = "The game's PVP settings, your profiles, and this addon's options.",
     mount = "The mount your character is shown with." }
+-- In the lists at the right: what a part of one is called, what stands over its figures, and the words beside a figure;
+-- those in braces are small and dim (Pen.lua).
+W.FIELDS = "Battlegrounds"
+W.FIGURES = { honor = "honor", week = "this week", cleared = "cleared", gold = "gold a run", gear = "upgrades",
+    steps = "steps", points = "Rank Points", rep = "rep", best = "best time", run = "a run",
+    level = "item level" }
+W.OUT_OF = "%s {of} %s"
+W.SO_KILLED = { "%s {kill}", "%s {kills}" }
+W.SMALL = "{%s}"
+-- A battleground's page: what a game won and one lost give; the words behind the share of those won; who is up for it; what
+-- he can do there, and once he has said so.
+W.GIVES = "What it gives"
+W.A_WIN = "A win"
+W.A_LOSS = "A loss"
+W.SO_WON = "%s won"
+W.UP_NOW = "Up for it"
+W.UP_NOW_TIP = "Your guild, communities and friends who say so, are in its queue, or in it now"
+W.ONLINE_PLAYED = "They have played it with you before"
+W.KILLS_SO, W.DEATHS_SO = { "kill", "kills" }, { "death", "deaths" }
+W.SO_DAMAGE = "damage a game"
+W.BY_QUESTS = "from quests"
+W.TO_NEXT = "To %s"
+W.WINS_UNTIL = "Wins to %s"
+W.ARE_UP = "You're up for it"
+W.ARE_UP_TIP = "Click: all you're up for"
+W.YOUR_GAMES = { "Your game", "Your %s games" }
+W.YOUR_RUNS = { "Your run", "Your %s runs" }
+-- World PVP.
+W.FIGHTING = "Fighting now"
+W.NEAR_YOU = "Near you"
+W.FOUGHT = "Where you fought"
+W.YOUR_FIGHTS = "Your fights"
+W.SO_FOUGHT = "kills and deaths"
+W.IN_A_DAY = "most in a day"
+W.SPOT_TIP = "Click: where that is"
+W.SO_DAYS = { "day there", "days there" }
+W.SO_CHESTS = "arena chests"
+-- The quests: what each week of the Field of Honor counts, behind the number it asks for; how many weeks, how many quests.
+W.WEEK_COUNTS = { "duels won", "battles in Warsong Gulch", "players killed in Warsong Gulch", "battles in Arathi Basin",
+    "players killed in Arathi Basin", "battles in Darkspear Islands", "players killed in Darkspear Islands",
+    "players killed in the Battle Ring", "players killed in Alterac Valley", "wins, one in each battleground" }
+W.WEEK_ALSO = "On week %d too"
+W.SO_WEEKS = "%s {of} %s {weeks}"
+W.SO_DONE = "%s of %s done"
+W.IS_DONE = "done"
+W.TURN_IN_TO = "Turn in: %s"
+W.OPEN = "Open"
+W.NOT_ENTERED = "not entered"
+W.TO_ATTUNE = "%s {of} %s {steps to attune}"
+W.BOSS_DEAD = "dead"
+W.FOR_LEVEL = "level %s"
+-- What a place tells under the pointer.
+W.KILLS_DEATHS = "Kills and deaths"
+W.WEEKLY = "Weekly"
+W.ONE_TIMES = "One-time"
+W.UPGRADES_FOR = "Upgrades for you"
+W.OTHER_WAYS = "In other ways"
+-- How many a group is, and what one is short of, after what it is for.
+W.SIZES = { "group of %d", "raid of %d" }
+W.NEEDS_LOW = "needs"
+W.NOW_IN_LOW = "now in %s"
+W.NEEDS_HELP = "%s, needs help"
 -- What will be on a page that has nothing yet.
 W.NOTHING_BY = { history = "Your battlegrounds, duels and PVP quests will show up here",
     career = "Your kills, wins and records will add up here" }
--- Since when a figure counts; the last games on the Summary.
+-- Since when a figure counts.
 W.SINCE = "Since %s"
-W.LATELY = "Last %d"
-W.LAST_GAMES = "Last battlegrounds"
 
 -- The figures under the character.
-W.A_KILL = { "kill", "kills" }
-W.IN_GAMES = "In battlegrounds"
 W.LIMIT_IS = "Weekly maximum"
-
 W.HONOR_NOW = "%s honor"
 W.AT_CAP = "at cap"
 W.AT_CAP_TIP = "You can't earn more until you spend some."
-W.A_GAMES = { kills = "Kills a game", deaths = "Deaths a game", damage = "Damage a game", healing = "Healing a game",
-    blows = "Killing blows a game" }
 W.HONOR_AVERAGE = "Average honor"
 W.POINTS_WEEK = "Rank Points this week"
-W.WON_SHARE = "%d%% won"
 -- How long he waited in the queue, and how he did alone and with others.
 W.USUAL_WAIT = "Average wait"
-W.WAITED_TIP = "How long you were in the queue."
 W.QUEUED_AS = { alone = "Queued alone", group = "Queued in a group" }
--- The way back from a page behind a click.
-W.BACK = "Back"
-W.BACK_TO = "Click: back to %s"
 -- How a game ended; and that there was none.
 W.LOST = "Lost"
 W.LEFT = "Left early"
@@ -56,14 +107,9 @@ W.UNPLAYED = "Not played"
 W.NONE_YET = "None yet"
 -- The Call to Arms; and what a click on something leads to.
 W.CALLED_TIP = "150 Rank Points a win this week, 35 a loss."
-W.TO_RANKS = "Click: all 14 ranks"
-W.TO_CAREER = "Click: your career"
 W.TO_GEAR = "Click: your gear"
 W.TO_FIELD = "Click: its page"
 -- The Summary's figures and a reputation, under the pointer.
-W.EARNED = "Earned in %s since %s."
-W.EARNED_QUESTS = "Earned from PVP quests."
-W.EARNED_OTHER = "Earned in other ways since %s."
 W.RAISES = "They raise your rank."
 W.HAVE_MARKS = "%s in your bags and the bank."
 
@@ -76,34 +122,17 @@ W.ROW = "Best win streak"
 W.FIELD = "Field of Honor"
 W.WEEKS_DONE = "Weeks done"
 W.DONE = "Done"
-W.QUESTS_TIP = "PVP quests, the weekly Field of Honor among them."
-W.WEEKS_OF = "%d of %d weeks"
 -- A battleground's own page (BattlegroundPage.lua): what a game gives, its rewards, and who is up for it.
 W.A_RESULT = { won = "Win", lost = "Loss" }
-W.UNITS = { honor = "honor", points = "rank points", rep = "rep", minutes = "min" }
-W.REWARDS = "Rewards"
-W.MANY_MARKS = "%s marks"
-W.TURN_INS = { "%d turn-in, %s honor", "%d turn-ins, %s honor" }
-W.THREE_FOR = "3 give %s honor"
 W.TURN_TIP = "%d of them can be turned in for %s honor."
-W.WEEK_NAME = "Week %d"
 W.TURN_IN = "Turn in"
-W.NOT_ACCEPTED = "Not accepted"
 W.UP_FOR_IT = "I'm up for it"
-W.PLAY_WITH = "Play it with"
 W.HERE_WITH_YOU = "%s here with you"
-W.NOBODY_UP = "Nobody you share with right now."
 -- The page of World PVP (WorldPvpPage.lua).
-W.OUT_THERE = "Out there now"
-W.NOBODY_OUT = "Nobody you share with is fighting right now."
-W.YOUR_PLACES = "Your places"
 W.LAST_THERE = "Last there"
 W.NO_PLACES = "No kills or deaths out in the world yet."
-W.NO_KILLS = "No kills yet"
-W.KILLED_DIED = "Kills–deaths"
 W.MOST_KILLS = "Most kills in a day"
 W.HELPED = "Calls answered"
-W.HELPED_TIP = "How often you went to someone who called for help."
 W.CHESTS = "Arena chests"
 W.CHESTS_TIP = "Trinkets from the chest in the Gurubashi Arena. Twelve of them make the better one."
 W.DAYS_THERE = "Days there"
@@ -118,55 +147,34 @@ W.LEGACY_TIP = "Weeks 4, 7 and 10 give one each."
 W.FROM_WHOM = "From"
 W.WEEK_LATER = "What it asks comes from the game's own files and may still change; what it gives isn't known yet."
 W.WEEK_LEVEL = "For level 60."
-W.WEEK_TIP = "Click: all ten weeks"
-W.ALSO_ON = "On it too"
-W.SO_TIP = "By what each week gives."
-W.ALL_FOUR = "3 of each"
 W.ALL_FOUR_TIP = "%d marks of each battleground can be turned in together for %s honor."
 W.TURN_INS_NOW = "Turn-ins now"
 W.ONE_TIME = "One-time quests"
 W.ONCE_DONE = "None left for your level."
+W.LOADING = "Loading"
 W.ABOUT = "For"
 W.IN_LOG = "In your log"
 
--- The history: the heads of its columns, how a game ended and when, the same quest several times in a row, and what was
+-- The history: what it can show alone, how a game ended and when, the same quest several times in a row, and what was
 -- before the log.
-W.KINDS = { all = "All", world = "World PVP", duel = "Duels", quest = "Quests" }
-W.KIND_TIPS = { all = "All your PVP, day by day.", bg = "Every game in %s.", world = "Your kills and deaths in the world.",
-    duel = "Every duel, and who won.", quest = "PVP quests you turned in." }
-W.ONLY_WITH = "Games together"
-W.ALL_AGAIN = "Click: back to all"
-W.CLOSE_IT = "%s  ×"
-W.MOST_FIRST = "Click: highest first"
-W.BY_DAY = "Click: back to days"
+W.KINDS = { world = "World PVP", duel = "Duels", quest = "Quests" }
 W.COUNTED_SINCE = "Counted since %s."
 W.DUEL = "Duel"
 W.DUELS_EVER = "All duels"
 W.BY_THE_GAME = "By the game's own count."
 W.IN_A_ROW = "Won in a row"
 W.DUEL_ROW_TIP = "Duels won without a loss in between."
-W.KILLED_THERE = "How often another player killed you there."
-W.REP_WITH = "With the faction of %s."
-W.NOW = "Now"
 W.DUEL_WITH = "Duel vs %s"
 W.AGAINST = "vs %s"
-W.HEADS = { kills = "Kills", deaths = "Deaths", damage = "Damage", honor = "Honor", points = "Rank Points", rep = "Rep",
-    minutes = "Minutes" }
-W.HEAD_TIPS = { kills = { "Kills", "Every kill you had a part in." }, deaths = { "Deaths", "How often you died." },
-    damage = { "Damage", "All the damage you did." },
-    honor = { "Honor", "All it gave, your kills included." },
-    points = { "Rank Points", "What raises your rank." },
-    rep = { "Reputation", "How much more the battleground's faction likes you." },
-    marks = { "Marks of Honor", "How many you have, in your bags and the bank." } }
-W.RESULTS = { won = "Won %s", lost = "Lost %s", draw = "Draw %s", left = "Left %s" }
-W.FINISHED = "Finished %s"
-W.ENDS = { won = "Won", lost = "Lost", draw = "Draw", left = "Left early" }
+W.RESULTS = { won = "Won %s", lost = "Lost %s", draw = "Draw %s", left = "Left early" }
+W.ENDS = { won = "Won", lost = "Lost", draw = "Draw", left = "Left early", over = "Over" }
+W.ON_MAP = "On the map"
+W.SO_HONOR, W.SO_MARKS, W.SO_BLOWS = { "honor", "honor" }, { "mark", "marks" }, { "killing blow", "killing blows" }
+W.SO_DUELS, W.SO_ROW, W.SO_EVER = "won and lost", "won in a row", "all duels"
+W.SO_TIMES, W.SO_OFTEN = "times", "%d times"
 W.HANDED = "Turned in %s"
 W.BEFORE_TIME = "before %s"
 W.AFTER = "after %s"
-W.TIMES = "%s x%d"
-W.TIMES_DONE = "Times"
-W.TIMES_DONE_TIP = "How often you turned it in."
 W.BEFORE_TIP = "What you did before this log began, by the game's own count."
 W.EARLIER_TIP = "Games from before this log began. The game keeps no honor for them."
 W.EARLIER_QUEST_TIP = "Finished before this log began."
@@ -177,7 +185,6 @@ W.HONOR_FROM = { bg = "Honor from games", quest = "Honor from quests", world = "
 W.FROM_TILL = "When"
 W.SPAN = "%s to %s"
 W.HONOR_EACH = "Honor a kill"
-W.HONOR_EACH_TIP = "What one kill gave on average."
 
 -- More of a game.
 W.LENGTH = "Length"
@@ -188,9 +195,7 @@ W.QUEUED_WITH = "Queued"
 W.THEIR_GROUP = "Click: their group, to invite them again"
 W.ALONE = "Alone"
 W.GROUP_OF = "Group of %d"
-W.RAID_OF = "Raid of %d"
 W.WITH_THEM = "with %s"
-W.COUNTED_HERE = "Counted in %s."
 W.WITH_PLACE = "%s, %s"
 W.DAMAGE = "Damage"
 W.HEALING = "Healing"
@@ -202,6 +207,9 @@ W.SAY_IT = "Shift-click: write it in the chat"
 
 -- The ranks.
 W.UNLOCKS = "Unlocks"
+W.IT_UNLOCKS = "{unlocks} %s"
+W.STILL_TO_COME = "Still to come"
+W.OTHER_RANKS = "Other ranks"
 W.REACHED = "Reached"
 W.REACHED_ON = "Reached %s"
 W.IN_RANK = "Rank Points it takes"
@@ -212,7 +220,7 @@ W.GO_WINS = "%s to go, %s"
 W.TO_GO_ALONE = "%s to go"
 W.OPENS_AT = "Opens %s"
 W.MANY_ARMS = "%d weapons"
-W.ALL_UNLOCKED = "You, with everything the ranks unlock"
+W.SOME_MORE = "+%d"
 W.WINS = "Wins"
 -- How many wins the ranks to come take, and when each opens.
 W.WINS_AT = "%s in %s"
@@ -220,27 +228,27 @@ W.WINS_EACH = "%s, %s each"
 W.CALLED_AT = "%s, Call to Arms"
 W.OPENS = "Opens"
 W.OPENS_ON = "opens %s"
--- What their columns say under the pointer.
-W.TO_GO_TIP = "Rank Points from where you are now."
-W.WINS_TIP = "The fewest battleground wins that takes."
-W.OPENS_TIP = "Before that day the week's maximum stops you."
+-- What the hover of one of them tells.
 W.MANY_GAMES = "%s games"
 W.ONE_GAME = "1 game"
 W.NOT_NOW = "Past this week's maximum"
+-- His Rank Points, and where they came from.
+W.YOUR_POINTS = "Your Rank Points"
+W.CAME_FROM = "Where they came from"
+W.GIVES_NONE = "gives none"
+W.BEFORE_ADDON = "Before the addon"
 
--- The Career: all he ever did, by the game's own count; its columns, and what is under them.
-W.SHARE = "%d%%"
+-- The Career: all he ever did, by the game's own count, in all, in a game and at best.
 W.ALL = "All"
 W.IN_ALL = "Total"
 W.IN_ALL_TIP = "Everything you did there."
 W.WIN_STREAK = "Win streak"
+W.THE_BEST, W.THE_BEST_TIP = "Best", "The most you had in one game."
+W.LAST_SO = "last %d"
 W.RANK_UP = "New rank"
 W.A_GAME = "Per game"
 W.A_GAME_TIP = "Your average in one game."
 W.REST_LOST = "Every game you didn't win counts as lost."
-W.ALL_FIELDS = "All battlegrounds"
-W.IN_SHARE = "Win rate"
-W.WORLD_KILLS = "World PVP kills"
 W.WORLD_TIP = "Kills outside of battlegrounds."
 
 -- The macros: what they are for, the two lists of them and what is looked for, how one comes to the action bar, and why
@@ -268,8 +276,8 @@ W.NO_KEY = "no key"
 -- Whether they start the weapon swinging, and the weapons in them.
 W.ATTACK = "/startattack"
 W.ATTACK_TIP = "Every damaging ability also starts your auto attack, even when the ability itself can't go off."
-W.WEAPONS = "Weapons in your macros"
-W.WEAPONS_TIP = "Macros that equip a shield or another weapon use these."
+W.WEAPONS = "Weapons"
+W.WEAPONS_TIP = "Your macros that equip a shield or another weapon use these."
 W.ANOTHER = "Click: the next one in your bags"
 -- All of them onto the bars, the question before that, and everything as it was.
 W.SWAP = "Replace all"
@@ -317,12 +325,9 @@ W.PLACES = { head = "Head", neck = "Neck", shoulders = "Shoulders", cloak = "Clo
 W.PLACE = { twohand = "Two-hand", onehand = "Main hand", offhand = "Off hand", shield = "Off hand",
     held = "Off hand", relic = "Relic" }
 W.NEXT_STEP = "Next upgrade"
-W.FROM_HEAD = "From"
 W.NO_STEP = "Nothing better for PVP at your level."
 W.PLACE_TIP = "Click: every upgrade for this slot"
-W.WAY_TIP = "Click: see it on you, and every upgrade for this slot"
 W.BUYS_TIP = "Click: all gear honor buys"
-W.SELLS_TIP = "Click: the quartermaster's gear"
 W.ROLE_TIP = "Set and upgrades for %s"
 W.SETS = { Shadow = "Shadow", Healing = "Healing", Holy = "Holy", Retribution = "Retribution", Enhancement = "Enhancement",
     Elemental = "Elemental", Restoration = "Restoration", Feral = "Feral", Balance = "Balance" }
@@ -361,6 +366,14 @@ W.TRADED = "Traded by"
 W.STATS = { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = "DPS", ITEM_MOD_CRIT_RATING_SHORT = "Crit",
     ITEM_MOD_MANA_REGENERATION_SHORT = "Mana per 5 sec", ITEM_MOD_EXTRA_ARMOR_SHORT = "Armor",
     ITEM_MOD_SPELL_HEALING_DONE_SHORT = "Healing", ITEM_MOD_HEALTH_REGENERATION_SHORT = "Health per 5 sec" }
+-- The same where there is little room, as players write them.
+W.STATS_SHORT = { ITEM_MOD_STRENGTH_SHORT = "Str", ITEM_MOD_AGILITY_SHORT = "Agi", ITEM_MOD_STAMINA_SHORT = "Sta",
+    ITEM_MOD_INTELLECT_SHORT = "Int", ITEM_MOD_SPIRIT_SHORT = "Spi", ITEM_MOD_ATTACK_POWER_SHORT = "AP",
+    ITEM_MOD_SPELL_POWER_SHORT = "SP", ITEM_MOD_MANA_REGENERATION_SHORT = "mp5", ITEM_MOD_HEALTH_REGENERATION_SHORT = "hp5",
+    ITEM_MOD_DEFENSE_SKILL_RATING_SHORT = "Def", ITEM_MOD_SPELL_HEALING_DONE_SHORT = "Heal",
+    ITEM_MOD_SPELL_DAMAGE_DONE_SHORT = "Spell Dmg", ITEM_MOD_SPELL_PENETRATION_SHORT = "Piercing" }
+-- Over all that a piece gives more and less than what he wears.
+W.COMPARED = "Compared with what you wear"
 -- What a trinket or a relic does, by its number, as its figures do not tell that.
 W.FREES = "Breaks crowd control"
 W.DOES = {
@@ -391,17 +404,13 @@ W.CHEST = "Arena chest"
 -- His goal: a piece of gear, and what he still lacks for it.
 W.GOAL = "Goal"
 W.SET_GOAL = "Set as goal"
-W.SET_GOAL_TIP = "What you still need for it stays in view beside your character."
+W.SET_GOAL_TIP = "What you still need for it stays in view under your character."
 W.NO_GOAL = "Remove goal"
 W.YOUR_GOAL = "Your goal"
 W.CAN_NOW = "You can buy it now"
 
--- The page Guild: the heads of its columns.
-W.PEOPLE_HEADS = { rank = "To next rank", kills = "Kills", epic = "Epic", legend = "" }
-W.PEOPLE_TIPS = { rank = { "To next rank", "Rank Points still to come. Sorted by it, the highest rank is first." },
-    kills = { "Kills", "All they ever had, by the game's own count." },
-    rare = { "Rare set", "How much of a rare PVP set they wear." },
-    epic = { "Epic set", "How much of an epic PVP set they wear." },
+-- The page Guild: what is told of one there, under the pointer.
+W.PEOPLE_TIPS = { kills = { "Kills", "All they ever had, by the game's own count." },
     legend = { "Legendary", "In how many challenges they've reached the hardest steps." } }
 W.THIS_WEEK = "This week"
 -- Whether one is there now: himself, in a queue, in a battleground, and for how long; else when he was seen last.
@@ -414,11 +423,9 @@ W.SORT_TIP = "Click: sort by it"
 W.SEEN = "Last seen"
 -- Of one who does not run the addon: when he was seen as it says.
 W.AS_OF = "As of"
--- Behind the games won and lost with one, and with groups of the guild; what the latter are.
+-- Behind the games won and lost with one, and with groups of the guild.
 W.WITH_HIM = "with you"
-W.WITH_GUILD = "with the guild"
 W.GUILD_GAMES = "With the guild"
-W.GUILD_GAMES_TIP = "Battlegrounds you won and lost in a group with at least 3 of your guild, more than half of it yours"
 W.MENU_TIP = "Right-click: whisper or invite"
 -- The buttons that get him hold of another player (ContactButtons.lua).
 W.WHISPER = "Whisper"
@@ -427,15 +434,8 @@ W.FRIEND = "+ Friend"
 W.FRIEND_ADDED = "Added"
 W.FRIEND_TIP = "Click: add them to your friends. From then on you see when they're online."
 W.STRANGER_TIP = "The game doesn't tell if they're online. An invitation finds out."
--- A group from before, opened: its games, and what a click does on its row, and on the row of one of it.
-W.THEIR_GAMES = "Your games"
+-- A group from before: what a click on its games does.
 W.THEIR_GAMES_TIP = "Click: the games you played with this group, in History"
-W.OPEN_GROUP = "Click: everyone in it, to invite or whisper them one by one"
-W.LAST_GAME = "Last game %s"
-W.YESTERDAY_IN = "yesterday"          -- within a line
-W.OPENS_SIGN = "›"
--- How one stands who is in the row: in his group, in the game or not.
-W.NOW_STANDS = { own = "In your group", there = "Online", away = "Offline" }
 -- Why someone else stands on the stage for him.
 W.STAND_INS = { gear = "The figure is a stand-in: their gear isn't known yet.", sex = "The figure is a stand-in: "
     .. "in their own gear the game only shows others of your character's sex." }
@@ -443,20 +443,22 @@ W.STAND_INS = { gear = "The figure is a stand-in: their gear isn't known yet.", 
 W.FEAT_PARTS = { hard = "Challenges", quiet = "Milestones" }
 W.FEAT_PART_TIPS = { hard = "The hard ones. From a certain step on they are Legendary.",
     quiet = "Everything that adds up as you play, step by step." }
-W.LEGENDARY_MANY = "%d Legendary"
 W.LEGENDARY_TIP = "The hardest steps. Everyone in your guild, communities and friends list who runs KinetixPVPForever "
     .. "hears when you reach one, and your guild chat does too."
 W.LEGENDARY_NEXT = "Next step, Legendary"
-W.BEST_HEAD = "Best"
 -- What is left to the next step, and all of them; a step reached when nobody counted; the others under him.
 W.A_STEP = "Next step"
 W.ALL_STEPS = "Every step reached"
 W.RIGHT_NOW = "%s right now"
 W.BEFORE_COUNT = "Reached before the log began"
-W.HOW_OTHERS = "How everyone is doing"
-W.IN_PLACE = "%d. %s"
 
+-- The lists of the page Guild, and who is in them; what else is said of one there.
+W.CIRCLES = { guild = "Guild", club = "Communities", friend = "Friends" }
+W.CIRCLE_TIPS = { pvp = "Everyone who runs KinetixPVPForever, and everyone else whose rank you've seen.",
+    pve = "Everyone who runs KinetixPVPForever." }
 W.ONLINE = "Online"
+W.TO_RANK = "to %s"
+W.BY_RANK_TIP = "Click: sort by rank"
 W.NOBODY = "No one here yet"
 W.NOBODY_HOW = { "Your guild, communities and friends who run KinetixPVPForever",
     "show up here once you've both been online." }
@@ -522,22 +524,12 @@ W.MACRO = {
     },
 }
 
--- The groups. The heading over the battlegrounds, by how he stands to them, and the one over the others who are up for
--- something; what one is up for in the other half of the window.
-W.MINE = { look = "I'm up for", queue = "I'm queued for", inside = "I'm playing" }
-W.WHO_ELSE = "Who else is up"
-W.UP_FOR = "Up for %s"
--- On the stage, while he is alone and up for nothing: how he does by himself, and with others.
-W.HOW_WON = { alone = "Alone, %d%% won", group = "In a group, %d%% won" }
--- On the stage: how he stands, alone or with others where he looks for a group; how long he has waited, and how long he
--- does as a rule.
+-- The groups. How he stands, alone or with others where he looks for a group; how long he has waited, and how long he does
+-- as a rule.
 W.IS_NOW = { queue = "In queue", inside = "In battle" }
 W.LOOKING = { "Looking for group", "Looking for more" }
-W.USUALLY = "%s, you usually wait %d"
+W.USUALLY = "%s, you usually wait %s"
 W.UP_WORLD = "Hunting, or helping out, anywhere in the world."
-W.UP_TIP = "Click one to show your guild, communities and friends you're up for it. Once you queue, they see "
-    .. "that too."
-W.QUEUED_TIP = "Your guild, communities and friends see this as long as you're queued."
 -- Where his alerts are off.
 W.QUIET = "Alerts off"
 W.QUIET_TIP = "Click: your settings"
@@ -551,23 +543,30 @@ W.TOGETHER = "Largest group"
 W.LOOK_TIP = "Click: show your guild, communities and friends you're up for it"
 W.LOOK_OFF_TIP = "Click: not up for it any more"
 W.SHARES_NOTHING = "You're not sharing this, so no one would see it. Turn that on in Settings."
--- The page's three lists; the heads of two of them.
+W.SHARE_FIRST = "Turn on sharing"
+-- How many are online besides those in the list; the page where he says what he is up for: before anything is picked, over
+-- what is no battleground, and what the button to it tells; that he is up for it already.
+W.MORE_ONLINE, W.MANY_ONLINE = "%d more online", "%d online"
+W.LOOK_PICK = "Pick what you want to do"
+W.LOOK_WORLD = "World PVP and quests"
+W.LOOK_PAGE_TIP = "Click: show your guild, communities and friends what you're up for"
+-- The page's three lists; when one of the last two was last there.
 W.LISTS = { now = "Now", past = "Past groups", players = "Players" }
 W.LIST_TIPS = { now = "Who's up for a battleground, and who's online", past = "The groups you've queued with, and how you "
     .. "did together", players = "Everyone you've queued with, and how you did together" }
-W.TIMES_HEADS = { record = "Record", last = "Last game" }
-W.TIMES_TIPS = { record = { "Record", "Battlegrounds you won and lost together. Sorted by it, the most wins come first." },
-    last = { "Last game", "When you last played together." } }
+W.LAST_GAME = "Last game"
+-- A group from before, or how he does alone: behind the large figure, the way to those games, and who was in it.
+W.SO_TOGETHER, W.SO_ALONE = "together", "alone"
+W.GAMES_TOGETHER = "Your games together"
+W.AND_YOU = "%s and you"
+W.NAMES_MORE = "%s {and %d more}"
 W.NO_PAST = { past = "No groups yet", players = "No players yet" }
 W.NO_PAST_HOW = { "Everyone you queue with from now on shows up here,", "with your record together." }
 -- One's record with the player: in all, or in the one battleground there was; as a tooltip has it; one's games by
 -- himself; and whoever heals.
 W.WITH_YOU = "Together"
 W.WITH_YOU_TIP = "Battlegrounds you won and lost together"
-W.WITH_YOU_IN = "Together in %s"
-W.ALONE_IN = "Alone in %s"
 W.ALONE_TIP = "The battlegrounds you queued for alone"
-W.GROUPED_TIP = "The battlegrounds you queued for in a group"
 W.HEALER = "Healer"
 W.ROLE = "Role"
 -- The button of a group from before: for how many of them.
@@ -587,9 +586,8 @@ W.LATE_TIPS = { "They're queued already: to be sure of the same game, they have 
 W.INVITE_ALL_TIP = "Click: invite everyone who's up for the same battleground as you"
 W.WHY = { inside = "You're in a battleground.", range = "They're in another level bracket.", full = "The group is full.",
     own = "Your group is full.", both = "You're both in a group." }
-W.NO_GROUPS = "No one is up for a battleground right now"
+W.NO_GROUPS = "No one else is up for anything right now"
 W.NO_GROUPS_HOW = { "Your guild, communities and friends show up here", "as soon as they queue or look for more." }
 
 -- What calls for help, and the line it writes in the guild's chat; one who calls, on a row and on the card.
 W.HELP_IN = "Needs help in %s"
-W.HELP_AT = "at %d, %d"

@@ -8,7 +8,8 @@ local _, ns = ...
 -- What opens it. The first of these that is called loads it; its own functions of the same names (Window.lua) then take the
 -- place of these.
 --   ns.Toggle()             opens it, or closes it
---   ns.Page(key, side)      on a page, by its key; side: of the half for "pvp" or "pve", else of the one he used last
+--   ns.Page(key, side, here)  on a page, by its key; side: of the tab "pvp" or "pve", else of the one he used last;
+--                           here: what is picked on it, by the names that page has for it
 --   ns.OpenGame(number)     on a game in the History, by its entry's number
 --   ns.OpenRun(number)      on a run through a dungeon or raid there
 --   ns.OpenPlace(key)       on the page of a battleground, of World PVP, of the quests or of a dungeon
@@ -21,7 +22,7 @@ local _, ns = ...
 --   ns.Redraw()             draws it anew; ns.Again(): the same, where it is open
 --   ns.Close()              closes it
 --   ns.Resize()             puts it where it belongs, in its size, both of which may be others by now
---   ns.Settle()             leaves a half that he has turned off
+--   ns.Settle()             leaves a tab that he has turned off
 --   ns.Grip(piece)          lets it be dragged by one of its pieces
 
 local OPEN = { "Toggle", "Page", "OpenGame", "OpenRun", "OpenPlace", "OpenChallenge", "OpenRank", "OpenUpdate" }
@@ -68,8 +69,8 @@ function ns.IsOpen() return false end
 ns.On({ "PLAYER_REGEN_ENABLED" }, function()
     local its = wish
     wish = nil
-    if its then ns[its[1]](its[2], its[3]) end
+    if its then ns[its[1]](its[2], its[3], its[4]) end
 end)
 
--- Whether the half for dungeons and raids is the one he used last, and in view while the window is open.
+-- Whether the tab for dungeons and raids is the one he used last, and in front while the window is open.
 function ns.Pve() return ns.char ~= nil and ns.char.side == "pve" end

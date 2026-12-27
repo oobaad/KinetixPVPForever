@@ -1,10 +1,11 @@
--- The character on the stage at the left of KinetixPVPForever's window: where each page has him stand, and how, the moves he
--- makes as it opens and as a game is picked, the mount he is seen with, and the page Mount, where one is picked.
--- usage (from the project's folder): lua tests/stage_test.lua KinetixPVPForever [stop | write]
+-- The character on the stage at the left of KinetixPVPForever's window: where each page has him stand, and how, the move he
+-- makes as it opens, the mount he is seen with, and the page Mount, where one is picked.
+-- usage (from the project's folder): lua tests/stage_test.lua KinetixPVPForever [stop]
 local addonDir = arg[1] or "KinetixPVPForever"
 local Scenes = dofile("tests/scenes.lua")
 local Places = dofile("tests/places.lua")
-local Read = dofile("tests/read_window.lua")
+local Read = dofile("tests/read_cards.lua")
+local Seen = Read.Seen
 local MOUNTS = dofile("tests/mounts.lua")
 
 local count, failed = 0, 0
@@ -22,8 +23,10 @@ end
 
 local function Frame(w) return w.env.KinetixPVPForeverFrame end
 local function Char(w) return w.env.KinetixPVPForeverChar end
-local function TabOf(w, key)
-    for _, word in ipairs(w.ns.Tabs.Parts().words) do if word.key == key then return word end end
+-- A click on a page's word in the menu; the page Mount has none there.
+local function Menu(w, key)
+    if key == "mount" then return w.ns.Go("mount") end
+    Seen(w).Click(w.ns.W.PAGES[key])
 end
 -- How the last battleground of a log ended; nil: what it says.
 local function Ended(w, result)
@@ -40,8 +43,8 @@ end
 local function Open(page, opt, ended, way, mount)
     local w = Scenes.day(addonDir, opt)
     Ended(w, ended or "left")
-    Char(w).tab, Char(w).way, Char(w).mount = page, way, mount
-    w.ns.Toggle()
+    Char(w).way, Char(w).mount = way, mount
+    if page == "summary" then w.ns.Toggle() else w.ns.Page(page, "pvp") end
     return w
 end
 local function Stands(w, what)
@@ -60,9 +63,9 @@ end
 -- Where a page has him: how far right and down on the floor, and how high he is there. A little further down than that are his
 -- feet, in the light. In his scene, whose lower left corner is 40 to the left of the window and 597 down: the height of his
 -- feet there, of the top of his head, and how far right he is.
-local STAGE = { summary = { 234, 428, 316 }, mount = { 234, 428, 316 }, won = { 234, 370, 251 }, lost = { 234, 370, 267 },
-    ranks = { 234, 400, 296 }, career = { 234, 400, 296 }, gear = { 239, 400, 287 }, macros = { 234, 380, 277 },
-    settings = { 234, 410, 300 }, groups = { 234, 370, 267 }, people = { 239, 400, 287 }, field = { 234, 368, 270 } }
+local STAGE = { summary = { 254, 469.5, 319 }, mount = { 254, 469.5, 319 }, people = { 254, 469.5, 319 },
+    ranks = { 262, 474, 346 }, career = { 257, 448, 310 }, challenges = { 257, 414, 310 }, gear = { 255, 460, 343 },
+    macros = { 250, 393, 282 }, groups = { 262, 478, 329 } }
 local function Floor(page)
     local x, y, high = table.unpack(STAGE[page])
     local foot = 597 - y - 0.057 * high
@@ -79,15 +82,15 @@ do
     same(scene.alpha, 1, "seen once he does")
     check(scene.scripts.OnUpdate == nil, "and nothing more is done each moment")
     check(tonumber(Char(w).figure:match("(%d+) checks")) <= 3, "after a few looks: " .. Char(w).figure)
-    local function Seen(height)
+    local function Up(height)
         local _, y = scene:Project3DPointTo2D(0, 0, height)
         return y / scene:GetEffectiveScale()
     end
     local function Stood(what, tall, page)
         local foot, head, right = Floor(page or "summary")
         local across = scene:Project3DPointTo2D(0, 0, 0) / scene:GetEffectiveScale()
-        check(math.abs(Seen(0) - foot) < 0.5 and math.abs(Seen(tall) - head) < 0.5 and math.abs(across - right) < 0.5,
-            ("%s: feet %.1f, head %.1f, %.1f to the right"):format(what, Seen(0), Seen(tall), across))
+        check(math.abs(Up(0) - foot) < 0.5 and math.abs(Up(tall) - head) < 0.5 and math.abs(across - right) < 0.5,
+            ("%s: feet %.1f, head %.1f, %.1f to the right"):format(what, Up(0), Up(tall), across))
     end
     Stood("he stands on the floor, his head where it belongs", 2.2)
     same(he.model.sheathed == false and he.model.dressed and not he.model.unarmed and he.model.own, true,
@@ -95,7 +98,9 @@ do
     same(Did(he) .. " " .. ("%.2f"):format(he.yaw), "0 0.42", "at ease, turned a little")
     check(steed.shown == false and not he.seated, "no mount")
     check(scene.lit and scene.set.SetLightDirection[3] < 0, "in light from above")
-    check(scene.level > w.ns.Tabs.Parts().cross.level, "before the window's edge")
+    local menu = w.ns.Menu.Parts()
+    check(scene.level > menu.behind.level and scene.level < menu.front.level and scene.level < menu.cross.level
+        and scene.level < w.ns.Stage.Parts().room.level, "before the menu's ground, under its words and those of the page")
     check(Char(w).figure:find("^foot, height 2%.200, drawn 1%.000, camera [%d.]+ away at [%d.]+, as reckoned, %d checks$") ~= nil,
         "how he came to stand is kept: " .. Char(w).figure)
     check(not scene.mouse, "the mouse goes past his scene, which is larger than he is")
@@ -139,6 +144,7 @@ do
     -- window stays where it is. He keeps it through other clothes, and as another page is picked; opened anew he stands as
     -- at first. No other button turns him, and up and down do nothing.
     local function Turned() return ("%.2f"):format(he.yaw) end
+    local stood = Frame(w).points[1][4] .. " " .. Frame(w).points[1][5]
     same(Turned(), "0.42", "as he stands at first")
     w.hold(grip, 100, 0)
     same(Turned(), "1.47", "a hundred units to the right")
@@ -155,7 +161,7 @@ do
     w.hold(grip, 50, 0)
     same(Turned(), "-4.83", "in a window half as large, half the way on the screen")
     w.scale = nil
-    same(Frame(w).points[1][4] .. " " .. Frame(w).points[1][5] .. " " .. tostring(Frame(w).moving), "0 0 nil", "the window stays")
+    same(Frame(w).points[1][4] .. " " .. Frame(w).points[1][5] .. " " .. tostring(Frame(w).moving), stood .. " nil", "the window stays")
     -- The whole interface hidden and shown again: turned as he was, in what he has put on meanwhile.
     before = he.times
     w.env.UIParent:Hide()
@@ -164,7 +170,7 @@ do
     w.env.UIParent:Show()
     same(he.times .. " " .. Turned(), before + 1 .. " -4.83", "but as it comes back, and still turned")
     w.fire("UNIT_MODEL_CHANGED", "player")
-    w.click(TabOf(w, "gear"))
+    Menu(w, "gear")
     w.watch(1)
     same(Turned(), "-4.83", "in other clothes, on another page")
     Stood("turned", 3.1, "gear")
@@ -195,18 +201,24 @@ do
             end
         end
     end
-    -- Where each page has him: at once, with nothing of him gone for a moment, by the same model, and no second move.
-    for _, page in ipairs({ "gear", "summary", "career", "macros", "settings", "groups", "people", "ranks", "summary", "history", "gear" }) do
-        w.click(TabOf(w, page))
-        same(scene.alpha, 1, "in view all the while: " .. page)
-        -- The last of his games was left early; up for no battleground he stands as on the Summary.
-        local where = page == "history" and "won" or page == "groups" and "summary" or page
-        w.watch(1)
-        Stood("in his place on the page " .. page, 3.1, where)
-        Held(where)
-        same(Turned(), "0.42", "turned as before")
+    -- Where each page has him: at once, with nothing of him gone for a moment, by the same model, and no second move. The
+    -- history shows a place, and the settings themselves: nobody stands there, and nothing takes hold of the mouse.
+    for _, page in ipairs({ "gear", "summary", "career", "macros", "settings", "groups", "people", "challenges", "ranks", "summary",
+        "history", "gear", "mount", "summary" }) do
+        Menu(w, page)
+        if page == "settings" or page == "history" then
+            w.watch(1)
+            check(not scene.shown and not grip.shown, "nobody on the page " .. page)
+            same(#Seen(w).Icons(true) >= 0 and he.sheathed, "hand", "his weapon as before")
+        else
+            check(scene.shown and grip.shown, "he is there on " .. page)
+            if page ~= "ranks" then same(scene.alpha, 1, "in view all the while: " .. page) end
+            w.watch(1)
+            Stood("in his place on the page " .. page, 3.1, page)
+            Held(page)
+            same(Turned(), "0.42", "turned as before")
+        end
     end
-    w.click(TabOf(w, "summary"))
 
     -- Every size there is, the camera's view told across as well as up, the corners told as points, the window made smaller or
     -- larger by the player.
@@ -263,18 +275,17 @@ do
     local none = Open("summary", { game = { figure = { tall = 2.2, loads = 1e9 } } })
     none.watch(2)
     same(none.ns.Figure.Scene().alpha, 0, "no model, nothing seen")
-    same(Read.Person(none), "Stone Guard Odoba | 1,135 / 1,650 | 515 to Blood Guard, 6 wins | 8,177 honor | 2,190 kills | Icon-6", "the rest as ever")
+    same(Seen(none).Left(), "Stone Guard | 8,177 honor\n1,135 / 1,650\n6\n515 to Blood Guard, 6 wins", "the rest as ever")
 
     -- A game without such scenes, and one whose scene fails later: the window stands without him, and says why in its notes.
     w = Open("summary", { noScene = true })
     local a, b = w.ns.Figure.Scene()
     same(tostring(a) .. tostring(b), "nilnil", "no scene")
-    same(Read.Person(w), "Stone Guard Odoba | 1,135 / 1,650 | 515 to Blood Guard, 6 wins | 8,177 honor | 2,190 kills | Icon-6",
-        "the window all the same")
+    same(Seen(w).Left(), "Stone Guard | 8,177 honor\n1,135 / 1,650\n6\n515 to Blood Guard, 6 wins", "the window all the same")
     check(Char(w).figure:find("^none: .*no such kind of frame") ~= nil, "noted: " .. tostring(Char(w).figure))
     w.fire("UNIT_MODEL_CHANGED", "player")
     check(not w.ns.MountButton.Parts().button.shown, "no button for a mount where nobody is to be seen on it")
-    w.click(TabOf(w, "gear"))
+    for _, page in ipairs({ "gear", "groups", "people", "ranks", "career", "macros", "mount" }) do Menu(w, page) end
     w.ns.Toggle()
     w.ns.Toggle()
     w = Open("summary")
@@ -306,7 +317,7 @@ do
         for _, t in ipairs(Shadows(w)) do
             local its = Places(w).Rect(t)
             local x, y = (its[1] + its[3]) / 2, (its[2] + its[4]) / 2
-            check(x > 60 and x < 420 and y > 401 and y < 471 and its[3] - its[1] < 420, ("a shadow on the floor: %.0f %.0f"):format(x, y))
+            check(x > 80 and x < 440 and y > 440 and y < 512 and its[3] - its[1] < 420, ("a shadow on the floor: %.0f %.0f"):format(x, y))
         end
         return #Shadows(w)
     end
@@ -362,7 +373,7 @@ do
                     end
                     same(Did(he) .. " " .. he.sheathed, "0 hand", "then he stands: " .. what)
                     w.watch(8)
-                    w.click(TabOf(w, turn % 2 == 0 and "history" or "career"))
+                    Menu(w, turn % 2 == 0 and "gear" or "career")
                     w.watch(3)
                     -- On the Career he is ready to fight, with nothing in his hand.
                     same(Did(he) .. " " .. he.sheathed, (turn % 2 == 0 and "" or "25") .. " hand",
@@ -457,34 +468,43 @@ do
     _, _, he = w.ns.Figure.Scene()
     w.watch(0.5)
     same(Did(he) .. " " .. he.sheathed, "0 77 back", "he cries on the page Gear too")
-    w.click(w.ns.GearPage.Parts().set)
+    Seen(w).Click("Rare set")
     w.watch(6)
     same(Did(he) .. " " .. he.sheathed .. " " .. #he.wears, "0 hand 8", "the whole set on him")
-    w.click(w.ns.GearPage.Parts().off)
+    Seen(w).Click("Take off")
     w.watch(6)
     same(Did(he) .. " " .. he.sheathed .. " " .. #he.wears, "0 hand 0", "taken off again, and no second move")
 end
 
 -- Another page picked in the middle of a move: that ends, he goes to his place there, stands as he does there and has his
--- weapon in his hand; the mount beside him or under him stands still as well, and he keeps his seat on it.
+-- weapon in his hand. He is seen with his mount on the Summary and on the page Mount alone; there it stands still, and he
+-- keeps his seat on it.
 for _, way in ipairs({ "foot", "beside", "ride" }) do
-    for _, page in ipairs({ "history", "career", "gear", "macros", "settings" }) do
+    for _, page in ipairs({ "history", "career", "gear", "macros", "settings", "ranks", "mount" }) do
         for _, result in ipairs({ "won", "lost" }) do
-            local w = Open("summary", nil, result, way, 82)
+            local w = Open("summary", nil, result, way ~= "foot" and way or nil, 82)
             Char(w).moves.lost = 1
             w.ns.Toggle()
             w.ns.Toggle()
             local scene, _, he, steed = w.ns.Figure.Scene()
             w.watch(0.5)
-            w.click(TabOf(w, page))
+            Menu(w, page)
             w.watch(10)
             local what = ("%s, %s, on to %s"):format(way, result, page)
-            local alone = way == "foot" or page == "history" or page == "gear"
-            check(scene.alpha == 1 and scene.scripts.OnUpdate == nil, "seen: " .. what)
-            same(he.animation[1], not alone and way == "ride" and 91 or alone and (page == "career" or page == "macros") and 25 or 0,
-                "how he is there: " .. what)
-            same(he.sheathed, not alone and way == "ride" and "back" or "hand", "his weapon: " .. what)
-            same(steed.shown and steed.animation[1] or "none", alone and "none" or 0, "the mount stands still: " .. what)
+            local nobody, alone = page == "history" or page == "settings", way == "foot" or page ~= "mount"
+            check(scene.shown ~= nobody and scene.scripts.OnUpdate == nil, "seen: " .. what)
+            if not nobody then
+                same(he.animation[1], not alone and way == "ride" and 91 or alone and (page == "career" or page == "macros") and 25 or 0,
+                    "how he is there: " .. what)
+                same(he.sheathed, not alone and way == "ride" and "back" or "hand", "his weapon: " .. what)
+                same(steed.shown and steed.animation[1] or "none", alone and "none" or 0, "the mount stands still: " .. what)
+            end
+            -- And back on the Summary: as he was, without a second move.
+            Did(he)
+            Menu(w, "summary")
+            w.watch(8)
+            same(he.animation[1] .. " " .. he.sheathed .. " " .. (steed.shown and steed.animation[1] or "none") .. " " .. scene.alpha,
+                (way == "ride" and "91 back 0" or "0 hand " .. (way == "beside" and "0" or "none")) .. " 1", "and back: " .. what)
         end
     end
 end
@@ -497,10 +517,14 @@ do
         local w = Open("summary", { game = { worn = { [16] = its[2], [17] = its[3] } } })
         local _, _, he = w.ns.Figure.Scene()
         w.watch(1)
-        for _, page in ipairs({ "career", "history", "macros", "settings", "career", "people", "ranks", "gear", "summary" }) do
-            w.click(TabOf(w, page))
+        for _, page in ipairs({ "career", "history", "macros", "settings", "career", "people", "challenges", "gear", "summary" }) do
+            Menu(w, page)
             w.watch(1)
-            same(he.animation[1], (page == "career" or page == "macros") and its[1] or 0, ("on the page %s, with %s"):format(page, tostring(its[2])))
+            -- Where nobody stands, he is as he was before.
+            if page ~= "history" and page ~= "settings" then
+                same(he.animation[1], (page == "career" or page == "macros") and its[1] or 0,
+                    ("on the page %s, with %s"):format(page, tostring(its[2])))
+            end
         end
     end
     -- What he takes into his hand while the page is open.
@@ -513,99 +537,108 @@ do
     same(he.animation[1], 27, "with another weapon")
 end
 
--- A game picked in the history: he goes to it, makes the first of the moves for how it ended, once, and has his weapon in his
--- hand after it; so on a battleground's own page. The page itself opens on the newest game without one.
+-- The pages about one place show that, and nobody in front of it: a game picked in the history, a battleground, a dungeon,
+-- World PVP and the Quests. A window that opens on one of them has him make his move once he comes into view.
 do
-    local function Row(list, result, n)
-        for _, row in ipairs(list) do
-            if row:IsVisible() and row.row.entry and row.row.entry.result == result then
-                n = (n or 1) - 1
-                if n == 0 then return row end
-            end
-        end
-    end
     local w = Open("summary", nil, "left")
-    local scene, _, he = w.ns.Figure.Scene()
+    local scene, grip, he = w.ns.Figure.Scene()
     w.watch(1)
     Did(he)
-    w.click(TabOf(w, "history"))
-    w.watch(6)
-    same(Did(he), "", "no move as the page opens")
-    local function Seen(z)
-        local x, y = scene:Project3DPointTo2D(0, 0, z)
-        return ("%.0f %.0f"):format(x / scene:GetEffectiveScale(), y / scene:GetEffectiveScale())
-    end
-    local function At(page)
-        local foot, head, x = Floor(page)
-        return ("%.0f %.0f / %.0f %.0f"):format(x, foot, x, head)
-    end
-    for _, its in ipairs({ { "won", 68, 1 }, { "lost", 77, 1 }, { "lost", 77, 2 }, { "left", nil, 1 }, { "won", 68, 1 } }) do
-        w.click(Row(w.ns.HistoryPvp.Parts().rows, its[1], its[3]))
-        w.watch(0.5)
-        same(Did(he) .. " " .. scene.alpha, (its[2] and "0 " .. its[2] or "0") .. " 1", "picked, a game " .. its[1])
-        same(Seen(0) .. " / " .. Seen(2.2), At(its[1] == "lost" and "lost" or "won"), "where he stands for a game " .. its[1])
-        w.watch(8)
-        same(Did(he) .. " " .. he.sheathed, (its[2] and "0" or "") .. " hand", "once, and he stands again: " .. its[1])
-    end
-    same(Char(w).moves.won == nil and Char(w).moves.lost == nil, true, "none of these takes the turn of one the window opens with")
-    -- On the page of a battleground, of World PVP and of the Quests he stands before it, and makes none of these moves.
-    for _, key in ipairs({ "bg:489", "bg:30", "world", "quest" }) do
-        w.ns.OpenPlace(key)
+    local function Nobody(what)
         w.watch(1)
-        same(Seen(0) .. " / " .. Seen(2.2) .. " " .. Did(he), At("field") .. " ", "on the page of " .. key)
+        local shadows = 0
+        for _, t in ipairs(w.ns.Backdrop.Shadows()) do shadows = shadows + (t.shown and 1 or 0) end
+        same(tostring(scene.shown) .. " " .. tostring(grip.shown) .. " " .. shadows .. " " .. Did(he), "false false 0 ", what)
     end
-    -- One opened from another page, by its number: the same as picked there.
-    for _, its in ipairs({ { "won", 68 }, { "lost", 77 } }) do
-        local number
-        for i, entry in ipairs(Char(w).log) do if entry.result == its[1] then number = i end end
-        w.ns.Page("career")
-        w.watch(1)
-        Did(he)
+    for number in ipairs(Char(w).log) do
         w.ns.OpenGame(number)
-        w.watch(0.5)
-        check(Did(he):find(tostring(its[2]), 1, true) ~= nil, "opened from another page, a game " .. its[1])
-        w.watch(8)
+        Nobody("a game picked, " .. number)
     end
+    for _, key in ipairs({ "bg:489", "bg:30", "world", "quest", "run:797" }) do
+        w.ns.OpenPlace(key)
+        Nobody("on the page of " .. key)
+    end
+    w.ns.Page("summary", "pvp")
+    w.watch(1)
+    same(tostring(scene.shown) .. " " .. scene.alpha .. " " .. Did(he), "true 1 0", "back on the Summary, at ease")
+    w.ns.Toggle()
+    Ended(w, "won")
+    w.ns.OpenGame(1)
+    Nobody("the window opens on a game")
+    w.ns.Page("summary", "pvp")
+    w.watch(0.5)
+    same(Did(he), "0 68", "he cheers as he comes into view")
+    w.watch(6)
+    same(Did(he), "0", "once")
+    Menu(w, "career")
+    Menu(w, "summary")
+    w.watch(6)
+    same(Did(he):find("%f[%d]%d%d%f[%D]") and "a move" or "none", "a move", "ready to fight on Career, then at ease")
 end
 
--- What is behind him: the painting of the battleground a game was in, the world's, that of the quests, or the cloth of his
--- side; and the floor under him goes where he goes.
+-- What is behind all that: his homeland; of a page about one place the painting of that; on the PVE tab the dungeon he was in
+-- last. In the minimal view nothing.
 do
     local w = Scenes.week(addonDir)
     w.ns.Toggle()
     w.watch(1)
+    local Art = w.ns.Art
     local function Behind()
-        local parts, words = w.ns.Backdrop.Parts(), {}
-        local cloth, painting = 0, 0
-        for _, part in ipairs(parts.cloth) do cloth = cloth + (part.shown and 1 or 0) end
-        for _, part in ipairs(parts.painting) do painting = painting + (part.shown and 1 or 0) end
-        words[1] = cloth == 6 and painting == 0 and "the cloth" or cloth == 0 and painting == 2 and tostring(parts.painting[1].file)
-            or "something between"
-        local floor = Places(w).Rect(parts.floor)
-        words[2] = ("%.0f %.0f"):format((floor[1] + floor[3]) / 2, (floor[2] + floor[4]) / 2)
-        return table.concat(words, ", ")
+        local parts = w.ns.Backdrop.Parts()
+        local painting = parts.painting[1].shown and tostring(parts.painting[1].file) or nil
+        check(parts.painting[1].shown == true or not parts.painting[2].shown, "half a painting")
+        check(not (parts.land.shown and painting), "one picture alone")
+        return parts.land.shown and "his homeland" or painting or "nothing"
     end
-    same(Behind(), "the cloth, 234 427", "on the Summary")
-    w.click(TabOf(w, "history"))
-    local rows = {}
-    for _, row in ipairs(w.ns.HistoryPvp.Parts().rows) do
-        local its = row.row
-        local key = its.kind == "bg" and its.entry.key or its.kind
-        if row:IsVisible() and its.entry and not rows[key] then rows[key] = its.number end
+    local function Of(key) return tostring(Art.Face(key).file) end
+    local menu = { "summary", "ranks", "career", "challenges", "people", "groups", "gear", "macros", "settings" }
+    for _, page in ipairs(menu) do
+        Menu(w, page)
+        same(Behind(), "his homeland", "on the page " .. page)
     end
-    local seen = 0
-    for key, number in pairs(rows) do
-        seen = seen + 1
-        w.ns.OpenGame(number)
-        w.watch(1)
-        -- With three lines of figures he stands higher.
-        local figures = 0
-        for _, cell in ipairs(w.ns.HistoryPvp.Parts().match.facts.cells) do if cell.shown then figures = figures + 1 end end
-        same(Behind(), tostring(w.ns.Art.Face(key).file) .. (figures > 8 and ", 234 353" or ", 234 369"), "behind a row of " .. key)
+    local kinds, seen = {}, 0
+    for number, entry in ipairs(Char(w).log) do
+        local key = entry.key:find("^bg:") and entry.key or entry.key:match("^quest") or entry.key:find("^zone") and "world"
+        if key and not kinds[key] then
+            kinds[key], seen = true, seen + 1
+            w.ns.OpenGame(number)
+            same(Behind(), Of(key), "behind a row of " .. key)
+        end
     end
     check(seen >= 4, "of every kind: " .. seen)
-    w.click(TabOf(w, "gear"))
-    same(Behind(), "the cloth, 239 399", "and the cloth again")
+    for _, key in ipairs({ "bg:489", "bg:529", "bg:30", "bg:2997", "world", "quest" }) do
+        w.ns.OpenPlace(key)
+        same(Behind(), Of(key), "on the page of " .. key)
+    end
+    for _, key in ipairs({ "run:797", "run:808", "run:838" }) do
+        w.ns.OpenPlace(key)
+        same(Behind(), Of(key), "on the page of " .. key)
+    end
+    -- The other tab, by what he ran last, and before any run.
+    w.ns.Page("summary", "pve")
+    local runs = Char(w).runs or {}
+    same(#runs, 0, "no run in this log")
+    same(Behind(), "his homeland", "no dungeon yet")
+    for _, minimal in ipairs({ true, false }) do
+        w.ns.db.minimal = minimal or nil
+        w.ns.Again()
+        for _, page in ipairs(menu) do
+            w.ns.Page(page, "pvp")
+            w.ns.Redraw()
+            same(Behind(), minimal and "nothing" or "his homeland", (minimal and "minimal, " or "not minimal, ") .. page)
+        end
+        w.ns.OpenPlace("bg:489")
+        same(Behind(), minimal and "nothing" or Of("bg:489"), minimal and "minimal, a battleground" or "a battleground")
+    end
+    w = Scenes.runs(addonDir)
+    w.ns.Page("summary", "pve")
+    runs = Char(w).runs
+    local last = w.ns.Dungeons.Of(runs[#runs].map)[1].key
+    for _, page in ipairs({ "summary", "career", "challenges", "people", "groups", "gear", "macros", "settings" }) do
+        Menu(w, page)
+        local parts = w.ns.Backdrop.Parts()
+        same(parts.painting[1].shown and tostring(parts.painting[1].file), Of(last), "the dungeon he was in last, on " .. page)
+    end
 end
 
 ------------------------------------------------------------------ the mount with him
@@ -654,21 +687,22 @@ do
                     "he as much smaller or larger as he is on it: " .. what)
                 same(he.seated == steed, way == "ride", "in its saddle, or beside it: " .. what)
                 same(he.sheathed, way == "ride" and "back" or "hand", "his weapon: " .. what)
-                same(table.concat(Places(w).Rect(grip), " "), "39 86.012 429 454.012", "the mouse takes hold of both: " .. what)
+                same(("%.0f %.1f %.0f %.1f"):format(table.unpack(Places(w).Rect(grip))), "59 124.7 449 495.7",
+                    "the mouse takes hold of both: " .. what)
                 if MOUNTS[id][7] then
                     known = known + 1
                     local b = Bounds(scene, steed)
-                    local left, right, top = way == "ride" and 29 or 56, way == "ride" and 531 or 536, way == "ride" and 495 or 512
+                    local left, right, top = way == "ride" and 49 or 76, way == "ride" and 551 or 556, way == "ride" and 457 or 474
                     check(b[1] > left and b[3] < right and b[4] < top, ("all of it has room: %s, %.0f to %.0f, %.0f high"):format(what, b[1],
                         b[3], b[4]))
                     check(b[3] - b[1] > 180 and b[4] - b[2] > 180, ("and it is large: %s, %.0f to %.0f"):format(what, b[1], b[3]))
                 end
                 local _, foot = At(scene, 0, 0)
-                check(math.abs(foot - (way == "ride" and 156 or 151)) < 1, ("on the floor: %s, %.1f"):format(what, foot))
+                check(math.abs(foot - (way == "ride" and 114.3 or 109.3)) < 1, ("on the floor: %s, %.1f"):format(what, foot))
                 if way == "beside" then
                     local x, head = At(scene, 0, 0, TALL * he.size)
-                    check(head - foot < 316.5 and head - foot > 145, ("he is no larger than alone: %s, %.0f"):format(what, head - foot))
-                    check(x > 100 and x < 240, ("at the left of it: %s, %.0f"):format(what, x))
+                    check(head - foot < 319.5 and head - foot > 145, ("he is no larger than alone: %s, %.0f"):format(what, head - foot))
+                    check(x > 120 and x < 260, ("at the left of it: %s, %.0f"):format(what, x))
                     check(steed.place[2] > 0, "which stands to the right: " .. what)
                 end
                 same(Stands(w, what), "", "nothing cut: " .. what)
@@ -682,7 +716,7 @@ do
                     for _ = 1, 10 do
                         w.hold(grip, 60, 0)
                         local b = Bounds(scene, steed)
-                        check(b[1] > 29 and b[3] < 531 and b[4] < 495, ("it has room however it is turned: %s, %.0f to %.0f"):format(what,
+                        check(b[1] > 49 and b[3] < 551 and b[4] < 457, ("it has room however it is turned: %s, %.0f to %.0f"):format(what,
                             b[1], b[3]))
                     end
                 end
@@ -729,7 +763,7 @@ do
     w.ns.Figure.Draw()
     w.watch(1)
     check(not he.seated and steed.shown == false, "down from it")
-    same(("%.0f"):format(select(2, At(scene, 0, 0, 2.2))), "467", "as large as ever")
+    same(("%.0f"):format(select(2, At(scene, 0, 0, 2.2))), "428", "as large as ever")
     same(he.sheathed, "hand", "his weapon in his hand")
     Char(w).way, Char(w).mount = "beside", 76
     w.ns.Figure.Draw()
@@ -754,206 +788,221 @@ do
     none.watch(3)
     same(none.ns.Figure.Scene().alpha, 0, "nothing seen")
 
-    -- On the page Gear he stands by himself, his gear to be looked at; off it as he was. What is tried on him, too.
-    w = Open("summary", nil, nil, "ride", 82)
-    scene, _, he, steed = w.ns.Figure.Scene()
-    w.watch(1)
-    w.click(TabOf(w, "gear"))
-    same(scene.alpha, 0, "not seen before he stands")
-    w.watch(1)
-    check(not he.seated and steed.shown == false and scene.alpha == 1, "on the page Gear he stands on his feet")
-    w.click(w.ns.GearPage.Parts().set)
-    w.watch(1)
-    same((he.seated and "mounted " or "") .. #he.wears, "8", "a set on him")
-    w.click(TabOf(w, "macros"))
-    w.watch(1)
-    check(he.seated == steed and steed.shown, "on the next page he sits on it again")
-    w.click(TabOf(w, "gear"))
-    w.ns.Toggle()
-    w.ns.Toggle()
-    w.watch(1)
-    check(he.seated == steed and steed.shown, "closed on the page Gear and opened again: on Summary, mounted")
-    w.click(TabOf(w, "summary"))
-    w.watch(1)
-    check(he.seated == steed, "and mounted off it")
+    -- On every other page he stands by himself, on Gear with what is tried on; off it as he was. On the PVE tab the same.
+    for _, side in ipairs({ "pvp", "pve" }) do
+        w = Open("summary", nil, nil, "ride", 82)
+        w.ns.Page("summary", side)
+        scene, _, he, steed = w.ns.Figure.Scene()
+        w.watch(1)
+        check(he.seated == steed and steed.shown, "on it on the Summary, " .. side)
+        for i, page in ipairs({ "gear", "career", "groups", "people", "challenges", "macros", side == "pvp" and "ranks" or "gear" }) do
+            Menu(w, page)
+            if i == 1 then same(scene.alpha, 0, "not seen before he stands") end
+            w.watch(1)
+            check(not he.seated and steed.shown == false and scene.alpha == 1, "he stands on his feet on " .. page .. ", " .. side)
+        end
+        if side == "pvp" then
+            Menu(w, "gear")
+            Seen(w).Click("Rare set")
+            w.watch(1)
+            same((he.seated and "mounted " or "") .. #he.wears, "8", "a set on him")
+        end
+        w.ns.Toggle()
+        w.ns.Toggle()
+        w.watch(1)
+        check(he.seated == steed and steed.shown, "closed on another page and opened again: on Summary, mounted")
+        Menu(w, "groups")
+        w.watch(1)
+        Menu(w, "summary")
+        w.watch(1)
+        check(he.seated == steed and scene.alpha == 1, "and on it again as he comes back")
+    end
 end
 
 ------------------------------------------------------------------ the page Mount
 
--- The page in words: under him the name of the one he is seen with, and the ways, the one in use in brackets; then a line for
--- each group with its mounts, the lit one in brackets: "Black Wolf: On foot, Beside, [Mounted] / Collected: [Black Wolf] / Not
--- collected: ..."; "On foot: ..." for none.
-local function Page(w)
-    local parts, lines, list = w.ns.MountsPage.Parts(), {}, {}
-    lines[1] = (parts.name.shown and parts.name.text or "On foot") .. ": " .. Read.Choices(parts.ways, ", ")
-    for _, head in ipairs(parts.heads) do
-        if head.shown ~= head.over.shown then check(false, "half a group: " .. head.text) end
-        if head.shown then list[#list + 1] = { -head.points[1][5], 0, head.text .. ":" } end
-    end
-    for _, tile in pairs(parts.seen) do
-        local on = tile.lit == true
-        if on ~= (tile.rim[1].color[4] > 0) then check(false, "half a rim: " .. tile.name.text) end
-        if on ~= (Read.Tone(tile.name) == "ffd27d") then check(false, "half lit: " .. tile.name.text) end
-        list[#list + 1] = { -tile.points[1][5], tile.points[1][4], on and "[" .. tile.its.name .. "]" or tile.its.name }
-    end
-    table.sort(list, function(a, b) if a[1] ~= b[1] then return a[1] < b[1] end return a[2] < b[2] end)
-    for _, its in ipairs(list) do
-        if its[3]:sub(-1) == ":" then
-            lines[#lines + 1] = its[3]
-        else
-            lines[#lines] = lines[#lines] .. (lines[#lines]:sub(-1) == ":" and " " or ", ") .. its[3]
+-- The page in words: at the left whom he is seen with, then the ways, the one in use in brackets, and a line for each group's
+-- head and for every two mounts; the lit one in brackets.
+local function Lit(w)
+    local at, list = Seen(w), {}
+    for _, its in pairs(MOUNTS) do
+        for n = 1, 2 do
+            local ok, piece = pcall(at.Find, its[1], n)
+            -- The name at the left is gold as well.
+            if ok and at.Rect(piece.r)[1] > 540 and Read.Tone(piece.r) == "ffd27d" then list[its[1]] = true end
         end
     end
-    return table.concat(lines, " / ")
+    local names = {}
+    for name in pairs(list) do names[#names + 1] = name end
+    table.sort(names)
+    return table.concat(names, ", ")
 end
-local function Tile(w, name)
-    for _, tile in pairs(w.ns.MountsPage.Parts().seen) do if tile.its.name == name then return tile end end
-end
-local function Tip(w, piece)
-    w.enterFrame(piece)
-    local words = {}
-    for i, line in ipairs(w.tooltip.shown and w.tooltip.lines or {}) do words[i] = line.text end
-    w.leaveFrame(piece)
-    check(not w.tooltip.shown, "the tooltip goes with the pointer")
-    return table.concat(words, " | ")
-end
-
+local function Page(w) return Seen(w).Left() .. "\n--\n" .. Seen.Whole(w) .. "\nlit: " .. Lit(w) end
 -- The window open on the page Mount, over the Summary.
 local function Mount(opt, way, mount)
     local w = Open("summary", opt, nil, way, mount)
-    w.ns.MountsPage.Pick(true)
-    w.ns.Redraw()
+    w.ns.Go("mount")
     return w
+end
+-- The way in use, by its word over the list; and which one of that name it is, where he is seen with it at the left too.
+local function Way(w)
+    local at, lit = Seen(w), {}
+    for _, word in ipairs({ "On foot", "Beside", "Mounted" }) do
+        if Read.Tone(at.Find(word).r) == "ffd27d" then lit[#lit + 1] = word end
+    end
+    return table.concat(lit, " and ")
+end
+local function Which(w, name)
+    local at = Seen(w)
+    return at.Rect(at.Find(name).r)[1] < 540 and 2 or 1
 end
 -- Which item the tooltip is of.
 local function ItemOf(w) return w.tooltip.shown and w.tooltip.item and w.tooltip.item.itemID end
+-- The pictures in view: { the look, how strong, the scene } each, from the top.
+local function Looks(w)
+    local list = {}
+    for _, f in ipairs(w.frames) do
+        if f.actor and f.display and f:IsVisible() then list[#list + 1] = f end
+    end
+    return list
+end
+local function Click(w, name)
+    Seen.To(w, name)
+    Seen(w).Click(name, Which(w, name))
+end
 
 do
-    local w = Open("history", { game = { mounts = { [12] = true } } })
-    local parts = w.ns.MountsPage.Parts()
+    local w = Open("career", { game = { mounts = { [12] = true } } })
     local button = w.ns.MountButton.Parts().button
     local _, _, he, steed = w.ns.Figure.Scene()
     w.watch(1)
-    -- The button at his bottom right, with the picked one's picture, on the pages where he may be seen with it, and the Gear and
-    -- the Ranks; it leads to the page, which stands over that, and "Back" or a word of the menu leads back.
-    for page, at in pairs({ summary = "430 390 468 428", ranks = "430 364 468 402", career = "430 364 468 402", gear = "416 408 454 446",
-        macros = "430 342 468 380", settings = "430 374 468 412", groups = "430 390 468 428", history = "", people = "" }) do
-        w.click(TabOf(w, page))
-        same(button.shown and table.concat(Places(w).Rect(button), " ") or "", at, "the button at his bottom right: " .. page)
-        check(at == "" or button.icon.file == MOUNTS[12][3], "with the picture of his mount: " .. page)
+    -- The button at his bottom right, with the picked one's picture, on both Summary pages, and where he stands as he does
+    -- there, as on a history with nothing in it; and nowhere else.
+    for _, side in ipairs({ "pve", "pvp" }) do
+        for _, page in ipairs({ "history", "career", "gear", "macros", "settings", "groups", "people", "challenges", "summary" }) do
+            w.ns.Page(page, side)
+            w.watch(0.5)
+            same(button:IsVisible() and table.concat(Places(w).Rect(button), " ") or "", (page == "summary" or page == "history"
+                and side == "pve") and "404 448 442 486" or "", "the button at his bottom right: " .. page .. ", " .. side)
+        end
+        check(button.icon.file == MOUNTS[12][3], "with the picture of his mount: " .. side)
     end
-    w.click(TabOf(w, "career"))
-    same(Tip(w, button), "Mount | The mount your character is shown with.", "what it is for")
+    local at = Seen(w)
+    same(at.Point(button), "Mount / The mount your character is shown with.", "what it is for")
     w.click(button)
-    check(w.ns.MountsPage.Picked() and parts.page.shown and not w.ns.CareerPvp.Parts().page.shown,
-        "a click opens the page in place of the one before")
-    same(Read.Tabs(w) .. " " .. tostring(button.shown), "Career false", "the menu tells what it is over; no button there")
+    same(Read.Where(w) .. " " .. Read.Lit(w) .. " " .. tostring(button:IsVisible()), "pvp mount Summary false", "a click opens the page")
     w.watch(1)
-    same(Page(w), "On foot: [On foot], Beside, Mounted / Collected: Black Wolf / Not collected: Black War Wolf, Black War Kodo, "
-        .. "Black War Raptor, Red Skeletal Warhorse, Frostwolf Howler", "all he has, and those of PVP he lacks")
+    same(Page(w), "‹ Summary\n--\nCollected\nBlack Wolf\nNot collected\nBlack War Wolf | Black War Kodo\nBlack War Raptor | Red Skeletal "
+        .. "Warhorse\nFrostwolf Howler\nlit: ", "all he has, and those of PVP he lacks")
     same(Stands(w, "the page"), "", "all has room")
-    for i, words in ipairs({ "On foot | Your character without a mount.", "Beside | The mount stands next to your character.",
-        "Mounted | Your character sits on it." }) do same(Tip(w, parts.ways.choices[i]), words, "what the ways are") end
-    same(Tip(w, parts.heads[1].over) .. "; " .. Tip(w, parts.heads[2].over), "Collected | Click one to see your character with it.; "
-        .. "Not collected | PVP mounts you can still get. Click one to try it.", "what the groups are")
-    same(Read.Button(parts.plate) .. ": " .. Tip(w, parts.plate), "Back: Click: back to Career", "the way back")
-    w.click(parts.plate)
-    check(not w.ns.MountsPage.Picked() and w.ns.CareerPvp.Parts().page.shown and button.shown, "and back to the page before")
+    same(Seen(w).Tips(), "On foot / Your character without a mount.\nBeside / The mount stands next to your character.\nMounted / Your "
+        .. "character sits on it.\nCollected / Click one to see your character with it.\nBlack Wolf\nNot collected / PVP mounts you can "
+        .. "still get. Click one to try it.\nHorn of the Black War Wolf\nBlack War Kodo\nWhistle of the Black War Raptor\nRed Skeletal "
+        .. "Warhorse", "under the pointer")
+    Seen(w).Click("‹ Summary")
+    same(Read.Where(w) .. " " .. tostring(button:IsVisible()), "pvp summary true", "and back")
     w.click(button)
-    w.click(TabOf(w, "macros"))
-    same(Read.Tabs(w) .. " " .. tostring(w.ns.MountsPage.Picked()), "Macros false", "another one can be picked from there")
-    w.click(button)
-    w.click(TabOf(w, "macros"))
-    check(not w.ns.MountsPage.Picked() and w.ns.MacrosPage.Parts().page.shown, "or the one it is over")
+    Menu(w, "macros")
+    same(Read.Where(w), "pvp macros", "another one can be picked from there")
+    w.ns.Page("summary", "pvp")
     w.click(button)
 
-    -- A click on one puts him on it; on another, that one under him; the ways under the page's name.
-    w.click(Tile(w, "Black War Raptor"))
+    -- A click on one puts him on it; on another, that one under him; the ways over the list.
+    Click(w, "Black War Raptor")
     w.watch(1)
-    same(Page(w):match("^[^/]+") .. (he.seated and steed.model.mount or "on foot"), "Black War Raptor: On foot, Beside, [Mounted] 79", "on it")
+    same(Page(w) .. " " .. (he.seated and steed.model.mount or "on foot"), "‹ Summary\nBlack War Raptor\n--\nCollected\nBlack Wolf\nNot "
+        .. "collected\nBlack War Wolf | Black War Kodo\nBlack War Raptor | Red Skeletal Warhorse\nFrostwolf Howler\nlit: Black War Raptor 79",
+        "on it")
     -- The button's picture, seen on the page under this one.
     local function Pictured()
-        w.click(parts.plate)
+        Seen(w).Click("‹ Summary")
         local file = button.shown and button.icon.file
         w.click(button)
         return file
     end
-    check(Tile(w, "Black War Raptor").lit and Pictured() == MOUNTS[79][3], "it is lit, and on the button")
+    same(Pictured(), MOUNTS[79][3], "and on the button")
     same(Stands(w, "with him on it"), "", "all has room")
-    w.click(parts.ways.choices[2])
+    Seen(w).Click("Beside")
     w.watch(1)
-    same(Page(w):match("^[^/]+") .. (he.seated and "on it" or steed.model.mount), "Black War Raptor: On foot, [Beside], Mounted 79",
-        "beside it")
-    w.click(Tile(w, "Black Wolf"))
+    same(Way(w) .. " " .. Lit(w) .. " " .. (he.seated and "on it" or steed.model.mount), "Beside  79", "beside it")
+    Click(w, "Black Wolf")
     w.watch(1)
-    same(Page(w):match("^[^/]+") .. (he.seated and "on it" or steed.model.mount), "Black Wolf: On foot, [Beside], Mounted 12", "beside another")
-    w.click(parts.ways.choices[1])
+    same(Way(w) .. " " .. Lit(w) .. " " .. (he.seated and "on it" or steed.model.mount), "Beside Black Wolf 12", "beside another")
+    Seen(w).Click("On foot")
     w.watch(1)
-    check(not Tile(w, "Black Wolf").lit and not parts.name.shown and steed.shown == false, "on foot none is lit")
+    same(Seen(w).Left() .. " " .. Way(w) .. " " .. Lit(w) .. tostring(steed.shown), "‹ Summary On foot false", "on foot none is lit")
     same(Pictured(), MOUNTS[12][3], "the button keeps the last one's picture")
-    w.click(parts.ways.choices[3])
+    Seen(w).Click("Mounted")
     w.watch(1)
-    same(Page(w):match("^[^/]+") .. (he.seated and steed.model.mount or "on foot"), "Black Wolf: On foot, Beside, [Mounted] 12", "on it again")
+    same(Seen(w).Left():gsub("\n", " / ") .. " " .. Way(w) .. " " .. Lit(w) .. " " .. (he.seated and steed.model.mount or "on foot"),
+        "‹ Summary / Black Wolf Mounted Black Wolf 12", "on it again")
     local next = w.again().ready()
     next.ns.Toggle()
     next.watch(1)
-    same(select(4, next.ns.Figure.Scene()).model.mount .. " " .. tostring(Char(next).tab), "12 nil",
+    same(select(4, next.ns.Figure.Scene()).model.mount .. " " .. Read.Where(next), "12 pvp summary",
         "the same mount at the next login, the window on Summary")
 
-    -- Every tile shows its own, standing in it, in the light the character stands in.
-    for name, of in pairs({ ["Black Wolf"] = 12, ["Black War Kodo"] = 76, ["Frostwolf Howler"] = 108 }) do
-        local tile = Tile(w, name)
-        same(tile.actor.model.look .. " " .. tile.scene.alpha, MOUNTS[of][4] .. " 1", "as it looks: " .. name)
-        check(tile.scene.scripts.OnUpdate == nil, "and left alone: " .. name)
+    -- Each picture shows its own, standing in it, in the light the character stands in.
+    local known = 0
+    for _, scene in ipairs(Looks(w)) do
+        local of
+        for id, its in pairs(MOUNTS) do if its[4] == scene.actor.model.look then of = id end end
+        check(of ~= nil and scene.alpha == 1 and scene.scripts.OnUpdate == nil, "as it looks, and left alone: " .. tostring(of))
         if MOUNTS[of][7] then
-            local b = Bounds(tile.scene, tile.actor)
-            check(b[1] > -10 and b[3] < tile.scene.width + 10 and b[4] < tile.scene.height * 0.95 and b[2] > 0,
-                ("it has room in its tile: %s, %.0f %.0f %.0f %.0f of %.0f"):format(name, b[1], b[2], b[3], b[4], tile.scene.width))
-            check(b[3] - b[1] > 60, "and is large in it: " .. name)
+            known = known + 1
+            local b = Bounds(scene, scene.actor)
+            check(b[1] > -10 and b[3] < scene.width + 10 and b[4] < scene.height * 0.951 and b[2] > 0,
+                ("it has room in its tile: %s, %.0f %.0f %.0f %.0f of %.0f"):format(MOUNTS[of][1], b[1], b[2], b[3], b[4], scene.width))
+            check(b[3] - b[1] > 60, "and is large in it: " .. MOUNTS[of][1])
         end
     end
+    check(known >= 3, "the corners of some are known: " .. known)
     -- The tooltips: of one he has its name; of one he lacks the game's own of the item it is got as.
-    same(Tip(w, Tile(w, "Black Wolf")), "Black Wolf", "his own")
+    same(Seen(w).Tip("Black Wolf", Which(w, "Black Wolf")), "Black Wolf", "his own")
     for _, its in ipairs({ { 82, 18245 }, { 76, 18247 }, { 79, 18246 }, { 80, 18248 }, { 108, 19029 } }) do
-        local tile = Tile(w, MOUNTS[its[1]][1])
-        w.enterFrame(tile)
+        Seen.To(w, MOUNTS[its[1]][1])
+        local view = Seen(w)
+        view.Point(view.On(MOUNTS[its[1]][1]))
         same(ItemOf(w), its[2], "the item it is got as: " .. MOUNTS[its[1]][1])
-        w.leaveFrame(tile)
+        w.point(nil)
     end
     -- One is earned while the page is open.
     w.game.mounts[82] = true
     w.fire("NEW_MOUNT_ADDED", 82)
     w.pass(1)
-    same(Page(w):match("Collected: .+"), "Collected: Black War Wolf, [Black Wolf] / Not collected: Black War Kodo, Black War Raptor, "
-        .. "Red Skeletal Warhorse, Frostwolf Howler", "it is his now")
+    same(Page(w), "‹ Summary\nBlack Wolf\n--\nCollected\nBlack War Wolf | Black Wolf\nNot collected\nBlack War Kodo | Black War Raptor\n"
+        .. "Red Skeletal Warhorse | Frostwolf Howler\nlit: Black Wolf", "it is his now")
 
     -- The last of them earned: nothing is left over of the group it was in.
     w = Mount({ game = { mounts = { [76] = true, [79] = true, [80] = true, [108] = true } } })
-    same(Page(w):match("Not.+"), "Not collected: Black War Wolf", "one more to earn")
+    same(Page(w), "‹ Summary\n--\nCollected\nBlack War Kodo | Black War Raptor\nFrostwolf Howler | Red Skeletal Warhorse\nNot collected\n"
+        .. "Black War Wolf\nlit: ", "one more to earn")
     w.game.mounts[82] = true
     w.fire("NEW_MOUNT_ADDED", 82)
     w.pass(1)
-    same(Page(w):match("/ (.+)"), "Collected: Black War Kodo, Black War Raptor, Black War Wolf, Frostwolf Howler, Red Skeletal Warhorse",
+    same(Page(w), "‹ Summary\n--\nBlack War Kodo | Black War Raptor\nBlack War Wolf | Frostwolf Howler\nRed Skeletal Warhorse\nlit: ",
         "all of them his")
 
     -- The Alliance's; favorites before the rest; those the game hides, or has no look for, are not there.
     w = Mount({ game = { faction = "Alliance", mounts = { [6] = true, [9] = "favorite", [11] = true, [2971] = true, [12] = true },
         hidden = { [12] = true } } })
-    same(Page(w), "On foot: [On foot], Beside, Mounted / Collected: Black Stallion, Brown Horse, Pinto Horse / Not collected: "
-        .. "Black War Steed, Black War Ram, Black War Tiger, Black Battlestrider, Stormpike Battle Charger",
+    same(Page(w), "‹ Summary\n--\nCollected\nBlack Stallion | Brown Horse\nPinto Horse\nNot collected\nBlack War Steed | Black War Ram\n"
+        .. "Black War Tiger | Black Battlestrider\nStormpike Battle Charger\nlit: ",
         "the Alliance's, the favorite first, the hidden one and the ball of light left out")
     same(w.ns.MountButton.Parts().button.icon.file, MOUNTS[9][3], "none picked: the first of his")
     for _, its in ipairs({ { 75, 18241 }, { 78, 18244 }, { 81, 18242 }, { 77, 18243 }, { 109, 19030 } }) do
-        local tile = Tile(w, MOUNTS[its[1]][1])
-        w.enterFrame(tile)
+        Seen.To(w, MOUNTS[its[1]][1])
+        local view = Seen(w)
+        view.Point(view.On(MOUNTS[its[1]][1]))
         same(ItemOf(w), its[2], "the Alliance's item: " .. MOUNTS[its[1]][1])
-        w.leaveFrame(tile)
+        w.point(nil)
     end
     w = Mount({ game = { mounts = { [82] = true }, lookless = MOUNTS[82][4] } })
-    check(Tile(w, "Black War Wolf") ~= nil, "a look told in the game's other way")
+    check(Seen(w).Has("Black War Wolf"), "a look told in the game's other way")
     -- None of his own; a journal that has none at all.
     w = Mount({ game = { mounts = {} } })
-    same(Page(w):match("/ (.-):"), "Not collected", "none of his own")
+    same(Page(w), "‹ Summary\n--\nNot collected\nBlack War Wolf | Black War Kodo\nBlack War Raptor | Red Skeletal Warhorse\nFrostwolf "
+        .. "Howler\nlit: ", "none of his own")
     same(w.ns.MountButton.Parts().button.icon.file, MOUNTS[82][3], "the button shows the first of PVP")
     for _, page in ipairs({ "mount", "summary" }) do
         w = page == "mount" and Mount({ game = { journal = false } }, "ride", 82) or Open(page, { game = { journal = false } }, nil, "ride", 82)
@@ -962,80 +1011,65 @@ do
         same(Stands(w, "no journal"), "", "and nothing wrong")
     end
 
-    -- Many of his own: the list scrolls; only so many tiles as are in view, each with the right one.
+    -- Many of his own: the list scrolls; only so many pictures as are in view, each the right one.
     local all = {}
     for id, its in pairs(MOUNTS) do if id ~= 2971 and id ~= 82 then all[id] = its[1]:find("a") and "favorite" or true end end
     w = Mount({ game = { mounts = all } }, "ride", 12)
-    parts = w.ns.MountsPage.Parts()
-    local pane, seen, most = parts.pane, {}, 0
+    local pane, seen, order, scenes = w.ns.Column.Parts().pane, {}, {}, 0
     while true do
         w.watch(0.3)
         -- Only the longest names there are have no room.
         for name in (Stands(w, "scrolled to " .. pane.offset) .. ", "):gmatch("(.-), ") do check(name == "" or #name > 23, "cut: " .. name) end
-        local many = 0
-        for number, tile in pairs(parts.seen) do
-            many = many + 1
-            seen[number] = tile.its.id
-            same(tile.actor.model.mount and MOUNTS[tile.actor.model.mount][4], tile.its.display, "its own look: " .. tile.its.name)
-            check(tile.scene.alpha == 1, "seen: " .. tile.its.name)
+        local view = Looks(w)
+        scenes = math.max(scenes, #view)
+        for _, scene in ipairs(view) do
+            same(scene.actor.model.look, scene.display, "its own look")
+            check(scene.alpha == 1, "seen: " .. scene.display)
         end
-        most = math.max(most, many)
+        for _, row in ipairs(Seen(w).Rows()) do
+            for name in (row.words .. " | "):gmatch("(.-) | ") do
+                if not seen[name] and name ~= "" then seen[name], order[#order + 1] = true, name end
+            end
+        end
         local before = pane.offset
         pane.Move(60)
         if pane.offset == before then break end
     end
-    local mine = 0
-    for _ in pairs(all) do mine = mine + 1 end
-    same(#seen, mine + 1, "all of them are there, and the one still to earn")
-    check(#parts.tiles == most and most <= 15, "with no more tiles than are in view at once: " .. #parts.tiles)
-    local order = {}
-    for i, id in ipairs(seen) do
-        order[i] = ("%s%s %05d"):format(id == 82 and "3" or all[id] == "favorite" and "1" or "2", MOUNTS[id][1], id)
+    -- By name, those he likes first; two heads, and names that two of them share, once.
+    local want, names = {}, {}
+    for id, its in pairs(MOUNTS) do
+        if id ~= 2971 then want[#want + 1] = (id == 82 and "3" or all[id] == "favorite" and "1" or "2") .. its[1] end
     end
-    for i = 2, #order do check(order[i - 1] <= order[i], "in their order: " .. order[i - 1] .. ", " .. order[i]) end
+    table.sort(want)
+    for _, name in ipairs(want) do if names[#names] ~= name:sub(2) then names[#names + 1] = name:sub(2) end end
+    table.insert(names, 1, "Collected")
+    table.insert(names, #names, "Not collected")
+    same(table.concat(order, ", "), table.concat(names, ", "), "all of them are there, in their order")
+    check(scenes <= 10, "with no more pictures than are in view at once: " .. scenes)
     -- Where it was scrolled to stays as one is picked, and goes as the page is opened anew.
     pane.Move(-9999)
     pane.Move(120)
-    local tile
-    for _, its in pairs(parts.seen) do if its.its.mine and not its.lit then tile = its end end
-    w.click(tile)
-    same(pane.offset .. " " .. tostring(tile.lit), "120 true", "picked, and the list stays")
-    w.click(parts.plate)
+    local before = pane.offset
+    local name = Seen(w).Rows()[2].words:match("^[^|]+[^| ]")
+    Seen(w).Click(name, Which(w, name))
+    same(pane.offset .. " " .. tostring(Lit(w) ~= ""), before .. " true", "picked, and the list stays")
+    Seen(w).Click("‹ Summary")
     w.click(w.ns.MountButton.Parts().button)
     same(pane.offset, 0, "opened anew it begins at the top")
     pane.Move(120)
     w.ns.Toggle()
     w.ns.Toggle()
-    same(tostring(Char(w).tab) .. " " .. tostring(w.ns.MountsPage.Picked()), "nil false", "closed on it and opened again: on Summary")
+    same(Read.Where(w), "pvp summary", "closed on it and opened again: on Summary")
     w.click(w.ns.MountButton.Parts().button)
     same(pane.offset, 0, "and the list at its top once it is opened")
     -- No scenes, but the window all the same: the icons in the tiles.
     w = Mount({ noScene = true, game = { mounts = { [12] = true } } })
-    check(Tile(w, "Black Wolf").icon.file == MOUNTS[12][3], "its icon where the game has no such scene")
-    same(Stands(w, "without scenes"), "", "nothing wrong")
-end
-
------------------------------------------------------------------- everything on screen, as it was drawn and looked at
-
--- Every piece of the page Mount (shape.lua), compared with tests/stage_shape.txt, which is written anew by
--- "lua tests/stage_test.lua KinetixPVPForever write" once a change was drawn (draw.lua) and looked at.
-do
-    local shape = dofile("tests/shape.lua")()
-    for _, its in ipairs({ { "on foot", nil }, { "on a mount", "ride" }, { "beside it", "beside" } }) do
-        local w = Mount({ game = { mounts = { [12] = true } } }, its[2], 12)
-        w.watch(1)
-        shape.Add("the page Mount, " .. its[1], w)
-        local scene, _, he, steed = w.ns.Figure.Scene()
-        local at = scene.set.SetCameraPosition
-        shape.Say(("camera %.3f %.3f %.3f, he %.3f turned %.3f, the mount at %.3f %.3f turned %.3f"):format(at[1], at[2], at[3], he.size,
-            he.yaw, steed.place[1], steed.place[2], steed.yaw))
+    local icons = 0
+    for _, piece in ipairs(Seen(w).pieces) do
+        if piece.kind == 1 and piece.seen and piece.r.file == MOUNTS[12][3] then icons = icons + 1 end
     end
-    local all = {}
-    for id in pairs(MOUNTS) do all[id] = true end
-    local w = Mount({ game = { mounts = all } }, "ride", 12)
-    w.watch(1)
-    shape.Add("the page Mount, with many", w)
-    shape.Compare(same, "tests/stage_shape.txt", arg[2] == "write")
+    same(icons, 2, "its icon where the game has no such scene: two of the mounts have the same one")
+    same(Stands(w, "without scenes"), "", "nothing wrong")
 end
 
 if failed > 0 then

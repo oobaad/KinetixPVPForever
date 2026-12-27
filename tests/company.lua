@@ -8,7 +8,7 @@ local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
 local Network = dofile("tests/network.lua")(World, addonDir)
 local Places = dofile("tests/places.lua")
-local Read = dofile("tests/read_window.lua")
+local Read = dofile("tests/read_cards.lua")
 local Turn = dofile("tests/boxes.lua").Turn
 
 local count, failed = 0, 0

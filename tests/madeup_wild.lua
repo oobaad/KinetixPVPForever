@@ -14,6 +14,27 @@
 -- w.duel(result, foe): one ends; w.rep(id, by): a faction thinks so much more of him.
 local DEATHS, WON, LOST, BLOWS, ALL = 1501, 319, 320, 1488, 1197
 
+-- What the game's group finder has: number = { name, map, how many, kind (2 dungeons, 114 raids, 116 quests and zones, 118
+-- battlegrounds) }: as the real game's own table, as far as it is needed here.
+local FINDER = {
+    [805] = { "Scarlet Monastery - Graveyard", 189, 5, 2 }, [808] = { "Zul'Farrak", 209, 5, 2 },
+    [809] = { "Maraudon", 349, 5, 2 }, [810] = { "Sunken Temple", 109, 5, 2 }, [811] = { "Blackrock Depths", 230, 5, 2 },
+    [812] = { "Lower Blackrock Spire", 229, 5, 2 }, [813] = { "Dire Maul (East)", 429, 5, 2 },
+    [814] = { "Dire Maul (West)", 429, 5, 2 }, [815] = { "Dire Maul (North)", 429, 5, 2 },
+    [816] = { "Stratholme (Main Gate)", 329, 5, 2 }, [797] = { "Scholomance", 289, 5, 2 }, [837] = { "Upper Blackrock Spire", 229,
+        10, 2 }, [807] = { "Uldaman", 70, 5, 2 }, [806] = { "Razorfen Downs", 129, 5, 2 },
+    [828] = { "Scarlet Monastery - Cathedral", 189, 5, 2 }, [827] = { "Scarlet Monastery - Armory", 189, 5, 2 },
+    [829] = { "Scarlet Monastery - Library", 189, 5, 2 }, [838] = { "Onyxia's Lair", 249, 40, 114 },
+    [866] = { "Arathi Highlands", 0, 5, 116 }, [873] = { "Alterac Mountains", 0, 5, 116 },
+    [1603] = { "Stratholme (Service Gate)", 329, 5, 2 }, [932] = { "Alterac Valley", 30, 5, 118 },
+    [1992] = { "Darkspear Islands", 2997, 15, 118 },
+    -- These two the real one's file does not have; the game's server may add them, by numbers nobody here knows.
+    [2101] = { "The Barrow Deeps", 3052, 10, 114 }, [2102] = { "Hyjal Summit", 2981, 20, 114 },
+}
+for i = 0, 5 do FINDER[919 + i] = { "Warsong Gulch", 489, 10, 118 } end
+for i = 0, 4 do FINDER[926 + i] = { "Arathi Basin", 529, 15, 118 } end
+for i = 0, 2 do FINDER[1995 + i] = { "Darkspear Islands", 2997, 15, 118 } end
+
 return function(w, env, g)
     g.stats[ALL] = g.stats[ALL] or "4,812"
     local function Up(id)
@@ -149,13 +170,42 @@ return function(w, env, g)
         return { { text = its[1] .. "/" .. its[2] .. " done", type = "monster", finished = its[1] >= its[2],
             numFulfilled = its[1], numRequired = its[2] } }
     end
-    -- g.listed = { activity, name, most }: his own group, listed there.
+    -- g.finder = { 797, 816 }: what his own group is listed for there, by its numbers, sixteen at most. The game has them in
+    -- no order (g.finder is what it is, each time as it lies). Or g.listed = { a number, its name, how many }: one that is
+    -- not in the table above; g.activities[number] = { name, how many, short }: another name for one, false: it has none.
+    -- g.ticked: the roles he has ticked there, "TD". g.finderLate: after a login or a reload it knows of the listing only so
+    -- many seconds later (w.fire tells it then).
     env.C_LFGList = {
-        GetActiveEntryInfo = function() return g.listed and { activityIDs = { g.listed[1] }, autoAccept = false } or nil end,
+        HasActiveEntryInfo = function() return env.C_LFGList.GetActiveEntryInfo() ~= nil end,
+        GetActiveEntryInfo = function()
+            local ids = g.finder or g.listed and { g.listed[1] }
+            if not ids or not ids[1] then return nil end
+            if #ids > 16 then error("the game takes sixteen at most") end
+            local list = {}
+            for i, id in ipairs(ids) do list[i] = id end
+            return { activityIDs = list, autoAccept = false, duration = 0 }
+        end,
+        GetSearchResultInfo = function(number)
+            local its = (g.social or {})[number]
+            return its and its.listed and { searchResultID = number, activityIDs = its.listed, numMembers = #its.members } or nil
+        end,
         GetActivityInfoTable = function(id)
             local its = g.activities and g.activities[id] or g.listed and g.listed[1] == id and { g.listed[2], g.listed[3] }
-            return its and { fullName = its[1], shortName = its[3] or its[1], maxNumPlayers = its[2], categoryID = 2,
-                mapID = 1 } or nil
+            if its then
+                return { fullName = its[1], shortName = its[3] or its[1], maxNumPlayers = its[2], categoryID = 2, mapID = 1 }
+            end
+            its = not (g.activities and g.activities[id] == false) and FINDER[id]
+            return its and { fullName = its[1], shortName = its[1], maxNumPlayers = its[3], categoryID = its[4], mapID = its[2] }
+                or nil
         end,
     }
+    env.C_LFGListRoles = { GetRoles = function()
+        local plays = g.ticked or ""
+        return { tank = plays:find("T") ~= nil, healer = plays:find("H") ~= nil, dps = plays:find("D") ~= nil }
+    end }
+    -- He lists his group for those from now on, or no longer (nil).
+    function w.lists(...)
+        g.finder = (...) and { ... } or nil
+        w.fire("LFG_LIST_ACTIVE_ENTRY_UPDATE", g.finder ~= nil)
+    end
 end

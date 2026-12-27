@@ -47,7 +47,7 @@ GroupUp.CARDS = CARDS
 -- Who plays alone too, or wants to group up; the button says yes to all of them.
 CARDS.pair = {}
 function CARDS.pair.Now(its)
-    local list, card, seen, wants, open = GroupUp.List(its.names), { names = {}, fields = {} }, {}, 0, false
+    local list, card, seen, wants, open = GroupUp.List(its.names, its.pve), { names = {}, fields = {} }, {}, 0, false
     if not list[1] then return nil end
     for i, one in ipairs(list) do
         card.names[i] = one.name
@@ -59,39 +59,43 @@ function CARDS.pair.Now(its)
         end
     end
     local how = list[2] and 2 or 1
-    card.what = wants == #list and W.WANTS_PAIR[how] or W.ALONE_TOO[how]
+    -- Of one alone who is up for the same dungeon: as what he goes.
+    local roles = its.pve and how == 1 and ns.Queue.Heard(list[1].name).roles or ""
+    card.what = wants == #list and W.WANTS_PAIR[how]
+        or roles ~= "" and W.LOOKS_AS:format(ns.Roles.Words(roles, W.ROLES, W.OR))
+        or its.pve and W.SAME_RUN[how] or W.ALONE_TOO[how]
     if wants > 0 and wants < #list then card.what = W.SOME_WANT:format(card.what, wants) end
-    if not card.fields[1] then card.fields, card.line = nil, list[1].post and W.AT_POST or W.FOR_NEXT end
+    if not (card.fields[1] or its.pve) then card.fields, card.line = nil, list[1].post and W.AT_POST or W.FOR_NEXT end
     card.button, card.pressed = open and W.WAYS_IN.pair or W.PRESSED.pair, not open
     return card
 end
 -- Whether it is still a question as its turn comes.
 function CARDS.pair.New(its)
-    for _, one in ipairs(GroupUp.List(its.names)) do
+    for _, one in ipairs(GroupUp.List(its.names, its.pve)) do
         if not GroupUp.Said(one.name) then return true end
     end
     return false
 end
 function CARDS.pair.Press(its)
     local names = {}
-    for _, one in ipairs(GroupUp.List(its.names)) do
+    for _, one in ipairs(GroupUp.List(its.names, its.pve)) do
         if not GroupUp.Said(one.name) then names[#names + 1] = one.name end
     end
-    GroupUp.Say(names)
+    GroupUp.Say(names, its.pve)
 end
 function CARDS.pair.Tell(its)
-    local list, names, inside, queued = GroupUp.List(its.names), {}, false, Queue.Mine().queues[1] ~= nil
+    local list, names, inside, queued = GroupUp.List(its.names, its.pve), {}, false, Queue.Mine().queues[1] ~= nil
     for i, one in ipairs(list) do
         names[i], inside, queued = one.name, inside or one.inside, queued or one.queued
     end
     local lines = { W.WAYS_IN.pair, Whole(names), W.PAIR_TIPS[list[2] and 2 or 1], long = true }
     if inside then lines[#lines + 1] = W.PAIR_INSIDE end
-    if queued then lines[#lines + 1] = W.LATE_OWN.pair end
+    if queued and not its.pve then lines[#lines + 1] = W.LATE_OWN.pair end
     return lines
 end
 function CARDS.pair.Close(its)
     local names = {}
-    for i, one in ipairs(GroupUp.List(its.names)) do names[i] = one.name end
+    for i, one in ipairs(GroupUp.List(its.names, its.pve)) do names[i] = one.name end
     GroupUp.No(names)
 end
 
@@ -100,9 +104,15 @@ CARDS.made = {}
 function CARDS.made.Now()
     local names, next, leader = GroupUp.Made()
     if not (names and names[1]) then return nil end
-    local line = W.NEXT[next]
-    if leader then line = line:format(next == "out" and leader or ns.GroupText.Firsts({ leader })[1]) end
-    return { names = names, what = W.IN_NOW[names[2] and 2 or 1], line = line, step = next }
+    local card = { names = names, what = W.IN_NOW[names[2] and 2 or 1], line = W.NEXT[next], step = next }
+    if next == "run" then
+        card.fields = leader
+    elseif next == "out" and not leader then
+        card.fields, card.line = { { key = ns.Game.WORLD } }, nil
+    elseif leader then
+        card.line = card.line:format(next == "out" and leader or ns.GroupText.Firsts({ leader })[1])
+    end
+    return card
 end
 
 -- Who of his group is in for one more, and how many of them; the button says that he is.

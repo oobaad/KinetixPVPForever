@@ -246,10 +246,15 @@ function Character.Sort(id) return (select(2, Kind(id))) end
 function Character.IsShield(id) return (Kind(id)) == "INVTYPE_SHIELD" end
 function Character.IsBoth(id) return (Kind(id)) == "INVTYPE_2HWEAPON" end
 -- Whether it can go into either hand; and whether a class can hold a weapon in the left one: those that all learn it, and
--- his own where the game says he can.
+-- of his own what the game says, as he learns it only at some level.
 function Character.IsEither(id) return (Kind(id)) == "INVTYPE_WEAPON" end
 local DUAL = { WARRIOR = true, ROGUE = true, HUNTER = true }
-function Character.HasBoth(class) return DUAL[class] == true or class == Character.Class() and Ask(CanDualWield) == true end
+function Character.HasBoth(class)
+    local can = nil
+    if class == Character.Class() then can = Ask(CanDualWield) end
+    if type(can) ~= "boolean" or ns.Hidden(can) then return DUAL[class] == true end
+    return can
+end
 
 -- The weapons and shields he has with him and can use: { onehand, twohand, shield }, a list each of their numbers: what he
 -- holds now before what is in his bags, and of that the best first. What is held for a trade is no weapon: a pick, a hammer,

@@ -1,5 +1,6 @@
--- One part of a test, so that a long one can run as several side by side. A test is a row of scenes, each a "do" or a loop
--- that begins at the beginning of a line and goes on to its "end" there; they know nothing of one another. A part plays every
+-- One part of a test, so that a long one can run as several side by side. A test is a row of scenes, each a "do", a loop or
+-- an "if PVP then" (those about one half of the addon) that begins at the beginning of a line and goes on to its "end" there;
+-- they know nothing of one another. A part plays every
 -- so many of the scenes; of a loop, each part plays every so many passes, and so it does of a loop within a scene whose line
 -- ends with "-- in parts" (that scene then begins in each part). What stands between the scenes runs in each part too.
 -- usage (from the project's folder): lua tests/part.lua 2/3 tests/gear_test.lua KinetixPVPForever [more]
@@ -36,7 +37,7 @@ end
 local at, scene = 1, 0
 while at <= #lines do
     local last, shared
-    if lines[at] == "do" then
+    if lines[at] == "do" or lines[at]:find("^if [not ]*PVP then$") then
         last, shared = Scene(at)
         if shared then
             for i = at, last do if lines[i]:find("%-%- in parts$") then Share(i) end end
@@ -52,6 +53,6 @@ while at <= #lines do
     at = (last or at) + 1
 end
 
-_G.PART = true                                      -- shape.lua goes by it
+_G.PART = true                                      -- for a test that counts something over all of them
 _G.arg = table.move(arg, 3, #arg, 1, { [0] = file })
 assert(load(table.concat(lines, "\n"), "@" .. file))(table.unpack(arg))

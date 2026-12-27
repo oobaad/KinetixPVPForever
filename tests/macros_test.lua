@@ -7,8 +7,8 @@
 local addonDir = arg[1] or "KinetixPVPForever"
 local PVP = arg[3] ~= "pve"
 local Scenes = dofile("tests/scenes.lua")
-local Places = dofile("tests/places.lua")
-local Read = dofile("tests/read_window.lua")
+local Read = dofile("tests/read_cards.lua")
+local Seen = Read.Seen
 local THINGS = dofile("tests/things.lua")
 local MOUNTS = dofile("tests/mounts.lua")
 
@@ -29,51 +29,39 @@ local CLASSES = { "WARRIOR", "ROGUE", "HUNTER", "MAGE", "WARLOCK", "PRIEST", "DR
 local RED = "You can't do that while in combat"
 -- Two weapons for one hand, one for both, two shields: "Legionnaire's Cleaver" and so on.
 local AXE, MACE, BLADE, SWORD, SHIELD, OTHER = 272592, 272600, 272452, 272604, 272591, 278469
+local SIDE = PVP and "pvp" or "pve"
 local function Char(w) return w.env.KinetixPVPForeverChar end
 local function Frame(w) return w.env.KinetixPVPForeverFrame end
-local function Parts(w) return w.ns.MacrosPage.Parts() end
+local function Pane(w) return w.ns.Column.Parts().pane end
+local function Field(w) return w.ns.Column.Parts().field end
 -- The word one of the two lists is picked with: 1 Basic, 2 Advanced.
-local function Kind(w, which) return Parts(w).kinds.choices[which] end
+local function Kind(w, which) return Seen(w).On(which == 1 and "Basic" or "Advanced") end
 local function Name(id) return THINGS.items[id][1] end
 local function Lines(...) return table.concat({ ... }, "\n") end
 -- One of the logs of scenes.lua, its window open on the page; game: the made-up game's figures; char: what is kept of him.
 local function Open(game, char)
     local w = Scenes.day(addonDir, { game = game })
     for key, value in pairs(char or {}) do Char(w)[key] = value end
-    Char(w).tab, Char(w).side = "macros", not PVP and "pve" or nil
-    w.ns.Toggle()
+    w.ns.Page("macros", SIDE)
     return w
 end
 local function Click(w, piece, what) check(piece and w.click(piece), "a click on " .. what) end
-local function TabOf(w, key)
-    for _, word in ipairs(w.ns.Tabs.Parts().words) do if word.key == key then return word end end
+-- Another page by its word in the menu; and the window opened again, which is on its Summary then, and this page from there.
+local function Go(w, word) Seen(w).Click(word) end
+local function Again(w)
+    w.ns.Toggle()
+    Go(w, "Macros")
 end
 -- The tooltip's lines, a word and its figure with a colon between.
 local function Tip(w, piece)
-    w.enterFrame(piece)
-    local words = {}
-    for i, line in ipairs(w.tooltip.shown and w.tooltip.lines or {}) do
-        words[i] = line.right and line.text .. ": " .. line.right or line.text
-    end
-    w.leaveFrame(piece)
-    check(not w.tooltip.shown, "the tooltip goes with the pointer")
-    return table.concat(words, " | ")
+    return (Seen(w).Point(piece):gsub(" / ", " | "):gsub(" = ", ": "))
 end
--- Nothing wrong in how what is in view stands; what was cut short, if anything, in a line. Only a line of the picked macro's
--- own text may be, where the weapons stand beside it, and then all of that is under the pointer.
+-- Nothing wrong in how what is in view stands; what was cut short, if anything, in a line.
 local function Stands(w, what)
-    local at, parts = Places(w), Parts(w)
+    local at = Seen(w)
     for _, wrong in ipairs(at.wrong) do check(false, what .. ": " .. wrong) end
     count = count + 1
-    local own, cut, short = {}, {}, false
-    for _, line in ipairs(parts.now and parts.lines or {}) do if line.shown then own[line.text] = true end end
-    for _, words in ipairs(at.cut) do
-        if own[words] then short = true else cut[#cut + 1] = words end
-    end
-    if short then
-        same(Tip(w, parts.over), parts.now.name .. " | " .. parts.now.text:gsub("\n", " | "), what .. ": all of its text under the pointer")
-    end
-    return table.concat(cut, ", ")
+    return table.concat(at.cut, ", ")
 end
 -- The macros there are for him, by their names.
 local function All(w)
@@ -82,23 +70,151 @@ local function All(w)
     return by, list
 end
 local function Text(w, name) return (All(w)[name] or {}).text end
--- The page's list, without the sign for the one picked: there is always one, and that one stands on the stage; none where
--- nothing is found.
-local function Macros(w)
-    local words, picked = Read.Macros(w):gsub("%*", "")
-    local parts = Parts(w)
-    if parts.none.shown then
-        same(picked .. " " .. Read.Picked(w), "0 nobody", "none found: none picked")
-        return words
+
+-- What stands at the left of the one that is picked: name, state, does and text, each a list of what is written, from the top:
+-- { words, r, rect, tone }; nil where there is none. And what is seen then.
+local function Stage(w)
+    local at, lines, its = Seen(w), {}, { name = {}, state = {}, does = {}, text = {} }
+    for _, p in ipairs(at.pieces) do
+        local rect = p.kind == 2 and p.seen and p.r.text and p.r.text ~= "" and at.Rect(p.r)
+        if rect and rect[2] > 50 and (math.abs(rect[1] - 40) < 0.5 or math.abs(rect[1] - 112) < 0.5) then
+            lines[#lines + 1] = { words = p.r.text, r = p.r, rect = rect, tone = Read.Tone(p.r) }
+        end
     end
-    same(picked .. " " .. parts.title.text, "1 " .. parts.now.name, "one is picked, and stands on the stage")
-    return words
+    table.sort(lines, function(a, b) return a.rect[2] < b.rect[2] end)
+    for _, line in ipairs(lines) do
+        table.insert(line.rect[1] > 100 and (its.name[1] and its.state or its.name) or line.tone == "f6ecd9" and its.does or its.text, line)
+    end
+    return its.name[1] and its or nil, at
+end
+local function Words(lines, between)
+    local words = {}
+    for i, line in ipairs(lines) do words[i] = line.words end
+    return table.concat(words, between)
+end
+-- Its name; "nobody" for none.
+local function Now(w)
+    local its = Stage(w)
+    return its and Words(its.name, " ") or "nobody"
+end
+-- All of it: "Charge | On your bar, F3 | Goes to Battle Stance, then Charge and auto attack. | /startattack / /cast Charge".
+local function Picked(w)
+    local its = Stage(w)
+    if not its then return "nobody" end
+    return table.concat({ Words(its.name, " "), Words(its.state, " "), Words(its.does, " "), Words(its.text, " / ") }, " | ")
+end
+-- What takes the mouse on its large picture, and on its text; nil where nothing does.
+local function Face(w)
+    local its, at = Stage(w)
+    return at.At(68, its and its.name[1].rect[4] or 456)
+end
+local function Own(w)
+    local its, at = Stage(w)
+    return its and at.At(60, (its.text[1].rect[2] + its.text[1].rect[4]) / 2)
+end
+
+-- The list on the page, from its first group to its last: { words, { name, key, icon, known, made, lit } each } each. made: he
+-- has it, as the pointer tells; known: he has learned it. All that is wrong in how it stands is told on the way.
+local ACROSS, BESIDE, ICON = 152, 30, 23            -- from one to the next in a line; where its name begins; its picture
+local function List(w, what)
+    local groups, last = {}, nil
+    Seen.Each(w, function(row, at)
+        if at ~= last then
+            last = at
+            for _, wrong in ipairs(at.wrong) do check(false, (what or "the list") .. ": " .. wrong) end
+            same(table.concat(at.cut, ", "), "", (what or "the list") .. ": nothing cut")
+        end
+        local rect, some = at.Rect(row.frame), { {}, {}, {} }
+        for _, p in ipairs(at.pieces) do
+            local r = p.seen and at.Rect(p.r)
+            if r and r[2] >= rect[2] - 0.5 and r[4] <= rect[4] + 0.5 and r[1] >= rect[1] - 0.5 and r[3] <= rect[3] + 0.5 then
+                local place = math.floor((r[1] - rect[1] + 0.5) / ACROSS)
+                local its, x = some[place + 1], r[1] - rect[1] - place * ACROSS
+                if p.kind == 2 and p.r.text and p.r.text ~= "" then
+                    if math.abs(x - BESIDE) < 0.5 then
+                        its.name, its.known, its.y = p.r.text, Read.Tone(p.r) == "f6ecd9", (r[2] + r[4]) / 2
+                    elseif math.abs(r[3] - rect[1] - place * ACROSS - ICON) < 0.5 then
+                        its.key = p.r.text
+                    elseif place == 0 and x < 0.5 then
+                        groups[#groups + 1] = { words = p.r.text, tone = Read.Tone(p.r) }
+                    end
+                elseif p.kind == 1 and x < 2.5 and r[3] - r[1] > 18 and r[3] - r[1] < 22.5 and p.r.coords then
+                    its.icon, its.gray = p.r.file, (p.r.gray or 0) > 0
+                elseif p.kind == 1 and x < 0.5 and math.abs(r[3] - r[1] - 145) < 0.5 then
+                    its.lit = true
+                end
+            end
+        end
+        for n, its in ipairs(some) do
+            if its.name then
+                local told = at.Point(at.At(rect[1] + (n - 1) * ACROSS + 70, its.y))
+                its.told, its.state = told, told:match("([^/]+)$"):match("^%s*(.-)%s*$")
+                its.made = its.state:find("^On your bar") ~= nil or its.state == "In your macro list"
+                same(told:match("^(.-) / "), its.name, "the pointer tells of the one it is on")
+                same(its.gray, not its.known, its.name .. ": its picture is gray as its name is")
+                table.insert(groups[#groups], its)
+            end
+        end
+    end)
+    w.point(nil)
+    return groups
+end
+-- In a line for each group: in brackets what he has already, with the key on its picture, in parentheses what he has not
+-- learned. One is always picked, and stands at the left; none where nothing is found.
+local function Macros(w)
+    local lines, lit, groups = {}, {}, List(w)
+    if not groups[1] or not groups[1][1] then
+        same(Now(w), "nobody", "none found: none picked")
+        return groups[1] and groups[1].words or "nothing"
+    end
+    for i, group in ipairs(groups) do
+        local names = {}
+        same(group.tone, "ffd27d", "a group's name in gold: " .. group.words)
+        for n, its in ipairs(group) do
+            names[n] = its.name .. (its.key and " " .. its.key or "")
+            if its.made then names[n] = "[" .. names[n] .. "]" end
+            if not its.known then names[n] = "(" .. names[n] .. ")" end
+            if its.lit then lit[#lit + 1] = its.name end
+            if its.key then same(its.state, "On your bar, " .. its.key, its.name .. ": its key") end
+        end
+        lines[i] = group.words .. ": " .. table.concat(names, ", ")
+    end
+    same(table.concat(lit, ", "), Now(w), "one is picked, and stands at the left")
+    return table.concat(lines, "\n")
+end
+-- One of them by its name: what takes the mouse there, the list scrolled to it where it is not in view; nil for none.
+local function Row(w, name)
+    local pane, first = Pane(w), true
+    while true do
+        local at = Seen(w)
+        for _, p in ipairs(at.pieces) do
+            if p.kind == 2 and p.seen and p.r.text == name then
+                local r, clip = at.Rect(p.r), at.Clip(p.r.parent)
+                if clip and r[1] > 552 and r[2] >= clip[2] + 2 and r[4] <= clip[4] - 2 then
+                    return at.At((r[1] + r[3]) / 2, (r[2] + r[4]) / 2)
+                end
+            end
+        end
+        local before = pane.offset
+        pane.Move(first and before > 0 and -1e6 or 150)
+        if pane.offset == before then return nil end
+        first = false
+    end
+end
+-- One taken out of it: what is in the pointer's hand then, "Charge 134400 #showtooltip …"; "nothing".
+local function Drag(w, name)
+    w.held = nil
+    local row = Row(w, name)
+    check(row ~= nil and row.drags and row.drags[1] == "LeftButton", "there to be dragged: " .. name)
+    row.scripts.OnDragStart(row, "LeftButton")
+    check(not Frame(w).moving, "and the window stays where it is")
+    return w.held and w.held.name .. " " .. w.held.icon .. " " .. w.held.body or "nothing"
 end
 -- Both lists, as they are read on the page.
 local function Both(w)
     local lists = {}
-    for i, chip in ipairs({ Kind(w, 1), Kind(w, 2) }) do
-        Click(w, chip, "one of the two lists")
+    for i = 1, 2 do
+        Click(w, Kind(w, i), "one of the two lists")
         lists[i] = Macros(w)
     end
     Click(w, Kind(w, 1), "Basic")
@@ -106,10 +222,59 @@ local function Both(w)
 end
 -- What is written in the field, letter for letter, and read once the page has been drawn after it.
 local function Search(w, words)
-    Parts(w).field:SetFocus()
-    w.typeIn(Parts(w).field, words)
+    Field(w):SetFocus()
+    w.typeIn(Field(w), words)
     w.pass(0.1)
     return Macros(w)
+end
+
+-- The buttons beside it, "-" for none: "Undo Replace all".
+local function Two(w)
+    local at, words = Seen(w), {}
+    for _, word in ipairs({ "Undo", "Replace all" }) do if at.Has(word) then words[#words + 1] = word end end
+    return words[1] and table.concat(words, " ") or "-"
+end
+local function Button(w, word) return Seen(w).On(word) end
+-- The weapons over them: { id, piece } each.
+local function Arms(w)
+    local at, list = Seen(w), {}
+    for _, piece in ipairs(at.Pieces(true)) do
+        local r = at.Rect(piece)
+        if r[1] > 362 and math.abs(r[3] - r[1] - 24) < 0.1 and math.abs(r[4] - r[2] - 24) < 0.1 then
+            w.tooltip.item, w.tooltip.link = nil, nil
+            at.Point(piece)
+            list[#list + 1] = { id = w.tooltip.item and w.tooltip.item.itemID or tonumber((w.tooltip.link or ""):match("item:(%d+)")), piece = piece }
+        end
+    end
+    w.point(nil)
+    return list
+end
+-- The box for /startattack: "on", "off"; nil where there is none; and what takes the mouse there.
+local function Box(w)
+    local at = Seen(w)
+    for n = 1, 2 do
+        local ok, its = pcall(at.Find, "/startattack", n)
+        if ok and its.left > 552 then return at.Box("/startattack", n) end
+    end
+    return nil
+end
+-- What stands over the list and beside the one picked: "[Basic] Advanced | Undo Replace all | stun x | [/startattack] | 272592
+-- 272591 272604": in brackets what is lit or ticked, nothing for what is not there, "-" for no button.
+local function Over(w)
+    local at, kinds, field = Seen(w), {}, Field(w)
+    for i, word in ipairs({ "Basic", "Advanced" }) do
+        kinds[i] = Read.Tone(at.Find(word).r) == "ffd27d" and "[" .. word .. "]" or word
+    end
+    local text = field:GetText()
+    same(field.cross:IsShown(), text ~= "", "the cross is there while something is written")
+    local words = { table.concat(kinds, " "), Two(w), text == "" and at.Find("Search").words or text .. " x" }
+    local box = Box(w)
+    if box then words[4] = box == "on" and "[/startattack]" or "/startattack" end
+    local arms = {}
+    for i, arm in ipairs(Arms(w)) do arms[i] = arm.id end
+    same(at.Has("Weapons"), arms[1] ~= nil, "their word with them")
+    if arms[1] then words[#words + 1] = table.concat(arms, " ") end
+    return table.concat(words, " | ")
 end
 local function Listed(w)
     local words = {}
@@ -187,7 +352,7 @@ local function Sentence(w, its, what)
 end
 
 local texts, tells = {}, {}                         -- all of them, for the file they are compared with; what each says it does
-for _, class in ipairs(CLASSES) do                                                                      -- all of it in each part
+local function Class(class)
     for _, side in ipairs({ "Horde", "Alliance" }) do
         for _, attack in ipairs({ true, false }) do
             local w = Open({ class = class, faction = side, worn = { [16] = AXE, [17] = SHIELD, [18] = 3108 }, bags = { SWORD },
@@ -239,33 +404,38 @@ for _, class in ipairs(CLASSES) do                                              
                 end
             end
             check(many >= 44 and short >= 15 and many - short >= 20, ("%s has so many: %d, %d of them Basic"):format(class, many, short))
-            -- On the page every one of them is in one of the two lists.
-            local shown = {}
-            for i, chip in ipairs({ Kind(w, 1), Kind(w, 2) }) do
-                w.click(chip)
-                local pane = Parts(w).pane
-                check(i == 2 or not pane.knob.shown, class .. ": Basic is all in view")
-                while true do
-                    same(Stands(w, class .. "'s macros, " .. side), "", "nothing cut")
-                    local before = pane.offset
-                    pane.Move(250)
-                    if pane.offset == before then break end
-                end
-                for _, row in ipairs(Parts(w).rows) do
-                    if row.shown then
-                        check(not shown[row.its.name], class .. ": once, " .. row.its.name)
-                        shown[row.its.name] = true
-                        same(row.icon.file, row.its.icon, class .. ": its picture, " .. row.its.name)
+        end
+    end
+end
+local function Every()
+    for _, class in ipairs(texts[1] and {} or CLASSES) do Class(class) end
+end
+-- On the page every one of them is in one of the two lists, once, with its picture.
+for _, class in ipairs(CLASSES) do                                                                              -- in parts
+    for _, side in ipairs({ "Horde", "Alliance" }) do
+        for _, attack in ipairs({ true, false }) do
+            local w = Open({ class = class, faction = side, worn = { [16] = AXE, [17] = SHIELD, [18] = 3108 }, bags = { SWORD },
+                mounts = { [12] = true } }, { attack = attack })
+            local by, all = All(w)
+            local shown, many = {}, 0
+            for i = 1, 2 do
+                w.click(Kind(w, i))
+                for _, group in ipairs(List(w, class .. "'s macros, " .. side)) do
+                    for _, its in ipairs(group) do
+                        check(not shown[its.name], class .. ": once, " .. its.name)
+                        shown[its.name], many = true, many + 1
+                        same(its.icon, by[its.name] and by[its.name].icon, class .. ": its picture, " .. its.name)
                     end
                 end
             end
-            for name in pairs(names) do check(shown[name], class .. ": on the page, " .. name) end
+            same(many, #all, class .. ": every one of them on the page")
         end
     end
 end
 
 -- Every text as it was read and approved (macro_texts.txt, for dungeons and raids macro_texts_pve.txt); written anew by "write".
 do
+    Every()
     local NAME = PVP and "tests/macro_texts.txt" or "tests/macro_texts_pve.txt"
     if arg[2] == "write" then
         local file = assert(io.open(NAME, "wb"))
@@ -480,7 +650,7 @@ end
 
 do
     -- What belongs to his race, over what anybody has: once in the list, whatever his class. With all the weapons there are
-    -- macros for, and all of it is in view on the shorter list.
+    -- macros for.
     local ARMED = { [16] = AXE, [17] = SHIELD }
     for _, its in ipairs({ { "Orc", "Horde", "Racial + trinket, Shatter Curse" }, { "Troll", "Horde", "Racial + trinket, Rapid Regen" },
         { "Scourge", "Horde", "Will of Forsaken, Cannibalize" }, { "Tauren", "Horde", "War Stomp" },
@@ -501,8 +671,7 @@ do
             -- A stomp alone is only its ability, for who does not swing.
             local want = its[1] == "Tauren" and ({ MAGE = true, WARLOCK = true, PRIEST = true })[class] and "" or its[3]
             same(table.concat(more, ", "), want, its[1] .. " " .. class)
-            same(Stands(w, its[1] .. " " .. class), "", "nothing cut")
-            check(not Parts(w).pane.knob.shown, its[1] .. " " .. class .. ": Basic is all in view")
+            check(#List(w, its[1] .. " " .. class) >= 3, its[1] .. " " .. class .. ": in its groups")
         end
     end
 end
@@ -568,12 +737,15 @@ if PVP then
         end
     end
     same(Text(Open({ class = "WARLOCK", level = 31 }), "Soulstone"):match("([^%]\n]+)$"), " Lesser Soulstone", "a stone for his level")
-    -- What he can not use yet is there at less than half its strength, and says from when on.
+    -- What he can not use yet is in neither list; looked for it is there, in gray, and says from when on.
     w = Open({ level = 19 }, { advanced = true })
-    same(Tip(w, Read.Macro(w, "Free Action")):match("[^|]+$"), " From level 20", "one level short")
-    check(Read.Macro(w, "Free Action").alpha == 0.45 and Read.Macro(w, "Swiftness").alpha == 1, "and only that")
+    local list = Macros(w)
+    same(tostring(list:find("Free Action", 1, true)) .. " " .. tostring(list:find("Swiftness", 1, true) ~= nil), "nil true", "in no list yet")
+    same(Search(w, "free action"), "Other: (Free Action)", "but found, in gray")
+    same(Tip(w, Row(w, "Free Action")):match("[^|]+$"), " From level 20", "one level short")
     w = Open({ level = 20 }, { advanced = true })
-    check(Read.Macro(w, "Free Action").alpha == 1 and not Tip(w, Read.Macro(w, "Free Action")):find("level", 1, true), "there")
+    check(Macros(w):find(" Free Action,", 1, true) ~= nil, "there from then on")
+    same(Tip(w, Row(w, "Free Action")):match("[^|]+$"), " Drag it onto your bars", "and to be had")
     same(Text(Open({ class = "ROGUE", level = 40 }), "Wound Poison"):match("^[^\n]+"), "#showtooltip Wound Poison II", "a poison for his level")
 
     -- A druid's forms by the numbers the game has them under: he may lack one, or have one more.
@@ -602,49 +774,48 @@ if PVP then
     -- What he made is brought up to date as he learns, goes up a level, runs out: a moment later, once for all of it.
     w = Open({ level = 12, bags = { 2581 } })
     for _, name in ipairs({ "Healing potion", "Bandage self" }) do
-        local row = Read.Macro(w, name)
-        row.scripts.OnDragStart(row, "LeftButton")
+        Drag(w, name)
     end
     w.pass(0.1)
-    local function Own() return w.game.macros.own[1].body:match("[^\n]+$") .. " " .. w.game.macros.own[2].body:match("[^\n]+$") end
+    local function Mine() return w.game.macros.own[1].body:match("[^\n]+$") .. " " .. w.game.macros.own[2].body:match("[^\n]+$") end
     w.ns.Toggle()                                       -- the window is closed all the while
-    same(Own(), "/use [@player] Heavy Linen Bandage /use Healing Potion", "as they were made")
-    local asked, List = 0, w.ns.MacroMaker.List
-    w.ns.MacroMaker.List = function(...) asked = asked + 1 return List(...) end
+    same(Mine(), "/use [@player] Heavy Linen Bandage /use Healing Potion", "as they were made")
+    local asked, Real = 0, w.ns.MacroMaker.List
+    w.ns.MacroMaker.List = function(...) asked = asked + 1 return Real(...) end
     w.game.level = 21
     w.fire("PLAYER_LEVEL_UP", 21)
     w.pass(1)
-    same(Own(), "/use [@player] Heavy Linen Bandage /use Healing Potion", "not at once")
+    same(Mine(), "/use [@player] Heavy Linen Bandage /use Healing Potion", "not at once")
     for _ = 1, 20 do w.fire("BAG_UPDATE_DELAYED") end
     w.pass(3)
-    same(Own() .. " " .. asked, "/use [@player] Heavy Linen Bandage /use Greater Healing Potion 1", "for his level now, asked for once")
+    same(Mine() .. " " .. asked, "/use [@player] Heavy Linen Bandage /use Greater Healing Potion 1", "for his level now, asked for once")
     w.game.bags = { 3530, 858 }
     w.fire("BAG_UPDATE_DELAYED")
     w.pass(3.5)
-    same(Own(), "/use [@player] Wool Bandage /use Lesser Healing Potion", "with what he has now")
+    same(Mine(), "/use [@player] Wool Bandage /use Lesser Healing Potion", "with what he has now")
     w.fight()
     w.game.bags = {}
     w.fire("BAG_UPDATE_DELAYED")
     w.pass(3.5)
-    same(Own() .. #w.blocked, "/use [@player] Wool Bandage /use Lesser Healing Potion0", "not in a fight")
+    same(Mine() .. #w.blocked, "/use [@player] Wool Bandage /use Lesser Healing Potion0", "not in a fight")
     w.peace()
     w.pass(0.1)
-    same(Own(), "/use [@player] Wool Bandage /use Greater Healing Potion", "but after it")
+    same(Mine(), "/use [@player] Wool Bandage /use Greater Healing Potion", "but after it")
     -- A name the game has yet to ask for: as soon as it has it.
     w.game.strange[8544] = true
     w.game.bags = { 8544 }
     w.fire("BAG_UPDATE_DELAYED")
     w.pass(3.5)
-    same(Own(), "/use [@player] Wool Bandage /use Greater Healing Potion", "no number in its place")
+    same(Mine(), "/use [@player] Wool Bandage /use Greater Healing Potion", "no number in its place")
     w.named()
     w.pass(3.5)
-    same(Own(), "/use [@player] Mageweave Bandage /use Greater Healing Potion", "its name, as it comes")
+    same(Mine(), "/use [@player] Mageweave Bandage /use Greater Healing Potion", "its name, as it comes")
     asked = 0
     for _ = 1, 5 do w.fire("GET_ITEM_INFO_RECEIVED", 1, true) w.pass(4) end
     same(asked, 0, "nothing is done for other names")
     -- The trinkets changed about: the one that frees him is never the one a macro uses with something else.
     w = Open({ worn = { [13] = 274444, [14] = 20072 } }, { advanced = true })
-    Read.Macro(w, "Burst").scripts.OnDragStart(Read.Macro(w, "Burst"), "LeftButton")
+    Drag(w, "Burst")
     w.pass(0.1)
     check(w.game.macros.own[1].body:find("\n/use 14\n", 1, true), "the lower one, while the insignia is the upper")
     w.game.worn[13], w.game.worn[14] = 20072, 274444
@@ -655,7 +826,6 @@ if PVP then
     local OLD = "#showtooltip Howl of Terror\n/stopcasting\n/cast Howl of Terror"
     w = Open({ class = "WARLOCK", macros = { general = {}, own = { { name = "Howl of Terror", icon = 1, body = OLD } } } },
         { macros = { ["Howl of Terror"] = OLD } })
-    Click(w, TabOf(w, "macros"), "Macros")
     w.pass(0.1)
     same(w.game.macros.own[1].body, "#showtooltip Howl of Terror\n/cast Howl of Terror", "it cuts off nothing any more")
     local basic, advanced = Both(w)
@@ -663,9 +833,9 @@ if PVP then
     -- Who has made none here is not asked about anything.
     w = Open({})
     w.pass(0.1)
-    asked, List = 0, w.ns.MacroMaker.List
+    asked, Real = 0, w.ns.MacroMaker.List
     w.ns.Toggle()
-    w.ns.MacroMaker.List = function(...) asked = asked + 1 return List(...) end
+    w.ns.MacroMaker.List = function(...) asked = asked + 1 return Real(...) end
     w.fire("SPELLS_CHANGED")
     w.pass(4)
     same(asked, 0, "none made, nothing to do")
@@ -675,54 +845,51 @@ end
 
 if PVP then
     local w = Open({ worn = { [16] = SWORD }, bags = { AXE, SHIELD, 14530 }, mounts = { [12] = true } })
-    same(Read.Over(w), ("[Basic] Advanced | - | Search | [/startattack] | %d %d %d"):format(AXE, SHIELD, SWORD),
-        "what stands over them")
+    same(Over(w), ("[Basic] Advanced | - | Search | [/startattack] | %d %d %d"):format(AXE, SHIELD, SWORD), "what stands over them")
     local BASIC = Lines("Gap closer: Charge, Intercept",
         "Offensive: Mortal Strike, Bloodthirst, Shield Slam, Overpower, Execute, Whirlwind, Spearing Strike, Sweeping Strikes, Slam, Heroic Strike, "
         .. "Cleave, Sunder Armor, Victory Rush, Reckless Swings, Rend, Mocking Blow, Revenge, Recklessness",
         "Defensive: Berserker Rage, Shield Wall, Shield Block, Retaliation, Insignia, Bandage self, Shatter Curse",
         "Crowd control: Kick, Shield Bash, Hamstring, Disarm, Intimidate, Concussion Blow, Thunder Clap",
-        "Other: Shield swap, Healthstone, Healing potion, Nearest player, Mount")
+        "Other: Nearest player, Healthstone, Healing potion, Shield swap, Mount")
     local ADVANCED = Lines("Gap closer: Charge focus, Intercept focus, Charge/Intercept, Charge + slow, Intercept + slow",
         "Offensive: MS mouseover, Sweep+Whirlwind, Rend mouseover, Burst, Rage + Shout, Cancel Heroic, Racial + trinket",
         "Defensive: Last Stand+Wall, Last Stand+Stone",
         "Crowd control: Kick focus, Kick mouseover, Slow mouseover, Disarm focus, Intimidate focus",
+        "Targeting: Set focus, Clear focus, Assist, Assist focus, Skull mark",
         "Items: Rage potion, Stone + potion, Free Action, Living Action, Invulnerability, Restorative, Swiftness, Grenade, Sapper Charge, "
-        .. "Net-o-Matic, Top trinket, Bottom trinket", "Targeting: Set focus, Clear focus, Assist, Assist focus, Skull mark",
+        .. "Net-o-Matic, Top trinket, Bottom trinket",
         "Other: Battle Stance, Defensive Stance, Berserker Stance, Cancel BoP, Drop the flag")
     same(Macros(w), BASIC, "Basic, which it begins with")
     same(Tip(w, Kind(w, 1)), "Basic | One macro for each of your abilities, and the essentials.", "what that is")
     same(Tip(w, Kind(w, 2)), "Advanced | Focus and mouseover macros, and several abilities on one key.", "and the other one")
-    local pane = Parts(w).pane
-    pane.Move(90)
-    same(pane.offset .. tostring(pane.knob.shown), "0false", "all of it in view: nothing to scroll")
+    local pane = Pane(w)
+    pane.Move(60)
     Click(w, Kind(w, 2), "Advanced")
     same(Macros(w), ADVANCED, "Advanced")
-    same(pane.offset .. " " .. Read.Over(w):match("^([^|]+) |"), "0 Basic [Advanced]", "from its beginning, and lit")
-    pane.Move(90)
+    same(pane.offset .. " " .. Over(w):match("^([^|]+) |"), "0 Basic [Advanced]", "from its beginning, and lit")
+    pane.Move(60)
     check(pane.offset > 0 and pane.knob.shown, "there is more than fits")
     Click(w, Kind(w, 1), "Basic")
     Click(w, Kind(w, 2), "Advanced")
     same(pane.offset, 0, "from its beginning again")
     local next = w.again().ready()
-    next.ns.Toggle()
-    Click(next, TabOf(next, "macros"), "Macros: the window opens on Summary")
-    Click(next, TabOf(next, "macros"), "Macros: the window opens on Summary")
+    Again(next)
     same(Macros(next), ADVANCED, "the same at the next login")
     Click(w, Kind(w, 1), "Basic")
     same(Macros(w) .. tostring(Char(w).advanced), BASIC .. "nil", "and back")
 
     -- What is looked for is found in both: in the name, in the text, in the group's word; every word of it, in whatever letters.
-    local field = Parts(w).field
+    local field = Field(w)
     same(Search(w, "focus"), Lines("Gap closer: Charge focus, Intercept focus", "Crowd control: Kick focus, Disarm focus, Intimidate focus",
         "Targeting: Set focus, Clear focus, Assist focus"), "a word")
-    local lists, written = Read.Over(w):match("^([^|]+) | [^|]+ | ([^|]+) | [%d ]+$")
+    local lists, written = Over(w):match("^([^|]+) | [^|]+ | ([^|]+) | [%d ]+$")
     same(lists .. " | " .. written, "Basic Advanced | focus x", "neither of the two lists is lit then")
     same(Search(w, "KICK mouse"), "Crowd control: Kick mouseover", "two words, in large letters")
     same(Search(w, "  gap "), Lines("Gap closer: Charge, Intercept, Charge focus, Intercept focus, Charge/Intercept, Charge + slow, Intercept + "
         .. "slow"),
         "a group")
-    same(Search(w, "healthstone"), Lines("Defensive: Last Stand+Stone", "Items: Healthstone, Stone + potion"), "a word of their texts")
+    same(Search(w, "healthstone"), Lines("Defensive: Last Stand+Stone", "Other: Healthstone, Stone + potion"), "a word of their texts")
     -- Where a word begins, and not within one. What is in all of them, the game's own words for what a line does, finds none.
     same(Search(w, "sh"), Lines("Offensive: Shield Slam, Rage + Shout", "Defensive: Shield Wall, Last Stand+Wall, Shield Block, Shatter Curse",
         "Crowd control: Kick, Kick focus, Kick mouseover, Shield Bash, Intimidate, Intimidate focus", "Other: Defensive Stance, Shield swap"),
@@ -754,14 +921,13 @@ if PVP then
     same(w.spoken(), 0, "each asked for once")
 
     -- The cross, the other list, the next page, the window closed: each is done with it.
-    Click(w, Parts(w).cross, "the cross")
+    Click(w, field.cross, "the cross")
     w.pass(0.1)
     same(Macros(w) .. field:GetText(), BASIC, "the cross clears it")
     Search(w, "focus")
     Click(w, Kind(w, 2), "Advanced")
     same(Macros(w) .. field:GetText() .. tostring(field:HasFocus()), ADVANCED .. "false", "so does a click on a list")
-    for _, Leave in ipairs({ function() Click(w, TabOf(w, "summary"), "the Summary") Click(w, TabOf(w, "macros"), "Macros") end,
-        function() w.ns.Toggle() w.ns.Toggle() Click(w, TabOf(w, "macros"), "Macros") end }) do
+    for _, Leave in ipairs({ function() Go(w, "Summary") Go(w, "Macros") end, function() w.ns.Toggle() Again(w) end }) do
         Search(w, "focus")
         Leave()
         w.pass(0.1)
@@ -769,52 +935,51 @@ if PVP then
     end
     -- Escape gives the keyboard back, and leaves the words; only the next one closes the window. A click elsewhere too.
     Search(w, "focus")
-    local function Edge() return field.rim[1].color[4] end
-    local bright = Edge()
+    local function Edge() return Read.Tone(field.rim[1]) end
+    same(Edge(), "c69a55", "its edge while he writes")
     Frame(w).scripts.OnKeyDown(Frame(w), "ESCAPE")
     check(Frame(w).shown and field:HasFocus(), "while he writes, no key is the window's")
     w.write(field, "ESCAPE")
     Frame(w).scripts.OnKeyDown(Frame(w), "ESCAPE")
     same(tostring(Frame(w).shown) .. tostring(field:HasFocus()) .. field:GetText(), "truefalsefocus", "Escape in the field")
-    check(Edge() < bright, "its edge is bright only while he writes")
+    same(Edge(), "5a4630", "and after it")
     w.pass(0.1)
     Frame(w).scripts.OnKeyDown(Frame(w), "ESCAPE")
     check(not Frame(w).shown, "the next one closes the window")
-    w.ns.Toggle()
-    Click(w, TabOf(w, "macros"), "Macros: the window opens on Summary")
+    Again(w)
     field:SetFocus()
     w.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
     check(not field:HasFocus(), "a click elsewhere")
-    same(field.most .. " " .. tostring(field.grabs), "24 false", "so many letters, and it takes the keyboard only when asked")
+    same(field.most .. " " .. tostring(field.grabs), "40 false", "so many letters, and it takes the keyboard only when asked")
     -- A new search begins at its top; a macro taken from the middle of a list leaves it where it is.
     Click(w, Kind(w, 2), "Advanced")
-    pane.Move(30)
-    local row = Read.Macro(w, "Drop the flag")
-    row.scripts.OnDragStart(row, "LeftButton")
-    same(pane.offset, 30, "still there")
+    Row(w, "Drop the flag")
+    local at = pane.offset
+    Drag(w, "Drop the flag")
+    same(tostring(at > 0) .. " " .. pane.offset - at, "true 0", "still there")
     Search(w, "e")
     same(pane.offset, 0, "at its top")
 end
 
--- What he has not learned is there at less than half its strength, and says so; a talent's is not, and nothing that is its
--- ability alone.
+-- What he has not learned is in neither list; looked for it is found, in gray, and says so. A talent's is not, nor what would
+-- be nothing but its ability alone.
 if PVP then
     local KNOWN = { [100] = true, [2457] = true, [71] = true, [6552] = true, [12292] = true, [78] = true }
     local w = Open({ knows = KNOWN })
     local basic, advanced = Both(w)
-    same(basic, Lines("Gap closer: Charge, (Intercept)",
-        "Offensive: (Overpower), (Execute), (Whirlwind), Sweeping Strikes, Heroic Strike, (Rend), (Mocking Blow), (Revenge), (Recklessness)",
-        "Defensive: (Berserker Rage), (Shield Wall), (Shield Block), (Retaliation), Insignia, Bandage self",
-        "Crowd control: Kick, (Shield Bash), (Hamstring), (Disarm), (Intimidate), (Thunder Clap)",
-        "Other: Healthstone, Healing potion, Nearest player"), "what he knows")
+    same(basic, Lines("Gap closer: Charge", "Offensive: Sweeping Strikes, Heroic Strike", "Defensive: Insignia, Bandage self",
+        "Crowd control: Kick", "Other: Nearest player, Healthstone, Healing potion"), "what he knows")
     check(advanced:find("Cancel BoP, Drop the flag", 1, true) ~= nil, "what anyone can take off himself is never gray")
-    same(Tip(w, Read.Macro(w, "Disarm")):match("[^|]+$"), " Not learned yet", "and why it is gray")
+    check(not (basic .. advanced):find("(", 1, true), "nothing in gray in either")
+    same(Search(w, "disarm"), "Crowd control: (Disarm), (Disarm focus)", "found")
+    same(Tip(w, Row(w, "Disarm")), "Disarm | Goes to Defensive Stance, then Disarm. | Not learned yet", "and why it is gray")
+    same(Search(w, "bloodthirst"), "Nothing found", "a talent he has not")
+    Search(w, "")
     KNOWN[12292], KNOWN[676] = nil, true
     w.fire("SPELLS_CHANGED")
     w.pass(0.1)
-    check(Macros(w):find("(Whirlwind), Heroic", 1, true) and Macros(w):find("(Hamstring), Disarm,", 1, true),
-        "a talent given up, an ability learned")
-    check(not Tip(w, Read.Macro(w, "Disarm")):find("learned", 1, true), "and no word of it any more")
+    same(Macros(w), basic:gsub("Sweeping Strikes, ", ""):gsub("Kick", "Kick, Disarm"), "a talent given up, an ability learned")
+    same(Tip(w, Row(w, "Disarm")):match("[^|]+$"), " Drag it onto your bars", "and to be had now")
 
     -- A higher rank, which the game knows by the name alone; one it tells of by its number alone.
     w = Open({})
@@ -822,7 +987,7 @@ if PVP then
     local Info, Known = Spell.GetSpellInfo, Book.IsSpellKnown
     local function Gray()
         w.ns.Redraw()
-        return Macros(w):find("(", 1, true) ~= nil
+        return Macros(w):find("Charge", 1, true) == nil
     end
     Book.IsSpellKnown = function() return false end
     check(not Gray(), "by their names")
@@ -838,10 +1003,10 @@ if PVP then
     local w
     w = Open({ class = "ROGUE", worn = { [16] = SWORD }, bags = { AXE, SHIELD } })
     same(Macros(w):match("^[^:]+: [^,]+"), "Offensive: Sinister Strike", "a rogue's")
-    same(Read.Over(w):match("[^|]+$"), " [/startattack]", "no weapons in a rogue's")
+    same(Over(w):match("[^|]+$"), " [/startattack]", "no weapons in a rogue's")
     same(Stands(w, "another class"), "", "nothing cut")
     w = Open({ class = "NOBODY", worn = { [16] = SWORD }, bags = { AXE, SHIELD } })
-    same(Macros(w), Lines("Defensive: Insignia, Bandage self, Shatter Curse", "Other: Healthstone, Healing potion, Nearest player"),
+    same(Macros(w), Lines("Defensive: Insignia, Bandage self, Shatter Curse", "Other: Nearest player, Healthstone, Healing potion"),
         "a class it does not know: those of all, and of his race")
 end
 
@@ -856,9 +1021,7 @@ if PVP then
     for _, class in ipairs(CLASSES) do
         local w = Open({ class = class, mounts = { [12] = true } })
         local has = not ({ MAGE = true, WARLOCK = true, PRIEST = true })[class]
-        same(Parts(w).box.shown, has, class .. ": whether there is a box for it")
-        local top = Parts(w).pane.scroll.points[1]
-        same(-top[5], 107, class .. ": the list under the line over it")
+        same((Box(w)), has and "on" or nil, class .. ": whether there is a box for it")
         local many = 0
         for _, its in ipairs(select(2, All(w))) do
             check(has or not its.text:find("/startattack", 1, true), class .. ": no wand and no staff unasked, " .. its.name)
@@ -871,44 +1034,43 @@ if PVP then
         body = "/startattack\n/cast Slam" } },
         own = { { name = "zz", icon = 1, body = "/startattack\n/cast Rend" } } } })
     for _, name in ipairs({ "Mortal Strike", "Execute", "Overpower", "Disarm" }) do
-        local row = Read.Macro(w, name)
-        row.scripts.OnDragStart(row, "LeftButton")
+        Drag(w, name)
     end
     for _, its in ipairs(w.game.macros.own) do if its.name == "Overpower" then its.body = its.body .. "\n/yell Over!" end end
     local BEFORE = "Disarm: /cast [nostance:2] Defensive Stance / /cast Disarm; "
         .. "Execute: /startattack / /cast [stance:2] Berserker Stance / /cast Execute; Mortal Strike: /startattack / /cast Mortal Strike; "
         .. "Overpower: /startattack / /cast [nostance:1] Battle Stance / /cast Overpower / /yell Over!; zz: /startattack / /cast Rend"
     same(Mine(w), BEFORE, "as they were made")
-    same(Tip(w, Parts(w).box), "/startattack | Every damaging ability also starts your auto attack, even when the ability itself can't go "
+    local function Turn(its) Click(its, select(2, Box(its)), "the box") end
+    same(Tip(w, select(2, Box(w))), "/startattack | Every damaging ability also starts your auto attack, even when the ability itself can't go "
         .. "off.",
         "what it is")
     local shut = 0
     w.env.MacroFrame = { shown = true, IsShown = function(self) return self.shown end, Hide = function(self) self.shown, shut = false, shut + 1 end }
-    Click(w, Parts(w).box, "Add /startattack")
+    Turn(w)
     same(Mine(w), BEFORE:gsub("(Execute: )/startattack / ", "%1"):gsub("(Mortal Strike: )/startattack / ", "%1"), "taken out of those he made here")
     same(shut, 1, "the game's window for macros closed before it, so that it keeps what is written there")
     w.env.MacroFrame = nil
     same(w.game.macros.general[1].body, "/startattack\n/cast Slam", "not all characters'")
-    same(Read.Over(w):match("| (%[?/startattack%]?)") .. " " .. tostring(Char(w).attack), "/startattack false", "no longer lit")
+    same(tostring((Box(w))) .. " " .. tostring(Char(w).attack), "off false", "no longer ticked")
     local list = Macros(w)
     check(not list:find("Mortal Strike") and not list:find(", Slam,") and list:find("[Execute]", 1, true) ~= nil,
         "none that would be its ability alone")
-    Click(w, Parts(w).box, "Add /startattack")
+    Turn(w)
     same(Mine(w) .. tostring(Char(w).attack), BEFORE .. "nil", "and in again")
     check(Macros(w):find("[Mortal Strike]", 1, true) ~= nil, "each of them there again")
     -- A hunter's bow goes on, or not.
     local hunter = Open({ class = "HUNTER" })
     for _, name in ipairs({ "Multi-Shot", "Aimed Shot" }) do
-        local row = Read.Macro(hunter, name)
-        row.scripts.OnDragStart(row, "LeftButton")
+        Drag(hunter, name)
     end
     same(Mine(hunter), "Aimed Shot: /cast Aimed Shot / /cast !Auto Shot; Multi-Shot: /cast Multi-Shot / /cast !Auto Shot",
         "the bow goes on")
-    Click(hunter, Parts(hunter).box, "Add /startattack")
+    Turn(hunter)
     same(Mine(hunter), "Aimed Shot: /cast Aimed Shot; Multi-Shot: /cast Multi-Shot", "or waits")
     -- In a fight the game lets no one change a macro: the red line, and all as it was.
     w.fight()
-    Click(w, Parts(w).box, "Add /startattack")
+    Turn(w)
     same(Mine(w) .. tostring(Char(w).attack) .. table.concat(w.errors) .. #w.blocked, BEFORE .. "nil" .. RED .. "0", "not in a fight")
     w.peace()
 
@@ -921,7 +1083,7 @@ if PVP then
     w.ns.Toggle()
     w.pass(0.1)
     same(w.game.macros.own[1].body, OLDER, "not before the page is opened")
-    Click(w, TabOf(w, "macros"), "Macros")
+    Go(w, "Macros")
     w.pass(0.1)
     same(w.game.macros.own[1].body .. " | " .. w.game.macros.own[2].body,
         "#showtooltip Charge\n/startattack\n/cast [nostance:1] Battle Stance\n/cast Charge"
@@ -947,9 +1109,9 @@ end
 ------------------------------------------------------------------ the weapons in them
 
 if PVP then
-    local function Arms(game, char)
+    local function His(game, char)
         local w = Open(game, char)
-        return Read.Over(w):match("| ([%d ]+)$") or "none", w
+        return Over(w):match("| ([%d ]+)$") or "none", w
     end
     -- What he holds, else the best of what he has with him, one of each kind: out of every bag, not out of the bank; none that
     -- is held for a trade, and none he can not use.
@@ -965,16 +1127,16 @@ if PVP then
         { { worn = { [16] = PICK }, bags = { POLE, SHIELD } }, { SHIELD }, "nothing to fight with" },
         { { bags = { MACE, AXE, SWORD, SHIELD }, useless = { [MACE] = true } }, { AXE, SHIELD, SWORD }, "one he can not use" },
         { {}, {}, "nothing at all" } }) do
-        same((Arms(its[1])), its[3] and (its[2][1] and table.concat(its[2], " ") or "none"), its[3])
+        same((His(its[1])), its[3] and (its[2][1] and table.concat(its[2], " ") or "none"), its[3])
     end
     for _, class in ipairs(CLASSES) do
         local has = ({ WARRIOR = true, PALADIN = true, SHAMAN = true })[class]
-        same((Arms({ class = class, worn = { [16] = AXE, [17] = SHIELD } })), has and AXE .. " " .. SHIELD or "none", class
+        same((His({ class = class, worn = { [16] = AXE, [17] = SHIELD } })), has and AXE .. " " .. SHIELD or "none", class
             .. ": whose macros name any")
     end
     -- The game's word for shields in the player's language, else the English one.
     for word, its in pairs({ Schilde = "Schilde", [false] = "Shields" }) do
-        local w = select(2, Arms({ shields = word, bags = { AXE, SWORD, SHIELD } }))
+        local w = select(2, His({ shields = word, bags = { AXE, SWORD, SHIELD } }))
         same(Text(w, "Shield Bash"), Lines("#showtooltip Shield Bash", ("/equipslot [noworn:%s] 16 %s"):format(its, Name(AXE)),
             ("/equipslot [noworn:%s] 17 %s"):format(its, Name(SHIELD)), "/cast [stance:3] Defensive Stance", "/cast Shield Bash"), "shields: " .. its)
         check(Text(w, "Kick"):find("\n/cast [worn:" .. its .. "] Shield Bash; Pummel", 1, true) ~= nil, "in the others too")
@@ -983,56 +1145,52 @@ if PVP then
     -- A click takes the next one he carries; what was made here follows; it is his pick from then on, over the next login too,
     -- until he takes another one in hand or has it no longer with him.
     local w = Open({ worn = { [16] = SWORD }, bags = { AXE, MACE, SHIELD } })
-    local function Now() return (Read.Over(w):match("| ([%d ]+)$")) end
+    local function Which() return (Over(w):match("| ([%d ]+)$")) end
+    local function Next(n) Click(w, Arms(w)[n].piece, "one of the weapons") end
     local function Made() return (w.game.macros.own[1].body:match("/equipslot %[noworn:Shields%] 16 ([^\n]+)")) end
-    local row = Read.Macro(w, "Shield Bash")
-    row.scripts.OnDragStart(row, "LeftButton")
-    local one, shield, both = table.unpack(Parts(w).held)
-    same(Tip(w, one), Name(MACE) .. " | Click: the next one in your bags", "which it is, and what a click does")
-    same(Tip(w, shield) .. "; " .. Tip(w, both), Name(SHIELD) .. "; " .. Name(SWORD), "one alone: nothing to click for")
-    same(Tip(w, Parts(w).arms.over), "Weapons in your macros | Macros that equip a shield or another weapon use these.", "what they are")
-    same(Now() .. Made(), ("%d %d %d%s"):format(MACE, SHIELD, SWORD, Name(MACE)), "to begin with")
-    Click(w, one, "the main hand")
-    same(Now() .. Made(), ("%d %d %d%s"):format(AXE, SHIELD, SWORD, Name(AXE)), "the next one")
-    Click(w, one, "the main hand")
-    same(Now() .. Made(), ("%d %d %d%s"):format(MACE, SHIELD, SWORD, Name(MACE)), "and round")
-    Click(w, both, "the two-hander")
-    same(Now(), ("%d %d %d"):format(MACE, SHIELD, SWORD), "one alone stays")
-    Click(w, one, "the main hand")
+    Drag(w, "Shield Bash")
+    same(Tip(w, Arms(w)[1].piece), Name(MACE) .. " | Click: the next one in your bags", "which it is, and what a click does")
+    same(Tip(w, Arms(w)[2].piece) .. "; " .. Tip(w, Arms(w)[3].piece), Name(SHIELD) .. "; " .. Name(SWORD), "one alone: nothing to click for")
+    same(Tip(w, Seen(w).On("Weapons")), "Weapons | Your macros that equip a shield or another weapon use these.", "what they are")
+    same(Which() .. Made(), ("%d %d %d%s"):format(MACE, SHIELD, SWORD, Name(MACE)), "to begin with")
+    Next(1)
+    same(Which() .. Made(), ("%d %d %d%s"):format(AXE, SHIELD, SWORD, Name(AXE)), "the next one")
+    Next(1)
+    same(Which() .. Made(), ("%d %d %d%s"):format(MACE, SHIELD, SWORD, Name(MACE)), "and round")
+    same(tostring(Arms(w)[3].piece.its.Click), "nil", "one alone: nothing comes of a click")
+    Next(1)
     w = w.again().ready()
-    w.ns.Toggle()
-    Click(w, TabOf(w, "macros"), "Macros: the window opens on Summary")
+    Again(w)
     w.pass(0.1)
-    one = Parts(w).held[1]
-    same(Now() .. Made(), ("%d %d %d%s"):format(AXE, SHIELD, SWORD, Name(AXE)), "after the next login")
+    same(Which() .. Made(), ("%d %d %d%s"):format(AXE, SHIELD, SWORD, Name(AXE)), "after the next login")
     local function Bags(list)
         w.game.bags = list
         w.fire("BAG_UPDATE_DELAYED")
         w.pass(0.1)
     end
     Bags({ MACE, SHIELD })
-    same(Now(), ("%d %d %d"):format(MACE, SHIELD, SWORD), "one he has no longer with him")
+    same(Which(), ("%d %d %d"):format(MACE, SHIELD, SWORD), "one he has no longer with him")
     Bags({ MACE, SHIELD, AXE })
-    same(Now(), ("%d %d %d"):format(AXE, SHIELD, SWORD), "and has again")
+    same(Which(), ("%d %d %d"):format(AXE, SHIELD, SWORD), "and has again")
     local function Hold(slot, id)
         w.game.worn[slot] = id
         w.fire("PLAYER_EQUIPMENT_CHANGED", slot)
         w.pass(0.1)
     end
     Hold(16, MACE)
-    same(Now() .. Made(), ("%d %d%s"):format(MACE, SHIELD, Name(MACE)), "taken in hand, which made it his; the sword went into no bag here")
+    same(Which() .. Made(), ("%d %d%s"):format(MACE, SHIELD, Name(MACE)), "taken in hand, which made it his; the sword went into no bag here")
     Hold(17, OTHER)
     Hold(16, BLADE)
-    same(Now() .. Made(), ("%d %d%s"):format(BLADE, OTHER, Name(BLADE)), "and a shield")
+    same(Which() .. Made(), ("%d %d%s"):format(BLADE, OTHER, Name(BLADE)), "and a shield")
     Hold(17, AXE)
     Hold(16, nil)
-    same(Now(), ("%d %d"):format(AXE, SHIELD), "a weapon in the left hand is no shield")
+    same(Which(), ("%d %d"):format(AXE, SHIELD), "a weapon in the left hand is no shield")
     -- In a fight he may take another one in hand, and his macros follow after it; a click on the page has to wait.
     Hold(17, nil)
     Hold(16, MACE)
     w.fight()
     Hold(16, AXE)
-    Click(w, one, "the main hand")
+    Next(1)
     same(Made() .. table.concat(w.errors) .. #w.blocked, Name(MACE) .. RED .. "0", "not in a fight")
     w.peace()
     w.pass(0.1)
@@ -1042,8 +1200,8 @@ if PVP then
     Hold(16, MACE)
     same(Made(), Name(AXE), "while that is open")
     w.env.MacroFrame.shown = false
-    Click(w, TabOf(w, "summary"), "the Summary")
-    Click(w, TabOf(w, "macros"), "Macros")
+    Go(w, "Summary")
+    Go(w, "Macros")
     w.pass(0.1)
     same(Made(), Name(MACE), "once the page is opened again")
     w.env.MacroFrame.shown = true
@@ -1051,24 +1209,22 @@ if PVP then
     same(Made(), Name(MACE), "open once more")
     w.env.MacroFrame.shown = false
     w.ns.Toggle()
-    w.ns.Toggle()
-    Click(w, TabOf(w, "macros"), "Macros: the window opens on Summary")
+    Again(w)
     w.pass(0.1)
     same(Made(), Name(AXE), "or the window itself")
 
     -- What he picked stays his pick, though he holds another one as he comes back; and what he held as he came is the one he
     -- has from then on, in a bag as well, where a better one lies beside it.
     w = Open({ worn = { [16] = MACE }, bags = { AXE } })
-    Click(w, Parts(w).held[1], "the main hand")
+    Next(1)
     w = w.again().ready()
-    w.ns.Toggle()
-    Click(w, TabOf(w, "macros"), "Macros: the window opens on Summary")
+    Again(w)
     w.pass(0.1)
-    same(Now(), tostring(AXE), "his pick, with the other one in his hand")
+    same(Which(), tostring(AXE), "his pick, with the other one in his hand")
     w = Open({ worn = { [16] = AXE }, bags = { MACE } })
     w.game.bags = { MACE, AXE }
     Hold(16, nil)
-    same(Now(), tostring(AXE), "what he held as he came")
+    same(Which(), tostring(AXE), "what he held as he came")
 end
 
 ------------------------------------------------------------------ the ones he has already
@@ -1088,21 +1244,12 @@ if PVP then
     w.pass(0.1)
     check(Macros(w):find("[Disarm]", 1, true) ~= nil, "lit as soon as it is written so")
     -- Dragged, it is his own that goes into the hand.
-    local row = Read.Macro(w, "Charge")
-    row.scripts.OnDragStart(row)
+    Drag(w, "Charge")
     same(w.held.name .. " " .. #OWN .. " " .. #GENERAL, "chrg 5 2", "no second one")
 end
 
 ------------------------------------------------------------------ one onto the action bar
 
-local function Drag(w, name)
-    w.held = nil
-    local row = Read.Macro(w, name)
-    check(row ~= nil and row.drags and row.drags[1] == "LeftButton", "there to be dragged: " .. name)
-    row.scripts.OnDragStart(row, "LeftButton")
-    check(row.scripts.OnDragStop == nil and not Frame(w).moving, "and the window stays where it is")
-    return w.held and w.held.name .. " " .. w.held.icon .. " " .. w.held.body or "nothing"
-end
 if PVP then
     local CHARGE = "#showtooltip Charge\n/startattack\n/cast [stance:3] Defensive Stance\n/cast Charge"
     local w = Open({})
@@ -1147,8 +1294,7 @@ if PVP then
 
     -- After the next login the same ones are there.
     local next = w.again().ready()
-    next.ns.Toggle()
-    Click(next, TabOf(next, "macros"), "Macros: the window opens on Summary")
+    Again(next)
     same(Macros(next):match("Crowd control: [^\n]+"), "Crowd control: [Kick], Shield Bash, [Hamstring], [Disarm], Intimidate, Concussion Blow, "
         .. "Thunder Clap",
         "kept by the game")
@@ -1224,8 +1370,8 @@ if PVP then
     -- A name the game has yet to ask for: by its number until it comes; what was made here is not changed for that.
     for _, quiet in ipairs({ false, true }) do
         w = Open({ strange = { [14530] = true, [274444] = true }, bags = { 14530 } })
-        local function Two() return Text(w, "Bandage self") .. " / " .. Text(w, "Insignia") end
-        same(Two(), "#showtooltip\n/use [@player] item:14530 / #showtooltip\n/use item:274444", "by their numbers")
+        local function Texts() return Text(w, "Bandage self") .. " / " .. Text(w, "Insignia") end
+        same(Texts(), "#showtooltip\n/use [@player] item:14530 / #showtooltip\n/use item:274444", "by their numbers")
         w.ns.Redraw()
         w.quiet = quiet
         -- Other pages ask for others, the pieces of the ways up of the gear.
@@ -1234,7 +1380,7 @@ if PVP then
         same(times[14530] .. " " .. times[274444], "1 1", "each asked for once")
         w.named()
         w.pass(0.1)
-        same(Two(), "#showtooltip\n/use [@player] Heavy Runecloth Bandage / #showtooltip\n/use Greater Insignia of the Horde",
+        same(Texts(), "#showtooltip\n/use [@player] Heavy Runecloth Bandage / #showtooltip\n/use Greater Insignia of the Horde",
             "by their names, whichever of the two events tells of them")
     end
     local BAND = "#showtooltip\n/use [@player] Heavy Runecloth Bandage"
@@ -1259,190 +1405,165 @@ end
 -- for one, else its own; and is lit after that.
 for _, class in ipairs(CLASSES) do
     local w = Open({ class = class, worn = { [16] = AXE, [17] = SHIELD }, bags = { SWORD }, mounts = { [12] = true } })
-    for _, chip in ipairs({ Kind(w, 1), Kind(w, 2) }) do
-        w.click(chip)
-        local list = {}
-        for _, row in ipairs(Parts(w).rows) do if row.shown then list[#list + 1] = row.its end end
+    for i = 1, 2 do
+        w.click(Kind(w, i))
+        local list, by = {}, All(w)
+        for _, group in ipairs(List(w)) do for _, its in ipairs(group) do list[#list + 1] = by[its.name] end end
         for _, its in ipairs(list) do
             same(Drag(w, its.name), its.name .. " " .. (its.text:find("#showtooltip", 1, true) and 134400 or its.icon) .. " " .. its.text,
                 class .. "'s " .. its.name)
         end
         local page = Macros(w)
-        for _, its in ipairs(list) do check(page:find("[" .. its.name .. "]", 1, true) ~= nil, class .. "'s " .. its.name .. " is lit") end
+        for _, its in ipairs(list) do check(page:find("[" .. its.name .. "]", 1, true) ~= nil, class .. "'s " .. its.name .. " is told as his") end
     end
     same(#w.errors, 0, "all taken")
 end
 
--- A light under the pointer, gone with it; the name keeps its color, which says whether he has it.
+-- A light under the pointer, gone with it.
 if PVP then
     local w = Open({})
-    local row, ground = Read.Macro(w, "Intercept"), nil
-    for _, picture in ipairs(w.textures) do
-        if picture.parent == row and picture.layer == "BACKGROUND" and picture.sub == 1 then ground = picture end
-    end
-    local function Lit(what, tone, light)
-        same(Read.Tone(row.name) .. " " .. tostring(ground.shown), tone .. " " .. tostring(light), what)
-    end
-    w.enterFrame(row)
-    Lit("lit under the pointer", "f6ecd9", true)
-    local at, off = Places(w), 0
-    local light, its = at.Rect(ground), at.Rect(row)
+    local row = Row(w, "Intercept")
+    w.point(row)
+    same(tostring(row.light.shown), "true", "lit under the pointer")
+    local at = Seen(w)
+    local light, its, off = at.Rect(row.light), at.Rect(row), 0
     for n = 1, 4 do off = math.max(off, math.abs(light[n] - its[n])) end
     check(off <= 1, "all over it, but for " .. off)
-    w.leaveFrame(row)
-    Lit("and back", "f6ecd9", false)
-    Drag(w, "Intercept")
-    w.enterFrame(row)
-    w.leaveFrame(row)
-    Lit("brighter where it is one of his", "ffdf9a", false)
+    w.point(nil)
+    same(tostring(row.light.shown), "false", "and gone")
 end
 
------------------------------------------------------------------- the one picked, on the stage
+------------------------------------------------------------------ the one picked, at the left
 
 if PVP then
-    local CHARGE = "Leaves Berserker Stance, then Charge and auto attack. | #showtooltip Charge / /startattack / "
-        .. "/cast [stance:3] Defensive Stance / /cast Charge"
-    local INTERCEPT = "Goes to Berserker Stance, then Intercept and auto attack. | #showtooltip Intercept / /startattack / "
-        .. "/cast [nostance:3] Berserker Stance / /cast Intercept"
-    local KEYS = { ACTIONBUTTON1 = "F3" }
-    local w = Open({ bags = { SHIELD, AXE }, keys = KEYS })
-    same(Read.Picked(w), "Charge | Drag it onto your bars | " .. CHARGE, "the first one, picked by itself")
-    check(Read.Macros(w):find("^Gap closer: Charge%*, Intercept\n") and select(2, Read.Macros(w):gsub("%*", "")) == 1, "its row is lit, and no other")
+    local CHARGE = "Leaves Berserker Stance, then Charge and auto attack. | /startattack / /cast [stance:3] Defensive Stance / /cast Charge"
+    local INTERCEPT = "Goes to Berserker Stance, then Intercept and auto attack. | /startattack / /cast [nostance:3] Berserker Stance / "
+        .. "/cast Intercept"
+    local w = Open({ bags = { SHIELD, AXE }, keys = { ACTIONBUTTON1 = "F3" } })
+    same(Picked(w), "Charge | Drag it onto your bars | " .. CHARGE, "the first one, picked by itself")
     -- A click picks another one, with a sound; the same one again does nothing. Dragged, one goes into the hand, and is not
     -- picked.
     local heard = #w.sounds
-    Click(w, Read.Macro(w, "Intercept"), "Intercept")
-    same(Read.Picked(w), "Intercept | Drag it onto your bars | " .. INTERCEPT, "the one clicked")
-    check(Read.Macros(w):find("^Gap closer: Charge, Intercept%*\n"), "its row is lit now")
-    Click(w, Read.Macro(w, "Intercept"), "Intercept again")
+    Click(w, Row(w, "Intercept"), "Intercept")
+    same(Picked(w), "Intercept | Drag it onto your bars | " .. INTERCEPT, "the one clicked")
+    check(Macros(w):find("^Gap closer: Charge, Intercept\n"), "it is lit now, and no other")
+    Click(w, Row(w, "Intercept"), "Intercept again")
     same(#w.sounds - heard, 1, "one sound, for the first of the two clicks")
-    same(Tip(w, Read.Macro(w, "Charge")), "Charge | Leaves Berserker Stance, then Charge and auto attack. | Drag it onto your bars",
-        "a row's tooltip")
-    Read.Macro(w, "Charge").scripts.OnDragStart(Read.Macro(w, "Charge"), "LeftButton")
-    same(w.held.name .. ", " .. Parts(w).now.name, "Charge, Intercept", "one taken by its row, the other one still picked")
-    -- The large picture is taken as a row is, and the window stays where it is.
-    local face = Parts(w).face
+    same(Tip(w, Row(w, "Charge")), "Charge | Leaves Berserker Stance, then Charge and auto attack. | Drag it onto your bars",
+        "the tooltip of one in the list")
+    same(Drag(w, "Charge"):match("^%a+") .. ", " .. Now(w), "Charge, Intercept", "one taken out of the list, the other one still picked")
+    -- The large picture is taken as one in the list is, and the window stays where it is.
     w.held = nil
-    same(face.drags[1] .. tostring(face.scripts.OnDragStop), "LeftButtonnil", "it can be dragged")
-    same(Tip(w, face), "Intercept | Drag it onto your bars", "and says so")
-    face.scripts.OnDragStart(face, "LeftButton")
+    same(Face(w).drags[1] .. ", " .. Tip(w, Face(w)), "LeftButton, Intercept | Drag it onto your bars", "it can be dragged, and says so")
+    Face(w).scripts.OnDragStart(Face(w), "LeftButton")
     same(w.held.name .. " " .. w.held.body:gsub("\n", " / ") .. tostring(Frame(w).moving),
-        "Intercept " .. INTERCEPT:match("| (.+)$") .. "nil", "in the pointer's hand")
+        "Intercept #showtooltip Intercept / " .. INTERCEPT:match("| (.+)$") .. "nil", "in the pointer's hand")
     -- Where it is: in the game's list, on a bar, on a key of that.
-    local function State() return Parts(w).state.text .. " " .. Read.Tone(Parts(w).state) end
-    same(State(), "In your macro list b0a8bd", "made, and on no bar")
+    same(Words(Stage(w).state), "In your macro list", "made, and on no bar")
     w.game.bars[74] = { "macro", w.held }
     w.fire("ACTIONBAR_SLOT_CHANGED", 74)
     w.pass(0.1)
-    same(State(), "On your bar b0a8bd", "on a bar, without a key")
+    same(Words(Stage(w).state), "On your bar", "on a bar, without a key")
     w.game.bars[73] = { "macro", w.held }
     w.fire("ACTIONBAR_SLOT_CHANGED", 73)
     w.pass(0.1)
-    same(State(), "On your bar, F3 ffd27d", "with its key")
+    same(Words(Stage(w).state), "On your bar, F3", "with its key")
+    check(Macros(w):find("[Intercept F3]", 1, true) ~= nil, "which is on its picture in the list")
     -- The other list has its own first one; this one is there again after it, and as long as a search finds it.
     Click(w, Kind(w, 2), "Advanced")
-    same(Parts(w).title.text, "Charge focus", "the first of the other list")
+    same(Now(w), "Charge focus", "the first of the other list")
     Click(w, Kind(w, 1), "Basic")
-    same(Parts(w).title.text, "Intercept", "picked still")
+    same(Now(w), "Intercept", "picked still")
     Search(w, "berserker")
-    same(Parts(w).title.text, "Intercept", "among what is found")
+    same(Now(w), "Intercept", "among what is found")
     Search(w, "kick")
-    same(Parts(w).title.text, "Kick", "not among it: the first one found")
-    Search(w, "xyz")
-    same(Read.Picked(w) .. " " .. tostring(face.shown) .. tostring(Parts(w).over.shown), "nobody falsefalse", "none found: no one stands there")
-    for _, line in ipairs({ "state", "title" }) do check(not Parts(w)[line].shown, "nothing left of it: " .. line) end
+    same(Now(w), "Kick", "not among it: the first one found")
+    same(Search(w, "xyz") .. " " .. Picked(w), "Nothing found nobody", "none found: nothing stands there")
     same(Stands(w, "none picked"), "", "nothing cut")
     Search(w, "")
-    same(Parts(w).title.text, "Intercept", "and there again")
+    same(Now(w), "Intercept", "and there again")
 
     -- The first he can use, in the order they are read in; where he can use none of them, the first there is, in gray.
-    for _, its in ipairs({ { { [20252] = true }, "Intercept", true }, { { [5308] = true }, "Execute", true },
-        { { [1715] = true, [676] = true }, "Insignia", true } }) do
+    for _, its in ipairs({ { { [20252] = true }, "Intercept" }, { { [5308] = true }, "Execute" }, { { [1715] = true, [676] = true },
+        "Insignia" } }) do
         w = Open({ knows = its[1] })
-        same(Parts(w).title.text .. " " .. tostring(Parts(w).now.known), its[2] .. " " .. tostring(its[3]), "the first he can use")
-        check(Parts(w).face.thing.icon.gray == nil, "in its colors")
+        same(Now(w) .. " " .. tostring(All(w)[Now(w)].known), its[2] .. " true", "the first he can use")
     end
     w = Open({ knows = {} })
     Search(w, "charge focus")
-    same(Read.Picked(w):match("^[^|]+| [^|]+") .. tostring(Parts(w).face.thing.icon.gray), "Charge focus | Not learned yet 1", "gray, and why")
-    same(Tip(w, Parts(w).face), "Charge focus | Not learned yet", "under the pointer too")
-    w = Open({ level = 19 }, { advanced = true })
-    Click(w, Read.Macro(w, "Free Action"), "Free Action")
-    same(Parts(w).state.text, "From level 20", "from when on he can")
+    same(Picked(w):match("^[^|]+| [^|]+"), "Charge focus | Not learned yet ", "and why it can not be had")
+    same(Tip(w, Face(w)), "Charge focus | Not learned yet", "under the pointer too")
+    w = Open({ level = 19 })
+    Search(w, "free action")
+    same(Words(Stage(w).state), "From level 20", "from when on he can")
 
-    -- Up to five lines of its text stand there, of a longer one the first four; all of it is under the pointer.
+    -- Up to three lines of its text stand there; all of it is under the pointer.
     w = Open({})
-    for name, want in pairs({ Healthstone = { 5, "..." }, Charge = { 4, "/cast Charge" } }) do
-        Click(w, Read.Macro(w, name), name)
-        local many, last = 0, nil
-        for _, line in ipairs(Parts(w).lines) do if line.shown then many, last = many + 1, line.text end end
-        same(many .. " " .. last, want[1] .. " " .. want[2], name .. ": so many lines")
-        same(Tip(w, Parts(w).over), name .. " | " .. Parts(w).now.text:gsub("\n", " | "), name .. ": all of it")
+    for name, want in pairs({ Healthstone = "3 /use Healthstone ...", Charge = "3 /cast Charge", ["Nearest player"] = "1 /targetenemyplayer" }) do
+        Click(w, Row(w, name), name)
+        local text = Stage(w).text
+        same(#text .. " " .. text[#text].words, want, name .. ": so many lines")
+        same(Tip(w, Own(w)), name .. " | " .. Text(w, name):gsub("\n", " | "), name .. ": all of it")
     end
 end
 
--- What is written of the one picked never runs into the weapons and the plates at the stage's right foot, nor out of the
--- stage or into each other, whichever it is: with three weapons, without a plate and with both.
+-- What is written of the one picked never runs into the weapons and the buttons beside it, nor into each other, whichever it
+-- is: with three weapons, without a button and with both.
 do
     -- What each class has on its bars: one macro in the place of an ability already, and one ability more.
     local BARS = { WARRIOR = { 100, 1715 }, PALADIN = { 853, 20271 }, SHAMAN = { 8042, 370 }, DRUID = { 5211, 339 }, ROGUE = { 1766, 2094 } }
-    local function Clear(a, b, by) return a[1] >= b[3] or b[1] >= a[3] or a[2] >= b[4] - by or b[2] >= a[4] - by end
-    local function Each(w, class, plates, many)
-        local under, arms = {}, ({ WARRIOR = 3, PALADIN = 3, SHAMAN = 3 })[class] or 0
-        for i = 1, 2 do
-            Click(w, Kind(w, i), "one of the two lists")
-            local names = {}
-            for _, row in ipairs(Parts(w).rows) do if row.shown then names[#names + 1] = row.its.name end end
-            for _, name in ipairs(names) do
-                w.click(Read.Macro(w, name))
-                local at, parts, what = Places(w), Parts(w), class .. ", " .. name
-                same(parts.title.text, name, class .. ": picked")
-                local things, written = { parts.face }, { parts.title, parts.state }
-                for _, plate in ipairs({ parts.all, parts.back }) do if plate.shown then things[#things + 1] = plate end end
-                for _, arm in ipairs(parts.held) do if arm.shown then things[#things + 1] = arm end end
-                if parts.arms.shown then things[#things + 1] = parts.arms end
-                for _, list in ipairs({ parts.does, parts.lines }) do
-                    for _, line in ipairs(list) do if line.shown and line.text ~= "" then written[#written + 1] = line end end
+    local function Clear(a, b) return a[1] >= b[3] or b[1] >= a[3] or a[2] >= b[4] or b[2] >= a[4] end
+    local function Each(w, class, buttons)
+        local arms, cut, over = ({ WARRIOR = 3, PALADIN = 3, SHAMAN = 3 })[class] or 0, {}, {}
+        same(#Arms(w) .. " " .. Two(w), arms .. " " .. (buttons > 0 and "Undo Replace all" or "-"), class .. ": what stands beside it")
+        for _, its in ipairs(select(2, All(w))) do
+            Char(w).advanced = not its.basic or nil
+            w.ns.Menu.At().here.pick = its.name
+            w.ns.Redraw()
+            local stage, at = Stage(w)
+            same(Words(stage.name), its.name, class .. ": picked")
+            for _, wrong in ipairs(at.wrong) do check(false, class .. ", " .. its.name .. ": " .. wrong) end
+            -- A line of its own text may be, where something stands beside it: all of that is under the pointer.
+            local short = {}
+            for _, line in ipairs(arms + buttons > 0 and stage.text or {}) do short[line.words] = true end
+            for _, words in ipairs(at.cut) do
+                if short[words] then
+                    same(Tip(w, Own(w)), its.name .. " | " .. its.text:gsub("\n", " | "), its.name .. ": all of its text under the pointer")
+                else
+                    cut[#cut + 1] = its.name .. ": " .. words
                 end
-                same(#things, 1 + plates + arms + (arms > 0 and 1 or 0), what .. ": all of them there")
-                local foot, over, hit = 0, at.Rect(parts.over), false
-                for n, text in ipairs(written) do
-                    local a = at.Rect(text)
-                    foot = math.max(foot, a[4])
-                    check(a[1] >= w.ns.Look.SIDE - 0.01 and a[3] <= w.ns.Look.END + 0.01 and a[4] <= w.ns.Look.FOOT + 2.01, ("%s: on the stage, %s: "
-                        .. "%.0f to %.0f, down to %.0f"):format(what, text.text, a[1], a[3], a[4]))
-                    for _, thing in ipairs(things) do
-                        check(Clear(a, at.Rect(thing), 0), what .. ": beside the weapons and the plates, " .. text.text)
-                    end
-                    -- The lines of one text may touch.
-                    for m = 1, n - 1 do check(Clear(a, at.Rect(written[m]), 1), what .. ": clear of " .. written[m].text) end
-                end
-                -- The text's tooltip comes over all of it, and over no weapon and no plate: those are clicked.
-                check(over[4] >= foot - 4, what .. ": the pointer finds all of its text")
-                for _, thing in ipairs(things) do
-                    if thing ~= parts.arms and not Clear(over, at.Rect(thing), 0.5) then hit = true end
-                end
-                if hit then under[#under + 1] = name end
-                same(Stands(w, what), "", what .. ": nothing cut")
-                many = many + 1
             end
+            -- What takes the mouse beside it: the weapons, their word, the buttons.
+            local things = {}
+            for _, piece in ipairs(at.Pieces(true)) do if at.Rect(piece)[1] >= 350 then things[#things + 1] = at.Rect(piece) end end
+            same(#things, buttons + arms + (arms > 0 and 1 or 0), class .. ", " .. its.name .. ": all of it there")
+            for _, list in pairs(stage) do
+                for _, line in ipairs(list) do
+                    for _, thing in ipairs(things) do
+                        check(Clear(line.rect, thing), ("%s, %s: beside the weapons and the buttons, %s"):format(class, its.name, line.words))
+                    end
+                end
+            end
+            -- The text's tooltip comes over all of it, and over no weapon and no button: those are clicked.
+            local own = at.Rect(Own(w))
+            check(own[4] >= stage.text[#stage.text].rect[4] - 3 and own[2] <= stage.text[1].rect[2] + 3, its.name
+                .. ": the pointer finds all of its text")
+            for _, thing in ipairs(things) do if not Clear(own, thing) then over[#over + 1] = its.name end end
         end
-        same(table.concat(under, ", "), "", class .. ", " .. plates .. " plates: whose text's tooltip lies over a weapon or a plate")
-        return many
+        same(table.concat(over, ", "), "", class .. ", " .. buttons .. " buttons: whose text's tooltip lies over a weapon or a button")
+        same(table.concat(cut, "; "), "", class .. ", " .. buttons .. " buttons: nothing cut")
     end
     for class, ids in pairs(BARS) do                                                                                -- in parts
         local its = { class = class, worn = { [16] = SWORD, [18] = 3108 }, bags = { AXE, SHIELD }, mounts = { [12] = true } }
-        local many = Each(Open(its), class, 0, 0)
+        Each(Open(its), class, 0)
         its.bars = { [73] = { "spell", ids[1] } }
         local w = Open(its)
-        Click(w, Parts(w).all, "Replace all")
+        Click(w, Button(w, "Replace all"), "Replace all")
         Click(w, w.ns.Dialog.Parts().yes, "yes")
         w.game.bars[74] = { "spell", ids[2] }
         w.fire("ACTIONBAR_SLOT_CHANGED", 74)
         w.pass(0.1)
-        same(Read.Over(w):match("| ([^|]+) | Search"), "Undo Replace all", class .. ": both plates")
-        many = Each(w, class, 2, many)
-        check(many >= 88, class .. ": every one of them, " .. many)
+        Each(w, class, 2)
     end
 end
 
@@ -1482,17 +1603,46 @@ local KEYS = {}
 for i, key in ipairs({ "1", "2", "3", "4", "5", "6", "7", "8", "T", "0", "-", "=" }) do KEYS["ACTIONBUTTON" .. i] = key end
 for i = 1, 5 do KEYS["MULTIACTIONBAR1BUTTON" .. i] = "F" .. i end
 KEYS.MULTIACTIONBAR2BUTTON6, KEYS.MULTIACTIONBAR2BUTTON11 = "BUTTON3", "SHIFT-W"
--- The buttons at the right of the top line, "-" for none.
-local function Two(w) return (Read.Over(w):match("^[^|]+ | ([^|]+) |")) end
--- The question, and its answer.
+-- The question over the page: "Replace 2 abilities with macros? | Charge 1, Disarm | Uses 2 of your 30 free macro slots. |
+-- Your keys stay the same. ... | Replace all, Cancel": the list from the top of its first column to the foot of its last, each
+-- with the key it is on; "" for none. And what is cut in it.
+local function Asked(w)
+    local parts = w.ns.Dialog.Parts()
+    if not (parts.room and parts.room:IsVisible()) then return "" end
+    local at, names, keys, words, buttons = Seen(w, parts.plate), {}, {}, {}, {}
+    for _, p in ipairs(at.pieces) do
+        if p.kind == 2 and p.seen and p.r.text and p.r.text ~= "" then
+            local r, tone = at.Rect(p.r), Read.Tone(p.r)
+            local its = { words = p.r.text, x = r[1], right = r[3], y = (r[2] + r[4]) / 2 }
+            table.insert(p.r.parent ~= parts.plate and buttons or tone == "f6ecd9" and names or tone == "ffd27d" and its.y > 60 and keys or words,
+                its)
+        end
+    end
+    local function Column(its) return its.x < 240 and 1 or 2 end
+    table.sort(names, function(a, b) if Column(a) ~= Column(b) then return Column(a) < Column(b) end return a.y < b.y end)
+    table.sort(words, function(a, b) return a.y < b.y end)
+    table.sort(buttons, function(a, b) return a.x < b.x end)
+    for i, its in ipairs(names) do
+        names[i] = its.words
+        for _, key in ipairs(keys) do
+            if math.abs(key.y - its.y) < 3 and key.x >= its.right and key.x < its.x + 260 then names[i] = its.words .. " " .. key.words end
+        end
+    end
+    local said = { table.remove(words, 1).words, table.concat(names, ", ") }
+    for _, its in ipairs(words) do said[#said + 1] = its.words end
+    for i, its in ipairs(buttons) do buttons[i] = its.words end
+    said[#said + 1] = table.concat(buttons, ", ")
+    return table.concat(said, " | "), table.concat(at.cut, ", ")
+end
+-- It asked for, and its answer.
 local function Replace(w, answer)
-    Click(w, Parts(w).all, "Replace all")
-    local asked = Read.Asked(w)
+    Click(w, Button(w, "Replace all"), "Replace all")
+    local asked = Asked(w)
     local parts = w.ns.Dialog.Parts()
     if answer ~= nil then Click(w, answer and parts.yes or parts.no, "the answer") end
     return asked
 end
-local function Back(w) Click(w, Parts(w).back, "Undo") end
+local function Back(w) Click(w, Button(w, "Undo"), "Undo") end
 
 -- The places there are, as the game numbers them.
 local PLACES = {}
@@ -1593,12 +1743,12 @@ if PVP then
         .. "Whirlwind 3, Sweeping Strikes, Recklessness, Berserker Rage F1, Shield Wall M3 | Uses 11 of your 29 free macro slots. | "
         .. NOTE .. " | Replace all, Cancel"
     same(Replace(w, false), ASKED, "what is asked")
-    same(Read.Asked(w), "", "answered")
-    local function Untouched(what) same(Read.Asked(w) .. Bars(w) .. w.moves .. Listed(w), BEFORE .. "0general: ; own: Ankle", what) end
+    same(Asked(w), "", "answered")
+    local function Untouched(what) same(Asked(w) .. Bars(w) .. w.moves .. Listed(w), BEFORE .. "0general: ; own: Ankle", what) end
     Untouched("Cancel")
     Replace(w)
     local plate = w.ns.Dialog.Parts()
-    local at = Places(w)
+    local at = Seen(w)
     local room, whole = at.Rect(plate.room), at.Rect(Frame(w))
     check(plate.room.mouse and room[1] <= whole[1] and room[2] == whole[2] + w.ns.Look.MENU and room[3] >= whole[3] and room[4] >= whole[4],
         "nothing under it can be clicked but the menu, which it leaves free")
@@ -1612,19 +1762,15 @@ if PVP then
     Untouched("Escape")
     check(Frame(w).shown, "which does not close the window with it")
     Replace(w)
-    Click(w, TabOf(w, "summary"), "the Summary")
-    Click(w, TabOf(w, "macros"), "Macros")
+    Go(w, "Summary")
+    Go(w, "Macros")
     Untouched("another page")
-    -- The word that is lit already asks for nothing new: the question stays.
     Replace(w)
-    Click(w, TabOf(w, "macros"), "Macros, which is in view")
-    same(Read.Asked(w), ASKED, "still asked")
     w.ns.Changed()
     w.pass(1)
-    same(Read.Asked(w), ASKED, "and through a redraw of the window")
+    same((Asked(w)), ASKED, "still asked through a redraw of the window")
     w.ns.Toggle()
-    w.ns.Toggle()
-    Click(w, TabOf(w, "macros"), "Macros: the window opens on Summary")
+    Again(w)
     Untouched("the window closed")
     same(Two(w), "Replace all", "still to be done")
 
@@ -1644,15 +1790,16 @@ if PVP then
     same(Two(w), "Undo", "nothing more to change, but to undo")
     local PUT = "Undo | Berserker Rage: F1 | Charge: 1 | Disarm: 1 | Execute: 4 | Hamstring: 2 | Intercept: 1 | Pummel: 5 | Recklessness: no key"
         .. " | Shield Bash: no key | Shield Wall: Middle Mouse | Sweeping Strikes: no key | Whirlwind: 3"
-    same(Tip(w, Parts(w).back), PUT, "what it will put back")
-    same(Tip(w, Parts(w).all), "Replace all | Puts these macros in place of the abilities on your bars. It asks first, and Undo puts "
+    same(Tip(w, Button(w, "Undo")), PUT, "what it will put back")
+    Put(w, 7, { "spell", 1680 })
+    same(Tip(w, Button(w, "Replace all")), "Replace all | Puts these macros in place of the abilities on your bars. It asks first, and Undo puts "
         .. "everything back.", "what the other one does")
+    Put(w, 7, nil)
     same(Stands(w, "with their keys"), "", "nothing cut")
 
     -- Kept over a login. What he changes by hand stays as he left it.
     w = w.again().ready()
-    w.ns.Toggle()
-    Click(w, TabOf(w, "macros"), "Macros: the window opens on Summary")
+    Again(w)
     same(Bars(w) .. Two(w), AFTER .. "Undo", "still there, and still to be undone")
     Put(w, 73, { "spell", 1680 })
     Put(w, 74, nil)
@@ -1660,7 +1807,7 @@ if PVP then
     same(Two(w), "Undo Replace all", "both: another one to change")
     same(Replace(w, false):match("^[^|]+| [^|]+"), "Replace 1 ability with its macro? | Whirlwind 1 ", "one alone")
     Put(w, 73, { "item", 14530 })
-    same(tostring(Tip(w, Parts(w).back):match("Charge")) .. Two(w), "nilUndo", "what was changed but not what he has put there since")
+    same(tostring(Tip(w, Button(w, "Undo")):match("Charge")) .. Two(w), "nilUndo", "what was changed but not what he has put there since")
     -- One of those made here he changed himself, another one he has on a bar of his own too: both stay in the game's list.
     for _, its in ipairs(w.game.macros.own) do
         if its.name == "Execute" then its.body = its.body .. "\n/cheer" end
@@ -1684,9 +1831,7 @@ end
 if PVP then
     local w = Open({ bars = Spells({ [73] = 1160 }) })
     same(Two(w), "-", "no ability on them that has a macro")
-    check(not Parts(w).all.shown and not Parts(w).back.shown, "nothing to click")
-    local row = Read.Macro(w, "Charge")
-    row.scripts.OnDragStart(row, "LeftButton")
+    Drag(w, "Charge")
     Put(w, 73, { "spell", 100 })
     same(Two(w), "Replace all", "there as soon as one has")
     Replace(w, true)
@@ -1739,15 +1884,14 @@ end
 for class, its in pairs(not PVP and {} or { WARRIOR = { 100, "Charge", "no key" }, MAGE = { 1953, "Blink", "=" } }) do
     local w = Open({ class = class, keys = KEYS, bars = Spells({ [12] = its[1] }) })
     same(Replace(w, true):match("| ([^|]+) |"), its[3] == "no key" and its[2] or its[2] .. " " .. its[3], class .. ": the key")
-    same(Tip(w, Parts(w).back), "Undo | " .. its[2] .. ": " .. its[3], class .. ": the key as it is undone")
+    same(Tip(w, Button(w, "Undo")), "Undo | " .. its[2] .. ": " .. its[3], class .. ": the key as it is undone")
     local Spell = w.env.C_Spell.GetSpellName
     w.env.C_Spell.GetSpellName = function() end
-    same(Tip(w, Parts(w).back), "Undo | " .. its[2] .. ": " .. its[3], class .. ": the macro's name where the ability's is not told")
+    same(Tip(w, Button(w, "Undo")), "Undo | " .. its[2] .. ": " .. its[3], class .. ": the macro's name where the ability's is not told")
     w.env.C_Spell.GetSpellName = Spell
     -- Put back, and then the macro put there by hand: nothing to undo any more.
     local macro = w.game.bars[12]
-    local row = Read.Macro(w, its[2])
-    row.scripts.OnDragStart(row, "LeftButton")
+    Drag(w, its[2])
     Back(w)
     w.env.CreateMacro(macro[2].name, 134400, macro[2].body)
     Put(w, 12, { "macro", w.game.macros.own[1] })
@@ -1832,9 +1976,7 @@ if PVP then
         local list = first.game.macros.general
         local other = Scenes.empty(addonDir, { shared = shared, game = { name = "Grimtusk", bars = how == "all" and Spells({ [97] = 20252 }) or {},
             macros = { general = list, own = Many(30) } } })
-        Char(other).tab = "macros"
-        other.ns.Toggle()
-        Click(other, TabOf(other, "macros"), "Macros")
+        other.ns.Page("macros", SIDE)
         if how == "all" then Replace(other, true) end
         for _, its in ipairs(how == "hand" and list or {}) do
             if its.name == "Intercept" then Put(other, 97, { "macro", its }) end
@@ -1916,7 +2058,7 @@ if PVP then
     same(w.errors[4], "You can't do that in combat.", "in words of its own")
     w.peace()
     w.game.secret = true
-    Parts(w).back.scripts.OnClick(Parts(w).back)
+    Back(w)
     same(Bars(w) .. #w.errors, "73 [Charge]5", "kept from addons")
     w.ns.Redraw()
     same(Two(w), "-", "then there is nothing to offer")
@@ -1966,8 +2108,8 @@ if PVP then
     same(table.concat({ w.ns.ActionBars.Keys({ [73] = true, [85] = true, [98] = true, [13] = true }) }, "; "), "Mouse Button 4, Q; M4", "each once")
     same(#{ w.ns.ActionBars.Keys({ [13] = true }) }, 0, "on none")
 end
--- No name is cut short for a key, on the page or in the question, whatever it is on: both get smaller, and one there is no
--- room for is left out. The keys most have fit beside all names but the very longest.
+-- No name is cut short for a key, on the page or in the question, whatever it is on: both get smaller, and a key there is no
+-- room for is left out.
 for _, class in ipairs(CLASSES) do
     for _, key in ipairs({ "ALT-CTRL-SHIFT-MOUSEWHEELDOWN", "ALT-CTRL-SHIFT-PRINTSCREEN", "SHIFT-F4", "5" }) do
         local w = Open({ class = class, keys = setmetatable({}, { __index = function() return key end }), worn = { [16] = AXE, [17] = SHIELD } })
@@ -1984,28 +2126,31 @@ for _, class in ipairs(CLASSES) do
             end
         end
         w.ns.Redraw()
-        local asked = Replace(w)
-        check(asked ~= "", class .. ": asked")
-        same(Stands(w, class .. ": the question"), "", class .. ": nothing cut in the question")
-        local parts = w.ns.Dialog.Parts()
-        local lines, bare = 0, 0
-        for _, line in ipairs(parts.lines) do
-            if line.name.shown then lines, bare = lines + 1, bare + (line.key.shown and 0 or 1) end
+        Replace(w)
+        local asked, short = Asked(w)
+        same(short, "", class .. ": nothing cut in the question")
+        for _, wrong in ipairs(Seen(w).wrong) do check(false, class .. ": the question, " .. wrong) end
+        local its, lines, bare = select(2, w.ns.ActionBars.Keys({ [73] = true })), 0, 0
+        for line in (asked:match("^[^|]+ | ([^|]+) | ") .. ", "):gmatch("(.-), ") do
+            lines, bare = lines + 1, bare + (line:sub(-#its - 1) == " " .. its and 0 or 1)
         end
-        check(lines == 2 * n or lines == n, class .. ": a line for each")
-        check(bare <= (({ ["5"] = 0, ["SHIFT-F4"] = 2 })[key] or lines), ("%s on %s: %d of %d without their key"):format(class, key, bare, lines))
-        Click(w, parts.yes, "yes")
-        same(Stands(w, class .. "'s macros with long keys"), "", class .. ": nothing cut on the page")
+        same(lines, n, class .. ": a line for each")
+        check(bare <= (({ ["5"] = 0, ["SHIFT-F4"] = 0, ["ALT-CTRL-SHIFT-MOUSEWHEELDOWN"] = 4 })[key] or lines),
+            ("%s on %s: %d of %d without their key"):format(class, its, bare, lines))
+        Click(w, w.ns.Dialog.Parts().yes, "yes")
+        List(w, class .. "'s macros with long keys")
     end
 end
 
------------------------------------------------------------------- everything on screen, as it was drawn and looked at
+------------------------------------------------------------------ what each is told by
 
--- Every piece of the page Macros (shape.lua), and by which ability each macro is told to be his, compared with
--- tests/macros_shape.txt, which is written anew by "write".
+-- By which abilities each macro is told to be his ("for all": it is there for his whole class), from which level on he has
+-- those that ask for one, and what each says it does: as it was read (macro_facts.txt, for dungeons and raids
+-- macro_facts_pve.txt); written anew by "write".
 do
-    local shape = dofile("tests/shape.lua")()
-    local ids = {}
+    local NAME = PVP and "tests/macro_facts.txt" or "tests/macro_facts_pve.txt"
+    Every()
+    local lines, ids, wanted = {}, {}, {}
     for id in pairs(THINGS.spells) do ids[#ids + 1] = id end
     table.sort(ids)
     for _, class in ipairs(CLASSES) do
@@ -2027,60 +2172,34 @@ do
         for _, id in ipairs(ids) do Told(id) end
         table.sort(names)
         for i, name in ipairs(names) do names[i] = name .. " (" .. table.concat(told[name], " ") .. ")" end
-        shape.Say(class .. ", learned with: " .. table.concat(names, ", "))
+        lines[#lines + 1] = class .. ", learned with: " .. table.concat(names, ", ")
         w.game.level, names = 1, {}
         for _, its in ipairs((w.ns.MacroMaker.List())) do if its.from then names[#names + 1] = its.name .. " " .. its.from end end
         table.sort(names)
-        shape.Say(class .. ", from a level on: " .. table.concat(names, ", "))
-        shape.Say(class .. ", in plain words: " .. tells[class])
+        lines[#lines + 1] = class .. ", from a level on: " .. table.concat(names, ", ")
+        lines[#lines + 1] = class .. ", in plain words: " .. tells[class]
     end
-
-    -- The page is faded in first: what is still clear is on no list of what is seen.
-    local function Seen(title, its)
-        its.watch(1)
-        shape.Add(title, its)
+    if arg[2] == "write" then
+        local file = assert(io.open(NAME, "wb"))
+        file:write(table.concat(lines, "\n"), "\n")
+        file:close()
     end
-    local w = Warrior()
-    Seen("a warrior's everyday ones, with their keys", w)
-    Click(w, Kind(w, 2), "Advanced")
-    Parts(w).pane.Move(120)
-    Seen("the other list, scrolled", w)
-    Search(w, "sh")
-    Seen("what the search finds", w)
-    Search(w, "xyz")
-    Seen("nothing found", w)
-    Parts(w).field:SetText("")
-    w.pass(0.1)
-    Click(w, Kind(w, 1), "Basic")
-    Click(w, Read.Macro(w, "Shield Bash"), "one of them")
-    Seen("another one picked", w)
-    Click(w, Parts(w).all, "Replace all")
-    Seen("the question", w)
-    Click(w, w.ns.Dialog.Parts().yes, "yes")
-    Seen("all of them on his bars", w)
-    for _, class in ipairs({ "DRUID", "MAGE", "HUNTER" }) do Seen("a " .. class:lower() .. "'s", Open({ class = class })) end
-    shape.Compare(same, PVP and "tests/macros_shape.txt" or "tests/macros_shape_pve.txt", arg[2] == "write")
+    for line in io.lines(NAME) do wanted[#wanted + 1] = line:gsub("\r$", "") end
+    same(#lines, #wanted, "as many lines as were read")
+    for i, line in ipairs(lines) do same(line, wanted[i], "as it was read: " .. line:match("^[^:]+")) end
 end
 
 ------------------------------------------------------------------ in other letters, and with nothing found
 
--- The game's word for shields in the letters of another language: every macro says on the stage and under the pointer what it
--- does, as in English.
+-- The game's word for shields in the letters of another language: every macro says under the pointer what it does, as in
+-- English.
 do
     local function Says(word)
         local w = Open({ class = "WARRIOR", shields = word, worn = { [16] = AXE, [17] = SHIELD }, bags = { SWORD } })
         local lines = {}
         for i = 1, 2 do
             Click(w, Kind(w, i), "a list")
-            for n = 1, #Parts(w).rows do
-                local row = Parts(w).rows[n]
-                if row.shown then
-                    local tip = Tip(w, row)
-                    Click(w, row, "one of them")
-                    lines[#lines + 1] = Parts(w).now.name .. ": " .. w.ns.MacroWords.Line(Parts(w).now) .. " / " .. #tip
-                    same(Parts(w).title.text, Parts(w).now.name, word .. ": on the stage")
-                end
-            end
+            for _, group in ipairs(List(w, word)) do for _, its in ipairs(group) do lines[#lines + 1] = its.told end end
         end
         same(#w.errors, 0, word .. ": no error")
         return table.concat(lines, "\n"), #lines
@@ -2092,21 +2211,21 @@ do
     end
 end
 
--- The pointer on what stands on the stage as the search finds nothing: that goes, and its tooltip with it.
-for _, part in ipairs({ "face", "over" }) do
+-- The pointer on what stands at the left as the search finds nothing: that goes, and its tooltip with it.
+for name, Part in pairs({ face = Face, text = Own }) do
     local w = Open({ class = "WARRIOR", worn = { [16] = SWORD } })
-    w.enterFrame(Parts(w)[part])
-    check(w.tooltip.shown, "a tooltip on it: " .. part)
-    same(Search(w, "xyzzy"), "Nothing found", "nothing found: " .. part)
-    check(not Parts(w)[part].shown and not w.tooltip.shown, "it is gone, and its tooltip: " .. part)
-    same(#w.errors, 0, "no error: " .. part)
-    w.leaveFrame(Parts(w)[part])
+    w.point(Part(w))
+    check(w.tooltip.shown, "a tooltip on it: " .. name)
+    Field(w):SetFocus()
+    w.typeIn(Field(w), "xyzzy")
+    w.pass(0.1)
+    same(tostring(w.tooltip.shown) .. " " .. Picked(w) .. " " .. #w.errors, "false nobody 0", "it is gone, and its tooltip: " .. name)
 end
 
 -- A bar beside a list only where that scrolls, not for what is a hair higher than its room.
 if PVP then
     local w = Open({ class = "WARRIOR" })
-    local pane = Parts(w).pane
+    local pane = Pane(w)
     local high = pane.scroll:GetHeight()
     for _, case in ipairs({ { 0, false }, { 1e-9, false }, { 0.9, false }, { 1.5, true }, { 40, true } }) do
         pane.Set(high + case[1])
@@ -2120,41 +2239,40 @@ if not PVP then
     -- Turned from one half to the other the page has that one's list, from its beginning, in the same order; the one picked
     -- stays where that half has it too.
     local w = Open({ worn = { [16] = SWORD }, bags = { AXE, SHIELD } })
-    local function Turn(side, what)
-        Click(w, w.ns.Tabs.Parts().sides[side == "pvp" and 1 or 2], what)
+    local function Turn(what)
+        Go(w, what)
         w.pass(0.1)
     end
     Click(w, Kind(w, 2), "Advanced")
-    Parts(w).pane.Move(120)
-    check(Parts(w).pane.offset > 0, "scrolled")
+    Pane(w).Move(60)
+    check(Pane(w).offset > 0, "scrolled")
     local pve = Macros(w)
-    Turn("pvp", "PVP")
-    same(Parts(w).pane.offset, 0, "the other half's list from its beginning")
+    Turn("PVP")
+    same(Pane(w).offset, 0, "the other half's list from its beginning")
     local pvp = Macros(w)
     check(pvp:find("Charge focus", 1, true) and not pve:find("Charge focus", 1, true) and pve:find("Taunt focus", 1, true)
         and not pvp:find("Taunt focus", 1, true), "each half its own")
-    Turn("pve", "PVE")
+    Turn("PVE")
     same(Macros(w), pve, "and back")
     Click(w, Kind(w, 1), "Basic")
-    Click(w, Read.Macro(w, "Shield Slam"), "one both have")
-    Turn("pvp", "PVP")
-    same(Parts(w).title.text, "Shield Slam", "one both have stays picked")
-    Turn("pve", "PVE")
-    Click(w, Read.Macro(w, "Taunt"), "one this half has alone")
-    Turn("pvp", "PVP")
-    same(Parts(w).title.text, "Charge", "else the first")
+    Click(w, Row(w, "Shield Slam"), "one both have")
+    Turn("PVP")
+    same(Now(w), "Shield Slam", "one both have stays picked")
+    Turn("PVE")
+    Click(w, Row(w, "Taunt"), "one this half has alone")
+    Turn("PVP")
+    same(Now(w), "Charge", "else the first")
 
     -- What was made is kept up to date whichever half is in view.
     local function Made(name)
         for _, its in ipairs(w.game.macros.own) do if its.name == name then return its.body end end
     end
     w = Open({ knows = Without(1310317), worn = { [16] = SWORD } })
-    Turn("pvp", "PVP")
+    Turn("PVP")
     Click(w, Kind(w, 2), "Advanced")
-    local row = Read.Macro(w, "Charge focus")
-    row.scripts.OnDragStart(row, "LeftButton")
+    Drag(w, "Charge focus")
     same(Made("Charge focus"), "#showtooltip Charge\n/cast [nostance:1] Battle Stance\n/cast [@focus,harm,nodead][] Charge", "made against players")
-    Turn("pve", "PVE")
+    Turn("PVE")
     w.game.knows = nil
     w.fire("SPELLS_CHANGED")
     w.pass(5)
@@ -2163,8 +2281,7 @@ if not PVP then
 
     -- What tells his group speaks to his party, his raid, or those the game put him together with.
     w = Open({ class = "WARLOCK" })
-    row = Read.Macro(w, "Summon + say")
-    row.scripts.OnDragStart(row, "LeftButton")
+    Drag(w, "Summon + say")
     local SAYS = "#showtooltip Ritual of Summoning\n/cast Ritual of Summoning\n/%s Summoning %%t, please click the portal"
     same(Made("Summon + say"), SAYS:format("p"), "alone or in a party")
     local GROUP = { { name = "Grimtusk Ironjaw", class = "PRIEST" }, { name = "Velka Stormhoof", class = "SHAMAN" } }

@@ -8,7 +8,7 @@ local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
 local Network = dofile("tests/network.lua")(World, addonDir)
 local Places = dofile("tests/places.lua")
-local Read = dofile("tests/read_window.lua")
+local Read = dofile("tests/read_cards.lua")
 local Turn = dofile("tests/boxes.lua").Turn
 
 local count, failed = 0, 0
@@ -157,8 +157,8 @@ do
     same(Alert(grim), "Odoba | is playing alone too | Warsong Gulch | [Group up]", "a question stays longer than an alert")
     -- On the page the same words.
     odoba.ns.Page("groups")
-    check(Plain(Read.Groups(odoba)):find("Grimtusk, Orc Rogue | Arathi Basin, Queued <1 min, 1 of 15 | [Group up]", 1, true) ~= nil, "on the page: "
-        .. Plain(Read.Groups(odoba)))
+    same(Read.Seen(odoba).Right(), "Now | Past groups | Players\nBattlegrounds\n9 | Grimtusk / Arathi | Group up\n2 more online \u{203A}",
+        "on the page")
     -- One says yes: the other one hears of it, louder.
     before = Sound(grim)
     Press(odoba)
@@ -244,8 +244,8 @@ do
     same(Alert(odoba), "none", "nor as he says yes")
     same(odoba.ns.Queue.Pressed("Grimtusk Madeup"), nil, "nothing said yes to")
     odoba.ns.Page("groups")
-    check(Plain(Read.Groups(odoba)):find("Grimtusk, Orc Rogue | Warsong Gulch, Queued <1 min, 1 of 10 | [Group up]", 1, true) ~= nil,
-        "on the page he still can: " .. Plain(Read.Groups(odoba)))
+    same(Read.Seen(odoba).Right(), "Now | Past groups | Players\nBattlegrounds\n9 | Grimtusk / Warsong | Group up\n1 more online \u{203A}",
+        "on the page he still can")
     -- Another one is asked about.
     Pass(net, 60)
     zul.queue(WARSONG)

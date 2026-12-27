@@ -19,6 +19,12 @@ local ASKS = { { 10, "world" }, { 3, "bg:489" }, { 25, "bg:489" }, { 3, "bg:529"
 local LEGACY = { [4] = true, [7] = true, [10] = true }      -- done with these he has a Legacy Point
 local LEVEL = 60                                            -- what they ask for
 PvpQuests.GIVER, PvpQuests.TOWN = "Wizzik Dustfizz", "Gadgetzan"
+-- One can say that he is up for a week, as for a battleground (Queue.lua): as many as that takes can do it together; what
+-- is about all of the battlegrounds, as many as the smallest of them.
+for week, its in ipairs(ASKS) do
+    local room = Game.ROOMS[its[2]] or Game.ROOMS[Game.POINTLESS]
+    Game.ROOMS["week:" .. week] = { room[1], LEVEL, open = room.open }
+end
 
 ------------------------------------------------------------------ the weeks
 
@@ -80,12 +86,10 @@ function PvpQuests.Current(list)
         if its.state ~= "done" then return its end
     end
 end
--- The one of a battleground that he can do now, in his log or to be had; nil for none.
-function PvpQuests.Of(field)
-    for _, its in ipairs(PvpQuests.All()) do
-        if (its.field == field or its.field == "bg" and Game.IsField(field))
-            and (its.state == "on" or its.state == "ready" or its.state == "open") then return its end
-    end
+-- Whether he is at this week and has not all yet that it asks for.
+function PvpQuests.At(week)
+    local its = PvpQuests.Current()
+    return its ~= nil and its.week == week and (its.state == "on" or its.state == "open")
 end
 function PvpQuests.Early()
     local level = ns.Character.Level()
@@ -149,21 +153,27 @@ local ONCE = {
     { "world", 1, 7810, 7810 }, { "world", 1, 7838, 7838 },
 }
 -- Those of his side and level he has not done: { id, name, field, on, ready, honor } each, those in his log first. One the
--- game has no name for yet is asked for, and there the next time; whether there are any of these.
+-- game has no name for yet is asked for, and there the next time; how many there are of these. And those of his side he
+-- has done, whatever his level.
 function PvpQuests.Once()
-    local list, side, level, done, open = {}, Game.Alliance() and 4 or 3, ns.Character.Level(), Logged(), false
+    local list, side, level, done, late = {}, Game.Alliance() and 4 or 3, ns.Character.Level(), Logged(), 0
+    local over = {}
     for i, its in ipairs(ONCE) do
         local id = its[side]
         local fits = level == 0 or level >= its[2] and level <= (its[5] or level)
-        if fits and not done[id] and not Game.Finished(id) then
+        local gone = done[id] or Game.Finished(id)
+        if fits or gone then
             local name = ns.char.names["quest:" .. id] or Game.QuestName(id)
-            if name then
+            if gone then
+                over[#over + 1] = { id = id, name = name, field = its[1], honor = (Game.QuestGives(id)) }
+                if not name then Game.LoadQuest(id) end
+            elseif name then
                 local on, ready = Game.Quest(id)
                 list[#list + 1] = { id = id, name = name, field = its[1], on = on, ready = ready, at = i,
                     honor = (Game.QuestGives(id)) }
             else
                 Game.LoadQuest(id)
-                open = true
+                late = late + 1
             end
         end
     end
@@ -171,5 +181,5 @@ function PvpQuests.Once()
         if a.on ~= b.on then return a.on end
         return a.at < b.at
     end)
-    return list, open
+    return list, late, over
 end

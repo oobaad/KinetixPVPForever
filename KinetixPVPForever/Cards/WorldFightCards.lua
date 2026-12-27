@@ -83,7 +83,7 @@ end
 -- A step of a challenge he has just reached himself (Challenges.lua), or the last of a Milestone; a click opens that on
 -- the page Challenges. Where a Legendary one is for the guild's chat, but the game lets no addon write there, a button
 -- puts it into the chat's field (Wins.lua).
-CARDS.step = { calm = true }
+CARDS.step = { calm = true, once = true }
 function CARDS.step.Open(its) ns.OpenChallenge(its.mark.key) end
 function CARDS.step.Now(its)
     local feat = its.mark
@@ -105,7 +105,7 @@ function CARDS.step.Tell(its)
 end
 
 -- Who is at the same week of the Field of Honor as he, who has just taken its quest.
-CARDS.week = { calm = true, Open = function() ns.OpenPlace("quest") end }
+CARDS.week = { calm = true, once = true, Open = function() ns.OpenPlace("quest") end }
 local function At(its)
     local list = {}
     for i, one in ipairs(ns.Challenges.AtWeek(its.mark)) do list[i] = one.name end

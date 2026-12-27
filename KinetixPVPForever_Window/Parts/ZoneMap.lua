@@ -24,6 +24,8 @@ local function Art(map)
         files = files, parts = type(parts) == "table" and parts or ns.EMPTY }
 end
 
+function ZoneMap.Has(map) return Art(map) ~= nil end
+
 -- The file a rest of so many dots is kept in: 16, 32, 64, 128 or 256 of them.
 local function File(rest)
     local size = LEAST
@@ -31,9 +33,8 @@ local function File(rest)
     return size
 end
 
--- On a piece of the window. Can(map): whether there is a map of it. Put(map, dots, x, y, wide, Tip): its left, its top, how
--- wide it is; dots: { x, y (shares of its width and height), death, spot (a place
--- to go to, in gold) } each. How high it is then. Hide().
+-- On a piece of the window. Put(map, dots, x, y, wide, Tip): its left, its top, how wide it is; dots: { x, y (shares of its
+-- width and height), death, spot (a place to go to, in gold) } each. How high it is then. Hide().
 function ZoneMap.New(parent)
     local room = CreateFrame("Frame", nil, parent)
     local chart, tiles = { room = room }, { {}, {} }                  -- the art, and over it what is explored
@@ -63,7 +64,6 @@ function ZoneMap.New(parent)
         return dot
     end
 
-    function chart.Can(map) return Art(map) ~= nil end
     function chart.Put(map, list, x, y, wide, Tip)
         local art, many = Art(map), { 0, 0 }
         room:SetShown(art ~= nil)

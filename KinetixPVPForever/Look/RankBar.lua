@@ -1,20 +1,17 @@
 local _, ns = ...
 
--- What a rank is drawn with. The bar of its points: from red to orange as far as they go, with a light at its end, and how
--- far that is written on it: under the character on the Summary (RankCaption.lua), for the next rank on the page Ranks,
--- for each of his guild and friends (GuildPage.lua), and on the card after a game, with what the game gave drawn brighter
--- (ResultCard.lua). And its medal: the insignia on the cloth of his side in a golden ring, and the rank's number at its
--- lower right.
+-- The bar of a rank's points on the card after a game: from red to orange as far as they go, with a light at its end, how
+-- far that is written on it, and what the game gave drawn brighter (ResultCard.lua). And the bar of the time that is left to
+-- enter a battleground (ReadyTime.lua).
 
 local RankBar = {}
 ns.RankBar = RankBar
-local Look, Art = ns.Look, ns.Art
+local Look = ns.Look
 local RED, ORANGE, NEW, END = { 0.56, 0.11, 0.07 }, { 1, 0.54, 0.17 }, { 1, 0.80, 0.45 }, { 1, 0.86, 0.60 }
 local FOOT, SIDE = { 0.365, 0.271, 0.169 }, { 0.459, 0.349, 0.227 }     -- its lower edge, and those at its ends
 
 -- One in a frame, from x on so wide, its top at y, so high; moved, all of it goes. Put(share, from, words): filled so
--- far, from 0 to 1; from: what is new begins there, nil for none; words: written in its middle, nil for none. It stands
--- over the light of a medal beside it.
+-- far, from 0 to 1; from: what is new begins there, nil for none; words: written in its middle, nil for none.
 function RankBar.New(parent, x, y, wide, high)
     local bar = Look.Room(parent, 2)
     local across, down = wide - 2, high - 2
@@ -47,31 +44,4 @@ function RankBar.New(parent, x, y, wide, high)
         Look.Around(bar.glow, x + 1 + long, y + high / 2, high * 0.9, high)
     end
     return bar
-end
-
--- The medal, so large; level: how far above the parent it stands. Put(rank, x, y, sign): where its middle is; where he has
--- no rank yet the crest of his side is in it, and no number; sign: another piece of the game's art in place of the rank's.
-function RankBar.Medal(parent, size, level)
-    local medal, k, side = Look.Room(parent, level), size / 100, Art.Side()
-    medal.glow = Look.Glow(medal, "BACKGROUND", 0, side.shine, 0.42)
-    medal.field = Look.Piece(medal, side.field, "BACKGROUND", 1)
-    medal.ring = Look.Piece(medal, Art.MEDAL, "BORDER", 0)
-    medal.sign = Look.Picture(medal, nil, "ARTWORK", 0)
-    medal.rim, medal.disc = Look.Flat(medal, "ARTWORK", 6, Look.GOLD), Look.Flat(medal, "ARTWORK", 7, Look.NIGHT)
-    medal.number = Look.Write(medal, Look.PLAIN, Look.GOLD)
-    for _, piece in ipairs({ medal.field, medal.rim, medal.disc }) do Look.Round(piece) end
-    function medal.Put(rank, x, y, sign)
-        local ranked = (rank or 0) > 0
-        Look.Around(medal.glow, x, y, 67 * k)
-        Look.Around(medal.field, x, y, 39.4 * k)
-        Look.Around(medal.ring, x, y, 96.3 * k, 84.1 * k)
-        Look.Cut(medal.sign, sign or Art.Emblem(rank))
-        Look.Around(medal.sign, x, y, (sign and 36 or 32.5) * k)
-        Look.Around(medal.rim, x + 32 * k, y + 32 * k, 15 * k)
-        Look.Around(medal.disc, x + 32 * k, y + 32 * k, 13 * k)
-        for _, piece in ipairs({ medal.rim, medal.disc, medal.number }) do piece:SetShown(ranked) end
-        if ranked then Look.Say(medal.number, tostring(rank), "CENTER", x + 32 * k + 0.5, y + 32 * k, 24 * k, 10) end
-        medal:Show()
-    end
-    return medal
 end

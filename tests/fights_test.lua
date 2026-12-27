@@ -9,19 +9,28 @@ local Pass, Come, Tip, Fine = C.Pass, C.Come, C.Tip, C.Fine
 local TANARIS, HILLSBRAD, WINTERSPRING = 1446, 1424, 1452
 
 local function Alert(w) return Plain(Read.Alert(w)) end
--- What stands under "Out there now" for one, a line each.
+-- What stands on the page of World PVP for one of who is out there now, a line each; "nobody". Where he himself fought comes
+-- after that (world_test.lua).
 local function Out(w)
     w.ns.OpenPlace("world")
     w.ns.Redraw()
     Come(w)
-    local at = C.Places(w)
+    local at = Read.Seen(w)
     if at.wrong[1] or at.cut[1] then
         same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "out of place on the page of World PVP")
     end
-    -- What calls for help stands at the page's top, beside the button that says he is up for it.
-    local help = w.ns.DetailPage.Parts().help
-    return Plain((Read.Crews(w):gsub("^[^\n]+", function(head) return head .. (help.shown and " | " .. Read.Button(help) or "") end)))
+    local words = Plain(at.Right()):gsub("\n?Where you fought.*$", "")
+    return words ~= "" and words or "nobody"
 end
+-- The button there that calls for help: "[Call for help]", or "(Called)" where it can not be clicked; "" for none. And what
+-- stands under the pointer: on a row by a word in it, or on its button.
+local function Help(w)
+    for _, words in ipairs({ "Call for help", "Called" }) do
+        if Read.Seen(w).Left():find(words, 1, true) then return Read.Seen(w).Find(words) and words end
+    end
+    return ""
+end
+local function On(w, words) return Plain(Read.Seen(w).Tip(words)) end
 -- What one's addon has sent from there on of fights and calls: "GUILD W1;1446;420;370;2;0", the times left out.
 local function Sent(w, from)
     local list = {}
@@ -70,7 +79,7 @@ end
 -- One kill is no fight yet; the second makes it one, and it goes round once, with where and how it stands.
 do
     local net, odoba, grim = Afield({ HILLSBRAD, TANARIS, TANARIS, WINTERSPRING })
-    same(Out(odoba), "Out there now | [Call for help]\nNobody you share with is fighting right now.", "nobody fights")
+    same(Out(odoba), "nobody", "nobody fights")
     local from = #grim.sent + 1
     Kill(net, grim)
     same(Sent(grim, from) .. " " .. Alert(odoba), "nothing none", "one kill")
@@ -79,12 +88,11 @@ do
     same(Sent(grim, from), "GUILD W1;1446;420;370;2;0", "the second")
     same(Alert(odoba), "Grimtusk | is fighting in | Tanaris | [Invite]", "the others' card")
     same(Tip(odoba, C.Card(odoba).chip), "Click: invite them to your group", "its button")
-    same(Out(odoba), "Out there now | [Call for help]\nGrimtusk, Orc Rogue | Fighting in Tanaris, 2–0, 1 min | Invite", "and out there now")
-    local row = odoba.ns.DetailPage.Parts().crews.rows[1]
-    same(Tip(odoba, row), "Grimtusk | Orc Rogue | Level: 60 | Rank: 9 Centurion | Fighting in Tanaris | Kills: 2 | "
-        .. "Deaths: 0 | Fighting for: 1 min | Right-click: whisper or invite", "the row")
-    same(Tip(odoba, row.chip), "Grimtusk | Orc Rogue | Level: 60 | Rank: 9 Centurion | Fighting in Tanaris | Kills: 2 | "
-        .. "Deaths: 0 | Fighting for: 1 min | Click: invite them to your group", "its button there")
+    same(Out(odoba), "Fighting now\n9 | Grimtusk / Tanaris | 2–0 | Invite", "and out there now")
+    same(On(odoba, "Tanaris"), "Grimtusk / Orc Rogue / Rank = 9 Centurion / Fighting in Tanaris / Kills = 2 / Deaths = 0 / Fighting for = "
+        .. "1 min / Right-click: whisper or invite / Click: where that is", "the row")
+    same(On(odoba, "Invite"), "Grimtusk / Orc Rogue / Rank = 9 Centurion / Fighting in Tanaris / Kills = 2 / Deaths = 0 / Fighting for = "
+        .. "1 min / Click: invite them to your group", "its button there")
     same(Alert(grim), "none", "he himself gets none")
     -- What comes within the minute waits for its end.
     Kill(net, grim, 3)
@@ -92,7 +100,7 @@ do
     same(Sent(grim, from), "GUILD W1;1446;420;370;2;0", "within a minute: no more")
     Pass(net, 60)
     same(Sent(grim, from), "GUILD W1;1446;420;370;2;0, GUILD W1;1446;420;370;5;1", "the minute over: how it stands")
-    same(Out(odoba), "Out there now | [Call for help]\nGrimtusk, Orc Rogue | Fighting in Tanaris, 5–1, 1 min | Invite", "the same there")
+    same(Out(odoba), "Fighting now\n9 | Grimtusk / Tanaris | 5–1 | Invite", "the same there")
     -- No second card for it; ten minutes without a kill, and it is over.
     Pass(net, 20)
     same(Alert(odoba), "none", "the card has gone")
@@ -100,14 +108,14 @@ do
     Pass(net, 70)
     same(Alert(odoba), "none", "and no other for the same fight")
     Pass(net, 610)
-    same(Out(odoba), "Out there now | [Call for help]\nNobody you share with is fighting right now.", "over")
+    same(Out(odoba), "nobody", "it is over")
     same(tostring(grim.ns.WorldFights.Mine()), "nil", "for himself too")
     -- The next within half an hour is no news, but stands there; one after that is.
     from = #grim.sent + 1
     Kill(net, grim, 2)
     Pass(net, 3)
     same(Sent(grim, from) .. " " .. Alert(odoba), "GUILD W1;1446;420;370;2;0 none", "the next, too soon for a card")
-    same(Out(odoba), "Out there now | [Call for help]\nGrimtusk, Orc Rogue | Fighting in Tanaris, 2–0, 1 min | Invite", "but it stands there")
+    same(Out(odoba), "Fighting now\n9 | Grimtusk / Tanaris | 2–0 | Invite", "but it stands there")
     Pass(net, 1900)
     Kill(net, grim, 2)
     Pass(net, 3)
@@ -123,8 +131,7 @@ do
     Kill(net, grim)
     Pass(net, 65)
     same(Sent(grim, from), "GUILD W1;1452;420;370;2;0", "two there")
-    same(Out(odoba), "Out there now | [Call for help]\nGrimtusk, Orc Rogue | Fighting in Winterspring, 2–0, 2 min | "
-        .. "Invite", "there it is now")
+    same(Out(odoba), "Fighting now\n9 | Grimtusk / Winterspring | 2–0 | Invite", "there it is now")
     Fine(net, "a fight")
 end
 
@@ -142,20 +149,18 @@ do
     same(Alert(zul) .. " " .. Alert(grim), "none none", "they are together: no card")
     Killed(net, zul, 1)
     Pass(net, 60)
-    same(Out(odoba), "Out there now | [Call for help]\nGrimtusk, with Zulgar | Fighting in Tanaris, 2–1, 1 min | Ask to "
-        .. "join", "one row, what both have done")
-    same(Tip(odoba, odoba.ns.DetailPage.Parts().crews.rows[1]), "Grimtusk | Orc Rogue | Level: 60 | Rank: 9 Centurion | "
-        .. "With: Zulgar | Fighting in Tanaris | Kills: 2 | Deaths: 1 | Fighting for: 1 min | Right-click: whisper or "
-        .. "invite", "the row of two")
+    same(Out(odoba), "Fighting now\n9 | Grimtusk / Tanaris, group of 2 | 2–1 | Ask to join", "one row, what both have done")
+    same(On(odoba, "Grimtusk"), "Grimtusk / Orc Rogue / Rank = 9 Centurion / With = Zulgar / Fighting in Tanaris / Kills = 2 / Deaths = 1 "
+        .. "/ Fighting for = 1 min / Right-click: whisper or invite / Click: where that is", "the row of two")
     -- Mortis, by himself in the same zone.
     Kill(net, mortis, 2)
     Pass(net, 65)
-    same(Out(odoba), "Out there now | [Call for help]\nMortis, Undead Mage | Fighting in Tanaris, 2–0, 1 min | Invite\n"
-        .. "Grimtusk, with Zulgar | Fighting in Tanaris, 2–1, 2 min | Ask to join", "and one more by himself")
+    same(Out(odoba), "Fighting now\nMortis / Tanaris | 2–0 | Invite\n9 | Grimtusk / Tanaris, group of 2 | 2–1 | Ask to join",
+        "and one more by himself")
     -- Odoba joins them: what he sees of his own.
     net.group({ grim, zul, odoba })
     Pass(net, 10)
-    same(Out(odoba), "Out there now | [Call for help]\nMortis, Undead Mage | Fighting in Tanaris, 2–0, 1 min | Suggest", "with them")
+    same(Out(odoba), "Fighting now\nMortis / Tanaris | 2–0 | Suggest", "with them")
     Fine(net, "two in a group")
 end
 
@@ -166,7 +171,7 @@ do
     Kill(net, grim, 2)
     Pass(net, 5)
     same(Alert(odoba), "none", "alerts off")
-    same(Out(odoba), "Out there now | [Call for help]\nGrimtusk, Orc Rogue | Fighting in Tanaris, 2–0, 1 min | Invite",
+    same(Out(odoba), "Fighting now\n9 | Grimtusk / Tanaris | 2–0 | Invite",
         "it stands there all the same")
     C.Turn(zul, "share", false)
     Pass(net, 10)
@@ -174,11 +179,11 @@ do
     Kill(net, zul, 3)
     Pass(net, 65)
     same(Sent(zul, from), "nothing", "sharing off")
-    same(Out(zul), "Out there now | [Call for help]\nGrimtusk, Orc Rogue | Fighting in Tanaris, 2–0, 2 min | Invite", "and what he sees")
+    same(Out(zul), "Fighting now\n9 | Grimtusk / Tanaris | 2–0 | Invite", "and what he sees")
     -- He goes: his fight goes with him.
     net.logout(grim)
     Pass(net, 20)
-    same(Out(odoba), "Out there now | [Call for help]\nNobody you share with is fighting right now.", "gone")
+    same(Out(odoba), "nobody", "gone")
     Fine(net, "alerts off")
 end
 
@@ -190,9 +195,8 @@ do
     end
     odoba.fire("GUILD_ROSTER_UPDATE")
     Pass(net, 40)
-    same(Out(odoba), "Out there now | [Call for help]\nVelka, Priest | In Hillsbrad Foothills, Online | Invite", "Velka is where he is")
-    same(Tip(odoba, odoba.ns.DetailPage.Parts().crews.rows[1]), "Velka | Priest | Level: 60 | Where: Hillsbrad Foothills | "
-        .. "Right-click: whisper or invite", "her row")
+    same(Out(odoba), "Near you\nVelka / In Hillsbrad Foothills | Invite", "Velka is where he is")
+    same(On(odoba, "Velka"), "Velka / Priest / Where = Hillsbrad Foothills / Right-click: whisper or invite", "Velka's row")
     Fine(net, "in his zone")
 end
 
@@ -200,30 +204,33 @@ end
 
 do
     local net, odoba, grim, zul, mortis = Afield({ TANARIS, HILLSBRAD, WINTERSPRING, WINTERSPRING })
-    odoba.ns.OpenPlace("world")
-    odoba.ns.Redraw()
-    Come(odoba)
-    local chip = odoba.ns.DetailPage.Parts().help
-    same(Read.Button(chip) .. " " .. Tip(odoba, chip), "[Call for help] Call for help | Click: your guild, communities "
-        .. "and friends who run KinetixPVPForever get an alert with where you are. | And in guild chat: | \"Need help in "
-        .. "Tanaris (42, 37)! Whisper me \"inv\".\"", "the button")
+    Out(odoba)
+    same(On(odoba, "Call for help"), "Call for help / Click: your guild, communities and friends who run KinetixPVPForever get an alert "
+        .. "with where you are. / And in guild chat: / \"Need help in Tanaris (42, 37)! Whisper me \"inv\".\"", "the button")
     local from, said = #odoba.sent + 1, #odoba.told + 1
-    odoba.click(chip)
+    Read.Seen(odoba).Click("Call for help")
     Pass(net, 5)
     same(Sent(odoba, from) .. " // " .. Chat(odoba, said), "GUILD S1;1446;420;370 // GUILD: Need help in Tanaris (42, "
         .. "37)! Whisper me \"inv\".", "he calls")
-    same(Read.Button(chip) .. " " .. Tip(odoba, chip), "(Called) Call for help | You can call again a minute after the "
-        .. "last time.", "the button then")
+    same(On(odoba, Help(odoba)), "Call for help / You can call again a minute after the last time.", "the button then")
     same(Alert(grim), "Odoba | calls for help in | Tanaris | [On my way]", "the card of one who hears it")
     same(Tip(grim, C.Card(grim).chip), "On my way | Where: Tanaris (42, 37) | Click: a pin on your map shows where they "
         .. "are, and they're told you're coming. If you're in no group, they invite you and you join by yourself.", "its button")
-    same(Out(grim), "Out there now | [Call for help]\nOdoba, Orc Warrior | Needs help in Tanaris, at 42, 37 | [On my "
-        .. "way]", "first of what is out there")
-    local row = grim.ns.DetailPage.Parts().crews.rows[1]
-    same(Tip(grim, row) .. " // " .. Tip(grim, row.chip), "Odoba | Orc Warrior | Level: 60 | Rank: 8 Legionnaire | "
-        .. "Needs help in Tanaris | Right-click: whisper or invite // On my way | Where: Tanaris (42, 37) | Click: a pin "
-        .. "on your map shows where they are, and they're told you're coming. If you're in no group, they invite you and "
-        .. "you join by yourself.", "its row")
+    same(Out(grim), "Fighting now\n8 | Odoba / Tanaris, needs help | On my way", "first of what is out there")
+    same(On(grim, "Odoba"), "Odoba / Orc Warrior / Rank = 8 Legionnaire / Needs help in Tanaris / Right-click: whisper or invite / Click: "
+        .. "where that is", "its row")
+    same(On(grim, "On my way"), "On my way / Where = Tanaris (42, 37) / Click: a pin on your map shows where they are, and they're told "
+        .. "you're coming. If you're in no group, they invite you and you join by yourself.", "and its button there")
+    -- A click on the row: where that is, at the left; one more and it is gone.
+    Read.Seen(grim).Click("Odoba")
+    Come(grim)
+    same(Plain(Read.Seen(grim).Left()), "‹ Summary\nTanaris\nOdoba\nCall for help", "where he is, at the left")
+    same(Plain(Read.Seen(grim).Tips(true)), "Tanaris (42, 37)\nCall for help / Click: your guild, communities and friends who run "
+        .. "KinetixPVPForever get an alert with where you are. / And in guild chat: / \"Need help in Hillsbrad Foothills (42, 37)! Whisper "
+        .. "me \"inv\".\"", "and under the pointer")
+    Read.Seen(grim).Click("Odoba")
+    Come(grim)
+    same(Plain(Read.Seen(grim).Left()), "‹ Summary\nWorld PVP\nCall for help", "a second click")
     -- Grimtusk goes: a pin, a word to him, and one group.
     from = #grim.sent + 1
     grim.click(C.Card(grim).chip)
@@ -257,14 +264,14 @@ do
     Pass(net, 2)
     same(Sent(odoba, from) .. " " .. Chat(odoba, said), "nothing nothing", "not again at once")
     Pass(net, 60)
-    same(Read.Button(chip), "[Call for help]", "the button is back")
+    same(Help(odoba), "Call for help", "the button is back")
     odoba.ns.WorldFights.Call()
     Pass(net, 2)
     same(Sent(odoba, from), "GUILD S1;1446;420;370", "a minute later")
     -- It holds for five minutes.
     Pass(net, 310)
     same(tostring(mortis.ns.WorldFights.Calling("Odoba Madeup")), "nil", "over")
-    same(Out(mortis), "Out there now | [Call for help]\nNobody you share with is fighting right now.", "nothing of it left")
+    same(Out(mortis), "nobody", "nothing of it left")
     Fine(net, "a call")
 end
 
@@ -294,6 +301,23 @@ do
     Pass(net, 3)
     same(Sent(zul, from) .. " " .. #zul.ns.Queue.Mine().names, "WHISPER Odoba O1;0 2", "one of a group goes too, and stays in it")
     Fine(net, "queued")
+end
+-- Where he lets the addon invite nobody by itself, the card about who comes asks him to.
+do
+    local net, odoba, grim = Afield({ TANARIS, HILLSBRAD, WINTERSPRING, WINTERSPRING })
+    C.Turn(odoba, "auto:invite", false)
+    odoba.ns.WorldFights.Call()
+    Pass(net, 5)
+    grim.click(C.Card(grim).chip)
+    Pass(net, 5)
+    same(#odoba.invited, 0, "not invited by itself")
+    same(Alert(odoba), "Grimtusk | is on the way to you in | Tanaris | [Invite]", "who comes: with a button")
+    same(Tip(odoba, C.Card(odoba).chip), "Click: invite them to your group | Grimtusk", "the button")
+    odoba.click(C.Card(odoba).chip)
+    Pass(net, 5)
+    same(#odoba.invited, 1, "a click invites him")
+    same(Alert(odoba), "Grimtusk | is on the way to you in | Tanaris", "his card then")
+    Fine(net, "invited by a click")
 end
 
 -- Killed twice in one place he is asked, once a fight.
@@ -359,7 +383,7 @@ do
     Pass(net, 20)
     C.Turn(alone, "share", false)
     same(tostring(alone.ns.WorldFights.Can()), "false", "in no guild and sharing nothing")
-    same(Out(alone), "Out there now\nNobody you share with is fighting right now.", "and nobody there")
+    same(Out(alone), "nobody", "and nobody there")
     Fine(net, "alone")
 end
 
@@ -386,8 +410,7 @@ do
     Pass(net, 1)
     same(Alert(odoba), "Grimtusk | calls for help in | World PVP | [On my way]", "a place it does not know")
     grim.ns.Redraw()
-    same(Out(odoba), "Out there now | [Call for help]\nGrimtusk, Orc Rogue | Needs help in World PVP, at 50, 50 | [On "
-        .. "my way]", "and in the list")
+    same(Out(odoba), "Fighting now\n9 | Grimtusk / World PVP, needs help | On my way", "and in the list")
     Fine(net, "nonsense")
 end
 

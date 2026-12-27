@@ -5,7 +5,7 @@ local _, ns = ...
 
 local RunText = {}
 ns.RunText = RunText
-local W, Game, Look, Dungeons, RunTotals, Totals = ns.W, ns.Game, ns.Look, ns.Dungeons, ns.RunTotals, ns.Totals
+local W, Game, Look, Dungeons, RunTotals = ns.W, ns.Game, ns.Look, ns.Dungeons, ns.RunTotals
 
 function RunText.Name(its, brief) return its.key and Dungeons.Name(its.key, brief) or its.name end
 
@@ -57,33 +57,33 @@ function RunText.GoldParts(told, its, many)
     return told
 end
 
--- Its figures, each { figure, word, Tell, best: whether it is the best there was }: the time it took, how many of the bosses
--- died where it was cleared without some of them, the gold, the wipes, his deaths, the experience, the reputation.
+-- Its figures, each { key, figure, word, Tell (none for the time), best: whether it is the best there was }: the time it
+-- took, how many of the bosses died where it was cleared without some of them, the gold, the wipes, his deaths, the
+-- experience, the reputation.
 function RunText.Facts(its)
     local run, sum, list = its.run, its.key and RunTotals.Of(its.key), {}
-    local function Add(figure, words, Say, best)
-        if figure and figure ~= 0 then list[#list + 1] = { figure = figure, word = words, Tell = Say, best = best } end
+    local function Add(key, figure, words, Say, best)
+        if not figure or figure == 0 then return end
+        list[#list + 1] = { key = key, figure = figure, word = words, Tell = Say, best = best }
     end
     local best = sum ~= nil and sum.fastest == its.number and sum.timed > 1
-    Add(RunText.Clock(its.time), best and W.BEST_TIME or W.JOURNAL_HEADS.took, function()
-        local told = { best and W.BEST_RUN or W.JOURNAL_HEADS.took, { W.TIME_INSIDE, Totals.Span(run.inside or its.spent) } }
-        if sum and sum.best and not best then told[3] = { W.BEST_TIME, RunText.Clock(sum.best) } end
-        return told
-    end, best)
+    Add("took", RunText.Clock(its.time), best and W.BEST_TIME or W.TOOK, nil, best)
     -- How many of its bosses died stands over it, unless that is told of as cleared.
     if its.cleared and its.of and its.dead < its.of then
-        Add(W.OF:format(its.dead, its.of), W.BOSSES, function() return RunText.TellBosses(run, { W.BOSSES }) end)
+        Add("bosses", W.OF:format(its.dead, its.of), W.BOSSES, function()
+            return RunText.TellBosses(run, { W.BOSSES })
+        end)
     end
     local most = sum ~= nil and sum.richest == its.number and sum.golden > 1
-    Add(its.gold > 0 and Look.Gold(its.gold) or nil, most and W.MOST_GOLD or W.GOLD, function()
+    Add("gold", its.gold > 0 and Look.Gold(its.gold) or nil, most and W.MOST_GOLD or W.GOLD, function()
         local told = RunText.GoldParts({ most and W.MOST_RUN or W.GOLD }, its)
         if sum and sum.most and not most then told[#told + 1] = { W.MOST_GOLD, Look.Gold(sum.most) } end
         return told
     end, most)
-    Add(its.wipes, W.WIPES, function() return RunText.TellBosses({ tries = run.tries }, { W.WIPES }) end)
-    Add(its.deaths, W.CAREER.deaths, function() return W.JOURNAL_TIPS.deaths end)
-    Add(run.xp, W.XP, function() return { W.XP, W.GAINED:format(ns.Thousands(run.xp)) } end)
-    Add(its.rep, W.REPUTATION, function()
+    Add("wipes", its.wipes, W.WIPES, function() return RunText.TellBosses({ tries = run.tries }, { W.WIPES }) end)
+    Add("deaths", its.deaths, W.CAREER.deaths, function() return W.DEATHS_TIP end)
+    Add("xp", run.xp, W.XP, function() return { W.XP, W.GAINED:format(ns.Thousands(run.xp)) } end)
+    Add("rep", its.rep, W.REPUTATION, function()
         local told = { W.REPUTATION }
         for id, more in pairs(run.rep) do told[#told + 1] = { Game.ForceName(id) or W.UNKNOWN,
             W.GAINED:format(ns.Thousands(more)) } end

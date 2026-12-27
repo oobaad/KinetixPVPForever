@@ -98,8 +98,7 @@ do
         if name == "OpenChallenge" then what = w.own.Challenges.LIST[1].key end
         w.own[name](what)
         check(Loaded(w) and w.own.IsOpen(), "opened: " .. name)
-        local Over = w.own.Pages.Over()
-        same(Over and Over.key or w.own.Tabs.Picked(), its[2], "in view: " .. name)
+        same(w.own.InView(), its[2], "in view: " .. name)
         w.pass(1)
     end
 end
@@ -289,7 +288,7 @@ do
     odoba.pass(10)
     local bosses = own.Dungeons.Get("run:798").bosses
     odoba.dungeon(own.Dungeons.Get("run:798").map)
-    odoba.sees()
+    odoba.casts()
     for i, boss in ipairs(bosses) do
         odoba.pass(120)
         odoba.boss(boss.id > 0 and boss.id or 9000 + i, boss.name, 45)

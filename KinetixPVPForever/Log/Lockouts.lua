@@ -55,7 +55,6 @@ function Lockouts.Dead(key)
     end
     if not known then
         for i, one in ipairs(lock.bosses) do dead[i] = one.dead or nil end
-        for i = 1, lock.bosses[1] and 0 or lock.dead do dead[i] = true end
     end
     return dead
 end

@@ -1,13 +1,14 @@
 -- KinetixPVPForever's page Settings and the profiles: what a click changes in the game, what it leaves alone, and that every
 -- profile gives back what was left in it, the macros that took the place of abilities too. At the end players at random, each
 -- with two characters, over many sessions.
--- usage (from the project's folder): lua tests/keys_test.lua KinetixPVPForever [stop | write | go] [how many players at
--- random]
+-- usage (from the project's folder): lua tests/keys_test.lua KinetixPVPForever [stop | go] [how many players at random]
 --     [the first one's number]
 local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
 local Places = dofile("tests/places.lua")
-local Read = dofile("tests/read_window.lua")
+local Read = dofile("tests/read_cards.lua")
+local Boxes = dofile("tests/boxes.lua")
+local Seen = Read.Seen
 local THINGS = dofile("tests/things.lua")
 
 local count, failed = 0, 0
@@ -42,21 +43,16 @@ local function Enter(page, game, opt)
     opt.game = game
     local w = New(opt)
     w.ready()
-    Char(w).tab = page
-    w.ns.Toggle()
+    w.ns.Page(page)
     return w
 end
 -- The same one after the next login, or with another build's saved tables.
 local function Again(w, page, change, gap)
     local next = w.again(change, gap).ready()
-    Char(next).tab = page
-    next.ns.Toggle()
+    next.ns.Page(page)
     return next
 end
-local function Page(w, key)
-    Char(w).tab = key
-    w.ns.Redraw()
-end
+local function Page(w, key) w.ns.Page(key) end
 local function Click(w, piece, what) check(piece and w.click(piece), "a click on " .. what) end
 local function Tip(w, piece)
     w.point(piece)
@@ -78,45 +74,73 @@ local function Lines(...) return table.concat({ ... }, "\n") end
 
 ------------------------------------------------------------------ the settings
 
-local function Parts(w) return w.ns.SettingsPage.Parts() end
--- A part of the page, and a group in it, in view: without a sound.
-local function Go(w, part, group)
-    if Parts(w).part ~= part or group and Parts(w).open ~= group then
-        Parts(w).Lead(part, group)
-        w.ns.Redraw()
-    end
+local function Side(w) return w.ns.Pve() and "pve" or "pvp" end
+-- A part of the page, and a group in it, in view, on this tab or that: without a sound. What is written goes on.
+local function Go(w, part, group, side)
+    if side then w.ns.Menu.Turned(side) end
+    local here = w.ns.Menu.At().here
+    if (here.part or "addon") ~= part then here.writing = nil end
+    here.part, here.group, here.sought = part, group or here.group, nil
+    w.ns.Redraw()
 end
--- The row of one of the game's settings, by its name: its group is led to. Whether it is ticked.
+-- The row of one of the game's settings, by its name: it is led to, on the tab in front or else on the other one; nil where
+-- the page has none of that name. Whether it is ticked.
 local function Row(w, name)
-    for _, group in ipairs(w.ns.GameSettings.Groups()) do
-        for _, one in ipairs(group.list) do
-            if w.ns.W.OPTIONS[one[1]][1] == name then
-                Go(w, "game", group.key)
-                for _, row in ipairs(Parts(w).rows) do if row.shown and row.its.key == one[1] then return row end end
+    local side = Side(w)
+    for _, tab in ipairs({ side, side == "pvp" and "pve" or "pvp" }) do
+        for _, group in ipairs(w.ns.GameSettings.Groups(tab)) do
+            for _, one in ipairs(group.list) do
+                if w.ns.W.OPTIONS[one[1]][1] == name then
+                    Go(w, "game", group.key, tab)
+                    return Seen(w).Row(name)
+                end
             end
         end
     end
 end
-local function On(w, name) return Row(w, name).box.state == "on" end
--- All of them, a line each group: "Camera: Max distance, [Never adjust]".
+local function On(w, name) return Row(w, name) and Seen(w).Box(name) == "on" end
+-- All that are on the tab in front, a line each group: "Camera: Max distance, [Never adjust]".
 local function Ticks(w)
     local lines = {}
-    for i, group in ipairs(w.ns.GameSettings.Groups()) do
+    for i, group in ipairs(w.ns.GameSettings.Groups(Side(w))) do
         Go(w, "game", group.key)
-        lines[i] = w.ns.W.OPTION_GROUPS[group.key][1] .. ": " .. Read.Settings(w, true)
+        lines[i] = w.ns.W.OPTION_GROUPS[group.key][1] .. ": " .. Boxes.List(w)
     end
     return table.concat(lines, "\n")
 end
--- The groups with how many of each are on, and the plate under them: "Nameplates 2 of 6*, ... | Turn all on".
-local function Groups(w)
+-- The button beside the groups: what is written on it, nil where there is none; and what a click on it goes to.
+local function Button(w)
     Go(w, "game")
-    return Read.Settings(w):match("^[^\n]+\n([^\n]+)")
+    local at = Seen(w)
+    return at.Has("Turn all on") and "Turn all on" or at.Has("Undo") and "Undo" or nil
 end
 local function Foot(w)
-    Go(w, "game")
-    return Parts(w).foot
+    local words = Button(w)
+    return words and Seen(w).On(words)
 end
-local function Button(w) return Foot(w).shown and Parts(w).foot.text.text or nil end
+-- The groups, from their boxes, with how many of each are on where some are, the one in view with a star, and the button:
+-- "Nameplates 2 of 6*, [Alerts], (Camera) | Turn all on".
+local function Groups(w)
+    Go(w, "game")
+    local at, words = Seen(w), {}
+    for i, group in ipairs(w.ns.GameSettings.Groups(Side(w))) do
+        local name = w.ns.W.OPTION_GROUPS[group.key][1]
+        local state = at.Box(name)
+        words[i] = (state == "on" and "[" .. name .. "]" or state == "off" and "(" .. name .. ")"
+            or name .. " " .. at.Tip(name):match("(%d+ of %d+) on$")) .. (Read.Tone(at.Find(name).r) == "ffd27d" and "*" or "")
+    end
+    w.point(nil)
+    return table.concat(words, ", ") .. " | " .. (Button(w) or "-")
+end
+-- What takes the mouse at a button, by the words on it, in a row.
+local function Plate(at, frame, words)
+    local rect = at.Rect(frame)
+    for _, p in ipairs(at.pieces) do
+        local r = p.kind == 2 and p.seen and p.r.text == words and at.Rect(p.r)
+        local x, y = r and (r[1] + r[3]) / 2, r and (r[2] + r[4]) / 2
+        if r and y > rect[2] and y < rect[4] then return at.At(x, y) end
+    end
+end
 -- What the game's setting holds now; the switch of one that has several.
 local BITS = { nameplateCastBarDisplay = 5, nameplateThreatDisplay = 3 }
 local function Holds(w, name)
@@ -144,44 +168,60 @@ local SETTINGS = { { "Always show", "nameplateShowAll", "1", "0" }, { "Class col
     { "Never adjust", "cameraSmoothStyle", "0", "4" } }
 -- Those that take another setting of the game with them: as they are turned on, or either way.
 local TWO = { ["Always show"] = "on", ["Dispellable only"] = "on", ["Projected textures"] = "both" }
-local FRESH = Lines("Nameplates: Always show, [Class colors], Pets and totems, Threat colors, [Cast bars], Flash when targeted",
-    "Targeting: Target of target, Sticky targeting, Tab to players first, [Enemy names], Mouseover cast",
+local FRESH = Lines("Nameplates: Always show, [Class colors], Pets and totems, [Cast bars], Flash when targeted",
+    "Targeting: Target of target, Sticky targeting, Tab to players first, [Enemy names]",
+    "Alerts: [Loss of control], [Low health flash], Swing timer",
+    "Controls: [Cast on key down], [Lock action bars], Cooldown numbers, [Projected textures]",
+    "Camera: Max distance, Never adjust")
+local FRESH_PVE = Lines("Nameplates: Always show, Threat colors, [Cast bars], Flash when targeted",
+    "Targeting: Target of target, Sticky targeting, Mouseover cast",
     "Raid frames: [Incoming heals], [Aggro highlight], Dispellable only, Class colors, Power bars, [Main tank and assist]",
     "Alerts: [Loss of control], [Low health flash], Swing timer, Damage meter",
     "Controls: [Cast on key down], [Lock action bars], Cooldown numbers, [Projected textures], Auto loot",
     "Camera: Max distance, Never adjust")
-local ALL = Lines("Nameplates: [Always show], [Class colors], [Pets and totems], [Threat colors], [Cast bars], [Flash when targeted]",
-    "Targeting: [Target of target], [Sticky targeting], [Tab to players first], [Enemy names], [Mouseover cast]",
-    "Raid frames: [Incoming heals], [Aggro highlight], [Dispellable only], [Class colors], [Power bars], [Main tank and assist]",
-    "Alerts: [Loss of control], [Low health flash], [Swing timer], [Damage meter]",
-    "Controls: [Cast on key down], [Lock action bars], [Cooldown numbers], [Projected textures], [Auto loot]",
-    "Camera: [Max distance], [Never adjust]")
+-- The same with all of them on.
+local function Lit(words) return (words:gsub("[%[%]]", ""):gsub("(: )([^\n]+)", function(sign, list)
+    return sign .. "[" .. list:gsub(", ", "], [") .. "]"
+end)) end
+local ALL, ALL_PVE = Lit(FRESH), Lit(FRESH_PVE)
 
 do
     local w = Enter("settings")
-    same(Read.Settings(w):match("^[^\n]+"), "[Addon] Game Profiles | Search", "the addon's own first")
-    Click(w, Parts(w).parts.choices[2], "Game")
-    same(Read.Settings(w):match("^[^\n]+\n[^\n]+"), "Addon [Game] Profiles | Search\nNameplates 2 of 6*, Targeting 1 of 5, "
-        .. "Raid frames 3 of 6, Alerts 2 of 4, Controls 3 of 5, (Camera) | Turn all on", "the game's, how many of each are on")
-    same(Read.Told(w), "Nameplates | The bars over your enemies' heads. | Your profile PVE keeps these.", "what they are about")
-    same(Ticks(w), FRESH, "those a fresh game has on are lit")
+    same(Read.Where(w) .. ": " .. Seen(w).Right():match("^[^\n]+"), "pvp settings: Addon | Game | Profiles | Search", "the addon's own first")
+    Seen(w).Click("Game")
+    same(Groups(w), "Nameplates 2 of 5*, Targeting 1 of 4, Alerts 2 of 3, Controls 3 of 4, (Camera) | Turn all on", "the game's, how many of each "
+        .. "are on")
+    same(Seen(w).Tip("Nameplates") .. "; " .. Seen(w).Tip("Game"),
+        "Nameplates / The bars over your enemies' heads. / 2 of 5 on; Game / The game's own "
+        .. "settings that help in PVP, dungeons and raids. Your profile keeps them. / Your profile PVE keeps these.",
+        "what they are about, and which profile keeps them")
+    -- Each tab has those that are about it, and about both.
     local rows, changed = 0, w.changed
-    for _, group in ipairs(w.ns.GameSettings.Groups()) do
-        Go(w, "game", group.key)
-        same(Stands(w, group.key), "", "nothing cut: " .. group.key)
-        for _, row in ipairs(Parts(w).rows) do
-            if row.shown then
-                rows = rows + 1
-                same(row.name.fontSize, 15, "in the page's letters: " .. row.name.text)
+    for _, tab in ipairs({ { "pvp", FRESH }, { "pve", FRESH_PVE } }) do
+        w.ns.Menu.Turned(tab[1])
+        same(Ticks(w), tab[2], "those a fresh game has on are lit: " .. tab[1])
+        for _, group in ipairs(w.ns.GameSettings.Groups(tab[1])) do
+            Go(w, "game", group.key)
+            same(Stands(w, group.key), "", "nothing cut: " .. group.key)
+            local n = 0
+            Seen.Each(w, function(row, at)
+                n = n + 1
                 -- What more there is to say of it stands under the pointer.
-                local words, alone = Tip(w, row), w.game.settings[row.its.option[2]].own == true
-                local ALONE = " | The game keeps this one for each character alone."
-                local name, does = words:match("^([^|]+) | ([^|]+)")
-                check(name == row.name.text and #does > 20 and (words:sub(-#ALONE) == ALONE) == alone, "a name, and what it does: " .. words)
-            end
+                local its, words = group.list[n], at.Point(row.frame)
+                local alone, ALONE = w.game.settings[its[2]].own == true, " / The game keeps this one for each character alone."
+                local name, does = words:match("^([^/]+) / ([^/]+)")
+                check(name == row.words and #does > 20 and (words:sub(-#ALONE) == ALONE) == alone, "a name, and what it does: " .. words)
+            end)
+            same(n, #group.list, "a line each: " .. group.key)
+            rows = rows + n
         end
     end
-    same(rows, #SETTINGS + 1, "all there are")            -- the second one named Class colors
+    local all, both = 0, 0
+    for _, group in ipairs(w.ns.GameSettings.Groups()) do
+        for _, its in ipairs(group.list) do all, both = all + 1, both + (its.half and 0 or 1) end
+    end
+    same(all .. " " .. rows, #SETTINGS + 1 .. " " .. #SETTINGS + 1 + both, "all there are, those about both on either tab")
+    w.ns.Menu.Turned("pvp")
     for _, its in ipairs(SETTINGS) do
         local name, setting, on, off = table.unpack(its)
         local row, lit = Row(w, name), Holds(w, its[2]) == its[3]
@@ -190,7 +230,7 @@ do
         for _ = 1, 2 do
             lit = not lit
             for i = #changed, 1, -1 do changed[i] = nil end
-            Click(w, row, name)
+            Click(w, Row(w, name), name)
             same(Holds(w, setting) .. " " .. tostring(On(w, name)), (lit and on or off) .. " " .. tostring(lit), name .. (lit and " on" or " off"))
             same(#changed, (TWO[name] == "both" or lit and TWO[name]) and 2 or 1, name .. ": and nothing else")
         end
@@ -198,16 +238,24 @@ do
     end
     for i = #changed, 1, -1 do changed[i] = nil end
     same(#w.blocked + #w.errors, 0, "nothing the game forbids")
+    w.ns.Menu.Turned("pve")
+    same(Ticks(w), FRESH_PVE, "all as they were")
+    w.ns.Menu.Turned("pvp")
     same(Ticks(w), FRESH, "all as they were")
 
-    -- All of them at once; after that the button takes it back, every one of them as it was.
+    -- All of a tab at once; after that the button takes it back, every one of them as it was. What is about the other tab alone
+    -- is not touched.
     local heard, held = #w.sounds, Copy(w.game.settings)
-    same(Tip(w, Foot(w)), "Turn all on | All of the game's settings that are still off, in every group.", "what it would do")
+    same(Tip(w, Foot(w)), "Turn all on | All of the game's settings here that are still off, in every group.", "what it would do")
     Click(w, Foot(w), "the button")
     same(Ticks(w) .. " " .. Button(w), ALL .. " Undo", "all on, and a way back")
-    same(Groups(w), "[Nameplates], [Targeting], [Raid frames], [Alerts], [Controls], [Camera]* | Undo", "every group ticked")
+    same(Groups(w), "[Nameplates], [Targeting], [Alerts], [Controls], [Camera]* | Undo", "every group ticked")
     same(#w.sounds, heard + 1, "with one sound")
     same(Tip(w, Foot(w)), "Undo | Puts them back as they were.", "what it would do")
+    w.ns.Menu.Turned("pve")
+    same(Groups(w), "Nameplates 3 of 4, Targeting 2 of 3, Raid frames 3 of 6, Alerts 3 of 4, Controls 4 of 5, [Camera]* | Turn all on",
+        "on the other tab those about both, and no way back there")
+    w.ns.Menu.Turned("pvp")
     Click(w, Foot(w), "Undo")
     same(Ticks(w) .. " " .. Button(w), FRESH .. " Turn all on", "as they were")
     same(#w.sounds .. " " .. w.sounds[#w.sounds], heard + 2 .. " 857", "with the sound of a tick taken away")
@@ -216,8 +264,11 @@ do
             or w.game.settings[name][1],
             its.bits and table.concat({ tostring(its.bits[3]), tostring(its.bits[5]) }) or its[1], name .. ": back")
     end
-    Click(w, Foot(w), "the button")
-    same(Ticks(w), ALL, "all on once more")
+    for _, tab in ipairs({ { "pve", ALL_PVE }, { "pvp", ALL } }) do
+        w.ns.Menu.Turned(tab[1])
+        Click(w, Foot(w), "the button")
+        same(Ticks(w), tab[2], "all on: " .. tab[1])
+    end
     for _, its in ipairs(SETTINGS) do same(Holds(w, its[2]), its[3], its[1] .. " on with the others") end
     same(w.game.settings.Sound_EnableMusic[1] .. " " .. w.game.settings.nameplateShowEnemies[1], "1 1", "and no other one touched")
     Click(w, Row(w, "Swing timer"), "one of them")
@@ -227,7 +278,7 @@ do
     -- Changed elsewhere, as in the game's own options.
     w.env.C_CVar.SetCVar("showSwingTimer", "1")
     w.pass(0.1)
-    same(tostring(Parts(w).rows[3].box.state) .. Button(w), "onUndo", "seen at once")
+    same(tostring(Seen(w).Box("Swing timer")) .. Button(w), "onUndo", "seen at once")
     w.env.C_CVar.SetCVar("cameraDistanceMaxZoomFactor", "1")
     w.pass(0.1)
     same(tostring(On(w, "Swing timer")) .. tostring(On(w, "Max distance")) .. Button(w), "truefalseTurn all on", "and this one")
@@ -237,30 +288,63 @@ end
 do
     local w = Enter("settings")
     Go(w, "game", "target")
-    local function Group(name) for _, row in ipairs(Parts(w).groups) do if row.shown and row.name.text == name then return row end end end
-    same(Tip(w, Group("Alerts").tick), "Alerts | Click: turn all of it off", "what a click on its box does")
-    same(Tip(w, Group("Alerts")), "Alerts | What the game shows you in a fight.", "and on its name")
-    same(Tip(w, Group("Targeting")), "", "nothing at the one in view, which is told on the stage")
-    Click(w, Group("Alerts").tick, "the box of Alerts")
-    same(Groups(w), "Nameplates 2 of 6, Targeting 1 of 5*, Raid frames 3 of 6, (Alerts), Controls 3 of 5, (Camera) | Turn all on",
+    local function Box(name) return select(2, Seen(w).Box(name)) end
+    same(Tip(w, Box("Alerts")), "Alerts | Click: turn all of it off", "what a click on its box does")
+    same(Tip(w, Seen(w).On("Alerts")), "Alerts | What the game shows you in a fight. | 2 of 3 on", "and on its name")
+    Click(w, Box("Alerts"), "the box of Alerts")
+    same(Groups(w), "Nameplates 2 of 5, Targeting 1 of 4*, (Alerts), Controls 3 of 4, (Camera) | Turn all on",
         "all of it off, and the group in view stays")
     same(Holds(w, "lossOfControl") .. Holds(w, "doNotFlashLowHealthWarning"), "01", "off")
-    same(Tip(w, Group("Alerts").tick), "Alerts | Click: turn it on again", "the way back")
-    Click(w, Group("Alerts").tick, "the box of Alerts")
-    same(Groups(w), "Nameplates 2 of 6, Targeting 1 of 5*, Raid frames 3 of 6, [Alerts], Controls 3 of 5, (Camera) | Turn all on",
-        "all of it on")
+    same(Tip(w, Box("Alerts")), "Alerts | Click: turn it on again", "the way back")
+    Click(w, Box("Alerts"), "the box of Alerts")
+    same(Groups(w), "Nameplates 2 of 5, Targeting 1 of 4*, [Alerts], Controls 3 of 4, (Camera) | Turn all on", "all of it on")
+    same(Holds(w, "damageMeterEnabled"), "0", "but for what is about the other tab alone")
     w.game.settings.showSwingTimer.deaf = true
-    Click(w, Group("Alerts").tick, "the box of Alerts")
-    same(Groups(w):match("Alerts[^,]*") .. table.concat(w.errors, ", "), "Alerts 1 of 4The game didn't allow that change.", "one the game keeps")
+    Click(w, Box("Alerts"), "the box of Alerts")
+    same(Groups(w):match("Alerts[^,]*") .. table.concat(w.errors, ", "), "Alerts 1 of 3The game didn't allow that change.", "one the game keeps")
     w.fight()
-    Click(w, Group("Camera").tick, "the box of Camera")
+    Click(w, Box("Camera"), "the box of Camera")
     same(Groups(w):match("%(Camera%)") .. w.errors[2], "(Camera)" .. RED, "not in a fight")
     w.peace()
     local heard = #w.sounds
-    Click(w, Group("Camera"), "Camera")
-    same(Read.Settings(w, true) .. #w.sounds - heard, "Max distance, Never adjust1", "a click on its name leads there")
-    Click(w, Group("Camera"), "Camera")
-    same(#w.sounds - heard, 1, "and is nothing once one is there")
+    Click(w, Seen(w).On("Camera"), "Camera")
+    same(Boxes.List(w) .. #w.sounds - heard, "Max distance, Never adjust1", "a click on its name leads there")
+    w.click(Seen(w).On("Camera"))
+    same(Boxes.List(w) .. #w.sounds - heard, "Max distance, Never adjust1", "and is nothing once one is there")
+end
+
+-- The same of the addon's own: it turns what stands there on this tab, and brings back those that were on. The group goes along
+-- to the other tab. A card being moved is let go as the window closes.
+do
+    local w = Enter("settings")
+    local function Off()
+        local list = {}
+        for key in pairs(w.ns.db.off) do list[#list + 1] = key end
+        table.sort(list)
+        return table.concat(list, " ")
+    end
+    local NAME = "Zoning in and out"
+    local function Box()
+        Click(w, select(2, Seen(w).Box(NAME)), NAME)
+        return Off()
+    end
+    Seen(w).Click(NAME)
+    same(Box(), "card:bg emote:bg in:bg in:time rise", "those of the PVP tab off, and no other")
+    same(Box(), "", "and on again")
+    Seen(w).Click("New rank")
+    same(Off() .. " " .. tostring((Seen(w).Box(NAME))), "rise some", "one of them off: a line in the box")
+    same(Box() .. "; " .. Box(), "card:bg emote:bg in:bg in:time rise; rise", "all off, then all but the one that was")
+    Seen(w).Click("PVE")
+    same(Read.Where(w) .. " " .. Boxes.List(w), "pve settings == As you zone in, [New or existing instance], == As you leave, "
+        .. "[Dungeon and raid result], [Reset button]", "the same group on the other tab")
+    same(Box() .. "; " .. Box(), "card:run in:run reset rise; rise", "its own")
+    Boxes.Click(w, "rise")
+    Seen(w).Click("Window")
+    local at = Boxes.Open(w, "place")
+    Click(w, Plate(at, at.Row(Boxes.Name(w, "place")), w.ns.W.MOVE_IT), "Move it")
+    same(tostring(w.ns.CardSpot.Moving()), "true", "a card to be moved")
+    w.ns.Toggle()
+    same(tostring(w.ns.CardSpot.Moving()) .. #w.errors + #w.blocked, "false0", "not once the window is closed")
 end
 
 -- What is on by the figure it holds: written another way, and for the camera more than enough.
@@ -329,20 +413,55 @@ do
     same(tostring(Button(w)) .. #w.errors, "Undo2", "and not where it is done")
 end
 
--- The profiles, as the page has them (read_window.lua); the row of one; a click on its plate, where it is not in use.
+-- The field a name is written in, and what is looked for with the other one; the words on a button there.
+local function Field(w)
+    local content = w.ns.Column.Parts().pane.content
+    for _, frame in ipairs(w.frames) do if frame.kind == "EditBox" and frame.parent == content then return frame end end
+end
+local function IsRed(field) return field.color and field.color[1] == 1 and field.color[2] < 0.5 end
+-- The profiles, as the page has them: "[PVE], PVP, +": the one in use in brackets, "+" the button for a new one; a name that is
+-- being written: "|Arena|", with a "!" where it can not be had.
 local function Names(w)
     Go(w, "profiles")
-    return Read.Profiles(w)
+    local words = {}
+    Seen.Each(w, function(row)
+        local name, its = row.words:match("^[^/|]+"):gsub("%s+$", ""), row.frame.its
+        if its.writes then
+            local field = Field(w)
+            words[#words + 1] = "|" .. field:GetText() .. (IsRed(field) and "!" or "") .. "|"
+        else
+            words[#words + 1] = row.words == "New profile" and "+" or row.words:find("In use", 1, true) and "[" .. name .. "]" or name
+        end
+    end)
+    return table.concat(words, ", ")
 end
+-- The row of one, scrolled to; nil where there is none. Its buttons by what they do, nil for one that is not there; what the
+-- pointer is told of it.
+local PLATES = { use = "Use it", anew = "Rename", drop = "Delete", keep = "Save", leave = "Cancel" }
 local function Card(w, name)
     Go(w, "profiles")
-    for _, card in ipairs(Parts(w).cards) do if card.shown and card.profile == name then return card end end
+    local writing, pane = w.ns.Menu.At().here.writing, w.ns.Column.Parts().pane
+    pane.Move(-1e6)
+    while true do
+        local at, before = Seen(w), pane.offset
+        for _, row in ipairs(at.Rows()) do
+            local rect, clip, its = at.Rect(row.frame), at.Clip(row.frame), row.frame.its
+            if (row.words:match("^[^/|]+"):gsub("%s+$", "") == name or its.writes and writing == name)
+                and (not clip or rect[2] >= clip[2] - 0.5 and rect[4] <= clip[4] + 0.5) then
+                return setmetatable({ at = at, frame = row.frame }, { __index = function(_, key) return Plate(at, row.frame, PLATES[key]) end })
+            end
+        end
+        pane.Move(60)
+        if pane.offset == before then return nil end
+    end
 end
+-- A click on its button, where it is not in use.
 local function Switch(w, name)
     Page(w, "settings")
     local card = Card(w, name)
-    check(card ~= nil and card.use.shown == (name ~= w.ns.Profiles.Shown()), "a plate for " .. name .. ", where it is not in use")
-    if card and card.use.shown then Click(w, card.use, "the profile " .. name) end
+    local use = card and card.use
+    check(card ~= nil and (use ~= nil) == (name ~= w.ns.Profiles.Shown()), "a button for " .. name .. ", where it is not in use")
+    if use then Click(w, use, "the profile " .. name) end
 end
 
 -- What was turned on in one profile is not taken back in another.
@@ -355,7 +474,7 @@ do
     w.peace()
     Switch(w, "PVP")
     same(tostring(Button(w)), "nil", "no way back there")
-    same(Read.Told(w):match("[^|]+$"), " Your profile PVP keeps these.", "which profile keeps them")
+    same(Seen(w).Tip("Game"):match("[^/]+$"), " Your profile PVP keeps these.", "which profile keeps them")
     Switch(w, "PVE")
     same(Button(w), "Undo", "but in the first one again")
     Click(w, Foot(w), "Undo")
@@ -406,17 +525,14 @@ do
     its.nameplateShowEnemyMinions, its.deselectOnClick.locked, its.TargetPriorityPvp.fixed = nil, true, true
     its.lossOfControl.fixed, its.nameplateCastBarDisplay = true, nil
     w.ns.Redraw()
-    same(Ticks(w), Lines("Nameplates: Always show, [Class colors], Threat colors, [Cast bars]",
-        "Targeting: Target of target, [Enemy names], Mouseover cast",
-        "Raid frames: [Incoming heals], [Aggro highlight], Dispellable only, Class colors, Power bars, [Main tank and assist]",
-        "Alerts: [Low health flash], Swing timer, Damage meter",
-        "Controls: [Cast on key down], [Lock action bars], Cooldown numbers, [Projected textures], Auto loot",
+    same(Ticks(w), Lines("Nameplates: Always show, [Class colors], [Cast bars]", "Targeting: Target of target, [Enemy names]",
+        "Alerts: [Low health flash], Swing timer", "Controls: [Cast on key down], [Lock action bars], Cooldown numbers, [Projected textures]",
         "Camera: Max distance, Never adjust"), "the others")
     same(Stands(w, "fewer settings"), "", "nothing cut")
     Click(w, Foot(w), "the button")
     same(tostring(Button(w)) .. its.deselectOnClick[1] .. its.TargetPriorityPvp[1] .. its.showTargetOfTarget[1], "Undo111", "all on that can be")
     Go(w, "game", "target")
-    its.showTargetOfTarget, its.UnitNameEnemyPlayerName, its.enableMouseoverCast = nil, nil, nil
+    its.showTargetOfTarget, its.UnitNameEnemyPlayerName = nil, nil
     w.ns.Redraw()
     check(not Groups(w):find("Targeting", 1, true) and Groups(w):find("[Nameplates]*", 1, true), "a group with none left: the first one in view")
     -- A game that has one with several switches, but does not tell of each.
@@ -426,8 +542,7 @@ do
     same(tostring((Row(w, "Flash when targeted"))) .. tostring(Row(w, "Cast bars") ~= nil), "niltrue", "not told")
     w.env.C_CVar = nil
     w.ns.Redraw()
-    same(Read.Settings(w) .. " / " .. Read.Told(w), "Addon [Game] Profiles | Search / Game | The game's own settings that help in PVP, "
-        .. "dungeons and raids. Your profile keeps them.", "none told: nothing to set")
+    same(Seen(w).Right() .. "; " .. Seen(w).Left(), "Addon | Game | Profiles | Search; ", "none told: nothing to set")
     same(Stands(w, "no settings"), "", "nothing cut")
     same(Names(w), "[PVE], PVP, +", "the profiles are there")
 end
@@ -436,8 +551,7 @@ do
     local w = World(addonDir, {})
     w.env.Enum.NamePlateCastBarDisplay = nil
     w.load().ready()
-    Char(w).tab = "settings"
-    w.ns.Toggle()
+    w.ns.Page("settings")
     Click(w, Row(w, "Flash when targeted"), "the fifth")
     same(Holds(w, "nameplateCastBarDisplay"), "true", "the fifth one")
 end
@@ -477,16 +591,18 @@ local KEYS = {}
 for i, key in ipairs({ "1", "2", "3", "4", "5", "6", "7", "8", "T", "0", "-", "=" }) do KEYS["ACTIONBUTTON" .. i] = key end
 for i = 1, 5 do KEYS["MULTIACTIONBAR1BUTTON" .. i] = "F" .. i end
 KEYS.MULTIACTIONBAR2BUTTON6, KEYS.MULTIACTIONBAR2BUTTON11 = "BUTTON3", "SHIFT-W"
--- The buttons at the right of the top line of the page Macros, "-" for none. A click on either: after Replace all the
--- question, and yes to it.
-local function Two(w) return (Read.Over(w):match("^[^|]+ | ([^|]+) |")) end
-local function Undone(w) return Tip(w, w.ns.MacrosPage.Parts().back) end
+-- The buttons on the page Macros, "-" for none. A click on either: after Replace all the question, and yes to it.
+local function Two(w)
+    local at = Seen(w)
+    local all, back = at.Has("Replace all"), at.Has("Undo")
+    return all and back and "Replace all Undo" or all and "Replace all" or back and "Undo" or "-"
+end
+local function Undone(w) return Tip(w, Seen(w).On("Undo")) end
 local function Replace(w)
-    Click(w, w.ns.MacrosPage.Parts().all, "Replace all")
+    Click(w, Seen(w).On("Replace all"), "Replace all")
     Click(w, w.ns.Dialog.Parts().yes, "yes")
 end
-local function Undo(w) Click(w, w.ns.MacrosPage.Parts().back, "Undo") end
-
+local function Undo(w) Click(w, Seen(w).On("Undo"), "Undo") end
 
 -- The places there are, as the game numbers them.
 local PLACES = {}
@@ -506,19 +622,17 @@ end
 ------------------------------------------------------------------ a report of a problem
 
 local function Report(w)
-    Go(w, "addon", "about")
-    for _, row in ipairs(Parts(w).rows) do
-        if row.shown and row.its.key == "report" then Click(w, row.act, "Report a problem") end
-    end
+    local name = Boxes.Name(w, "report")
+    local at = Boxes.Open(w, "report")
+    Click(w, Plate(at, at.Row(name), w.ns.W.REPORT_IT), "Report a problem")
 end
 do
     local w = Enter("settings", { name = "Grimtusk", bars = { [73] = { "spell", 100 } } })
     Report(w)
     local ask = w.ns.Dialog.Parts()
     local field, words = ask.copied.field, ask.copied.field:GetText()
-    check(ask.room:IsVisible() and ask.copied:IsVisible() and not ask.yes.shown, "a plate with a text, and one answer")
-    same(ask.plate.head.text .. " | " .. ask.plate.note.text .. " | " .. ask.no.text.text,
-        "Report a problem | Press Ctrl+C to copy it. Send it with a few words on what went wrong. | Close", "what to do with it")
+    check(ask.room:IsVisible() and ask.copied:IsVisible() and not ask.yes, "a plate with a text, and one answer")
+    same(Read.Asked(w), "Report a problem | Press Ctrl+C to copy it. Send it with a few words on what went wrong. | Close", "what to do with it")
     same(Stands(w, "the report"), "", "nothing cut")
     check(field:HasFocus() and field.marked == words, "all of it marked, for the keys to copy it")
     local function Has(part) check(words:find(part, 1, true) ~= nil, "it tells: " .. part) end
@@ -554,7 +668,7 @@ do
     Report(w)
     words = field:GetText()
     Has("Turned off: bg:529, sound:alert\n")
-    Click(w, ask.no, "Close")
+    Click(w, w.ns.Dialog.Parts().no, "Close")
     check(not ask.room:IsVisible(), "closed")
     Report(w)
     w.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
@@ -564,13 +678,13 @@ do
     check(not ask.room:IsVisible() and w.env.KinetixPVPForeverFrame.shown, "closed by Escape then too")
     -- The question of the macros has its two answers after it.
     Page(w, "macros")
-    Click(w, w.ns.MacrosPage.Parts().all, "Replace all")
-    check(ask.yes.shown and ask.no.shown and not ask.copied:IsVisible() and ask.no.text.text == "Cancel", "a question again")
+    Click(w, Seen(w).On("Replace all"), "Replace all")
+    check(w.ns.Dialog.Parts().yes and not ask.copied:IsVisible() and Read.Asked(w):find("| Cancel$"), "a question again: " .. Read.Asked(w))
 end
 do
     local w = Enter("settings", nil, { mac = true })
     Report(w)
-    check(w.ns.Dialog.Parts().plate.note.text:find("Press Cmd+C", 1, true) and w.ns.Dialog.Parts().copied.field:GetText():find("enUS, Mac\n", 1,
+    check(Read.Asked(w):find("Press Cmd+C", 1, true) and w.ns.Dialog.Parts().copied.field:GetText():find("enUS, Mac\n", 1,
         true),
         "a Mac's keys")
 end
@@ -615,12 +729,12 @@ end
 -- A new one, its name written in the field.
 local function Plus(w)
     Go(w, "profiles")
-    Click(w, Parts(w).add, "+ New profile")
+    Click(w, Seen.To(w, "New profile").On("New profile"), "New profile")
 end
 local function Add(w, name)
     Plus(w)
-    w.write(Parts(w).name, name)
-    w.write(Parts(w).name, "ENTER")
+    w.write(Field(w), name)
+    w.write(Field(w), "ENTER")
     w.pass(0.1)
 end
 -- One less, with yes to the question.
@@ -629,26 +743,26 @@ local function Drop(w, name)
     Click(w, w.ns.Dialog.Parts().yes, "yes")
     w.pass(0.1)
 end
--- What a row says of its profile, and its plates.
+-- What the pointer is told of a profile, and its buttons, from the left.
 local function Row_(w, name)
     local card, words = Card(w, name), {}
-    for _, key in ipairs({ "use", "anew", "drop", "keep", "leave" }) do
-        if card[key].shown then words[#words + 1] = Read.Button(card[key]) end
-    end
-    return card.does.text .. " | " .. table.concat(words, ", ")
+    for _, key in ipairs({ "use", "anew", "drop", "keep", "leave" }) do if card[key] then words[#words + 1] = PLATES[key] end end
+    local tip = card.at.Point(card.frame)
+    w.point(nil)
+    return tip .. " | " .. table.concat(words, ", ")
 end
 
 -- The whole way: PVP begins as everything is, what is changed in it stays in it, and so does PVE.
 do
     local w = Enter("settings", { keys = KEYS, bars = Spells({ [73] = 100, [74] = 1715, [97] = 20252 }) })
     same(Names(w), "[PVE], PVP, +", "two to begin with, in the first one")
-    same(Row_(w, "PVE"), "In use. What you change goes into it | Rename", "the one in use")
-    same(Row_(w, "PVP"), "Settings. Your action bars stay as they are | [Use it], Rename, Delete", "another one, never used")
-    same(Parts(w).add.does.text, "Begins as a copy of what you have now", "a new one")
+    same(Row_(w, "PVE"), "PVE / In use. What you change goes into it. | Rename", "the one in use")
+    same(Row_(w, "PVP"), "PVP / Settings. Your action bars stay as they are. | Use it, Rename, Delete", "another one, never used")
+    same(Seen(w).Tip("New profile"), "New profile / Begins as a copy of what you have now.", "a new one")
     local heard = #w.sounds
     Click(w, Card(w, "PVE").anew, "Rename at the one in use")
-    same(Names(w) .. w.moves .. #w.changed .. #w.sounds - heard, "[|PVE|], PVP, +000", "a field for its name")
-    w.write(Parts(w).name, "ESCAPE")
+    same(Names(w) .. w.moves .. #w.changed .. #w.sounds - heard, "|PVE|, PVP, +000", "a field for its name")
+    w.write(Field(w), "ESCAPE")
     w.pass(0.1)
     same(Names(w), "[PVE], PVP, +", "and left as it was")
     Switch(w, "PVP")
@@ -662,13 +776,13 @@ do
 
     Switch(w, "PVE")
     same(Bars(w) .. "; " .. Ticks(w), PVE .. "; " .. FRESH, "PVE as it was left")
-    same(Row_(w, "PVP"), "Settings, and your action bars as you left them | [Use it], Rename, Delete", "one he has been in")
+    same(Row_(w, "PVP"), "PVP / Settings, and your action bars as you left them. | Use it, Rename, Delete", "one he has been in")
     Page(w, "macros")
     same(Two(w), "Replace all", "nothing to undo there")
     Switch(w, "PVP")
     same(Bars(w) .. "; " .. Ticks(w), PVP .. "; " .. ALL, "PVP as it was left")
     Page(w, "macros")
-    same(Two(w), "Undo Replace all", "the one he put there himself has a macro too")
+    same(Two(w), "Replace all Undo", "the one he put there himself has a macro too")
     Put(w, 75, nil)
     w.pass(0.1)
     same(Two(w), "Undo", "and the others to undo")
@@ -714,10 +828,12 @@ do
     local w = Enter("settings", { bars = Spells({ [73] = 100, [99] = 1680 }) })
     local function Name(words, key)
         Plus(w)
-        same(Parts(w).name.shown and Parts(w).name:HasFocus() and not Parts(w).add.shown, true, "a field in its place")
-        w.write(Parts(w).name, words)
+        local field = Field(w)
+        same(tostring(field:IsVisible() and field:HasFocus() and not Seen(w).Has("New profile")) .. field:GetText(), "true",
+            "an empty field in its place")
+        w.write(Field(w), words)
         local said = Names(w)
-        w.write(Parts(w).name, key)
+        w.write(Field(w), key)
         w.pass(0.1)
         return said
     end
@@ -739,55 +855,53 @@ do
     Name("   ", "ENTER")
     same(Names(w) .. #w.errors, "PVE, PVP, [Arena], +0", "without a name")
     Plus(w)
-    w.write(Parts(w).name, "pvp")
-    w.write(Parts(w).name, "ENTER")
+    w.write(Field(w), "pvp")
+    w.write(Field(w), "ENTER")
     same(Names(w) .. ": " .. table.concat(w.errors), "PVE, PVP, [Arena], |pvp!|: There is a profile with that name.",
         "a name there is, in whatever letters: it waits for another")
     same(Stands(w, "a name there is"), "", "nothing cut")
-    w.write(Parts(w).name, "ESCAPE")
+    w.write(Field(w), "ESCAPE")
     local f = w.env.KinetixPVPForeverFrame
     -- The window hears of the same press, should the game tell it.
     f.scripts.OnKeyDown(f, "ESCAPE")
     check(f.shown, "Escape closes the field alone")
     w.pass(0.1)
-    same(Names(w) .. Parts(w).name:GetText(), "PVE, PVP, [Arena], +", "and nothing made")
+    same(Names(w) .. tostring(Field(w):IsVisible()), "PVE, PVP, [Arena], +false", "and nothing made")
     Plus(w)
-    w.write(Parts(w).name, "Duel")
-    same(Read.Button(Parts(w).add.keep) .. " " .. Read.Button(Parts(w).add.leave), "[Create] Cancel", "a plate for either")
-    Click(w, Parts(w).add.leave, "Cancel")
+    w.write(Field(w), "Duel")
+    same(tostring(Seen(w).Right():match("[^\n]+$")), "Create | Cancel", "a button for either")
+    Seen(w).Click("Cancel")
     w.pass(0.1)
-    same(Names(w) .. Parts(w).name:GetText(), "PVE, PVP, [Arena], +", "canceled")
+    same(Names(w), "PVE, PVP, [Arena], +", "canceled")
     Plus(w)
-    w.write(Parts(w).name, "Raid")
+    w.write(Field(w), "Raid")
     f.scripts.OnKeyDown(f, "A")
     check(f.shown and f.passing ~= false, "letters are the field's")
-    w.point(Parts(w).name)
+    w.point(Field(w))
     w.fire("GLOBAL_MOUSE_DOWN", "LeftButton")
     same(Names(w), "PVE, PVP, [Arena], |Raid|", "a click in it")
     w.point(nil)
-    Click(w, Parts(w).parts.choices[2], "Game")
+    Seen(w).Click("Game")
     w.pass(0.1)
     Click(w, Row(w, "Swing timer"), "a setting")
     w.pass(0.1)
-    same(Names(w) .. Parts(w).name:GetText() .. Holds(w, "showSwingTimer"), "PVE, PVP, [Arena], +1", "another part of the page closes it")
+    same(Names(w) .. Holds(w, "showSwingTimer"), "PVE, PVP, [Arena], +1", "another part of the page closes it")
     -- A click beside it leaves it there, with its letters, for the plate that makes it is clicked too.
     Plus(w)
-    w.write(Parts(w).name, "Raid")
-    Parts(w).name:ClearFocus()
+    w.write(Field(w), "Raid")
+    Field(w):ClearFocus()
     w.pass(0.1)
     same(Names(w), "PVE, PVP, [Arena], |Raid|", "a click beside it")
-    w.typeIn(Parts(w).field, "sound")
-    w.pass(0.1)
-    same(tostring(Parts(w).name.shown) .. Parts(w).name:GetText(), "false", "something looked for closes it")
-    w.typeIn(Parts(w).field, "")
-    w.pass(0.1)
+    Seen.Search(w, "sound")
+    same(tostring(Field(w):IsVisible()), "false", "something looked for closes it")
+    Seen.Search(w, "")
     for _, How in ipairs({ function() Page(w, "macros") Page(w, "settings") end,
         function() w.ns.Toggle() w.ns.Toggle() Page(w, "settings") end }) do
         Plus(w)
-        w.write(Parts(w).name, "Raid")
+        w.write(Field(w), "Raid")
         How()
         w.pass(0.1)
-        same(Names(w) .. Parts(w).name:GetText(), "PVE, PVP, [Arena], +", "left unfinished")
+        same(Names(w), "PVE, PVP, [Arena], +", "left unfinished")
     end
     f.scripts.OnKeyDown(f, "ESCAPE")
     check(not f.shown, "then Escape closes the window again")
@@ -797,25 +911,25 @@ do
     -- So many letters at most, and as many as he likes: they scroll, and the field for a new one's name is in view.
     local WIDEST = ("W"):rep(12)
     Plus(w)
-    w.write(Parts(w).name, WIDEST .. "WW")
-    same(Parts(w).name:GetText(), WIDEST, "twelve letters at most")
+    w.write(Field(w), WIDEST .. "WW")
+    same(Field(w):GetText(), WIDEST, "twelve letters at most")
     same(Stands(w, "the field"), "", "nothing cut")
-    Click(w, Parts(w).add.keep, "Create")
+    Seen.To(w, "Create").Click("Create")
     w.pass(0.1)
     same(Names(w), "PVE, PVP, Arena, [" .. WIDEST .. "], +", "the longest there can be")
     same(Stands(w, "the longest"), "", "whole")
     Switch(w, "PVE")
-    same(Row_(w, WIDEST) .. Stands(w, "the longest, not in use"), "Settings, and your action bars as you left them | [Use it], Rename, Delete",
-        "and with all its plates")
+    same(Row_(w, WIDEST) .. Stands(w, "the longest, not in use"), WIDEST .. " / Settings, and your action bars as you left them. | Use it, "
+        .. "Rename, Delete", "and with all its buttons")
     for i = 1, 12 do Add(w, "Number " .. i) end
     same(#w.ns.db.profiles .. Names(w):match("[^,]+, [^,]+$"), "16 [Number 12], +", "sixteen")
-    check(Parts(w).pane.knob.shown and Parts(w).cards[16].shown, "all of them there, and it scrolls")
+    check(w.ns.Column.Parts().pane.knob:IsVisible() and select(2, Names(w):gsub(",", "")) == 16, "all of them there, and it scrolls")
     Plus(w)
     local at = Places(w)
-    local field, whole = at.Rect(Parts(w).name), at.Rect(w.env.KinetixPVPForeverFrame)
+    local field, whole = at.Rect(Field(w)), at.Rect(w.env.KinetixPVPForeverFrame)
     check(field[2] >= whole[2] + 80 and field[4] <= whole[4] - 10, "the field in view")
     same(Stands(w, "sixteen, and one more"), "", "nothing cut")
-    w.write(Parts(w).name, "ESCAPE")
+    w.write(Field(w), "ESCAPE")
     w.pass(0.1)
 end
 
@@ -889,11 +1003,11 @@ end
 do
     local w = Enter("settings", { bars = Spells({ [73] = 100 }) })
     local f = w.env.KinetixPVPForeverFrame
-    check(not Card(w, "PVE").drop.shown, "no Delete at the one in use")
+    check(not Card(w, "PVE").drop, "no Delete at the one in use")
     local function Ask(name) Click(w, Card(w, name).drop, "Delete at " .. name) end
     Ask("PVP")
-    same(Read.Asked(w), "Delete the profile PVP? |  | Its game settings and action bars are forgotten for all your characters."
-        .. " | Delete, Cancel", "it asks")
+    same(Read.Asked(w), "Delete the profile PVP? | Its game settings and action bars are forgotten for all your characters. | Delete | Cancel",
+        "it asks")
     same(Stands(w, "the question"), "", "nothing cut")
     Click(w, w.ns.Dialog.Parts().no, "Cancel")
     same(Read.Asked(w) .. Names(w) .. #w.ns.db.profiles, "[PVE], PVP, +2", "Cancel: nothing done")
@@ -904,7 +1018,7 @@ do
     Click(w, w.ns.Dialog.Parts().yes, "Delete")
     w.pass(0.1)
     same(Read.Asked(w) .. Names(w) .. Bars(w), "[PVE], +73 Charge", "gone, and the bars as they are")
-    same(Row_(w, "PVE"), "In use. What you change goes into it | Rename", "the last one can not be deleted")
+    same(Row_(w, "PVE"), "PVE / In use. What you change goes into it. | Rename", "the last one can not be deleted")
     w = Again(w, "settings")
     same(Names(w), "[PVE], +", "kept")
     -- A name that comes back begins anew.
@@ -917,7 +1031,7 @@ end
 -- has turns the field red, and it waits; nothing at all, Escape, or Cancel leave it as it was.
 do
     local w = Enter("settings", { bars = Spells({ [73] = 100 }) })
-    local field = Parts(w).name
+    local field = Field(w)
     local function Right(name)
         Click(w, Card(w, name).anew, "Rename at " .. name)
         w.pass(0.1)
@@ -940,7 +1054,7 @@ do
     same(Names(w) .. " " .. w.ns.db.profiles[2].name, "[PVE], PVP, + PVP", "Escape: as it was")
     Right("PVP")
     w.write(field, "Raid")
-    same(Row_(w, "PVP"):match("[^|]+$"), " [Save], Cancel", "its plates meanwhile")
+    same(Row_(w, "PVP"):match("[^|]+$"), " Save, Cancel", "its buttons meanwhile")
     Click(w, Card(w, "PVP").leave, "Cancel")
     w.pass(0.1)
     same(Names(w), "[PVE], PVP, +", "Cancel: as it was")
@@ -987,8 +1101,8 @@ do
     local other = Enter("settings", { class = "MAGE", bars = Spells({ [1] = 118 }) }, { shared = both })
     local function Rename(name, new)
         Click(other, Card(other, name).anew, "Rename at " .. name)
-        other.write(Parts(other).name, new)
-        other.write(Parts(other).name, "ENTER")
+        other.write(Field(other), new)
+        other.write(Field(other), "ENTER")
         other.pass(0.1)
     end
     Rename("PVP", "Arena")
@@ -1078,8 +1192,7 @@ end
 do
     local w = New({ game = { bars = Spells({ [73] = 100 }) }, inFight = true })
     w.ready()
-    Char(w).tab = "settings"
-    w.ns.Toggle()
+    w.ns.Page("settings")
     same(table.concat(w.errors, "; "), "The window opens after this fight.", "never opened before in this session")
     table.remove(w.errors)
     w.peace()
@@ -1409,8 +1522,7 @@ for _, what in ipairs({ "coming in", "leaving", "both" }) do
     w.ready()
     w.game.unread = nil
     same(w.ns.Profiles.Used() .. w.moves, "PVP0", what .. ": in PVP, nothing moved")
-    Char(w).tab = "settings"
-    w.ns.Toggle()
+    w.ns.Page("settings")
     Switch(w, "PVE")
     same(Bars(w), "73 Charge, 74 Hamstring", what .. ": PVE as it was")
     Switch(w, "PVP")
@@ -1732,10 +1844,10 @@ do
         Click(w, Card(w, "PVP").use, "PVP")
         same(Names(w) .. Ticks(w), "PVE, [PVP], +", "the profiles' names")
         Go(w, "addon", "calls")
-        same(Read.Settings(w, true):match("%[[^=]+"), "[Warsong Gulch], [World PVP], [Arathi Basin], [Dungeons], [Alterac Valley], "
-            .. "[Raids], [Darkspear Islands], ", "and the addon's own, the battlegrounds by their whole names, as nothing tells in "
-            .. "which language it is")
-        check(#Read.Told(w) > 20, "something explained: " .. Read.Told(w))
+        same(Boxes.List(w, "bg:489"),
+            "== When someone is up for, [Warsong Gulch], [Arathi Basin], [Alterac Valley], [Darkspear Islands], [World PVP], "
+            .. "[Week's quest], == When it's about your group, [Who's up already], [Group up?], [You're a group now], [One more?], [Room as you log "
+            .. "in], [Asks to join]", "and the addon's own, the battlegrounds by their whole names, as nothing tells in which language it is")
         w.logout()
         same(#w.blocked, 0, "nothing against it")
     end)
@@ -1883,8 +1995,7 @@ local function Play(seed)
             w.game.unread = nil
             w.fire("UPDATE_MACROS")
         end
-        Char(w).tab = "settings"
-        w.ns.Toggle()
+        w.ns.Page("settings")
         local there = {}
         for _, name in ipairs(names) do there[name] = true end
         -- What he has of one renamed since goes with it, by its number; of one deleted since whose name another one has, he
@@ -2046,8 +2157,8 @@ local function Play(seed)
                 Page(w, "settings")
                 local from = Places_()
                 w.click(Card(w, name).anew)
-                w.write(Parts(w).name, new)
-                w.write(Parts(w).name, "ENTER")
+                w.write(Field(w), new)
+                w.write(Field(w), "ENTER")
                 w.pass(0.1)
                 names[n], common[new], common[name], ids[new], ids[name] = new, common[name], nil, ids[name], nil
                 who.kept[new], who.kept[name] = who.kept[name], nil
@@ -2124,44 +2235,46 @@ for seed = first, first + players - 1 do
     check(not wrong, ("player %d: %s\n   %s"):format(seed, tostring(wrong), tostring(story)))
 end
 
------------------------------------------------------------------- how it looks
+------------------------------------------------------------------ the report of a full log, and of a game that tells little
 
 do
-    local shape = dofile("tests/shape.lua")()
-    local w = Enter("settings", { bars = Spells({ [73] = 100, [74] = 1715, [61] = 18499 }), keys = KEYS })
-    w.watch(1)
-    shape.Add("the settings", w)
-    Go(w, "game", "you")
-    shape.Add("the game's", w)
-    Plus(w)
-    w.write(Parts(w).name, "Arena")
-    shape.Add("a name being written", w)
-    w.write(Parts(w).name, "ENTER")
-    w.pass(0.1)
-    Click(w, Foot(w), "the button")
-    Click(w, Card(w, "PVP").drop, "Delete")
-    shape.Add("all on, and the question before one is deleted", w)
-    Click(w, w.ns.Dialog.Parts().no, "Cancel")
-    Click(w, Card(w, "Arena").anew, "Rename")
-    w.write(Parts(w).name, "pvp")
-    shape.Add("a name written anew, one there is", w)
-    w.write(Parts(w).name, "ESCAPE")
-    -- One of the addon's own off; and a report, of a log with some of everything in it.
-    w = dofile("tests/scenes.lua").week(addonDir, { game = { name = "Grimtusk" } })
-    Char(w).tab = "settings"
-    w.ns.Toggle()
+    local w = dofile("tests/scenes.lua").week(addonDir, { game = { name = "Grimtusk" } })
+    w.ns.Page("settings")
     w.ns.Switches.Set("sound:alert", false)
-    Go(w, "addon", "sound")
-    w.watch(1)
-    shape.Add("a sound off", w)
     local kept = w.env.KinetixPVPForeverDB.errors
     kept[1], kept[2] = { words = "broken", at = w.server, many = 2, from = "Made.lua:1" }, { words = "torn", at = w.server, many = 1 }
     Report(w)
-    shape.Add("a report", w)
+    same(w.ns.Dialog.Parts().copied.field:GetText(), "KinetixPVPForever " .. w.ns.VERSION .. "\n" .. Lines(
+        "Game 1.60.1 (71542), 16001, enUS",
+        "Level 60 Orc (2) WARRIOR, Horde, rank 6, 7885 points, highest this week 11",
+        "Screen 2560x1440, interface 1399x787 at 1.00, window 100%",
+        "Turned off: sound:alert",
+        "Page pvp settings, figure none, tried none",
+        "",
+        "Sharing: guild 0 (0 online), friends 0 (0 online), Battle.net 0 (0 online), communities 0 (0 online); 0 waiting",
+        "Friends' queues told by the game: true",
+        "Run the addon: 0",
+        "",
+        "Errors: 2",
+        "1x, last 2026-12-18 18:45: torn",
+        "2x, last 2026-12-18 18:45: broken",
+        "Made.lua:1",
+        "",
+        "Log: 30 entries since 2026-12-14 18:00, now 2026-12-18 18:45 (UTC)",
+        "2026-12-18 18:30, bg:489, honor 14, points 25, kills 7, deaths 5, result lost, games 1",
+        "2026-12-18 18:20, bg:489, honor 2, points 25, kills 1, deaths 3, result lost, games 1",
+        "2026-12-18 17:59, bg:489, honor 39, points 25, kills 13, deaths 4, result lost, games 1",
+        "2026-12-18 17:35, bg:489, honor 15, points 25, kills 8, result lost, games 1",
+        "2026-12-18 17:21, bg:489, honor 565, points 100, kills 18, result won, won 1, games 1",
+        "2026-12-18 03:26, bg:30, honor 486, points 100, kills 41, deaths 7, result won, won 1, games 1",
+        "2026-12-18 03:20, quest:96918, honor 300, points 750",
+        "2026-12-18 02:46, bg:529, honor 212, points 25, kills 28, deaths 8, result lost, games 1"),
+        "a report of a log with some of everything in it")
     w.env.GetBuildInfo, w.env.GetPhysicalScreenSize = function() error("none") end, function() error("none") end
     w.ns.Game.Rank = function() end
-    shape.Say(w.ns.Report.Words():match("\n(.-)\nTurned"):gsub("\n", " / "):gsub("%d+x%d+ at", "(size) at") .. ": where the game tells nothing")
-    shape.Compare(same, "tests/keys_shape.txt", arg[2] == "write")
+    same(w.ns.Report.Words():match("\n(.-)\nTurned"), Lines("Game none (none), none, enUS",
+        "Level 60 Orc (2) WARRIOR, Horde, rank not told", "Screen nonexnone, interface 1399x787 at 1.00, window 100%"),
+            "where the game tells nothing")
 end
 
 if failed > 0 then

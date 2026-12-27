@@ -125,13 +125,13 @@ end
 
 ------------------------------------------------------------------ all of them
 
--- Those the game has, by their groups: { key, list } each. The page Settings is the same one in both halves of the window.
-function GameSettings.Groups()
+-- Those the game has, by their groups: { key, list } each; for one half of the window without those of the other alone.
+function GameSettings.Groups(half)
     local groups = {}
     for _, group in ipairs(GameSettings.GROUPS) do
         local list = {}
         for _, its in ipairs(group) do
-            if GameSettings.Has(its) then list[#list + 1] = its end
+            if (not half or (its.half or half) == half) and GameSettings.Has(its) then list[#list + 1] = its end
         end
         if list[1] then groups[#groups + 1] = { key = group.key, list = list } end
     end
@@ -139,9 +139,9 @@ function GameSettings.Groups()
 end
 
 -- Those of them that are still off.
-function GameSettings.Left()
+function GameSettings.Left(half)
     local left = {}
-    for _, group in ipairs(GameSettings.Groups()) do
+    for _, group in ipairs(GameSettings.Groups(half)) do
         for _, its in ipairs(group.list) do
             if not GameSettings.On(its) then left[#left + 1] = its end
         end

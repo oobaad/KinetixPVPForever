@@ -3,7 +3,8 @@
 usage, from the project's folder:
     python tests/run.py                   all of them
     python tests/run.py groups gear       only these
-    python tests/run.py --write groups    the pages look as they should now: writes down anew what they look like
+    python tests/run.py --write tour      the pages read as they should now: writes down anew what is on them
+                                              (tour; gear: what it proposes to whom; macros: their texts)
 
 They need Lua 5.4: in the PATH, or where the environment's LUA says. The game's own Lua is older, 5.1; what that one does
 not have is told of here too (strict.lua).
@@ -26,8 +27,8 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), *[".."] * TEST
 
 # A new test needs nothing here: each file *_test.lua is found by itself. The long ones run in parts side by side: in how
 # many (part.lua shares out their scenes), and about how many seconds one part takes.
-PARTS = {"macros": (6, 60), "log": (3, 40), "keys": (4, 45), "groups": (4, 32), "gear": (4, 35), "pve": (4, 26),
-         "seekers": (3, 30), "window": (3, 26), "wins": (2, 32), "stage": (2, 30)}
+PARTS = {"macros": (8, 25), "log": (3, 40), "keys": (4, 20), "groups": (4, 15), "gear": (10, 20), "pve": (4, 26),
+         "seekers": (3, 30), "window": (3, 6), "wins": (2, 32), "stage": (4, 30), "tour": (8, 30)}
 SECONDS = {"mates": 40, "join": 30, "fellows": 30, "people": 30, "fields": 26, "clubs": 22, "feats": 20}
 WRONG = 60                                  # so many lines are shown of a test that found something
 TOO_LONG = 900                              # seconds; a test that takes longer than this has got stuck
@@ -55,7 +56,7 @@ def jobs_of(name, addon):
         return [(name, each, [file, addon])]
     out = [("%s %d" % (name, n), each, [TESTS + "part.lua", "%d/%d" % (n, many), file, addon]) for n in range(1, many + 1)]
     if name == "macros":                    # those for dungeons and raids
-        out += [("macros for dungeons %d" % n, 40, [TESTS + "part.lua", "%d/4" % n, file, addon, "-", "pve"]) for n in range(1, 5)]
+        out += [("macros for dungeons %d" % n, 24, [TESTS + "part.lua", "%d/6" % n, file, addon, "-", "pve"]) for n in range(1, 7)]
     return out
 
 

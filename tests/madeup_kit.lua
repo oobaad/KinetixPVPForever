@@ -52,7 +52,12 @@ return function(w, env, g, actors)
     w.errors, w.chat = {}, {}
 
     env.UnitClass = function(unit) if unit == "player" then return CLASSES[g.class], g.class, 1 end end
-    env.CanDualWield = function() return g.both == true end
+    -- Whether he can hold a weapon in either hand (both): else as those classes learn it, by his level.
+    local EITHER = { WARRIOR = 20, HUNTER = 20, ROGUE = 10 }
+    env.CanDualWield = function()
+        if g.both ~= nil then return g.both end
+        return EITHER[g.class] ~= nil and (g.level or 60) >= EITHER[g.class]
+    end
 
     ------------------------------------------------------------------ abilities
 
@@ -325,6 +330,10 @@ return function(w, env, g, actors)
         SendTell = function(name)
             w.typing = true
             w.chat[#w.chat + 1] = "opened: /w " .. name .. ": "
+        end,
+        SendTellWithMessage = function(name, words)
+            w.typing = true
+            w.chat[#w.chat + 1] = "opened: /w " .. name .. ": " .. words
         end,
     }
     -- The small menu at the pointer: w.menu, { owner, title, buttons: { words, Do, on } each } while it is open; its words,

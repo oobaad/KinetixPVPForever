@@ -50,7 +50,7 @@ end
 local function Through(w, key, from, to, Do, copy)
     local its = w.ns.Dungeons.Get(key)
     w.dungeon(its.map, copy)
-    w.sees()
+    w.casts()
     w.pass(5)
     for place, boss in ipairs(its.bosses) do
         if place >= (from or 1) and place <= (to or #its.bosses) and not boss.extra then
@@ -381,25 +381,21 @@ local function Adds(w)
     for day in pairs(days) do sum.day, best.day = math.max(sum.day, Many(days[day])), math.max(best.day, Many(all[day])) end
     return sum, best
 end
--- What stands at his feet on the page Career: a figure and its word, of the six it has room for.
-local Letters = dofile("tests/read_window.lua").Plain
-local BEST = { { "fastest", "Fastest clear" }, { "gold", "Gold in one run" }, { "bosses", "Bosses in one run" }, { "loot", "Items in one run" },
+-- What the page Career has of his best runs: a figure and its word each.
+local Seen = dofile("tests/seen.lua")
+local Letters = Seen.Plain
+local BEST = { { "fastest", "Fastest clear" }, { "gold", "Most gold" }, { "bosses", "Most bosses" }, { "loot", "Rare and epic items" },
     { "day", "Cleared in a day" }, { "streak", "Deathless streak" }, { "xp", "Experience in one run" } }
 local function Best(w)
-    w.ns.OpenPlace("run:808")
-    w.ns.Page("career")
+    w.ns.Page("career", "pve", { view = "best" })
     w.ns.Redraw()
-    local list = {}
-    for _, cell in ipairs(w.ns.CareerPve.Parts().facts.cells) do
-        if cell:IsVisible() then list[#list + 1] = cell.word.text .. " " .. Letters(cell.figure.text) end
-    end
-    return table.concat(list, ", ")
+    return (Seen(w).Right():gsub("^[^\n]*\n", ""):gsub(" | ", " "):gsub("\n", ", "))
 end
 local function Wanted(w, best)
     local list = {}
     for _, its in ipairs(BEST) do
         local figure = best[its[1]] or 0
-        if figure > 0 and #list < 6 then
+        if figure > 0 and not (its[1] == "xp" and w.ns.Character.Level() >= 60) then
             list[#list + 1] = its[2] .. " " .. (its[1] == "fastest" and w.ns.RunText.Clock(figure)
                 or its[1] == "gold" and Letters(w.ns.Look.Gold(figure)) or w.ns.Thousands(figure))
         end

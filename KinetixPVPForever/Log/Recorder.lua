@@ -348,12 +348,21 @@ end
 
 ------------------------------------------------------------------ battleground games
 
--- Out of a battleground. Where its match was not over, it is a game left early. at: when the player went, where that was not
--- just now.
+-- Out of a battleground. Where its match was not over, it is a game left early; where that was over before he came, it is
+-- none of his, and has no row unless something came of it. at: when the player went, where that was not just now.
 local function Leave(at)
     local char = ns.char
     local match = char.match
     match.time = Game.Time()
+    if match.past and not match.over then
+        local entry = History.Get(match.entry)
+        if match.entry == #char.log and not (entry.honor or entry.points or entry.kills or entry.rep or entry.marks) then
+            table.remove(char.log)
+        end
+        char.match = nil
+        Note("%s was over as he came", match.key)
+        return ns.Changed()
+    end
     if not match.over then
         match.away = at ~= nil or nil
         local entry = History.Get(match.entry)
@@ -546,17 +555,32 @@ local function Over(winner, seconds)
     ns.Emotes.Ended(entry.result)
 end
 
+-- Whether a match has given what only its end gives: Rank Points or marks.
+local function Rewarded(match)
+    local entry = History.Get(match.entry)
+    for _, gain in ipairs(waiting) do
+        if gain.entry == entry and gain.what == "points" then return true end
+    end
+    return entry.points ~= nil or entry.marks ~= nil
+end
+
 -- A match's end the game told nothing of, or while the interface was down: it is over by the game's word and was not
--- before (on), so it is no word about the match before this one.
+-- before (on), so it is no word about the match before this one. Where it was over from the first on (past) it ended before
+-- he came, but where he gets something for it all the same.
 local function Finished()
     local match = ns.char.match
     if not match or match.over then return end
     if not Game.MatchOver() then
-        match.on = true
-    elseif match.on then
+        match.on, match.past = true, nil
+    elseif match.on or Rewarded(match) then
         Over(Game.MatchWinner())
+    elseif not match.past then
+        match.past = true
+        ns.After(SETTLE, Finished)                  -- the word may have been about the one before, for a moment
     end
 end
+-- What has come just now may tell that the one that was over as he came was his after all.
+local function Late() if ns.char.match and ns.char.match.past then Finished() end end
 
 ------------------------------------------------------------------ looking
 
@@ -585,6 +609,7 @@ function Look(first, all)
     Honor(first)
     local again = Points(first, all)
     if not again then sign = nil end
+    Late()
     for _, gain in ipairs(waiting) do
         local held = now - gain.till
         local early = held < WAIT - 0.1 or held < ANSWER and Sources.Asked(gain, lately.quests)
@@ -685,7 +710,9 @@ ns.On({ "UPDATE_BATTLEFIELD_SCORE" }, function()
 end)
 
 ns.On({ "BAG_UPDATE_DELAYED" }, function()
-    if ns.char and calm then Marks() end
+    if not (ns.char and calm) then return end
+    Marks()
+    Late()
 end)
 
 -- What the game says a match gave, kept for checking the sorting by.

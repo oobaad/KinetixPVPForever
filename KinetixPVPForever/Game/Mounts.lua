@@ -11,6 +11,9 @@ local Text = Game.Text
 -- The mounts of PVP, by their numbers in the journal: the Horde's, then the Alliance's. Those of the ranks, and Alterac
 -- Valley's. And the item each is got as.
 local PVP = { { 82, 76, 79, 80, 108 }, { 75, 78, 81, 77, 109 } }
+-- Whose each of the first four is, by the numbers of the races in the same order; and the rank those come with.
+local RACES = { { 2, 6, 8, 5 }, { 1, 3, 4, 7 } }
+Mounts.RANK = 11
 local ITEMS = { [82] = 18245, [76] = 18247, [79] = 18246, [80] = 18248, [108] = 19029, [75] = 18241, [78] = 18244,
     [81] = 18242, [77] = 18243, [109] = 19030 }
 -- The ways he can be seen with one; on foot, without it, where none of these is picked.
@@ -65,6 +68,15 @@ end
 function Mounts.Picked()
     local own, others = Mounts.Lists()
     return by[ns.char.mount] or own[1] or others[1]
+end
+
+-- The one of his own race that comes with that rank; nil where the journal has it not.
+function Mounts.OfRace()
+    local side, race = Game.Alliance() and 2 or 1, Game.Body()
+    Mounts.Lists()
+    for i, one in ipairs(RACES[side]) do
+        if one == race then return by[PVP[side][i]] end
+    end
 end
 
 -- How he is seen with it: "ride", "beside", nil for on foot.

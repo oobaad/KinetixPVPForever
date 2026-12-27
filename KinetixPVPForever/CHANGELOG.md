@@ -1,5 +1,62 @@
 # KinetixPVPForever
 
+## Version 3.0.0 (2026-12-27)
+
+### Added
+- New or existing instance: when you zone in, a line under the zone's name says which it is, how many bosses are dead and how long ago you left. Raids go by your lockout. In a battleground it says if the game just started, or how long it has been running. When the addon can't know, it says nothing.
+- The game's group finder counts like a battleground queue. List yourself there for dungeons, raids or battlegrounds, and everyone you share with sees all of it. You see who's already up for the same thing, and if you're both alone you both get "Group up?".
+- Field of Honor: say you're up for your week, on the Quests page or under "Look for a group". Players on the same week get a card. It ends by itself once your quest is done.
+- Reset: a button on the card after a dungeon, once you're out and alone or the leader. The game asks you to confirm, as always.
+- Time left to enter: when a battleground is ready, a bar under the game's window counts down.
+- "Report a problem" also says how sharing is going: how many around you run the addon, their versions, and when they were last heard. No names.
+- Everything new has its own switch in Settings.
+
+### Changed
+- A whole new window. PVP and PVE are two tabs on top, each with its own menu, and everything under a tab is about that tab only. There's a lot less on every page. The rest is one click away, or under your pointer.
+- A page you open from another one has a way back at the top left.
+- Summary: one row for each battleground, World PVP and Quests, with your record and your honor. In PVE, the raids for your level and the dungeons you ran last, with your gold per run. "All dungeons" has the others.
+- Battlegrounds: one page each, with what a win and a loss give you, the wins to your next standing, its rewards, your marks, and who's up for it.
+- Dungeons and raids: their pages show which bosses drop upgrades for you.
+- Quests: the ten weeks of the Field of Honor are boxes to click. One-time quests have a page of their own.
+- History: click a game or a run to see all of it at the left. If you come from a battleground's page, only its games are listed.
+- Ranks: what each rank unlocks, on your character. "Your Rank Points" shows them day by day, and where they came from.
+- Career: your record, your last 20 games and your kills are here now.
+- Guild: your guild, your communities and your friends are three lists. Click someone to see them in their gear, with Whisper and Invite right there.
+- Groups: everyone is listed under what they're up for. "Look for a group" is a page of pictures: click what you want to do.
+- Gear: click a slot for the next three pieces, where they come from, and what you'd gain or lose.
+- Macros: all of them at a glance, with the key each one is on.
+- Settings: each tab lists what's about it, and the search finds everything. "After a game" is now "Zoning in and out".
+- Names are in the game's own class colors.
+- Your honor turns red when you can't hold any more.
+- The dungeon emote is gone. The game doesn't let an addon do that in a dungeon, so it never worked.
+
+### Fixed
+- Dungeons: two runs in a row could count as one, or the second one's gold, loot and deaths went to the first.
+- Dungeons: after a reset of the Deadmines, the Stockade or the Hall of Thanes, the next run was added to the old one.
+- Dungeons: going through the wrong portal cut a run in two.
+- Dungeons: with two wings in one go, each has its own time now, and both count for challenges.
+- Dungeons: someone who joined after the last boss took your clear alone away.
+- Dungeons: reputation from the last moments of a run was lost.
+- Battlegrounds: getting into one that was already over ended your win streak.
+- Groups: a player who was in a battleground when you asked to group up wasn't asked again when they came out.
+- Groups: a raid that needed a tank or a healer stopped asking as soon as anyone joined.
+- Groups: when the leader changed, your group was no longer up for anything.
+- Groups: at login, groups that had been listed for hours came up as new.
+- Groups: a full group whose leader doesn't run the addon was shown as a group of 2.
+- Groups: asking to join could get lost if someone else had asked at the same time.
+- World PVP: a call for help was forgotten when you reloaded, and "On my way" could turn into "wants to group up" later on.
+- World PVP: when you grouped up, the card sent each of you to where the other one was. Now it just says where the others are.
+- Guild chat: "Cleared" came once from every member of the group. It's one line now.
+- Guild chat: clicking "Grats" in a dungeon turned the addon's guild chat off until you logged in again.
+- Sharing: if you share with your friends but not with your guild, a friend who's in your guild lost you at every login.
+- Sharing: changing a setting could lose what was just being sent, and after a dungeon or battleground everything went out late.
+- Sharing: your communities were missing if you logged in inside a dungeon.
+- Cards: with four or more new steps at once, the Legendary one could be missing.
+- Cards: your own card for a step, or for a new version, was gone if a fight started right then. It comes back after the fight.
+- Gear: warriors and hunters who can't dual wield yet were shown off-hand weapons.
+- Gear: rewards of Alterac Valley quests you've already done were still offered.
+- Gear: the two sides of Stratholme counted each other's upgrades.
+
 ## Version 2.3.2 (2026-12-24)
 
 ### Fixed

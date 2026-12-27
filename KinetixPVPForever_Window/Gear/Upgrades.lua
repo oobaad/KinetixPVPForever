@@ -12,6 +12,7 @@ if not ns.NAME then return end
 local Upgrades = {}
 ns.Upgrades = Upgrades
 local W, Game, Character, HonorGear, PvpGear = ns.W, ns.Game, ns.Character, ns.HonorGear, ns.PvpGear
+local Dungeons = ns.Dungeons
 
 -- Where they come from: the place (W.FROM), who has them there, and their numbers. quest: that is a quest's name, the
 -- Horde's and the Alliance's where they have different ones, and these are the game's numbers for it; side: one side's
@@ -523,6 +524,13 @@ function Upgrades.Lines()
 end
 Upgrades.WHOLE = { dme = "dm", dmw = "dm", dmn = "dm", smg = "sm", sml = "sm", sma = "sm", smc = "sm", lbrs = "brs",
     ubrs = "brs" }
+-- Whether a line is for a dungeon or raid (Dungeons.lua), by its word or that for all of its parts; what a boss of another
+-- part has is not.
+function Upgrades.Within(its, from)
+    if not its.from or from[1] ~= its.from and from[1] ~= Upgrades.WHOLE[its.from] then return false end
+    local who = not from.quest and from[2]
+    return not who or Dungeons.Whose(its, who) ~= nil or not Dungeons.Elsewhere(its, who)
+end
 
 local holders                                       -- [an item's number] = its line
 local function From(id)
@@ -619,13 +627,12 @@ function Upgrades.Find(id)
     return PvpGear.Find(id) or From(id) and { id = id, from = From(id) } or nil
 end
 
--- What a dungeon or raid has for him, by the word this file has for it: { who (who has it there, as in FROM), quest, side,
--- done (its quest is), pieces: { id, from, mine, better (than what he wears in its place) } each } each; of what the game
--- has yet to tell of nothing yet.
-function Upgrades.Has(key)
+-- What a dungeon or raid has for him: { who (who has it there, as in FROM), quest, side, done (its quest is), pieces: { id,
+-- from, mine, better (than what he wears in its place) } each } each; of what the game has yet to tell of nothing yet.
+function Upgrades.Has(place)
     Gather()
     local list, late = {}, false
-    for _, its in ipairs(family and ns.UpgradesPve.Of(key, family) or ns.EMPTY) do
+    for _, its in ipairs(family and ns.UpgradesPve.Of(place, family) or ns.EMPTY) do
         local from = its.from
         local line, done = { who = from[2] or "other", quest = from.quest, side = from.side, pieces = {} }, Gone(from)
         for _, piece in ipairs(its.pieces) do
@@ -648,19 +655,30 @@ function Upgrades.Has(key)
     return list
 end
 
--- How many of what each place has for him are better than what he wears: { [the place, by the word for it] = how many };
--- nil while the game has yet to tell of some of them.
+-- How many of what each dungeon and raid has for him are better than what he wears: { [its key] = how many }; nil while the
+-- game has yet to tell of some of them.
 function Upgrades.Upgrades()
     Gather()
-    local many, late = {}, false
+    local found, many, late = {}, {}, false
     for _, its in ipairs(pool) do
-        local place = its.from and its.from[1]
-        late = late or place ~= nil and Awaited(its.id)
-        if place and Upgrades.Beats(its.id) and not Character.Has(its.id) then many[place] = (many[place] or 0) + 1 end
+        local from = its.from
+        late = late or from ~= nil and Awaited(its.id)
+        if from and Upgrades.Beats(its.id) and not Character.Has(its.id) then
+            found[from] = found[from] or {}
+            table.insert(found[from], its.id)
+        end
     end
     if late then
         ns.After(PATIENCE, ns.Again)
         return nil
+    end
+    for _, its in ipairs(Dungeons.LIST) do
+        local seen = {}                     -- two bosses may have the same piece
+        for from, ids in pairs(found) do
+            for _, id in ipairs(Upgrades.Within(its, from) and ids or ns.EMPTY) do
+                if not seen[id] then seen[id], many[its.key] = true, (many[its.key] or 0) + 1 end
+            end
+        end
     end
     return many
 end
@@ -748,7 +766,7 @@ end
 -- How near a piece is. 1: he can buy it now. 2: he can set out for it, to a dungeon, a quest, a trade or a vendor, or for
 -- honor, marks, the next rank or the next standing. 3: all else, which is raids, later ranks and standings.
 local RAIDS, HONORED = { barrow = true, hyjal = true, onyxia = true }, 6
-local function Near(its)
+function Upgrades.Near(its)
     if its.from then
         return (RAIDS[its.from[1]] or its.from[1] == "watchers" and its.from[2] > HONORED) and 3 or 2
     end
@@ -767,7 +785,7 @@ local function Next(list, Out)
         if its.mine then
             best, near = nil, nil
         elseif not Out(its.id) then
-            local how = Near(its)
+            local how = Upgrades.Near(its)
             if not near or how < near or how == near and how < 3 then best, near = its, how end
         end
     end

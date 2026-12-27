@@ -101,6 +101,8 @@ return function(_, opt)
             end or fn
         end
         function m.RegisterEvent(self, event) self.events[event] = true end
+        function m.RegisterUnitEvent(self, event, unit) self.events[event] = unit end
+        function m.UnregisterEvent(self, event) self.events[event] = nil end
         function m.EnableKeyboard(self, on) self.keyboard = on end
         function m.IsKeyboardEnabled(self) return self.keyboard end
         function m.SetPropagateKeyboardInput(self, on)
@@ -293,7 +295,8 @@ return function(_, opt)
     -- The game's side of things.
     function w.fire(event, ...)
         for _, f in ipairs(w.frames) do
-            if f.events[event] and f.scripts.OnEvent then f.scripts.OnEvent(f, event, ...) end
+            local on = f.events[event]
+            if on and (on == true or on == (...)) and f.scripts.OnEvent then f.scripts.OnEvent(f, event, ...) end
         end
         if w.after then w.after(w, event) end
     end

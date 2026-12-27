@@ -2,12 +2,12 @@
 -- News.lua, Wins.lua, WorldFightCards.lua), how far everyone else is, and when that is told and asked for; and the page that has
 -- all of it, the challenges and the Milestones (ChallengesPage.lua). One made-up game, or several, each a player with the addon
 -- (company.lua). Every name in it is made up.
--- usage (from the project's folder): lua tests/feats_test.lua KinetixPVPForever [stop|write|-] [random plays: 12]
+-- usage (from the project's folder): lua tests/feats_test.lua KinetixPVPForever [stop|-] [random plays: 12]
 --   [other ones: 1, 2, ...]
 local C = dofile("tests/company.lua")("pvp feats")
 local World, Places, Read, Plain, check, same = C.World, C.Places, C.Read, C.Plain, C.check, C.same
 local Pass, Come, Tip, Fine, Guild, Played = C.Pass, C.Come, C.Tip, C.Fine, C.Guild, C.Played
-local shape = dofile("tests/shape.lua")()
+local Seen = Read.Seen
 
 local DAY, HOUR = 86400, 3600
 local WARSONG, ARATHI, ALTERAC, DARKSPEAR = 489, 529, 30, 2997
@@ -18,15 +18,49 @@ local function Open(w)
     w.ns.Page("challenges")
     Come(w)
 end
-local function List(w) return Plain(Read.Challenges(w)) end
+-- All of the list, a line each: its name, a mark for each step, "+" once it is reached, and how far he is: "Rank ++--- 8"; "!"
+-- behind a figure that is orange.
+local function List(w)
+    local lines, style = {}, w.ns.Style
+    Seen.Each(w, function(row, at)
+        local marks, figure = {}, ""
+        for _, p in ipairs(at.pieces) do
+            local rect = p.r.parent == row.frame and p.seen and at.Rect(p.r)
+            if rect and p.kind == 1 and math.abs(rect[3] - rect[1] - 13) < 0.1 then
+                marks[#marks + 1] = { rect[1], p.r.color[1] == style.STEP[1] and "+" or p.r.color[1] == style.UNREACHED[1] and "-" or "?" }
+            elseif rect and p.kind == 2 and p.r.color[1] == style.LEGENDARY[1] and p.r.color[2] == style.LEGENDARY[2] then
+                figure = "!"
+            end
+        end
+        table.sort(marks, function(a, b) return a[1] < b[1] end)
+        for i, mark in ipairs(marks) do marks[i] = mark[2] end
+        local name, rest = row.words:match("^(.-) | (.*)$")
+        lines[#lines + 1] = (name or row.words) .. " " .. table.concat(marks) .. (rest and " " .. rest or "") .. figure
+    end)
+    return Plain(table.concat(lines, "\n"))
+end
+-- What stands at the left; of the steps there, "+" before one that is golden, "!" behind an orange one.
 local function Stage(w)
     Come(w)
-    return Plain(Read.Challenge(w))
+    local at, style = Seen(w), w.ns.Style
+    local function Is(r, color) return r.color[1] == color[1] and r.color[2] == color[2] and r.color[3] == color[3] end
+    local words = at.Left():gsub("\n([%d,k]+ |[%d,k |]+)", function(steps)
+        return "\n" .. steps:gsub("[%d,k]+", function(step)
+            local r
+            for _, p in ipairs(at.pieces) do
+                if p.kind == 2 and p.r.text == step and at.Rect(p.r)[1] < 489 and p.r.points[1][1] == "CENTER" then r = p.r end
+            end
+            if not r then return step end
+            return (Is(r, style.GOLD) or Is(r, style.LEGENDARY)) and "+" .. step .. (Is(r, style.LEGENDARY) and "!" or "")
+                or step .. (Is(r, style.UNREACHED_LEGENDARY) and "!" or "")
+        end)
+    end)
+    return Plain(words)
 end
 -- The line of one of them in the list in view, by what it is called there: what stands behind the name.
 local function Line(w, name)
     for line in List(w):gmatch("[^\n]+") do
-        local rest = line:sub(1, #name) == name and line:sub(#name + 1):match("^[,:] (.*)$")
+        local rest = line:sub(1, #name) == name and line:sub(#name + 1):match("^ ([%+%-].*)$")
         if rest then return rest end
     end
     return "no such line"
@@ -43,18 +77,20 @@ local function Every(w)
 end
 -- One of the two lists, by a click on its word: 1 the challenges, 2 the Milestones.
 local function Part(w, n)
-    w.click(w.ns.ChallengesPage.Parts().switch.choices[n])
+    Seen(w).Click(n == 1 and "Challenges" or "Milestones", n == 1 and 2 or 1)
     Come(w)
 end
--- One of them put on the stage, as a click elsewhere does; its row.
+-- One of them told of at the left, as a click elsewhere does; its row.
 local function Pick(w, key)
-    w.ns.ChallengesPage.Find(key)
+    w.ns.OpenChallenge(key)
     w.ns.Redraw()
     Come(w)
-    local parts = w.ns.ChallengesPage.Parts()
-    for _, row in ipairs(parts.part == "hard" and parts.rows or parts.lows) do
-        if row:IsVisible() and row.its.feat.key == key then return row end
-    end
+    return Seen(w).Row(w.ns.Challenges.Name(w.ns.Challenges.Get(key)))
+end
+-- Which one that is, by its key, and in which of the lists.
+local function Shown(w)
+    local here = w.ns.Menu.At().here
+    return Read.Where(w) .. " " .. here.list .. " " .. tostring(here.pick)
 end
 local function Stands(w, what)
     Come(w)
@@ -107,71 +143,55 @@ local function Card(w) return Plain(Read.Alert(w)) end
 do
     local w = Alone()
     Open(w)
-    same(List(w), "[Challenges], Milestones | Legendary\nYou\nWin streak: 5=0% 10 15 25! 50!*\nGuild win streak: 5=0% 10 15 "
-        .. "25! 50!\nKilling blows in a game: 10=0% 15 20 30! 40!\nBlows without dying: 5=0% 10 15! 20! 25!\nTop of the "
-        .. "scoreboard: 1=0% 3 5 10! 25!\nAll three flags: 1=0% 3 5 10! 25!\nWorld kill streak: 5=0% 10 25 50! 100!\nGurubashi "
-        .. "chests: 1=0% 3 6 9 12!\nDuel streak: 3=0% 5 10 15 25!\nFull group wins: 1=0% 5 10 25! 50!\nRank, 8: 3+ 7+ 10=33% 13 "
-        .. "14!\nExalted: 1=0% 2 3 4!", "the challenges, with the steps that are Legendary; nobody else to look at")
-    same(Stage(w), "Win streak | Battlegrounds won in a row. | 5 to go 5 | 10 | 15 | Legendary 25! | Legendary 50!", "the first of them on the stage")
+    same(List(w), "Win streak -----\nGuild win streak -----\nKilling blows in a game -----\nBlows without dying -----\nTop of the "
+        .. "scoreboard -----\nAll three flags -----\nWorld kill streak -----\nGurubashi chests -----\nDuel streak -----\nFull group wins "
+        .. "-----\nRank ++--- 8\nExalted ----", "the challenges; nobody else to look at")
+    same(Stage(w), "Win streak\nBattlegrounds won in a row.\n5 | 10 | 15 | 25! | 50!",
+        "the first of them at the left, with the steps that are Legendary")
     Stands(w, "one who begins")
-    shape.Add("one who begins", w)
-    same(Tip(w, w.ns.ChallengesPage.Parts().rows[1]), "Win streak | Battlegrounds won in a row. | Next step: 5 | To go: 5 | "
+    same(Tip(w, Seen(w).Row("Win streak")), "Win streak | Battlegrounds won in a row. | Next step: 5 | To go: 5 | "
         .. "Counted since December 17.", "under the pointer: the log alone counts it, so since when")
     same(Tip(w, Pick(w, "clean")), "Blows without dying | Killing blows in one battleground without dying once. | The most of any "
         .. "battleground you played to its end. | Next step: 5 | To go: 5 | Counted since December 17.", "and what the rule is")
-    same(Tip(w, w.ns.ChallengesPage.Parts().rule), "Blows without dying | Killing blows in one battleground without dying once. | The most "
-        .. "of any battleground you played to its end.", "the rule under the pointer on the stage too")
+    same((Seen(w).Tip("Blows without dying", 2):gsub(" / ", " | "):gsub(" = ", ": ")), Tip(w, Pick(w, "clean")), "the same at its name at the left")
     Pick(w, "run")
-    same(Tip(w, w.ns.ChallengesPage.Parts().rule), "", "where there is no more to know: nothing")
-    same(Tip(w, w.ns.ChallengesPage.Parts().legend), "Legendary | The hardest steps. Everyone in your guild, communities and friends list "
-        .. "who runs KinetixPVPForever hears when you reach one, and your guild chat does too.", "what orange means")
-    local cells = w.ns.ChallengesPage.Parts().steps.cells
-    same(Tip(w, cells[1]) .. " / " .. Tip(w, cells[4]), "5 wins in a row | To go: 5 / 25 wins in a row | Legendary | To go: 25", "two of its steps")
+    same(Seen(w).Tip("5") .. " # " .. Seen(w).Tip("25"), "5 wins in a row / To go = 5 # 25 wins in a row / To go = 25 / Legendary / The "
+        .. "hardest steps. Everyone in your guild, communities and friends list who runs KinetixPVPForever hears when you reach one, and "
+        .. "your guild chat does too.", "two of its steps, the one of them Legendary, and what that is")
     -- The Milestones, by the other word.
     Part(w, 2)
-    same(List(w), "Challenges, [Milestones]\nBattlegrounds won, 0 of 25: 0 of 5*\nWarsong Gulch, 0 of 10: 0 of 5\nArathi Basin, 0 of "
-        .. "10: 0 of 5\nAlterac Valley, 0 of 10: 0 of 5\nDarkspear Islands, 0 of 10: 0 of 5\nFlags captured, 0 of 5: 0 of 5\nBases "
-        .. "and towers taken, 0 of 25: 0 of 5\nDefended, 0 of 25: 0 of 5\nKilling blows, 0 of 100: 0 of 5\nHonorable kills, 812 of "
-        .. "1,000: 0 of 5\nWins without dying, 0 of 1: 0 of 5\nWorld kills, 0 of 50: 0 of 5\nZones with a kill, 0 of 3: 0 of 5\n"
-        .. "Gurubashi Arena kills, 0 of 10: 0 of 5\nCalls answered, 0 of 1: 0 of 5\nDuels won, 0 of 10: 0 of 5\nClasses beaten, 0 "
-        .. "of 3: 0 of 4\nPlayers won with, 0 of 5: 0 of 5\nGuild wins, 0 of 5: 0 of 5\nField of Honor, 0 of 1: 0 of 4",
-            "the Milestones, a line each")
-    same(Stage(w), "Battlegrounds won | All of them together. | 25 to go 25 | 100 | 250 | 500 | 1,000",
-        "the first of those; nothing in it is Legendary")
+    same(List(w), "Battlegrounds won -----\nWarsong Gulch -----\nArathi Basin -----\nAlterac Valley -----\nDarkspear Islands -----\nFlags "
+        .. "captured -----\nBases and towers taken -----\nDefended -----\nKilling blows -----\nHonorable kills ----- 812\nWins without dying "
+        .. "-----\nWorld kills -----\nZones with a kill -----\nGurubashi Arena kills -----\nCalls answered -----\nDuels won -----\nClasses "
+        .. "beaten ----\nPlayers won with -----\nGuild wins -----\nField of Honor ----", "the Milestones, a line each")
+    same(Stage(w), "Battlegrounds won\nAll of them together.\n25 | 100 | 250 | 500 | 1,000", "the first of those; nothing in it is Legendary")
     Stands(w, "the Milestones of one who begins")
-    shape.Add("the Milestones of one who begins", w)
-    local words = w.ns.ChallengesPage.Parts().switch.choices
-    same(Tip(w, words[1]) .. " / " .. Tip(w, words[2]), "Challenges | The hard ones. From a certain step on they are Legendary. / Milestones | "
-        .. "Everything that adds up as you play, step by step.", "what the two words are")
-    same(Tip(w, Pick(w, "kills")), "Honorable kills | Every one you ever had. | Next step: 1,000 | To go: 188 | Odoba: "
-        .. "812", "the game counts that itself")
+    same(Seen(w).Tip("Challenges", 2) .. " # " .. Seen(w).Tip("Milestones"), "Challenges / The hard ones. From a certain step on they are "
+        .. "Legendary. # Milestones / Everything that adds up as you play, step by step.", "what the two words are")
+    same(Tip(w, Pick(w, "kills")), "Honorable kills | Every one you ever had. | Next step: 1,000 | To go: 188", "the game counts that itself")
     same(Tip(w, Pick(w, "bg:30")):match("^[^|]+| [^|]+"), "Alterac Valley | Games won in Alterac Valley. ", "one of a battleground")
-    -- Every one of them picked; its row in view, and he stands where it is.
-    local PLACE = { world = "world", zones = "world", arena = "world", chests = "world", helped = "world", duels = "world", streak = "world",
-        classes = "world", spree = "world", weeks = "quest", rank = "quest", exalted = "quest", three = "bg:489" }
+    -- Every one of them picked; its row in view.
     for _, its in ipairs(Every(w)) do
-        local feat = its.feat
-        local row = Pick(w, feat.key)
-        check(row ~= nil and row.lit == true, feat.key .. ": in view and lit")
-        same(tostring(w.ns.ChallengesPage.Stage().place), tostring(feat.key:match("^bg:%d+$") or PLACE[feat.key]), feat.key .. ": where he stands")
-        check(w.ns.ChallengesPage.Parts().rows[1].icon.shown and row.icon.file ~= nil, feat.key .. ": it has a picture")
-        Stands(w, feat.key)
+        local row = Pick(w, its.feat.key)
+        check(row.its.lit == true, its.feat.key .. ": in view and lit")
+        check(w.ns.Challenges.Icon(its.feat) ~= nil, its.feat.key .. ": it has a picture")
+        Stands(w, its.feat.key)
     end
     same(#Every(w), 32, "twelve challenges and twenty Milestones")
     -- A click on a row; the other list from its first one again.
     Part(w, 1)
-    w.click(w.ns.ChallengesPage.Parts().rows[11])
+    Seen(w).Click("Rank")
     Come(w)
-    same(w.ns.ChallengesPage.Parts().shown.feat.key, "rank", "a click puts it on the stage")
+    same(Shown(w), "pvp challenges hard rank", "a click: it is told of at the left")
     Part(w, 2)
     Part(w, 1)
-    same(w.ns.ChallengesPage.Parts().shown.feat.key, "run", "from one list to the other and back: the first of it")
+    same(Shown(w) .. " " .. Stage(w):match("^[^\n]+"), "pvp challenges hard nil Win streak", "from one list to the other and back: the first of it")
     -- The window closed and opened: the challenges again, from the top.
     Part(w, 2)
     w.ns.Toggle()
     w.ns.Toggle()
     Open(w)
-    same(List(w):match("^[^\n]+") .. " " .. w.ns.ChallengesPage.Parts().shown.feat.key, "[Challenges], Milestones | Legendary run", "opened again")
+    same(Shown(w), "pvp challenges hard nil", "opened again")
     same(#w.errors + #w.blocked, 0, "nothing red, nothing forbidden")
 end
 
@@ -192,14 +212,12 @@ do
         "won 1312, bg:489 40, bg:529 400, bg:30 9, bg:2997 25, flags 26, bases 501, held 62, blows 2600, kills 4813, world 260, duels 57",
         "what the game counts; flags and bases of several battlegrounds together")
     Part(w, 2)
-    same(Line(w, "Battlegrounds won"), "1,312: 5 of 5*", "every step reached: all there is")
-    same(Tip(w, Pick(w, "won")), "Battlegrounds won | All of them together. | Every step reached | Odoba: 1,312", "said so")
-    same(Line(w, "Bases and towers taken"), "501 of 1,000: 4 of 5", "how far to the next one")
-    same(Stage(w), "Battlegrounds won 1,312 | All of them together. | Reached 25+ | Reached 100+ | Reached 250+ | Reached 500+ | Reached 1,000+",
-        "reached before anybody looked: no day")
+    same(Line(w, "Battlegrounds won"), "+++++ 1,312", "every step reached: all there is")
+    same(Tip(w, Pick(w, "won")), "Battlegrounds won | All of them together. | Every step reached", "said so")
+    same(Line(w, "Bases and towers taken"), "++++- 501", "all but one of them")
+    same(Stage(w), "Battlegrounds won\nAll of them together.\n+25 | +100 | +250 | +500 | +1,000", "all of them golden")
     Stands(w, "every step reached")
-    local cells = w.ns.ChallengesPage.Parts().steps.cells
-    same(Tip(w, cells[3]), "250 battlegrounds won | Reached before the log began", "a step under the pointer")
+    same(Seen(w).Tip("250"), "250 battlegrounds won / Reached before the log began", "a step under the pointer: reached before anybody looked")
     -- The log has more than the game tells of: that counts.
     for _ = 1, 45 do Played(w, 30 * HOUR, WARSONG, "won", "", nil) end
     Out(w, "zone:1446", 300)
@@ -255,14 +273,15 @@ do
         .. "won with ten in Warsong and five in Alterac, not ten of fifteen; in a row outside; duels but for a lower one and the same one twice")
     -- Of a streak how long it is right now, where that is less.
     Pick(w, "run")
-    same(Stage(w), "Win streak 3, 0 right now | Battlegrounds won in a row. | 2 to go 5 | 10 | 15 | Legendary 25! | Legendary 50!", "none right now")
+    same(Stage(w), "Win streak | 0 right now\nBattlegrounds won in a row.\n5 | 10 | 15 | 25! | 50!", "none right now")
     Pick(w, "ours")
-    same(Stage(w):match("^[^|]+"), "Guild win streak 2 ", "it goes on: nothing more to say")
+    same(Stage(w):match("^[^\n]+"), "Guild win streak", "it goes on: nothing more to say")
     Pick(w, "streak")
-    same(Stage(w):match("^[^|]+"), "Duel streak 3, 1 right now ", "less right now")
+    same(Stage(w):match("^[^\n]+"), "Duel streak | 1 right now", "less right now")
     Pick(w, "spree")
-    same(Stage(w), "World kill streak 31, 4 right now | Killing blows without a player killing you. | Dec 17 5+ | Dec 17 10+ | Dec 17 25+ | "
-        .. "19 to go 50! | Legendary 100!", "of those outside too; reached a moment ago")
+    same(Stage(w), "World kill streak | 4 right now\nKilling blows without a player killing you.\n+5 | +10 | +25 | 50! | 100!",
+        "of those outside too")
+    same(Seen(w).Tip("10"), "10 world kills in a row / Reached Thursday, December 17", "reached a moment ago")
     Stands(w, "a streak right now")
 
     -- The season's: weeks done, the highest rank, those he is Exalted with.
@@ -271,12 +290,12 @@ do
     w = Alone({ total = 21800, reputation = REP, finished = { [96912] = true, [96913] = true, [96914] = true } })
     same(Of({ "weeks", "rank", "exalted" }), "weeks 3, rank 13, exalted 2", "weeks, rank, Exalted")
     Open(w)
-    same(Line(w, "Rank") .. " / " .. Line(w, "Exalted"), "13: 3+ 7+ 10+ 13+ 14=0%! / 2: 1+ 2+ 3=0% 4!", "in the list")
+    same(Line(w, "Rank") .. " / " .. Line(w, "Exalted"), "++++- 13 / ++-- 2", "in the list")
     Part(w, 2)
-    same(Line(w, "Field of Honor"), "3 of 4: 1 of 4", "the weeks are a Milestone")
+    same(Line(w, "Field of Honor"), "+--- 3", "the weeks are a Milestone")
     Pick(w, "rank")
-    cells = w.ns.ChallengesPage.Parts().steps.cells
-    same(Tip(w, cells[5]), "14 High Warlord | Legendary | To go: 1", "a rank by its name")
+    same(Seen(w).Tip("14"), "14 High Warlord / To go = 1 / Legendary / The hardest steps. Everyone in your guild, communities and friends "
+        .. "list who runs KinetixPVPForever hears when you reach one, and your guild chat does too.", "a rank by its name")
     -- A lower rank in the next season takes nothing away.
     w.ns.char.told.ranks["1"] = 14
     w.ns.Changed()
@@ -284,9 +303,10 @@ do
     same(Figure(w, "rank"), 14, "the highest of any season")
     w.ns.Redraw()
     Come(w)
-    same(List(w):match("^[^\n]+") .. " / " .. Line(w, "Rank"), "[Challenges], Milestones | 1 Legendary / 14!: 3+ 7+ 10+ 13+ 14+!*",
-        "a Legendary one: its figure in orange, and counted at the top")
-    check(Tip(w, w.ns.ChallengesPage.Parts().legend):find("| 14 High Warlord", 1, true) ~= nil, "and named under the pointer there")
+    same(Line(w, "Rank") .. " / " .. Stage(w), "+++++ 14! / Rank\nThe highest you reached.\n+3 | +7 | +10 | +13 | +14!",
+        "a Legendary one: its figure in orange")
+    same(Seen(w).Tip("Challenges", 2), "Challenges / The hard ones. From a certain step on they are Legendary. / 14 High Warlord",
+        "and named under the pointer at the word over the list")
     Stands(w, "a Legendary one")
     same(#w.errors + #w.blocked, 0, "nothing red, nothing forbidden")
 end
@@ -327,12 +347,10 @@ do
     -- A click on the card: the page, with that one in its list.
     odoba.click(odoba.ns.Alerts.Parts().frame)
     Come(odoba)
-    same(Read.Tabs(odoba) .. " " .. odoba.ns.ChallengesPage.Parts().part .. " " .. odoba.ns.ChallengesPage.Parts().shown.feat.key,
-        "Challenges quiet kills",
-        "a click on it opens that Milestone")
-    same(Stage(odoba), "Honorable kills 50,000 | Every one you ever had. | Dec 17 1,000+ | Dec 17 5,000+ | Dec 17 10,000+ | Dec 17 25,000+ | "
-        .. "Dec 17 50,000+ | How everyone is doing: 1. Odoba 50,000, 2. Grimtusk 812, 3. Mortis 812, 4. Zulgar 812",
-            "with the days they were reached")
+    same(Shown(odoba), "pvp challenges quiet kills", "a click on it opens that Milestone")
+    same(Stage(odoba) .. " # " .. Seen(odoba).Tip("5,000"), "Honorable kills\nEvery one you ever had.\n+1,000 | +5,000 | +10k | +25k | "
+        .. "+50k\nYou 50,000 | Grimtusk 812 | Mortis 812 | Zulgar 812 # 5,000 honorable kills / Reached Thursday, December 17",
+        "with the days they were reached, and the others")
     Pass(net, 70)
     same(Reach({ [588] = 50300 }), "", "nothing any more; what he has goes out in a while")
     Pass(net, 310)
@@ -353,7 +371,7 @@ do
     same(Read.Face(odoba) .. " " .. Read.Face(grim), "best! best!", "both with its picture, in an orange edge")
     grim.click(grim.ns.Alerts.Parts().frame)
     Come(grim)
-    same(Read.Tabs(grim) .. " " .. grim.ns.ChallengesPage.Parts().shown.feat.key, "Challenges best", "a click on theirs: that challenge too")
+    same(Shown(grim), "pvp challenges hard best", "a click on theirs: that challenge too")
     Pass(net, 70)
     -- What the others hear in other words already is told by none of it: a rank, a reputation, games won in a row.
     local from = #odoba.sent + 1
@@ -592,8 +610,10 @@ do
     odoba.fire("GUILD_ROSTER_UPDATE")
     Pass(net, 2)
     Open(odoba)
-    same(List(odoba):match("\n([^\n]+)") .. " / " .. Line(odoba, "Rank") .. " / " .. Line(odoba, "Win streak"), "You Best / 8: 3+ 7+ 10=33% 13 14! | "
-        .. "Grimtusk 9 / 5=0% 10 15 25! 50!*", "who has the most of it; where nobody has any nobody is named")
+    Pick(odoba, "rank")
+    same(Stage(odoba), "Rank\nThe highest you reached.\n+3 | +7 | 10 | 13 | 14!\nGrimtusk 9 | You 8 | Zulgar 1", "who has the most of it")
+    Pick(odoba, "run")
+    same(Stage(odoba), "Win streak\nBattlegrounds won in a row.\n5 | 10 | 15 | 25! | 50!", "where nobody has any nobody is named")
     -- He himself, by "You"; one with a Legendary figure, in orange.
     Played(odoba, 60, WARSONG, "lost", "")
     odoba.ns.char.log[#odoba.ns.char.log].blows = 14
@@ -602,41 +622,42 @@ do
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "T1;0;;;;27;;;;;;;;;;;;11", "GUILD", "Zulgar Madeup")
     odoba.pass(2)
     Come(odoba)
-    same(Line(odoba, "Killing blows in a game") .. " / " .. Line(odoba, "Win streak"), "14: 10+ 15=80% 20 30! 40! | You 14 / 5=0% 10 15 25! 50! | "
-        .. "Zulgar 27!*", "he has the most; another a Legendary streak")
-    same(Stage(odoba), "Win streak | Battlegrounds won in a row. | 5 to go 5 | 10 | 15 | Legendary 25! | Legendary 50! | How everyone is doing: "
-        .. "1. Zulgar 27!", "and on the stage")
+    same(Stage(odoba), "Win streak\nBattlegrounds won in a row.\n5 | 10 | 15 | 25! | 50!\nZulgar 27", "another has a streak, he none")
     Stands(odoba, "with others")
-    shape.Add("the challenges with others", odoba)
+    Pick(odoba, "best")
+    same(Stage(odoba), "Killing blows in a game\nThe most you had in a single battleground.\n+10 | 15 | 20 | 30! | 40!\nYou 14 | Zulgar 11",
+        "he has the most")
     Pick(odoba, "kills")
-    same(Stage(odoba):match("How.*"), "How everyone is doing: 1. Odoba 4,000, 2. Grimtusk 812, 3. Mortis 812, 4. Zulgar 812",
-        "the most first, then by name")
+    same(Stage(odoba), "Honorable kills\nEvery one you ever had.\n+1,000 | 5,000 | 10k | 25k | 50k\nYou 4,000 | Grimtusk 812 | Mortis 812 "
+        .. "| Zulgar 812", "the most first, then by name")
     for i, name in ipairs(NAMES) do
         odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", ("C1;2;MAGE;8;11000;%d;;1.2.0;0;2"):format(3000 + 500 * i), "GUILD", name)
     end
     odoba.pass(2)
     Come(odoba)
-    same(Line(odoba, "Honorable kills"), "4,000 of 5,000: 1 of 5*", "in the list a Milestone names nobody")
-    same(Read.Challenge(odoba):match("How.*"), "How everyone is doing: 1. Hexla Madeup 6,000, 2. Ashka Madeup 5,500, 3. Borgul Madeup 5,000, "
-        .. "4. Velka Shadowmoonvalley 4,500, 5. Odoba Madeup 4,000, 6. Kazgar Ironjaw 4,000, 4 more",
-        "six of ten, he before another with as many; how many more there are")
+    same(Line(odoba, "Honorable kills"), "+---- 4,000", "in the list nobody is named")
+    same(Stage(odoba), "Honorable kills\nEvery one you ever had.\n+1,000 | 5,000 | 10k | 25k | 50k\nHexla 6,000 | Ashka 5,500 | You 4,000 "
+        .. "| 7 more", "the first of ten, he among them; how many more there are")
+    same(Seen(odoba).Tip("7 more"), "Honorable kills / Hexla = 6,000 / Ashka = 5,500 / Borgul = 5,000 / Velka Shadowmoonvalley = 4,500 / "
+        .. "Odoba = 4,000 / Kazgar Ironjaw = 4,000 / Kazgar = 3,500 / Grimtusk = 812 / Mortis = 812 / Zulgar = 812",
+        "all of them under the pointer")
     Stands(odoba, "ten of them")
-    shape.Add("everyone with one of them", odoba)
     local tip = Tip(odoba, Pick(odoba, "kills"))
-    same(tip, "Honorable kills | Every one you ever had. | Next step: 5,000 | To go: 1,000 | Hexla: 6,000 | Ashka: 5,500 | Borgul: 5,000 | "
-        .. "Velka Shadowmoonvalley: 4,500 | Odoba: 4,000", "the first five under the pointer")
-    same(Tip(odoba, odoba.ns.ChallengesPage.Parts().people[4]), "Velka Shadowmoonvalley | Honorable kills: 4,500", "one by his whole name")
+    same(tip, "Honorable kills | Every one you ever had. | Next step: 5,000 | To go: 1,000 | Hexla: 6,000 | Ashka: 5,500 | Borgul: 5,000 "
+        .. "| Velka Shadowmoonvalley: 4,500 | Odoba: 4,000 | 5 more", "the first five under the pointer")
+    Seen(odoba).Click("Hexla 6,000")
+    same(Read.Where(odoba) .. " " .. odoba.ns.Menu.At().here.pick, "pvp people Hexla Madeup", "a click on one of them: what is known of her")
+    Pick(odoba, "kills")
     -- One who asks to be forgotten is in it no longer.
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "F1", "GUILD", "Hexla Madeup")
     odoba.pass(2)
     Come(odoba)
-    same(Read.Challenge(odoba):match("1%. .-, 2%."), "1. Ashka Madeup 5,500, 2.", "who asked to be forgotten is gone")
+    same(Stage(odoba):match("[^\n]*$"), "Ashka 5,500 | Borgul 5,000 | You 4,000 | 6 more", "who asked to be forgotten is gone")
     -- In the minimal view nobody stands there, and all of it begins under the menu.
     odoba.ns.db.minimal = true
     odoba.ns.Redraw()
-    same(Stage(odoba):match("^[^|]+"), "Honorable kills 4,000 ", "the same words in the minimal view")
+    same(Stage(odoba):match("^[^\n]+"), "Honorable kills", "the same words in the minimal view")
     Stands(odoba, "the minimal view")
-    shape.Add("in the minimal view", odoba)
     for _, its in ipairs(Every(odoba)) do
         Pick(odoba, its.feat.key)
         Stands(odoba, "the minimal view: " .. its.feat.key)
@@ -753,8 +774,8 @@ do
         Open(odoba)
         local kinds = {}
         for part = 1, 2 do
-            Part(odoba, part)
-            for _, its in ipairs(odoba.ns.ChallengesPage.Parts().list) do
+            for _, its in ipairs(odoba.ns.Challenges.All(part == 2)) do
+                its.best = odoba.ns.Challenges.Of(its.feat.key)
                 local key, list, got = its.feat.key, {}, {}
                 for name, figures in pairs(want) do
                     if figures[key] > 0 then list[#list + 1] = { name = name, figure = figures[key] } end
@@ -791,5 +812,4 @@ do
     end
 end
 
-shape.Compare(same, "tests/feats_shape.txt", arg[2] == "write")
 C.Done()

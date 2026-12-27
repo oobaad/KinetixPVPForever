@@ -16,10 +16,9 @@ local FY = { LEFT = 0.5, RIGHT = 0.5, TOP = 0, BOTTOM = 1, CENTER = 0.5, TOPLEFT
 local LAYER = { BACKGROUND = 1, BORDER = 2, ARTWORK = 3, OVERLAY = 4, HIGHLIGHT = 5 }
 -- The bronze frame, large and small: its outermost dots are clear, and nothing but these may lie over a neighbor.
 local CLEAR = { [8203427] = 1.5, [8203429] = 1.5 }
--- The window with the pages: how wide it is, and how near its edge no writing of its own may come.
-local PAGES, EDGE = 1040, 13
--- That edge: the picture of its corners, and how far its metal reaches in.
-local CORNER, METAL = 8069116, 6
+-- The window with the pages: how wide it is, how near its edge no writing of its own may come, and how far the metal of
+-- that edge reaches in. What stands no lower than TAB is on one of its two tabs, over it.
+local PAGES, EDGE, METAL, TAB = 1040, 11, 4, 5
 
 return function(w, window)
     window = window or w.env.KinetixPVPForeverFrame
@@ -168,12 +167,16 @@ return function(w, window)
         end
         return false
     end
-    local metal                                         -- how high the edge stands
-    for _, p in ipairs(pieces) do if p.r.file == CORNER then metal = p.level end end
+    local metal                                         -- how high the edge stands: it alone reaches so far down
+    for _, p in ipairs(pieces) do
+        if CLEAR[p.r.file] and Rect(p.r)[4] > window.height then metal = p.level end
+    end
     for i, a in ipairs(pieces) do
         a.seen = Seen(a)
-        if metal and a.level > metal and a.seen and tostring(a.r.file):find("WHITE8X8", 1, true) and (a.seen[1] < METAL
-            or a.seen[2] < METAL or a.seen[3] > window.width - METAL or a.seen[4] > window.height - METAL) then
+        local tab = window.width == PAGES and a.seen ~= nil and a.seen[2] < -METAL
+        if metal and a.level > metal and a.seen and not tab and tostring(a.r.file):find("WHITE8X8", 1, true)
+            and (a.seen[1] < METAL or a.seen[2] < METAL or a.seen[3] > window.width - METAL
+            or a.seen[4] > window.height - METAL) then
             Wrong("over the window's edge: %s", Name(a))
         end
         local frame = a.r.parent
@@ -184,15 +187,14 @@ return function(w, window)
         end
         local writing = a.kind == 2 and a.r.text ~= "" and a.r.text ~= nil
         if a.seen and writing then
-            -- What stands within a frame that reaches out of the window itself, as a tab at its edge, belongs there.
-            local own = Rect(a.r.parent)
-            local within = a.seen[1] >= own[1] and a.seen[2] >= own[2] and a.seen[3] <= own[3] and a.seen[4] <= own[4]
-            if not within and (a.seen[1] < 0 or a.seen[2] < 0 or a.seen[3] > window.width or a.seen[4] > window.height) then
+            tab = tab and a.seen[4] < TAB
+            if not tab and (a.seen[1] < 0 or a.seen[2] < 0 or a.seen[3] > window.width or a.seen[4] > window.height) then
                 Wrong("out of the window: %s", Name(a))
             end
             if Beside(a.seen, Rect(a.r.parent)) then Wrong("out of its frame: %s", Name(a)) end
             local s = a.seen
-            if window.width == PAGES and (s[1] < EDGE or s[2] < EDGE or s[3] > PAGES - EDGE or s[4] > window.height - EDGE) then
+            if window.width == PAGES and not tab
+                and (s[1] < EDGE or s[2] < EDGE or s[3] > PAGES - EDGE or s[4] > window.height - EDGE) then
                 Wrong("on the window's edge: %s", Name(a))
             end
             if a.r.wrap == false and a.r.width and a.r.width > 0 and a.r:GetUnboundedStringWidth() > a.r.width then

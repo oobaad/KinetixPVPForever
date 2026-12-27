@@ -6,7 +6,7 @@ local ADDON, ns = ...
 
 KinetixPVPForever = ns
 ns.NAME = "KinetixPVPForever"
-ns.VERSION = "2.3.2"
+ns.VERSION = "3.0.0"
 
 -- A list that stays empty: what a missing list reads as.
 ns.EMPTY = setmetatable({}, { __newindex = function() error("ns.EMPTY stays empty", 2) end })
@@ -164,11 +164,11 @@ end
 --            calls for help he has answered (WorldFights.lua)
 --   runs     his runs through dungeons and raids, one by one, with the gold each gave: coins, and worth, what a vendor gives
 --            for what was looted; run: the one that may go on (Runs.lua)
---   side     "pve" while the window shows its other half, the one for dungeons and raids (Tabs.lua)
+--   side     "pve" while the window's other tab is in front, the one for dungeons and raids (Menu.lua)
 --   raw      the last gains as the game told them, to check the sorting by
 --   refused  the pictures the game would not show (Look.lua); figure: how the window's figure came to stand (Figure.lua);
 --            figures: why several side by side did not, where that is so (Party.lua)
---   tab, place   the page picked, where the window was moved to
+--   place    where the window was moved to
 --   macros   the macros made by the window, as they were made, by what they are (MacroMaker.lua)
 --   advanced true where the page Macros shows its long list; attack: false where the macros do not start the weapon
 --            swinging; hands: the weapon of each kind he took in hand last, or picked for them (Weapons.lua)
@@ -214,8 +214,9 @@ end
 --            has; renamed: the name each one that was renamed has now, by the one it had; made: the number the last one made
 --            was given (Profiles.lua)
 --   off      true by the key of each switch that is turned off (Switches.lua, where the next two are explained as well);
---            quiet: the same by the keys of the battlegrounds, "world", "dungeon" and "raid" he wants no alerts for, hushed:
---            true once the last two of these were looked at; clubs: by the number of a community, and rest
+--            quiet: the same by the keys of the battlegrounds, "world", "week", "dungeon" and "raid" he wants no alerts for,
+--            hushed: "week" once the last three of these were looked at, true where only the last two were; clubs: by the
+--            number of a community, and rest
 --   minimal  true where he wants nothing in the window but what it tells; scale: how large it is, as a share of its first
 --            size (Window.lua); spot: where the cards come up, if not in the middle of the top (CardSpot.lua); button: false
 --            where there is no minimap button, angle: where it stands (MinimapButton.lua)
@@ -236,8 +237,7 @@ ns.On({ "ADDON_LOADED" }, function(_, name)
         "feats", "runs", "sought" }) do
         if type(char[key]) ~= "table" then char[key] = {} end
     end
-    char.folded = nil                    -- the groups of a list older versions had
-    char.tab = nil                       -- the window opens on the Summary, whatever was in view when he left
+    char.folded, char.tab = nil, nil     -- the groups of a list, and the page in view, older versions had
     ns.new = type(KinetixPVPForeverDB) ~= "table" or nil
     if ns.new then KinetixPVPForeverDB = {} end
     if type(KinetixPVPForeverDB.profiles) ~= "table" then KinetixPVPForeverDB.profiles = {} end
@@ -257,12 +257,14 @@ ns.On({ "ADDON_LOADED" }, function(_, name)
     if type(char.run) ~= "table" or not char.runs[char.run.n or 0] then char.run = nil end
     if type(char.seeks) ~= "table" or type(char.seeks.at) ~= "number" then char.seeks = nil end
     if type(db.quiet) ~= "table" then db.quiet = {} end
-    -- Whoever wanted no alerts at all before there were any for dungeons and raids gets none of these either.
-    if not db.hushed then
+    -- Whoever wanted no alerts at all before there were any for dungeons and raids, or for the week's quest, gets none of
+    -- these either.
+    if db.hushed ~= "week" then
         local all = true
         for _, key in ipairs(ns.Game.UPS) do all = all and db.quiet[key] == true end
-        if all then db.quiet.dungeon, db.quiet.raid = true, true end
-        db.hushed = true
+        if all and not db.hushed then db.quiet.dungeon, db.quiet.raid = true, true end
+        if all then db.quiet.week = true end
+        db.hushed = "week"
     end
     if type(db.clubs) ~= "table" then db.clubs = nil end
     if type(db.shut) ~= "table" then db.shut = nil end

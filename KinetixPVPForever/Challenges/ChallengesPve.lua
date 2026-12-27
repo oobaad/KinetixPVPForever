@@ -87,21 +87,22 @@ local function Skill(sum)
                 end
             end
         elseif its and Known(run) then
-            for key, part in pairs(one.parts) do
-                if part.cleared and Dungeons.Get(key).low >= TOP and not RunTotals.Trivial(run, key)
-                    and RunTotals.Timed(part) then
-                    few[key] = few[key] or (run.many or 1) <= FEW
-                    solo[key] = solo[key] or (run.many or 1) == 1
+            for _, part in ipairs(one.all) do
+                local key = part.key
+                local good = not RunTotals.Trivial(run, key) and RunTotals.Timed(part)
+                if good and Dungeons.Get(key).low >= TOP then
+                    few[key] = few[key] or part.many <= FEW
+                    solo[key] = solo[key] or part.many == 1
                 end
-            end
-            if run.fell and not RunTotals.Trivial(run, one.key) then
-                if run.fell + one.deaths > 0 then
-                    row = 0
-                elseif one.cleared and RunTotals.Timed(one.parts[one.key]) and not today[one.key] then
-                    row, today[one.key] = row + 1, true
+                if run.fell and part.deaths + part.fell > 0 then
+                    if not RunTotals.Trivial(run, key) then row = 0 end
+                elseif run.fell and good and not today[key] then
+                    row, today[key] = row + 1, true
                     sum.unhurt = math.max(sum.unhurt, row)
                 end
             end
+            -- Who died in one that was not cleared; on the way out of one that was, nobody asks.
+            if run.fell and one.left and one.late > 0 and not RunTotals.Trivial(run, one.left) then row = 0 end
         end
     end
     for _, on in pairs(few) do sum.few = sum.few + (on and 1 or 0) end
@@ -125,15 +126,21 @@ local function Reckon(sum)
     end
     local met = {}
     for _, one in ipairs(RunTotals.Runs()) do
-        if one.cleared and not RunTotals.Trivial(one.run, one.key) then
+        local good = false
+        for _, part in ipairs(one.all) do
+            if not RunTotals.Trivial(one.run, part.key) then
+                good = true
+                if not Dungeons.Get(part.key).raid then
+                    if part.deaths == 0 then sum.flawless = sum.flawless + 1 end
+                    if part.dead >= Dungeons.Get(part.key).usual then sum.full = sum.full + 1 end
+                end
+            end
+        end
+        if good then
             for _, n in ipairs(one.run.with or ns.EMPTY) do
                 sum.people, met[n] = sum.people + (met[n] and 0 or 1), true
             end
             if one.run.guild then sum.guildruns = sum.guildruns + 1 end
-            if not Dungeons.Get(one.key).raid then
-                if one.deaths == 0 then sum.flawless = sum.flawless + 1 end
-                if one.dead >= one.of then sum.full = sum.full + 1 end
-            end
         end
     end
     sum.day = RunTotals.InADay(function(its) return not its.raid end)

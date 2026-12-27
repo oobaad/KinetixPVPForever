@@ -6,7 +6,7 @@ local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
 local Scenes = dofile("tests/scenes.lua")
 local Places = dofile("tests/places.lua")
-local Read = dofile("tests/read_window.lua")
+local Read = dofile("tests/read_cards.lua")
 local Turn = dofile("tests/boxes.lua").Turn
 
 local count, failed = 0, 0
@@ -43,7 +43,13 @@ end
 local function Char(w) return w.env.KinetixPVPForeverChar end
 local function Frame(w) return w.env.KinetixPVPForeverFrame end
 -- "Rank 12 General" where it is in view, "none" where not.
-local function Shown(w) return (Read.Rise(w):match("^[^|]+"):gsub("%s+$", "")) end
+local function Shown(w)
+    local words = Read.Rise(w)
+    local rank = words:match("^Rank (%d+)")
+    if not rank then return words end
+    local name = w.ns.Game.RankName(tonumber(rank))
+    return ("Rank %s %s"):format(rank, (words .. " | "):find(" | " .. name .. " | ", 1, true) and name or "without its name")
+end
 local function Close(w) w.click(w.ns.NewRankPage.Parts().click) end
 local function Heard(w)
     local many = 0
@@ -95,10 +101,7 @@ do
     same(Heard(w), 1, "with the game's sound for it, once")
     same(Did(w):match("%d+$"), tostring(ROAR), "he roars")
     same(Read.Card(w), "", "no card of the game")
-    local tabs = w.ns.Tabs.Parts().words
-    local seen = 0
-    for _, word in ipairs(tabs) do if word:IsVisible() then seen = seen + 1 end end
-    same(seen, 0, "and no menu: it has the window to itself")
+    same(Read.Seen(w).Tabs() .. Read.Seen(w).Menu(), "", "and no menu: it has the window to itself")
     local at = Places(w)
     same(table.concat(at.wrong, ", ") .. table.concat(at.cut, ", "), "", "each piece in its place")
     -- It stays until he has seen it.
@@ -117,7 +120,7 @@ do
     check(Read.Card(w) ~= "", "but its card")
     -- The window as he opens it: on its page, with the menu.
     w.ns.Toggle()
-    same(Shown(w) .. " " .. Read.Tabs(w), "none Summary", "the window opened later is on the Summary")
+    same(Shown(w) .. " " .. Read.Lit(w), "none Summary", "the window opened later is on the Summary")
     Fine(w, "after a game")
 end
 
@@ -146,14 +149,14 @@ do
     local w = Near()
     w.handIn(1)
     w.ns.Page("gear")
-    same(Read.Tabs(w), "Gear", "on the page Gear")
+    same(Read.Lit(w), "Gear", "on the page Gear")
     w.points(100)
     w.pass(4)
     w.watch(1.2)
     same(Shown(w), "Rank 12 General", "a rank gained out in the world, the window open: it is there")
     same(Did(w):match("%d+$"), tostring(ROAR), "he roars")
     Close(w)
-    same(Shown(w) .. " " .. tostring(w.ns.IsOpen()) .. " " .. Read.Tabs(w), "none true Gear", "a click: the page he was on")
+    same(Shown(w) .. " " .. tostring(w.ns.IsOpen()) .. " " .. Read.Lit(w), "none true Gear", "a click: the page he was on")
     Fine(w, "over a page")
 end
 
@@ -165,7 +168,7 @@ do
     w.watch(6)
     same(Shown(w), "Rank 12 General", "in view")
     check(not Type(w, "ESCAPE"), "Escape ends here")
-    same(Shown(w) .. " " .. tostring(w.ns.IsOpen()) .. " " .. Read.Tabs(w), "none true History", "it is gone, the window stays on its page")
+    same(Shown(w) .. " " .. tostring(w.ns.IsOpen()) .. " " .. Read.Lit(w), "none true History", "it is gone, the window stays on its page")
     w.watch(0.1)
     check(not Type(w, "ESCAPE") and not w.ns.IsOpen(), "the next one closes the window")
     -- And where the window came for it alone.
@@ -181,13 +184,13 @@ do
     w.ns.Toggle()
     same(Shown(w) .. " " .. tostring(w.ns.IsOpen()), "none false", "the window closed by its key")
     w.ns.Toggle()
-    same(Shown(w) .. " " .. Read.Tabs(w), "none Summary", "opened again: the Summary")
+    same(Shown(w) .. " " .. Read.Lit(w), "none Summary", "opened again: the Summary")
     -- A page called for, as by the alert's button: that page.
     w = Near()
     w.points(100)
     w.watch(6)
     w.ns.Page("groups")
-    same(Shown(w) .. " " .. Read.Tabs(w), "none Groups", "another page called for: that one is there")
+    same(Shown(w) .. " " .. Read.Lit(w), "none Groups", "another page called for: that one is there")
     Fine(w, "Escape and the window's key")
 end
 
@@ -229,7 +232,7 @@ do
     w.watch(5)
     same(Shown(w), "Rank 12 General", "in view over a page")
     w.fight()
-    same(Shown(w) .. " " .. tostring(w.ns.IsOpen()) .. " " .. Read.Tabs(w), "none true Macros", "a fight: the page he was on")
+    same(Shown(w) .. " " .. tostring(w.ns.IsOpen()) .. " " .. Read.Lit(w), "none true Macros", "a fight: the page he was on")
     w.peace()
     same(#w.blocked, 0, "nothing the game forbids in a fight")
 end
@@ -288,14 +291,13 @@ for _, open in ipairs({ false, true }) do
         w.env.UIParent:Hide()
         if what == "a fight" then w.fight() else w.travel(1446) end
         w.env.UIParent:Show()
-        same(Shown(w) .. " " .. tostring(w.ns.IsOpen()) .. " " .. tostring(Char(w).tab), open and "none true ranks" or "none false nil",
-            "the interface is back" .. how)
+        same(Shown(w) .. " " .. Read.Where(w), open and "none pvp ranks" or "none closed", "the interface is back" .. how)
         if what == "a fight" then w.peace() end
         w.watch(3)
         same(Shown(w), "none", "seen long enough: it does not come again" .. how)
         if open then w.ns.Toggle() end
         w.ns.Toggle()
-        same(tostring(w.ns.IsOpen()) .. " " .. w.ns.Tabs.Picked(), "true summary", "opened again: the Summary" .. how)
+        same(tostring(w.ns.IsOpen()) .. " " .. w.ns.InView(), "true summary", "opened again: the Summary" .. how)
         Fine(w, "hidden meanwhile" .. how)
     end
 end
@@ -433,6 +435,7 @@ end
 -- Each rank for each class of both sides: its number, its title and what it unlocks, each piece in its place, nothing cut
 -- short, and nothing on it that does not belong to it.
 local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
+local pieces = 0
 for _, side in ipairs({ "Horde", "Alliance" }) do
     for _, class in ipairs(CLASSES) do
         if not (side == "Horde" and class == "PALADIN" or side == "Alliance" and class == "SHAMAN") then
@@ -451,16 +454,15 @@ for _, side in ipairs({ "Horde", "Alliance" }) do
                 same(table.concat(at.wrong, ", ") .. table.concat(at.cut, ", "), "", what .. ": each in its place")
                 -- A click on a piece is one like any other: it closes.
                 if rank % 5 == 0 then
-                    for _, piece in ipairs(w.ns.NewRankPage.Parts().pieces) do
-                        if piece.icon:IsVisible() then
-                            w.point(piece.icon)
-                            check(w.tooltip.shown, what .. ": a piece tells what it is")
-                            w.point(nil)
-                            w.click(piece.icon)
-                            break
-                        end
+                    local seen = Read.Seen(w)
+                    local piece = seen.Icons()[1]
+                    if piece then
+                        check(seen.Point(piece) ~= "", what .. ": a piece tells what it is")
+                        w.point(nil)
+                        w.click(piece)
+                        same(Shown(w), "none", what .. ": a click on a piece closes it too")
+                        pieces = pieces + 1
                     end
-                    same(Shown(w), "none", what .. ": a click on a piece closes it too")
                 end
             end
             Fine(w, side .. ", " .. class)
@@ -468,17 +470,20 @@ for _, side in ipairs({ "Horde", "Alliance" }) do
     end
 end
 
+check(pieces >= 16, "pieces clicked: " .. pieces)
+
 -- With his whole log, the window's other pages are as they were after it.
 do
     local w = Scenes.week(addonDir, { game = { total = RANKS[12] - 40, limit = 13 } })
     w.ns.Page("ranks")
-    local before = Read.Tabs(w) .. Read.RankStage(w)
+    local before = Read.Seen(w).Left()
     w.points(100)
     w.watch(6)
     same(Shown(w), "Rank 12 General", "with a week's log")
     Close(w)
-    same(Read.Tabs(w), "Ranks", "the page Ranks again")
-    check(Read.RankStage(w) ~= before, "with the next rank on it: " .. Read.RankStage(w))
+    same(Read.Where(w) .. " " .. Read.Lit(w), "pvp ranks Ranks", "the page Ranks again")
+    same(before .. "\n" .. Read.Seen(w).Left(), "General\nunlocks Elite Legs and Shoulders\nWarlord\nunlocks Elite Chest and Helmet",
+        "with the next rank on it")
     Fine(w, "a week's log")
 end
 

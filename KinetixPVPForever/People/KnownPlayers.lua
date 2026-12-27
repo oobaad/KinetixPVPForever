@@ -9,7 +9,8 @@ local _, ns = ...
 -- { name, guid, class, race, sex, rank, points, kills, items, suffix, seen (when the game told of him last), looked (when
 -- he was looked at), heals (whether he healed more than he damaged in the last game with him), of (the games with him whose
 -- scoreboard told what he did), blows, damage, healing (in all of those), out (true where he asked to be forgotten:
--- nothing is kept of him but his name, the game's number for him and his class, for the history, and to know him by) }.
+-- nothing is kept of him but his name, the game's number for him and his class, for the history, and to know him by), was
+-- (what was kept of him till then, and since when: for a moment, as he may tell of himself again right after it) }.
 
 local KnownPlayers = {}
 ns.KnownPlayers = KnownPlayers
@@ -24,6 +25,7 @@ local FACTS = { "class", "race", "sex", "rank", "points", "kills", "items", "suf
 local DID = { "blows", "damage", "healing" }
 local GUILD = 3                         -- so many of the guild at least make a group the guild's
 local OWN = { class = true }            -- what is kept of one who asked to be forgotten
+local BACK = 900                        -- and for so long the rest, out of sight
 
 ------------------------------------------------------------------ the list
 
@@ -88,20 +90,34 @@ function KnownPlayers.Keep(name, guid, facts, new)
     return n
 end
 
--- One asked to be forgotten, or shares again (on). That he asked is kept of one who was not in the list yet, too: he may
--- come into it.
+-- What was kept of those who asked to be forgotten, and told nothing of themselves since, goes for good.
+local function Clear()
+    for _, its in ipairs(ns.char and ns.char.met or ns.EMPTY) do
+        if its.was and Game.Time() - its.was.at >= BACK then its.was = nil end
+    end
+end
+ns.On({ "PLAYER_ENTERING_WORLD" }, Clear)
+
+-- One asked to be forgotten, or shares again (on): the one who does so right after it is as he was. That he asked is kept
+-- of one who was not in the list yet, too: he may come into it.
 function KnownPlayers.Out(name, on)
     local its = KnownPlayers.Of(name)
     if on then
-        if its then its.out = nil end
+        for key, value in pairs(its and its.was or ns.EMPTY) do
+            if key ~= "at" and its[key] == nil then its[key] = value end
+        end
+        if its then its.out, its.was = nil, nil end
         return
     end
     its = its or KnownPlayers.Get(KnownPlayers.Keep(name, nil, ns.EMPTY, "out"))
-    its.out, its.of = true, nil
-    for _, key in ipairs(FACTS) do
-        if not OWN[key] then its[key] = nil end
+    if its.out then return end
+    its.out, its.was, its.of = true, { at = Game.Time(), of = its.of }, nil
+    for _, keys in ipairs({ FACTS, DID }) do
+        for _, key in ipairs(keys) do
+            if not OWN[key] then its.was[key], its[key] = its[key], nil end
+        end
     end
-    for _, key in ipairs(DID) do its[key] = nil end
+    ns.After(BACK + 1, Clear)
 end
 
 ------------------------------------------------------------------ his own group
@@ -447,9 +463,11 @@ function KnownPlayers.Look(event)
 end
 ns.On({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD" }, function(event) KnownPlayers.Look(event) end)
 
--- Who heals of his group: the role the game has him down for, else what he did last.
-function KnownPlayers.Heals(name, unit)
-    if unit and Text((Ask(UnitGroupRolesAssigned, unit))) == "HEALER" then return true end
+-- Whether one heals: of the player's group by the role the game has him down for, else by what he did last.
+function KnownPlayers.Heals(name)
+    for _, one in ipairs((KnownPlayers.Fellows())) do
+        if one.name == name and Text((Ask(UnitGroupRolesAssigned, one.unit))) == "HEALER" then return true end
+    end
     local its = KnownPlayers.Of(name)
     return its ~= nil and its.heals == true
 end

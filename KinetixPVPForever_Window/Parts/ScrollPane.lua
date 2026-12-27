@@ -7,17 +7,14 @@ if not ns.NAME then return end
 
 local ScrollPane = {}
 ns.ScrollPane = ScrollPane
-local Look = ns.Look
+local Look, Style = ns.Look, ns.Style
 local LINE, HAND, LEAST = 3, 12, 24     -- how wide the line is, how wide what the mouse can take of it; its shortest piece
-local BESIDE, SEEN = 2, 0.55            -- how far beside the part the line is; how strong the piece on it is, but under the
-                                        -- pointer
-local LIGHT = Look.GOLD
-local BELOW, ABOVE, OVER = 30, 12, 7    -- how much of it goes into the dark at its foot and its top; so far over it that is
-local panes = {}                        -- every one there is
+local BESIDE = 7                        -- how far beside the part the line is
+local BRONZE = Look.BRONZE
+local BELOW, ABOVE, OVER = 26, 12, 7    -- how much of it goes into the dark at its foot and its top; so far over it that is
 
 -- Its left and how wide it is; wheel: how far one turn of it goes. Draw(offset): to put there what is in view. Given back:
--- content, what it all stands in; Wide(left, wide): its left and how wide it is, told anew; Put(y, high): where it stands
--- and how high it is, to be told before anything else, and
+-- content, what it all stands in; Put(y, high): where it stands and how high it is, to be told before anything else, and
 -- again when that changes; Set(height, offset): how high it all is, and how far it is scrolled.
 function ScrollPane.New(parent, x, wide, wheel, Draw)
     local at = x + wide + BESIDE
@@ -25,18 +22,13 @@ function ScrollPane.New(parent, x, wide, wheel, Draw)
     local content = CreateFrame("Frame", nil, scroll)
     content:SetWidth(wide)
     scroll:SetScrollChild(content)
-    local line, knob = Look.Flat(parent, "ARTWORK", 0, Look.WHITE, 0.06), CreateFrame("Button", nil, parent)
-    knob.art = Look.Flat(knob, "ARTWORK", 1, LIGHT, SEEN)
+    local line, knob = Look.Flat(parent, "ARTWORK", 0, Style.GROUND, 0.10), CreateFrame("Button", nil, parent)
+    knob.art = Look.Flat(knob, "ARTWORK", 1, BRONZE)
     local pane = { scroll = scroll, content = content, line = line, knob = knob, offset = 0 }
     local dark = Look.Room(parent, OVER)
-    local foot = Look.Shade(dark, "ARTWORK", 0, "VERTICAL", Look.NIGHT, 1, Look.NIGHT, 0)
-    local head = Look.Shade(dark, "ARTWORK", 0, "VERTICAL", Look.NIGHT, 0, Look.NIGHT, 1)
+    local foot = Look.Shade(dark, "ARTWORK", 0, "VERTICAL", Style.NIGHT, 1, Style.NIGHT, 0)
+    local head = Look.Shade(dark, "ARTWORK", 0, "VERTICAL", Style.NIGHT, 0, Style.NIGHT, 1)
     local high, top, long, size, most
-
-    function pane.Wide(left, across)
-        x, wide, at = left, across, left + across + BESIDE
-        content:SetWidth(across)
-    end
 
     function pane.Put(its, tall)
         high, top, long = tall, its + LINE, tall - LINE
@@ -84,7 +76,7 @@ function ScrollPane.New(parent, x, wide, wheel, Draw)
     end
     local function Let()
         ns.Script(knob, "OnUpdate", nil)
-        Look.Tint(knob.art, LIGHT, knob:IsMouseOver() and 1 or SEEN)
+        Look.Tint(knob.art, knob:IsMouseOver() and Style.GOLD or BRONZE)
     end
     ns.Script(knob, "OnMouseDown", function()
         from, before = Pointer(), pane.offset
@@ -92,15 +84,9 @@ function ScrollPane.New(parent, x, wide, wheel, Draw)
     end)
     ns.Script(knob, "OnMouseUp", Let)
     ns.Script(knob, "OnHide", Let)
-    ns.Script(knob, "OnEnter", function() Look.Tint(knob.art, LIGHT, 1) end)
+    ns.Script(knob, "OnEnter", function() Look.Tint(knob.art, Style.GOLD) end)
     ns.Script(knob, "OnLeave", function()
         if not knob:GetScript("OnUpdate") then Let() end
     end)
-    panes[#panes + 1] = pane
     return pane
-end
-
--- Each of them at its top again when it is drawn next: as the window opens.
-function ScrollPane.Tops()
-    for _, pane in ipairs(panes) do pane.offset = 0 end
 end

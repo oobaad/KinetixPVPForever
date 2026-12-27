@@ -1,165 +1,128 @@
 local _, ns = ...
 if not ns.NAME then return end
 
--- The stage: the window's left, which shows whatever is picked at its right. Each page tells what that is, by its Stage():
--- { place: whose painting is behind him, "bg:529", "world"; nil: the cloth of his side
---   x, y: where on the floor he stands; high: how high he is there
---   pose: "ready", to fight; nil: at ease
---   ride: whether he may be seen with his mount there; mount: { x, y } the place of the button for that, nil: none
---   wear, empty: what is put on him over what he wears, and which of his places are empty meanwhile (Figure.lua)
---   who: another in his place, by { name, race, sex }, who wears that alone; none: nobody stands there
---   party: several side by side in his place (Party.lua)
---   wide: how wide it is where it takes more of the window than its left (NewRankPage.lua)
---   top: the middle of the first line of what is written under him; nil where that has its place without him too }.
--- What is written there is the page's own, in its caption, a room over him; most of it is figures over a word for each. In
--- the minimal view nobody stands there, and it is higher up, with its first line right under the menu.
+-- The window's left: one picture, who stands in it, and what the page is about, written on it. A page tells it by its
+-- Left(here), a table with what there is of these:
+--   place, dim    whose painting it is, and how bright (Backdrop.lua); nobody stands in front of it
+--   x, y, high, pose, ride, steed, wear, empty, who, none, party, mount    who stands there, and how (Figure.lua,
+--                 Party.lua), and where the button for his mount is; none: nobody. Without them the player himself in his
+--                 usual place
+--   name          what it is about; tone: its color; Click, NameTip: where it leads to; sub: a few words after it, subtone:
+--                 theirs
+--   big           the one large figure under that; small: how large that in braces is; after: the words after it; Tip
+--   facts         the figures at its foot, three to a line: { figure, word, Tip, Click } each; those with nothing to tell
+--                 are left out. Or line: a line of words in their place
+--   link, button  a word that leads on, and the one lit button: { words, Click, Tip, dim } each; room: how wide the first
+--                 may be
+--   Draw(pen, y)  what else there is, or all of it, where there is no name; y: how far up that all is in the minimal view
+-- What is written ends at the same height on every page, however many lines it has. At its top stands the way back, where
+-- the page is under another one (Menu.lua). In the minimal view nobody stands there, and it is all at the top.
 
 local Stage = {}
 ns.Stage = Stage
-local Look, Controls = ns.Look, ns.Controls
+local Look, Style, Pen, Menu, Pages = ns.Look, ns.Style, ns.Pen, ns.Menu, ns.Pages
 
-local OVER = 11                                     -- so far above the window that room is; he stands under it (Window.lua)
-local FIRST = 92                                    -- the middle of the first line there without him
-Stage.FIRST = FIRST
-local pages = {}
+local OVER = 11                                     -- so far above the window; who stands there is under it (Window.lua)
+local LEFT = Style.LEFT
+local BACK = 75.7                                   -- the middle of the way back
+local LINES, STEP, EACH = 533.4, 28, 3              -- the middle of the last line of figures, from one to the next, and
+                                                    -- so many to a line
+local AT, BETWEEN = { 0, 150, 322 }, 16             -- where each of them begins, and how far it is from the one before
+local NAME, ALONE = -105.4, -41                     -- so far over the first line the name; where there is no large figure
+local AFTER, SUB = 14, 3.8                          -- what is behind the name, and so much lower
+local BIG, WORD, REST = -54.4, 16, 12.4             -- the large figure; the words behind it, and so much lower
+local THIN = 8                                      -- a figure that begins with a 1 stands so much further left
+local FALL = -237.4                                 -- where the picture begins to go dark
+local LINK, BUTTON = 571.7, { 362, 552, 158, 32 }   -- the middle of the link; the button
+local HIGHEST = 122                                 -- the middle of the name in the minimal view
+local NOBODY = { none = true }
+local room, pen
 
-function Stage.Set(its)
-    local bare = ns.Minimal()
-    for _, page in ipairs(pages) do page.Raise(bare and its.top and its.top - FIRST or 0) end
-    if bare then its = { x = its.x, y = its.y, high = its.high, wide = its.wide, none = true } end
-    ns.Backdrop.Set(its)
-    ns.Figure.Show(its)
-    ns.Party.Show(its.party)
-    ns.MountButton.Put(its.mount)
+function Stage.Make(window)
+    ns.Backdrop.Make(window)
+    room = Look.Room(window, OVER)
+    pen = Pen.New(room)
 end
 
--- Figures with a word under each, side by side and line under line. Put(list, x, y, its): list: { figure (a number, or
--- words) or record ({ won, lost }), word, best (in gold), dim, Tell() (the lines of its tooltip), Click() } each; x: the
--- left end of the first, y: the middle of the first line; its: each: how many to a line; wide, high: how far from one to
--- the next, and from line to line; size: of the figures; rows: in the minimal view a line for each, its word at the left
--- and its figure at the right. Where the last line ends. Hide().
-local BENEATH = { [Look.PLAIN] = 16, [Look.LARGE] = 18, [Look.BIG] = 23 }
-local ROW, INSET = 24, 8
-Stage.ROW = ROW
-function Stage.Facts(parent)
-    local facts = { cells = {} }
-    local function Cell(i)
-        local cell = CreateFrame("Button", nil, parent)
-        cell.ground = Look.Flat(cell, "BACKGROUND", 0, Look.WHITE, 0.035)
-        cell.figure, cell.word = Look.Write(cell, Look.LARGE, Look.CREAM), Look.Write(cell, Look.SMALL, Look.COLD)
-        cell.record = Controls.Record(cell, Look.LARGE)
-        Look.Tip(cell, function() return cell.its and cell.its.Tell and cell.its.Tell() end)
-        function cell.Light(on)
-            local its = cell.its
-            Look.Tone(cell.figure, on and its.Click and Look.WHITE or its.tone or its.best and Look.GOLD
-                or its.dim and Look.GRAY or Look.CREAM)
-        end
-        cell:RegisterForClicks("LeftButtonUp")
-        ns.Script(cell, "OnClick", function() if cell.its.Click then cell.its.Click() end end)
-        facts.cells[i] = cell
-        return cell
+-- A figure and its word at a place, with what it tells and does. Where it ends.
+function Stage.Fact(ink, its, x, y)
+    local words = type(its[1]) == "number" and ns.Thousands(its[1]) or its[1]
+    local wide = ink:Text(words .. " {" .. its[2] .. "}", "LEFT", x, y, Style.NAME, nil, { small = Style.LINE })
+    if its.Tip or its.Click then ink:Spot(x - 6, y - 13, wide + 12, 26, its) end
+    return x + wide
+end
+-- The one large figure, its middle there: its.big, small, after, Tip, as above.
+function Stage.Big(ink, its, y)
+    local words = type(its.big) == "number" and ns.Thousands(its.big) or its.big
+    local x = LEFT - (words:gsub("|c%x%x%x%x%x%x%x%x", ""):find("^1") and THIN + 2 or 2)
+    local long = ink:Text(words, "LEFT", x, y, Style.GREAT, nil, { small = its.small })
+    if its.after then ink:Text(its.after, "LEFT", x + long + WORD, y + REST, Style.NAME, Style.DIM) end
+    if its.Tip then ink:Spot(x - 4, y - 28, long + 8, 54, { Tip = its.Tip }) end
+end
+-- The one lit button, its: { words, Click, Tip, dim }; so far up in the minimal view.
+function Stage.Button(ink, its, up)
+    ink:Button(its[1], BUTTON[1], BUTTON[2] - (up or 0), BUTTON[3], BUTTON[4],
+        { lit = true, Click = its[2], Tip = its[3], dim = its.dim })
+end
+local function Tells(its) return its and its[1] and its[1] ~= 0 and its[1] ~= "" end
+
+local function Written(left)
+    local facts = {}
+    for _, its in ipairs(left.facts or ns.EMPTY) do facts[#facts + 1] = Tells(its) and its or nil end
+    local lines = math.max((left.line or left.link or left.button) and 1 or 0, math.ceil(#facts / EACH))
+    local first, over = LINES - (lines - 1) * STEP, left.big and NAME or ALONE
+    local up = ns.Minimal() and first + over - HIGHEST or 0
+    first = first - up
+    left.falls = first + FALL
+
+    local wide = left.Click and pen:Word(left.name, "LEFT", LEFT, first + over, Style.TITLE,
+        { tone = left.tone, wide = Style.LAST - LEFT, Click = left.Click, Tip = left.NameTip })
+        or pen:Text(left.name, "LEFT", LEFT, first + over, Style.TITLE, left.tone, { wide = Style.LAST - LEFT })
+    if left.sub then
+        pen:Text(left.sub, "LEFT", LEFT + wide + AFTER, first + over + SUB, Style.LINE, left.subtone or Style.DIM,
+            { wide = Style.LAST - LEFT - wide - AFTER })
     end
-    -- One of them as a line of its own, from edge to edge.
-    local function Line(cell, one, x, y, faint)
-        local from, wide = x - INSET, Look.END - x + 2 * INSET
-        cell.its, cell.figure.size, cell.word.size = one, Look.PLAIN, Look.PLAIN
-        local words, middle = type(one.figure) == "number" and ns.Thousands(one.figure) or one.figure, ROW / 2
-        cell.figure:SetShown(words ~= nil)
-        local long = words and Look.Say(cell.figure, words, "RIGHT", wide - INSET, middle) or 0
-        local won, lost = one.record and one.record.won or 0, one.record and one.record.lost or 0
-        long = math.max(long, cell.record.Put(won, lost, "RIGHT", wide - INSET, middle, Look.PLAIN / Look.LARGE))
-        Look.Say(cell.word, one.word, "LEFT", INSET, middle, wide - long - 3 * INSET, 10)
-        Look.Tone(cell.word, one.best and Look.GOLD or Look.COLD)
-        Look.Place(cell, from, y, wide, ROW)
-        cell.ground:SetShown(faint)
-        Look.Place(cell.ground, 0, 0, wide, ROW)
+    if left.big then Stage.Big(pen, left, first + BIG) end
+    local free = LEFT                               -- where the one before it ends
+    for i, its in ipairs(facts) do
+        local at = (i - 1) % EACH + 1
+        if at == 1 then free = LEFT end
+        free = BETWEEN + Stage.Fact(pen, its, math.max(free, LEFT + AT[at] + (its.shift or 0)),
+            first + math.floor((i - 1) / EACH) * STEP)
     end
-    function facts.Put(list, x, y, its)
-        if its.rows and ns.Minimal() then
-            for i, one in ipairs(list) do
-                local cell = facts.cells[i] or Cell(i)
-                Line(cell, one, x, y + (i - 1) * ROW, i % 2 == 1)
-                cell.Light(cell:IsMouseOver())
-                cell:Show()
-            end
-            for i = #list + 1, #facts.cells do facts.cells[i]:Hide() end
-            return y + #list * ROW
-        end
-        local size, down = its.size or Look.LARGE, 0
-        for i, one in ipairs(list) do
-            local cell = facts.cells[i] or Cell(i)
-            local across, line = (i - 1) % its.each, math.floor((i - 1) / its.each)
-            local half = size / 2 + 3
-            cell.its, cell.figure.size, cell.word.size, down = one, size, Look.SMALL, line
-            cell.ground:Hide()
-            local words, long = type(one.figure) == "number" and ns.Thousands(one.figure) or one.figure, 0
-            cell.figure:SetShown(words ~= nil)
-            if words then long = Look.Say(cell.figure, words, "LEFT", 0, half, its.wide - 8, 12) end
-            local won, lost = one.record and one.record.won or 0, one.record and one.record.lost or 0
-            long = math.max(long, cell.record.Put(won, lost, "LEFT", 0, half, size / Look.LARGE))
-            long = math.max(long, (Look.Say(cell.word, one.word, "LEFT", 0, half + BENEATH[size], its.wide - 8, 9)))
-            Look.Tone(cell.word, one.tone or one.best and Look.GOLD or Look.COLD)
-            Look.Place(cell, x + across * its.wide, y + line * its.high - half, long + 4, half + BENEATH[size] + 8)
-            cell.Light(cell:IsMouseOver())
-            cell:Show()
-        end
-        for i = #list + 1, #facts.cells do facts.cells[i]:Hide() end
-        return y + down * its.high + BENEATH[size] + 8
+    if left.line then pen:Text(left.line, "LEFT", LEFT, first, Style.NAME, nil, { wide = Style.LAST - LEFT }) end
+    local link, button = left.link, left.button
+    if link then
+        pen:Word(link[1], "LEFT", LEFT, LINK - up, Style.LINE,
+            { arrow = link[2] ~= nil, Click = link[2], Tip = link[3], wide = left.room })
     end
-    return facts
+    if button then Stage.Button(pen, button, up) end
+    return up
 end
 
------------------------------------------------------------------- a page
-
--- The plate at a page's left over all else that leads from what stands over another page back to that. Close() takes it
--- away.
-function Stage.Back(page, Close)
-    local back = Look.Chip(page, function()
-        Look.Sound("IG_CHARACTER_INFO_TAB")
-        Close()
-        ns.Redraw()
-    end, function() return { ns.W.BACK_TO:format(ns.W.PAGES[ns.Tabs.Picked()]) } end)
-    back.Put(ns.W.BACK, "LEFT", Look.LEFT, Look.FIRST - 1, { least = 62 })
-    return back
-end
-
--- A page: its room at the window's right, and in that its caption, the room for what it writes on the stage, neither to be
--- seen until it is turned to. Turn(on): both shown or hidden together; one that was not in view comes up softly, but at once
--- in the minimal view. Raise(up): the caption so much higher than it is made.
-local SOFT = 0.16                                   -- how long that takes, in seconds
-function Stage.Page(window)
-    local page = Look.Room(window)
-    page.caption = Look.Room(window, OVER)
-    page:Hide()
-    page.caption:Hide()
-    local seen, passed = false, 0
-    local function Rise(_, more)
-        passed = passed + more
-        local share = math.min(1, passed / SOFT)
-        page:SetAlpha(share)
-        page.caption:SetAlpha(share)
-        if share == 1 then ns.Script(page, "OnUpdate", nil) end
-    end
-    function page.Turn(on)
-        page:SetShown(on)
-        page.caption:SetShown(on)
-        if on and not seen and ns.Minimal() then
-            Rise(page, SOFT)
-        elseif on and not seen then
-            passed = 0
-            ns.Script(page, "OnUpdate", Rise)
-            Rise(page, 0)
+-- at: where he is (Menu.lua).
+function Stage.Draw(left, at)
+    local shown = left or NOBODY
+    room:SetShown(left ~= nil)
+    if left then
+        pen:Start()
+        left.none = left.none or left.place ~= nil
+        local before = Pages.Get(at.key, at.side).under and Menu.Before()
+        left.back = before ~= nil
+        if before then
+            pen:Word("‹ " .. Menu.Name(before), "LEFT", LEFT, BACK, Style.LINE, { tone = Style.GOLD, Click = ns.Back })
         end
-        seen = on
+        local up = left.name and Written(left) or 0
+        if left.Draw then left.Draw(pen, up) end
+        pen:Done()
     end
-    local raised = 0
-    function page.Raise(up)
-        if up == raised then return end
-        raised = up
-        page.caption:ClearAllPoints()
-        page.caption:SetPoint("TOPLEFT", window, "TOPLEFT", 0, up)
-        page.caption:SetSize(Look.WIDE, Look.HIGH)
-    end
-    pages[#pages + 1] = page
-    return page
+    if ns.Minimal() then shown = NOBODY end
+    for key, usual in pairs(Style.STAND) do shown[key] = shown[key] or usual end
+    ns.Backdrop.Set(left or NOBODY)
+    ns.Figure.Show(shown)
+    ns.Party.Show(shown.party)
+    ns.MountButton.Put(shown.mount)
 end
+
+-- For the tests: its pieces.
+function Stage.Parts() return { room = room, pen = pen } end

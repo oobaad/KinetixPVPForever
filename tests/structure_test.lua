@@ -128,6 +128,29 @@ for name, list in pairs(files) do
     end
 end
 
+-- A word is given once. All of them are in one table (ns.W): where a second file gives another word under the same name, the
+-- first is gone, for the cards and the chat too, from the moment the window is loaded.
+do
+    local given = {}
+    for _, name in ipairs({ NAME, WINDOW }) do
+        for _, its in ipairs(files[name]) do
+            if its.name:find("^Words/") then
+                for line in (its.text .. "\n"):gmatch("(.-)\n") do
+                    -- (Words.lua is one table of them; the others add to it, one by one or a few at once.)
+                    local words = its.name == "Words/Words.lua" and line:match("^    ([%u][%u%d_]*) = ")
+                        or line:match("^(W%.[W%u%d_%., ]*) = ") or ""
+                    for word in (words .. ","):gsub("W%.", ""):gmatch("%f[^%z ]([%u%d_]+),") do
+                        check(not given[word], ("%s gives the word %s, which %s has given already: take another name"):format(its.name,
+                            word, given[word] or ""))
+                        given[word] = given[word] or its.name
+                    end
+                end
+            end
+        end
+    end
+    check(given.HONOR and given.PAGES and given.SWITCHES, "the words were found")
+end
+
 ------------------------------------------------------------------ what each asks for
 
 -- The names a file gives to modules: local Game, Look = ns.Game, ns.Look; and local W = ns.W.
@@ -220,7 +243,7 @@ local w = World(addonDir, { game = { level = 60 } }):load():ready()
 local own = w.own
 w.ns.Toggle()
 
--- Every page of the register: what it must have, its words, and its switch.
+-- Every page of the register: what it must have, its words, and its switch (Pages/Pages.lua says what all of it is for).
 local W, switches = own.W, {}
 for _, group in ipairs(own.Switches.GROUPS) do
     for _, part in ipairs(group) do
@@ -230,13 +253,27 @@ end
 local places, listed = {}, {}
 for _, page in ipairs(own.Pages.List()) do
     local name = ("the page %q"):format(tostring(page.key))
-    for _, what in ipairs({ "Make", "Draw", "Stage", "Show" }) do
+    for _, what in ipairs(page.alone and { "Draw" } or { "Left", "Right" }) do
         check(type(page.page[what]) == "function", name .. " has no function " .. what .. " (Pages/Pages.lua says what it is for)")
     end
+    for _, what in ipairs({ "Name", "Make", "Draw", "Show" }) do
+        local kind = type(page.page[what])
+        check(kind == "nil" or kind == "function", ("%s: %s is a function, or left out"):format(name, what))
+    end
     check(page.side == nil or page.side == "pvp" or page.side == "pve", name .. ": side is \"pvp\", \"pve\" or left out")
-    check(page.menu or page.over, name .. " has neither a place in the menu nor stands over the others")
-    if page.over then check(type(page.page.Picked) == "function" and type(page.page.Off) == "function",
-        name .. " stands over the others, and needs Picked() and Off()") end
+    check(page.menu or page.under or page.alone, name .. " has no place in the menu: say under which page it is, by under = \"...\"")
+    for _, side in ipairs({ "pvp", "pve" }) do
+        if page.under and (page.side or side) == side then
+            local over = own.Pages.Get(page.under, side)
+            check(over and over.menu, ("%s is under %q, which has no word in the menu of that tab"):format(name, page.under))
+        end
+    end
+    check(page.menu or page.alone or page.page.Name or W.PAGES[page.key], name .. " has no name for the way back to it: give it Name, or "
+        .. "a word in Words/WordsPages.lua, PAGES")
+    if page.keeps then
+        check(own.Pages.Get(page.key, "pvp") and own.Pages.Get(page.key, "pve"), name .. " keeps something for its like in the other tab, "
+            .. "which has none")
+    end
     if page.menu then
         check(W.PAGES[page.key], name .. " has no word for the menu: Words/WordsPages.lua, PAGES")
         for _, side in ipairs({ "pvp", "pve" }) do
@@ -262,6 +299,14 @@ end
 for key in pairs(switches) do
     if not key:find("^bg:") and key ~= "version" then
         check((W.SWITCHES[key] or {})[1], ("the switch %q has no words: Words/WordsSettings.lua, SWITCHES"):format(key))
+    end
+    -- One about dungeons and raids alone, or about battlegrounds alone, stands on the page Settings of that tab only.
+    local half = (W.SWITCHES[key] or {}).half
+    check(half == nil or half == "pvp" or half == "pve", ("the switch %q: half is \"pvp\", \"pve\" or left out"):format(key))
+    local page = key:match("^page:(%a+)$")
+    if page and page ~= "pvp" and page ~= "pve" then
+        local both = own.Pages.Get(page, "pvp") and own.Pages.Get(page, "pve")
+        same(half, not both and (own.Pages.Get(page, "pvp") and "pvp" or "pve") or nil, ("half of the switch %q, as its page is"):format(key))
     end
 end
 for key, group in pairs(switches) do

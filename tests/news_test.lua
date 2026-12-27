@@ -7,7 +7,7 @@
 local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
 local Network = dofile("tests/network.lua")(World, addonDir)
-local Read = dofile("tests/read_window.lua")
+local Read = dofile("tests/read_cards.lua")
 local Turn = dofile("tests/boxes.lua").Turn
 
 local count, failed = 0, 0
@@ -48,8 +48,9 @@ local function Pass(net, seconds)
     for _ = 1, math.floor(seconds / step + 0.5) do
         for _, w in ipairs(net.worlds) do
             w.pass(step)
-            local card = Card(w)
-            if card and card:IsVisible() then card.scripts.OnUpdate(card, step) end
+            for _, card in pairs({ news = Card(w), game = w.ns.ResultCard and (w.ns.ResultCard.Frame()) or nil }) do
+                if card:IsVisible() then card.scripts.OnUpdate(card, step) end
+            end
         end
         net.carry()
     end
@@ -87,8 +88,8 @@ end
 -- The log believes a new rank a moment after the game tells it (Recorder.lua): the tests wait 4 seconds for it. So many
 -- points into it as into the one before, it can not tell them from those for a while: each rank gets another number.
 local function RankUp(w, rank) w.points(RANKS[rank] + 3 + rank - w.game.total) end
--- The screen for his own new rank (NewRankPage.lua): "Rank 10 Champion"; "none" while it is not in view. A click closes it.
-local function Rise(w) return (Read.Rise(w):match("^[^|]+"):gsub("%s+$", "")) end
+-- The screen for his own new rank (NewRankPage.lua): "Rank 10 | Champion"; "none" while it is not in view. A click closes it.
+local function Rise(w) return Read.Rise(w):match("^Rank %d+ | [^|]+%f[ \0]") or Read.Rise(w) end
 local function Close(w) w.click(w.ns.NewRankPage.Parts().click) end
 -- The cards one sees in so many seconds, each once, in their order.
 local function Watch(net, w, seconds)
@@ -151,9 +152,9 @@ do
     same(Read.Face(grim), "Icon-10", "with the emblem of the rank he has now")
     same(Read.Alert(zul), "Odoba | reached | Champion (Rank 10) | [Grats]", "each one's")
     same(Read.Alert(mortis), "Odoba | reached | Champion (Rank 10) | [Grats]", "his friend's too, who is in no guild")
-    same(Read.Alert(odoba) .. ", " .. Rise(odoba), "none, Rank 10 Champion", "none of his own: that rank has a screen")
+    same(Read.Alert(odoba) .. ", " .. Rise(odoba), "none, Rank 10 | Champion", "none of his own: that rank has a screen")
     same(Emblem(grim), 10, "the card with the emblem of that rank")
-    same(Card(grim).painting.whole[1].file, 7963779, "over the painting of the world")
+    same(Card(grim).painting[1].file, 7963779, "over the painting of the world")
     same(Card(grim).chip.shown, true, "and a button")
     local function Tint(color) return color and ("%.2f %.2f %.2f"):format(color[1], color[2], color[3]) or "none" end
     same(Tint(Card(grim).name.color), Tint(grim.ns.Share.Tone({ class = "WARRIOR" })), "his name in his class's color")
@@ -366,7 +367,7 @@ do
     RankUp(grim, 13)
     Pass(net, 4)
     same(Read.Alert(zul), "none", "alerts off: no card")
-    same(Read.Alert(odoba) .. ", " .. Rise(odoba), "none, Rank 12 General", "behind the screen for his own new rank it waits")
+    same(Read.Alert(odoba) .. ", " .. Rise(odoba), "none, Rank 12 | General", "behind the screen for his own new rank it waits")
     Close(odoba)
     same(Rise(odoba), "none", "that closed")
     Pass(net, 3)
@@ -419,12 +420,15 @@ do
     zul.fire("UPDATE_FACTION")
     Pass(net, 2)
     Stand(zul, WARSONG, 8)
-    Pass(net, 2)
-    same(Read.Alert(odoba), "Zulgar | reached Exalted with | Faction 889 | [Grats]", "Exalted, told from a battleground")
+    Pass(net, 5)
+    same(Read.Alert(odoba), "none", "Exalted in a battleground: not told as long as it goes on")
+    zul.matchOver(0)
+    Pass(net, 6)
+    same(Read.Alert(odoba), "Zulgar | reached Exalted with | Faction 889 | [Grats]", "but as soon as it is over")
     same(table.concat(heard, " "), "UI_71_SOCIAL_QUEUEING_TOAST", "with the alert's sound")
-    same(Card(odoba).painting.whole[1].file, 131883, "over the painting of that battleground")
+    same(Card(odoba).painting[1].file, 131883, "over the painting of that battleground")
     odoba.click(Card(odoba))
-    same(Read.Alert(odoba) .. " " .. Read.Tabs(odoba), "none Guild", "a click opens the page Guild")
+    same(Read.Alert(odoba) .. " " .. Read.Lit(odoba), "none Guild", "a click opens the page Guild")
 
     -- In a battleground: none; out of it, one after the other, a minute apart.
     Pass(net, PACE)
@@ -439,10 +443,10 @@ do
         "out of it: one after the other")
     -- His own screen for a new rank over the page he had open: a guild member's news waits for its end, however long that
     -- takes within the minutes it is news, and comes once.
-    same(Rise(odoba), "Rank 11 Lieutenant General", "his own screen is in view all the while")
+    same(Rise(odoba), "Rank 11 | Lieutenant General", "his own screen is in view all the while")
     same(Read.Alert(odoba), "none", "and no card with it")
     Close(odoba)
-    same(Rise(odoba) .. " " .. Read.Tabs(odoba), "none Guild", "closed: the page he was on")
+    same(Rise(odoba) .. " " .. Read.Lit(odoba), "none Guild", "closed: the page he was on")
     same(Watch(net, odoba, 60), "Grimtusk | reached | Warlord (Rank 13) | [Grats]", "then the card, once")
     Fine(net, "when it comes")
 end

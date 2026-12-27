@@ -27,7 +27,7 @@ local _, ns = ...
 --            (MacroKeys.lua), nor does one for the focus; every other one does just that ability, only better
 --   basic    it is on the page's short list, which has all that do just an ability, though it takes no ability's place; pvp
 --            or pve: only on that of this half; false: on neither, though it does just an ability
---   half     it is in one half of the window alone (Tabs.lua): "pvp", against players, or "pve", for dungeons and raids
+--   half     it is under one of the window's tabs alone (Menu.lua): "pvp", against players, or "pve", for dungeons and raids
 --   pve      what it is for there, where that is something else
 -- None of them asks for Shift, Ctrl or Alt: the key it is on may have one of them in it, and Forever uses Shift and Alt for
 -- casting on the focus and on himself. And one that changes the stance or the form first does its ability at the next press,

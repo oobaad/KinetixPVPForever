@@ -6,8 +6,7 @@
 local addonDir = arg[1] or "KinetixPVPForever"
 local World = dofile("tests/madeup_game.lua")
 local Network = dofile("tests/network.lua")(World, addonDir)
-local Read = dofile("tests/read_window.lua")
-local Places = dofile("tests/places.lua")
+local Read = dofile("tests/read_cards.lua")
 -- One who takes no notice of a community: with a version from before them, or without the addon.
 local OLD = dofile("tests/older.lua")("0.14.0") or "none"
 
@@ -113,31 +112,24 @@ local function Tip(w, piece)
     w.point(nil)
     return Plain(table.concat(words, " | "))
 end
-local opened = {}
-local function Open(w, page)
-    w.ns.char.tab = page
-    if opened[w] then w.ns.Redraw() else w.ns.Toggle() end
-    opened[w] = true
-end
+local function Open(w, page) w.ns.Page(page, "pvp") end
+local Seen = Read.Seen
+-- On the page Guild: the piece of somebody's row, in the first of its lists that has him.
 local function RowOf(w, name)
-    for _, row in ipairs(w.ns.GuildPage.Parts().rows) do
-        if row.shown and row.name:IsShown() and Plain(row.name:GetText()) == name then return row end
+    for _, kind in ipairs({ "guild", "club", "friend" }) do
+        w.ns.Page("people", "pvp", { list = kind })
+        w.ns.Redraw()
+        for _, row in ipairs(Seen(w).Rows()) do
+            if (" " .. row.words):find("[ |/]" .. name .. "%f[^%w]") then return row.frame end
+        end
     end
 end
 
 -- On the page Settings: the row of a switch by its name, the group Sharing in view; and that group in words, "[Made Up
 -- Arena]" for one that is on; of the communities alone.
 local Boxes = dofile("tests/boxes.lua")
-local function Box(w, name)
-    Boxes.Row(w, "share:guild")
-    for _, row in ipairs(w.ns.SettingsPage.Parts().rows) do
-        if row.shown and row.name.text == name then return row end
-    end
-end
-local function Sharing(w)
-    Boxes.Row(w, "share:guild")
-    return Read.Settings(w, true)
-end
+local function Box(w, name) return Boxes.Open(w, "share:guild").On(name) end
+local function Sharing(w) return Boxes.List(w, "share:guild") end
 local function Clubs(w) return (Sharing(w):match("%[?Friends%]?, (.-), == What they see") or "none") end
 
 -- Odoba, a warrior at Centurion, and Grimtusk in the guild; the community Made Up Arena with both of them, with Kazgar and
@@ -283,23 +275,21 @@ do
     Pass(net, 6)
     same(Read.Alert(odoba), "Kazgar | queued for | Warsong Gulch | [Ask to join]", "a community member's queue: the alert")
     Open(odoba, "groups")
-    same(Plain(Read.Groups(odoba)):find("Kazgar", 1, true) ~= nil, true, "and he stands on the page Groups")
+    same(Seen(odoba).Right(), "Now | Past groups | Players\nBattlegrounds\n7 | Kazgar / Warsong | Ask to join\n3 more online ›",
+        "and he stands on the page Groups")
     net.where(p.arena, "Gorm Madeup", WARSONG)
     Pass(net, 1)
-    same(Plain(Read.Groups(odoba)):match("[^\n]+$"), "Gorm | In Warsong",
-        "Gorm, who plays without the addon, in a battleground: last in the list, as one of the guild would be")
-    local tone, hex, colored = odoba.ns.Share.Tone({ class = "WARRIOR" }), {}, nil
+    same(Seen(odoba).Right(), "Now | Past groups | Players\nBattlegrounds\n7 | Kazgar / Warsong | Ask to join\nGorm / In Warsong Gulch\n3 "
+        .. "more online ›", "Gorm, who plays without the addon, in a battleground: last in the list, as one of the guild would be")
+    local tone, hex = odoba.ns.Share.Tone({ class = "WARRIOR" }), {}
     same(tone ~= odoba.ns.Look.CREAM, true, "a warrior has a color of his own in the made-up game")
     for i = 1, 3 do hex[i] = ("%02x"):format(math.floor(tone[i] * 255 + 0.5)) end
-    for _, row in ipairs(odoba.ns.GroupsPage.Parts().rows) do
-        if row.shown and row.name.text:find("Gorm", 1, true) then
-            colored = row.name.text:find("|cff" .. table.concat(hex) .. "Gorm", 1, true)
-        end
-    end
-    same(colored ~= nil, true, "in his class's color, a warrior's, as the game tells it")
+    local gorm = Seen(odoba).Find("Gorm").r
+    local colored = gorm.text:find("|cff" .. table.concat(hex) .. "Gorm", 1, true) or gorm.text == "Gorm" and Read.Tone(gorm) == table.concat(hex)
+    check(colored, "in his class's color, a warrior's, as the game tells it")
     net.where(p.arena, "Gorm Madeup", "Orgrimmar")
     Pass(net, 1)
-    same(Plain(Read.Groups(odoba)):find("Gorm", 1, true), nil, "and out of it again")
+    same(Seen(odoba).Has("Gorm"), false, "and out of it again")
     Fine(net, "a queue")
 
     -- The news: Odoba's new rank to all who run the addon; Kazgar's, who is in no guild, to him. Once the cards of the
@@ -320,7 +310,7 @@ do
     RankUp(p.kaz, 8)
     Pass(net, 9)
     same(#p.kaz.told, told, "Kazgar, in no guild: no line in any chat")
-    same(Read.Rise(odoba):match("^[^|]+") .. "| " .. Read.Alert(odoba), "Rank 10 Champion | none", "Odoba's own new rank has the screen "
+    same(Read.Rise(odoba):match("^[^|]+") .. "| " .. Read.Alert(odoba), "Rank 10 | none", "Odoba's own new rank has the screen "
         .. "to itself, until he closes it")
     odoba.ns.NewRankPage.Close()
     Pass(net, 4)
@@ -336,8 +326,8 @@ do
     net.login(odoba)
     Pass(net, 40)
     Open(odoba, "settings")
-    same(Sharing(odoba), "== With, [Guild], [Friends], [Made Up Arena], == What they see, [Rank], [Gear], [What you're up for], [World PVP], "
-        .. "[Challenges], [Dungeons and raids]", "a switch for his WoW community, on; none for the Battle.net one nor the guild")
+    same(Sharing(odoba), "== With, [Guild], [Friends], [Made Up Arena], == What they see, [Rank], [Gear], [What you're up for], [World "
+        .. "PVP], [Challenges]", "a switch for his WoW community, on; none for the Battle.net one nor the guild")
     same(Tip(odoba, Box(odoba, "Made Up Arena")), "Made Up Arena | Its members who run this addon see what you share, and you see theirs. Untick "
         .. "it to leave it out: their addons forget you.", "what it does, under the pointer")
 
@@ -352,7 +342,13 @@ do
     same(Kept(p.kaz):find("Odoba", 1, true), nil, "Kazgar's addon has forgotten him")
     same(Listed(odoba), "Grimtusk, Odoba, Velka", "off his page: Kazgar and Drozz")
     same(odoba.ns.Share.From("Velka Madeup"), "Friend", "Velka still his friend")
-    same(odoba.ns.Report.Words():match("Turned off: [^\n]+"), "Turned off: 1 community", "the report: how many, never which")
+    local report = odoba.ns.Report.Words()
+    same(report:match("Turned off: [^\n]+"), "Turned off: 1 community", "the report: how many, never which")
+    -- Who around him runs the addon, without a name.
+    same((report:match("(Sharing: .-)\n\n"):gsub("\n", " | ")), "Sharing: guild 2 (2 online), friends 1 (1 online), Battle.net 0 (0 "
+        .. "online), communities 0 (0 online); 0 waiting | Friends' queues told by the game: true | Run the addon: 2 | "
+        .. "friend, online, 3.0.0, heard 1 min ago | guild, online, 3.0.0, heard 1 min ago", "the report: with whom it shares")
+    for _, w in ipairs(net.worlds) do check(not report:find(w.short, 1, true), "the report names nobody: " .. w.short) end
     from = #odoba.sent + 1
     p.kaz = net.again(p.kaz, 300)
     net.login(p.kaz)
@@ -376,12 +372,7 @@ do
 
     -- His sharing all off, and on: the community too.
     -- By the switch of the whole group.
-    local function All()
-        Sharing(odoba)
-        for _, row in ipairs(odoba.ns.SettingsPage.Parts().groups) do
-            if row.shown and row.its.key == "share" then return odoba.click(row.tick) end
-        end
-    end
+    local function All() odoba.click(select(2, Boxes.Open(odoba, "share:guild").Box("Sharing"))) end
     from = #odoba.sent + 1
     All()
     Pass(net, 20)
@@ -476,13 +467,14 @@ do
         .. "Gorm and Ashka once by Ulgra as he joined")
     same(net.offline, 0, "no whisper to anyone offline")
     -- In a queue, he leaves it: nobody of it is whispered to any more as a member, and his queue is gone from the page at once.
+    -- (The five others are told one after another, a second or so apart, and Odoba may be the last of them.)
     ulgra.queue(WARSONG)
-    Pass(net, 6)
+    Pass(net, 10)
     Open(odoba, "groups")
-    same(Plain(Read.Groups(odoba)):find("Ulgra", 1, true) ~= nil, true, "Ulgra queued: on the page Groups")
+    same(Seen(odoba).Has("Ulgra"), true, "Ulgra queued: on the page Groups")
     net.leave(p.arena, "Ulgra Madeup")
     Pass(net, 1)
-    same(Plain(Read.Groups(odoba)):find("Ulgra", 1, true), nil, "Ulgra has left: his queue gone from the page at once")
+    same(Seen(odoba).Has("Ulgra"), false, "Ulgra has left: his queue gone from the page at once")
     Pass(net, 4)
     same(odoba.ns.Share.From("Ulgra Madeup"), nil, "Ulgra has left: from nowhere")
     same(Listed(odoba):find("Ulgra", 1, true), nil, "and off the page")
@@ -607,13 +599,12 @@ local function InClubs(many, first)
     w.game.clubs = clubs
     w.ready()
     w.fire("INITIAL_CLUBS_LOADED")
-    w.ns.char.tab = "settings"
-    w.ns.Toggle()
+    Boxes.Open(w, "share:guild")
     w.watch(1)
     return w
 end
 local function Wrong(w)
-    local at = Places(w)
+    local at = Seen(w)
     return table.concat(at.wrong, ", ") .. table.concat(at.cut, ", ")
 end
 for _, many in ipairs({ 0, 1, 5, 20 }) do
@@ -622,46 +613,30 @@ for _, many in ipairs({ 0, 1, 5, 20 }) do
     local names = {}
     for i = 1, many do names[i] = "[Made Up " .. i .. "]" end
     same(Clubs(w), many > 0 and table.concat(names, ", ") or "none", "a switch for each, on" .. how)
-    local parts = w.ns.SettingsPage.Parts()
-    local pane = parts.pane
-    same(tostring(pane.line:IsVisible()) .. " " .. tostring(pane.knob:IsVisible()), many > 5 and "true true" or "false false",
+    local pane = w.ns.Column.Parts().pane
+    same(tostring(pane.line:IsVisible()) .. " " .. tostring(pane.knob:IsVisible()), many > 1 and "true true" or "false false",
         "a bar where they scroll, else none" .. how)
     -- From the top on, a little at a time: which of them, and of the words over them, have been in view whole.
-    local seen, wrong, steps = {}, "", 0
+    local seen, wrong, steps, rows, heads = {}, "", 0, 0, 0
     repeat
-        local at, before = Places(w), pane.offset
+        local at, before, above = Seen(w), pane.offset, nil
         local view = at.Rect(pane.scroll)
-        wrong = wrong .. Wrong(w)
-        for _, list in ipairs({ parts.rows, parts.heads }) do
-            local above = {}            -- the last one, by where it begins: some stand two in a line
-            for _, piece in ipairs(list) do
-                if piece.shown then
-                    local its = at.Rect(piece)
-                    if its[2] >= view[2] - 0.01 and its[4] <= view[4] + 0.01 then seen[piece] = true end
-                    if above[its[1]] and its[2] < above[its[1]] - 0.01 then wrong = wrong .. " one over the next" end
-                    above[its[1]] = its[4]
-                end
+        wrong = wrong .. table.concat(at.wrong, ", ") .. table.concat(at.cut, ", ")
+        for _, row in ipairs(at.Rows()) do
+            local its = at.Rect(row.frame)
+            if above and its[2] < above - 0.01 then wrong = wrong .. " one over the next" end
+            above = its[4]
+            if its[2] >= view[2] - 0.01 and its[4] <= view[4] + 0.01 and not seen[row.words] then
+                seen[row.words] = true
+                if row.box then rows = rows + 1 else heads = heads + 1 end
             end
         end
         steps = steps + 1
         pane.Move(9)
     until pane.offset == before or steps > 200
-    local rows, heads, missed = 0, 0, {}
-    for _, row in ipairs(parts.rows) do
-        if row.shown then
-            rows = rows + 1
-            if not seen[row] then missed[#missed + 1] = row.name.text end
-        end
-    end
-    for _, head in ipairs(parts.heads) do
-        if head.shown then
-            heads = heads + 1
-            if not seen[head] then missed[#missed + 1] = head.text end
-        end
-    end
     same(wrong, "", "nothing over anything, nothing cut, wherever it is scrolled to" .. how)
-    same(rows .. " " .. heads .. " " .. table.concat(missed, ", "), 8 + many .. " 2 ", "each of them came into view" .. how)
-    same(steps > 1, many > 5, "scrolled where they do not all fit" .. how)
+    same(rows .. " " .. heads, 7 + many .. " 2", "each of them came into view" .. how)
+    same(steps > 1, many > 1, "scrolled where they do not all fit" .. how)
     same(#w.errors, 0, "nothing red" .. how)
 end
 
@@ -669,16 +644,8 @@ end
 -- move.
 do
     local w = InClubs(20, 9100)
-    Boxes.Row(w, "share:guild")
-    local parts = w.ns.SettingsPage.Parts()
-    local pane = parts.pane
-    local function Beside()
-        local at, words = Places(w), {}
-        for _, list in ipairs({ parts.groups, { parts.page, parts.field, parts.foot } }) do
-            for _, piece in ipairs(list) do if piece.shown then words[#words + 1] = table.concat(at.Rect(piece), " ") end end
-        end
-        return table.concat(words, ", ")
-    end
+    local pane = w.ns.Column.Parts().pane
+    local function Beside() return Seen(w).Left() .. " " .. table.concat(Seen(w).Find("Sharing").seen, " ") end
     local before = Beside()
     pane.scroll.scripts.OnMouseWheel(pane.scroll, -1)
     local turn = pane.offset
@@ -687,37 +654,26 @@ do
     pane.Move(1000)
     local at = pane.offset
     check(at > turn, "further down there is more: " .. at)
-    for _, row in ipairs(parts.rows) do if row.shown and row.name.text == "Made Up 12" then w.click(row) end end
+    Seen(w).Click("Made Up 17")
     same(pane.offset, at, "a switch clicked: the list stays where it was")
     local list = Clubs(w)
-    same(list:find("Made Up 12", 1, true) ~= nil and not list:find("[Made Up 12]", 1, true), true, "and that one is off")
+    same(list:find("Made Up 17", 1, true) ~= nil and not list:find("[Made Up 17]", 1, true), true, "and that one is off")
     pane.Move(1000)
-    local places = Places(w)
+    local places = Seen(w)
     local line, right = places.Rect(pane.line), 0
-    for _, row in ipairs(parts.rows) do if row.shown then right = math.max(right, places.Rect(row)[3]) end end
-    check(line[1] >= right and line[1] - right <= 3 and line[3] <= w.ns.Look.WIDE - w.ns.Look.RIM,
+    for _, row in ipairs(places.Rows()) do right = math.max(right, places.Rect(row.frame)[3]) end
+    check(line[1] >= right and line[1] - right <= 8 and line[3] <= w.ns.Look.WIDE - w.ns.Look.RIM,
         ("the bar right beside the rows, inside the window: %g to %g, the rows end at %g"):format(line[1], line[3], right))
-    at = pane.offset
-    w.ns.Page("people")
-    w.ns.Redraw()
-    same(tostring(pane.scroll:IsVisible()) .. " " .. tostring(pane.line:IsVisible()), "false false", "another page: nothing of it there")
-    w.ns.Page("settings")
-    w.ns.Redraw()
-    same(pane.offset, at, "another page and back: where it was")
-    Boxes.Row(w, "sound:alert")
-    Boxes.Row(w, "share:guild")
+    Seen(w).Click("Sounds")
+    Seen(w).Click("Sharing")
     same(pane.offset, 0, "another group and back: from the top")
     same(#w.errors, 0, "nothing red")
 
-    -- Led to one of them that stands further down: it is in view.
-    Boxes.Row(w, "club:9118")
-    parts.Lead("addon", "share", "club:9118")
-    w.ns.Redraw()
-    local row = Boxes.Row(w, "club:9118")
-    parts.Lead("addon", "share", "club:9118")
-    w.ns.Redraw()
-    local box, view = Places(w).Rect(row), Places(w).Rect(pane.scroll)
-    same(box[2] >= view[2] - 0.01 and box[4] <= view[4] + 0.01, true, "the one led to is in view, not at " .. box[2] .. " of " .. view[4])
+    -- Led to one of them that stands further down, by the field that looks for them: it is in view.
+    same(Seen.Search(w, "Up 18").Right(), "Addon | Game | Profiles\nMade Up 18 | Sharing", "found")
+    Seen(w).Click("Sharing", 1)
+    local found = Seen(w)
+    same(found.Has("Made Up 18") and pane.offset > 0, true, "the one led to is in view: " .. pane.offset)
 
     -- Out of all of them: their switches are gone, and with them the bar.
     local all = w.game.clubs
@@ -737,7 +693,7 @@ do
     w.ns.char.tab = "settings"
     w.ns.Toggle()
     list = Clubs(w)
-    same(list:find("Made Up 12", 1, true) ~= nil and not list:find("[Made Up 12]", 1, true), true,
+    same(list:find("Made Up 17", 1, true) ~= nil and not list:find("[Made Up 17]", 1, true), true,
         "after a /reload: still there, still off")
     same(select(2, list:gsub("%[Made Up %d+%]", "")), 19, "the others on")
     same(#w.errors, 0, "nothing red after it")
@@ -895,8 +851,8 @@ do
         net.login(odoba)
         Pass(net, 60)
         odoba.ns.Page("groups")
-        same((Plain(Read.Groups(odoba)):match("\n(.*)") or "nobody"):gsub("%d+ min", "so long"),
-            "Kazgar, Orc Warlock | Warsong Gulch, Queued so long, 1 of 10 | [Ask to join]", "in the queue, at login " .. day)
+        same(Seen(odoba).Right(), "Now | Past groups | Players\nBattlegrounds\n7 | Kazgar / Warsong | Ask to join",
+            "in the queue, at login " .. day)
         same(To(odoba, 1, "H") .. " / " .. To(odoba, 1, "A"), "Kazgar / Kazgar", "asked for his card and his queues, once each")
         odoba = net.again(odoba, 300)
     end

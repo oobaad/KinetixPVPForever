@@ -1,122 +1,124 @@
 local _, ns = ...
 if not ns.NAME then return end
 
--- A question over the page, before one click changes much: what is to be done, all that it is done to, and two plates to
--- answer it. Or a text to copy, and one plate to close it. Nothing under it can be clicked meanwhile; Escape is the same as
--- no, and so is another page from the menu.
+-- A question over the page, before one click changes much: what is to be done, all that it is done to, and two buttons to
+-- answer it. Or a text to copy, and one button to close it. Nothing under it can be clicked meanwhile; Escape is the same
+-- as no, and so is another page from the menu.
 
 local Dialog = {}
 ns.Dialog = Dialog
-local W, Look, Controls = ns.W, ns.Look, ns.Controls
+local W, Look, Style, Pen = ns.W, ns.Look, ns.Style, ns.Pen
 
-local WIDE, PAD, ROW, GAP = 440, 22, 24, 20             -- the plate, the room at its edges, a line, between the columns
-local CLOSE = 12                                        -- and between those of lines without a picture
-local HEAD, NOTE, FOOT = 56, 24, 56                     -- how high the question, the line under the list, the answers are
-local LINE = 18                                         -- and one more line over that
-local ICON, MOST = 18, 13                               -- a picture's size; so many lines to a column, more get lower
-local FEW, NARROW = 6, 270                              -- so many without pictures stand in one column, so wide
-local ANSWER = 112                                      -- an answer's width
-local TEXT = 292                                        -- how high the part is that a text to copy stands in
-local DARK, SOFT = 0.72, 90                             -- how dark the page gets, and over how much of the rest that begins
-local ABOVE = 30                                        -- so far above the window it stands
-local LOW, HIGH = { 0.086, 0.071, 0.114 }, { 0.141, 0.122, 0.169 }   -- its ground, at the bottom and at the top
+local ABOVE, DARK, RIM = 30, 0.7, 4                 -- so far above the window; how dark all else gets under it, but for the
+                                                    -- window's edge, which is so wide
+local WIDE, PAD, COLUMN = 480, 26, 24               -- its width, the room at its edges, and between two columns; and how
+local WIDER = 700                                   -- wide it gets at most, where a list in it needs that
+local ASKED, HEAD = 35, 62                          -- the middle of the question; where the list begins
+local ROW, MOST, ICON = 26, 12, 20                  -- a line of that; so many to a column, more get lower; its picture
+local FEW, NARROW = 6, 290                          -- so many stand in one column, so wide, in the middle
+local GAP, LEAST = 14, 0.7                          -- between a name and its key; all get so much smaller at most
+local LINE, FOOT = 21, 66                           -- a line under the list; the room for the buttons
+local BUTTON, HIGH, APART = 136, 32, 10
+local TEXT = 292                                    -- how high the part is that a text to copy stands in
+local LOW, TOP = Style.Color("120d09"), Style.Color("211a13")   -- its ground, at the foot and at the top
 
-local room, plate, yes, no, copied, Then
-local lines = {}
+local window, room, plate, edge, pen, copied, yes, no, Then
 
-local function Make(window)
+function Dialog.Make(its) window = its end
+local function Make()
     room = CreateFrame("Frame", nil, window)
     room:SetFrameLevel(window:GetFrameLevel() + ABOVE)
-    Look.Place(room, 0, Look.MENU, Look.WIDE, Look.HIGH - Look.MENU)
+    Look.Place(room, 0, Style.TOP, Look.WIDE, Look.HIGH - Style.TOP)
     room:EnableMouse(true)
     room:EnableMouseWheel(true)
     ns.Script(room, "OnMouseWheel", function() end)
-    local from, to, high = Look.PART + SOFT / 4, Look.WIDE - Look.METAL, Look.HIGH - Look.MENU - Look.METAL
-    Look.Place(Look.Flat(room, "BACKGROUND", 0, Look.NIGHT, DARK), from, 0, to - from, high)
-    Look.Place(Look.Shade(room, "BACKGROUND", 0, "HORIZONTAL", Look.NIGHT, 0, Look.NIGHT, DARK), from - SOFT, 0, SOFT, high)
+    Look.Place(Look.Flat(room, "BACKGROUND", 0, Style.NIGHT, DARK), RIM, 0, Look.WIDE - 2 * RIM, Look.HIGH - Style.TOP - RIM)
     plate = CreateFrame("Frame", nil, room)
-    plate.back = Look.Shade(plate, "BACKGROUND", 0, "VERTICAL", LOW, 1, HIGH, 1)
-    plate.rim = Look.Rim(plate, "BORDER", Look.BRONZE)
-    plate.head, plate.note = Look.Write(plate, Look.LARGE, Look.GOLD), Look.Write(plate, Look.SMALL, Look.COLD)
-    plate.takes = Look.Write(plate, Look.SMALL, Look.COLD)
-    yes = Look.Chip(plate, function()
-        room:Hide()
-        Then()
-    end)
-    no = Look.Chip(plate, function() Dialog.Close() end)
-    copied = Controls.Copied(plate, Look.SMALL, function() Dialog.Close() end)
+    plate.back = Look.Shade(plate, "BACKGROUND", 0, "VERTICAL", LOW, 1, TOP, 1)
+    plate.back:SetAllPoints(plate)
+    edge, pen = ns.Edge.New(plate, 2, true), Pen.New(plate)
+    copied = ns.Fields.Copied(plate, Style.SMALL, function() Dialog.Close() end)
 end
 
--- The plate, so high, in the middle of the page, its head and the lines over its answers: takes, where there is that, and
--- note.
-local function Stand(whole, head, note, takes)
-    Look.Place(plate, (Look.LEFT + Look.RIGHT - WIDE) / 2, (Look.HIGH - Look.MENU - whole) / 2, WIDE, whole)
-    Look.Place(plate.back, 0, 0, WIDE, whole)
-    plate.rim.Put(WIDE, whole, 0.95)
-    Look.Say(plate.head, head, "CENTER", WIDE / 2, 29, WIDE - 2 * PAD, Look.PLAIN)
-    local y = whole - FOOT - NOTE / 2 + 4
-    Look.Say(plate.note, note, "CENTER", WIDE / 2, y, WIDE - 2 * PAD, 10)
-    Look.Say(plate.takes, takes or "", "CENTER", WIDE / 2, y - LINE, WIDE - 2 * PAD, 10)
-    plate.takes:SetShown(takes ~= nil)
-end
-local function Clear(from)
-    for i = from, #lines do
-        for _, part in pairs(lines[i]) do part:Hide() end
+-- The plate, so wide and high, in the middle, with what stands at its top and the lines over its buttons.
+local function Stand(wide, whole, head, lines)
+    Look.Place(plate, (Look.WIDE - wide) / 2, (Look.HIGH - Style.TOP - whole) / 2, wide, whole)
+    edge.Put(0, 0, wide, whole)
+    pen:Text(head, "CENTER", wide / 2, ASKED, Style.NAME, Style.GOLD, { wide = wide - 2 * PAD })
+    for i, line in ipairs(lines) do
+        pen:Text(line, "CENTER", wide / 2, whole - FOOT - (#lines - i + 0.5) * LINE, Style.SMALL, Style.DIM,
+            { wide = wide - 2 * PAD, least = 11 })
     end
 end
 
-local function Line(i)
-    local line = { rim = Look.Flat(plate, "BORDER", 1, Look.BLACK, 0.8), icon = Look.Picture(plate, nil, "ARTWORK"),
-        name = Look.Write(plate, Look.PLAIN, Look.CREAM), key = Look.Write(plate, Look.SMALL, Look.GOLD) }
-    lines[i] = line
-    return line
+-- How wide a column of a list gets: as its longest line needs it, with the key beside the name, from so wide to so wide. And
+-- by how much all of them are smaller where that is not enough; one that needs still less has no room for its key.
+local function Fit(list, least, most)
+    local longest, share, needs = least, 1, {}
+    for i, one in ipairs(list) do
+        local before, gap = one.icon and ICON + 9 or 0, one.key and GAP or 0
+        local long = pen:Long(one.name, Style.LINE) + (one.key and pen:Long(one.key, Style.SMALL) or 0)
+        longest, needs[i] = math.max(longest, math.ceil(before + long + gap)), { before + gap, long }
+    end
+    local wide = math.min(longest, most)
+    for _, its in ipairs(needs) do
+        local own = (wide - its[1]) / its[2]
+        if own >= LEAST then share = math.min(share, own) end
+    end
+    return wide, share
 end
 
 -- its: { question, list: { name, icon (nil for none), key: the key it is on, or without a picture where it stands (nil for
 -- neither) } each, takes (nil for none) and note: the lines under them, answer: the word for yes }; Do(): what that does.
-function Dialog.Open(window, its, Do)
-    if not room then Make(window) end
+function Dialog.Open(its, Do)
+    if not room then Make() end
     Then = Do
-    local list = its.list
-    local single = #list <= FEW and list[1] ~= nil and not list[1].icon
+    local list, lines = its.list, { its.takes or its.note, its.takes and its.note or nil }
+    local single = #list <= FEW
     local rows = single and #list or math.ceil(#list / 2)
     local high = rows > MOST and ROW * MOST / rows or ROW
-    local whole = HEAD + rows * high + (its.takes and LINE or 0) + NOTE + FOOT
-    Stand(whole, its.question, its.note, its.takes)
+    local whole = HEAD + rows * high + (rows > 0 and 10 or 0) + #lines * LINE + FOOT
+    pen:Start()
+    local edges = 2 * PAD + (single and 0 or COLUMN)
+    local wide, all = Fit(list, single and NARROW or (WIDE - edges) / 2, (WIDER - edges) / (single and 1 or 2))
+    local across = math.max(WIDE, single and wide + edges or 2 * wide + edges)
+    Stand(across, whole, its.question, lines)
     copied:Hide()
-    local gap = list[1] and not list[1].icon and CLOSE or GAP
-    local wide = single and NARROW or (WIDE - 2 * PAD - gap) / 2
     for i, one in ipairs(list) do
-        local line = lines[i] or Line(i)
-        local left = single and (WIDE - wide) / 2 or PAD + (i > rows and wide + gap or 0)
-        local middle, size = HEAD + ((i - 1) % rows + 0.5) * high, math.min(ICON, high - 2)
-        line.rim:SetShown(one.icon ~= nil)
-        line.icon:Hide()
+        local x = single and (across - wide) / 2 or PAD + (i > rows and wide + COLUMN or 0)
+        local middle, size, from = HEAD + ((i - 1) % rows + 0.5) * high, math.min(ICON, high - 3), 0
         if one.icon then
-            Look.Place(line.rim, left - 1, middle - size / 2 - 1, size + 2, size + 2)
-            Look.Icon(line.icon, one.icon)
-            Look.Place(line.icon, left, middle - size / 2, size, size)
+            pen:Icon(one.icon, x, middle - size / 2, size)
+            from = size + 9
         end
-        Look.Tone(line.key, one.icon and Look.GOLD or Look.COLD)
-        Controls.Pair(line.name, one.name, line.key, one.key, one.icon and left + size + 9 or left, left + wide, middle, 6,
-            9)
+        local key = one.key
+        if key and (pen:Long(one.name, Style.LINE) + pen:Long(key, Style.SMALL)) * all > wide - from - GAP + 1 then
+            key = nil
+        end
+        local long = key and pen:Text(key, "RIGHT", x + wide, middle, Style.SMALL * all,
+            one.icon and Style.GOLD or Style.DIM) + GAP - 1 or 0
+        pen:Text(one.name, "LEFT", x + from, middle, Style.LINE * all, nil, { wide = wide - from - long, least = 11 })
     end
-    Clear(#list + 1)
-    local foot = whole - FOOT / 2 + 2
-    yes.Put(its.answer, "RIGHT", WIDE / 2 - 5, foot, { lit = true, least = ANSWER })
-    no.Put(W.CANCEL, "LEFT", WIDE / 2 + 5, foot, { least = ANSWER })
+    local x, y = across / 2, whole - (FOOT + HIGH) / 2 + 2
+    yes = pen:Button(its.answer, x - APART / 2 - BUTTON, y, BUTTON, HIGH, { lit = true, Click = function()
+        room:Hide()
+        Then()
+    end })
+    no = pen:Button(W.CANCEL, x + APART / 2, y, BUTTON, HIGH, { Click = Dialog.Close })
+    pen:Done()
     room:Show()
 end
 
 -- A text to copy: its head, itself, the line under it, and how high the part is that it stands in, where it is a short one.
-function Dialog.Copy(window, head, words, note, high)
-    if not room then Make(window) end
+function Dialog.Copy(head, words, note, high)
+    if not room then Make() end
     high = high or TEXT
-    local whole = HEAD + high + 8 + NOTE + FOOT
-    Stand(whole, head, note)
-    Clear(1)
-    yes:Hide()
-    no.Put(W.CLOSE, "LEFT", (WIDE - ANSWER) / 2, whole - FOOT / 2 + 2, { least = ANSWER })
+    local whole = HEAD + high + 10 + LINE + FOOT
+    pen:Start()
+    Stand(WIDE, whole, head, { note })
+    yes, no = nil, pen:Button(W.CLOSE, (WIDE - BUTTON) / 2, whole - (FOOT + HIGH) / 2 + 2, BUTTON, HIGH,
+        { Click = Dialog.Close })
+    pen:Done()
     room:Show()
     copied.Put(words, PAD, HEAD, WIDE - 2 * PAD, high)
 end
@@ -132,6 +134,4 @@ function Dialog.Close()
 end
 
 -- Its pieces, for the tests.
-function Dialog.Parts()
-    return { room = room, plate = plate, lines = lines, yes = yes, no = no, copied = copied }
-end
+function Dialog.Parts() return { room = room, plate = plate, pen = pen, yes = yes, no = no, copied = copied } end

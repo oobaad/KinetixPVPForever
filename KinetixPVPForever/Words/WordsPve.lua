@@ -15,26 +15,24 @@ W.COINS = "Coins"
 W.LOOTED = "Looted items"
 W.MOST_GOLD = "Most gold"
 W.MOST_RUN = "Your most gold in one run"
-W.BOSS_HEADS = { kills = "Killed", lost = "Wipes", pieces = "For you" }
+W.BOSS_HEADS = { kills = "Killed", lost = "Wipes" }
 W.PLUS = "+%d"
 W.LEFT_OF_IT = "%d%% left"
+-- The button on the card after a run (ResultCard.lua): the game's own words where it has them, and what it says after that.
+W.RESET_ALL = "Reset all instances"
+W.RESET_TIPS = { "Resets every dungeon that nobody of your group is in", "Click: the game asks you first" }
+W.RESET_DONE = "It has been reset"
+W.RUNS_HOUR = "Runs begun in the last hour"
 
--- What each figure of a run is called, over the History's columns too, and what it counts.
-W.JOURNAL_HEADS = { bosses = "Bosses", took = "Time", gold = "Gold", deaths = "Deaths", rep = "Rep", loot = "Drops" }
-W.JOURNAL_TIPS = { bosses = { "Bosses",
-        "How many you killed, and +1 for one that isn't there every time. Green: the last one too, so it's cleared." },
-    took = { "Time", "From going in to the last boss, or to when you left." },
-    gold = { "Gold", "The coins, and what a vendor gives for everything you looted, sold or not." },
-    deaths = { "Deaths", "How often you died." },
-    rep = { "Reputation", "What it gave with every faction together." },
-    loot = { "Drops", "Rare and epic pieces you got." } }
+-- What the figures of a run are called, and what they count.
+W.TOOK = "Time"
+W.DEATHS_TIP = { "Deaths", "How often you died." }
 W.CLEARED = "Cleared"
 W.BOSSES_OF = "%s of %s bosses"
 W.ONE_BOSS = "1 boss"
 W.MANY_BOSSES = "%s bosses"
 W.NO_BOSS = "No boss killed"
 W.TIME_INSIDE = "Time inside"
-W.BEST_RUN = "Your best time"
 
 -- An attunement or a key: how far he is, and where it is from.
 W.ATTUNED = "Attuned"
@@ -96,6 +94,8 @@ W.LATE_RUN = "You're queued for a battleground: the game takes you out of that q
 -- The alert: one who goes as something, and a group that is short of somebody.
 W.LOOKS_AS = "is up as %s for"
 W.NEED_FOR = "need %s for"
+-- Who is up by himself for a dungeon or raid the player is up for by himself, too; and several of them.
+W.SAME_RUN = { "is looking for a group too", "are looking for a group too" }
 
 -- After a run: the card, the line in the guild's chat (Wins.lua), and the news (News.lua) with its card (Alerts.lua): of a
 -- raid cleared for the first time ever, and of an attunement, or a key, by the way it is needed.

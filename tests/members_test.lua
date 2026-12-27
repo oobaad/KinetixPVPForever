@@ -2,34 +2,29 @@
 -- of them, and the runs of games won that everyone tells of himself (Share.lua); and the small menu of a right click there
 -- and on the page Groups (PlayerMenu.lua). The challenges have a suite of their own (feats_test.lua). Several made-up games,
 -- each a player with the addon, and what goes between them (network.lua). Every name in it is made up.
--- usage (from the project's folder): lua tests/members_test.lua KinetixPVPForever [stop|write|-]
+-- usage (from the project's folder): lua tests/members_test.lua KinetixPVPForever [stop]
 local C = dofile("tests/company.lua")("pvp members")
 local World, Places, Read, Plain, check, same = C.World, C.Places, C.Read, C.Plain, C.check, C.same
 local Pass, Come, Tip, Fine, Guild, Played = C.Pass, C.Come, C.Tip, C.Fine, C.Guild, C.Played
-local shape = dofile("tests/shape.lua")()
+local Seen = Read.Seen
 
 local SETTLE, HOUR = 4, 3600
 local WARSONG = "Warsong Gulch"
-local MENU = "Right-click: whisper or invite"
 
 ------------------------------------------------------------------ what the tests do and look at
 
-local function Members(w) return Plain(Read.People(w)) end
+-- What stands in the list, and at the left.
+local function Members(w) return Plain(Seen(w).Right()) end
 local function Stage(w)
     Come(w)
-    return Plain(Read.PeopleStage(w))
+    return Plain(Seen(w).Left())
 end
 local function Stands(w, what)
     Come(w)
     local at = Places(w)
     same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place or cut: " .. what)
 end
-local function Row(w, name)
-    for _, row in ipairs(w.ns.GuildPage.Parts().rows) do
-        if row:IsVisible() and Plain(row.one.name) == name then return row end
-    end
-    error("no such row: " .. name .. " in\n" .. Members(w))
-end
+local function Row(w, name) return Seen(w).Row(name) end
 local function Pick(w, name)
     w.click(Row(w, name))
     Come(w)
@@ -119,9 +114,7 @@ do
     local net, odoba, grim, zul = Guild()
     odoba.ns.Page("people")
     Come(odoba)
-    local HEADS = "[To next rank], Kills, Epic\n"
-    same(Members(odoba), HEADS .. "9 Grimtusk: 1,750, 812, 1 | Online*\n8 Odoba: 940, 812, - | You\n1 Zulgar: 150, 812, 1 | Online\n"
-        .. "Mortis: 750, 812, - | Online", "those with the addon, as ever: nobody else was met")
+    same(Members(odoba), "Guild\n9 | Grimtusk\n8 | Odoba | You\n1 | Zulgar\nMortis", "those with the addon: nobody else was met")
     -- Velka and Skarn, of the guild without the addon, and Drozz, of no list, were seen in battlegrounds; Brugg, a stranger,
     -- too. Of Hexla of the guild no rank is known.
     local met, members = odoba.ns.KnownPlayers, odoba.game.members
@@ -134,52 +127,46 @@ do
     odoba.fire("GUILD_ROSTER_UPDATE")
     Pass(net, SETTLE)
     Come(odoba)
-    same(Members(odoba), HEADS .. "11 Velka: -, -, - | Online\n9 Grimtusk: 1,750, 812, 1 | Online*\n8 Skarn: 750, 2,300, 1 | \n"
-        .. "8 Odoba: 940, 812, - | You\n1 Zulgar: 150, 812, 1 | Online\nMortis: 750, 812, - | Online",
+    same(Members(odoba), "Guild\n11 | Velka\n9 | Grimtusk\n8 | Skarn\n8 | Odoba | You\n1 | Zulgar\nMortis",
         "the guild's own among them by their ranks, with what is known; no stranger, nobody without a rank")
     Pick(odoba, "Velka")
-    same(Stage(odoba), "Lieutenant General Velka | Icon-11 | [Invite] / Whisper", "one of whom only the rank is known: no bar, no figures")
-    same(Read.Doll(odoba, "GuildPage"), "no places", "and no empty places around him: nobody knows of them")
+    same(Stage(odoba), "Velka\nWhisper | Invite", "one of whom only the rank is known: no figures")
+    same(#Seen(odoba).Icons(true), 0, "and no empty places around her: nobody knows of them")
     Stands(odoba, "one of whom only the rank is known")
-    shape.Add("one without the addon, of whom only the rank is known", odoba)
-    same(Tip(odoba, Row(odoba, "Velka")), "Velka | Undead Priest | Guild | Rank: 11 Lieutenant General | As of: Today, 8:00 PM | " .. MENU,
-        "under the pointer: since when that is known")
-    same(Tip(odoba, Row(odoba, "Skarn")), "Skarn | Orc Hunter | Guild | Rank: 8 Legionnaire | Rank Points: 11,400 | "
-        .. "Rare set: 3 of 8 | Epic set: 1 of 8 | As of: Today, 8:00 PM", "one who is not there: no menu")
+    same(Tip(odoba, Row(odoba, "Velka")), "Velka | Undead Priest | Guild | Rank: 11 Lieutenant General | As of: Today, 8:00 PM | "
+        .. "Right-click: whisper or invite", "under the pointer: since when that is known")
+    same(Tip(odoba, Row(odoba, "Skarn")), "Skarn | Orc Hunter | Guild | Rank: 8 Legionnaire | Rank Points: 11,400 | Kills: 2,300 | Rare "
+        .. "set: 3 of 8 | Epic set: 1 of 8 | As of: Today, 8:00 PM", "one who is not there: no menu")
     Pick(odoba, "Skarn")
-    same(Stage(odoba), "Legionnaire Skarn | 1,200 / 1,950 | 750 to Centurion | 2,300 kills | 1 of 8 epic set | Icon-8",
-        "whom he had near him: all of it, and he himself")
-    same(odoba.ns.GuildPage.Stage().who.name, "Skarn Madeup", "he stands there")
+    same(Stage(odoba), "Skarn\n750 to Centurion | 2,300 kills", "whom he had near him: all of it")
+    same(odoba.ns.Menu.At().here.pick .. " " .. #Seen(odoba).Icons(true), "Skarn Madeup 17", "he himself, in what he wears")
     Stands(odoba, "one without the addon, of whom all is known")
 
-    -- How they did together: a line under all else, with the record of the guild's groups for himself.
+    -- How they did together: a figure at the end of all else, with the record of the guild's groups for himself.
     Row_(odoba, 9 * HOUR, "won won lost won", "Grimtusk Zulgar", true)
     Row_(odoba, 2 * HOUR, "won lost lost", "Skarn")
-    same(Stage(odoba), "Legionnaire Skarn | 1,200 / 1,950 | 750 to Centurion | 2,300 kills | 1 of 8 epic set | 1–2 with you | Icon-8", "with him")
-    local record = odoba.ns.GuildPage.Parts().block.record
-    same(Tip(odoba, record.over), "Together | Battlegrounds you won and lost together | Last game: Today, 6:00 PM", "what it is")
-    same(Tip(odoba, Row(odoba, "Skarn")):match("8 | (Together.*)$"), "Together: 1–2 | As of: Today, 8:00 PM", "and on his row")
-    Stands(odoba, "a record under it")
-    shape.Add("the games together under all else", odoba)
+    same(Stage(odoba), "Skarn\n750 to Centurion | 2,300 kills | 1–2 with you", "with him")
+    same(Plain(Seen(odoba).Tip("with you")), "Together / Battlegrounds you won and lost together / Last game = Today, 6:00 PM", "what it is")
+    same(Tip(odoba, Row(odoba, "Skarn")), "Skarn | Orc Hunter | Guild | Rank: 8 Legionnaire | Rank Points: 11,400 | Kills: 2,300 | Rare "
+        .. "set: 3 of 8 | Epic set: 1 of 8 | Together: 1–2 | As of: Today, 8:00 PM", "and on his row")
+    Stands(odoba, "a record beside the rest")
+    same(Tip(odoba, Row(odoba, "Odoba")), "Odoba | Orc Warrior | Rank: 8 Legionnaire | Rank Points: 11,210 | Kills: 812 | With the guild: "
+        .. "3–1 | Click: your gear", "with the guild: on his own row")
     Pick(odoba, "Odoba")
-    same(Stage(odoba), "Legionnaire Odoba | 1,010 / 1,950 | 940 to Centurion | 812 kills | 3–1 with the guild | Icon-8",
-        "himself: with the guild, where the other line would be")
-    same(Tip(odoba, record.over), "With the guild | Battlegrounds you won and lost in a group with at least 3 of your guild, more than half of it "
-        .. "yours | Last game: Today, 11:00 AM", "what that is")
-    same(Tip(odoba, Row(odoba, "Odoba")):match("Legionnaire.*"), "Legionnaire | Rank Points: 11,210 | With the guild: 3–1", "on his row")
-    Stands(odoba, "his own with the guild")
+    same(Read.Where(odoba), "pvp gear", "a click on that: his own gear")
+    odoba.ns.Back()
+    odoba.ns.Page("people")
     Pick(odoba, "Velka")
-    same(Stage(odoba), "Lieutenant General Velka | Icon-11 | [Invite] / Whisper", "nobody else's record is left there")
+    same(Stage(odoba), "Velka\nWhisper | Invite", "nobody else's record is left there")
     Row_(odoba, 1800, "won", "Velka")
-    same(Stage(odoba), "Lieutenant General Velka | 1–0 with you | Icon-11 | [Invite] / Whisper", "nothing else known: right under his name")
-    Stands(odoba, "a record right under his name")
-    shape.Add("the games together, and nothing else known", odoba)
+    same(Stage(odoba), "Velka\n1–0 with you\nWhisper | Invite", "nothing else known: right under her name")
+    Stands(odoba, "a record right under her name")
 
     -- He gets the addon: what he tells himself takes the place of what was seen; he asks to be forgotten: gone, though he is
     -- known from the battlegrounds.
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "C1;5;PRIEST;11;17000;400;;1.1.0;0;2", "GUILD", "Velka Madeup")
     Pass(net, 1)
-    same(Members(odoba):match("11 Velka[^\n]*"), "11 Velka: 2,100, 400, - | Online*", "his own word")
+    same(Stage(odoba), "Velka\n2,100 to General | 400 kills | 1–0 with you\nWhisper | Invite", "her own word")
     odoba.fire("CHAT_MSG_ADDON", "KinetixPVP", "F1", "GUILD", "Velka Madeup")
     Pass(net, 1)
     same(Members(odoba):find("Velka", 1, true), nil, "asked to be forgotten: gone from here")
@@ -190,11 +177,6 @@ do
     odoba.fire("GUILD_ROSTER_UPDATE")
     Pass(net, SETTLE)
     same(Members(odoba):find("Skarn", 1, true), nil, "no longer of the guild: gone")
-    -- Sorting by what some have no figure for.
-    for _, key in ipairs({ "kills", "epic", "rank" }) do
-        odoba.click(odoba.ns.GuildPage.Parts().heads[key])
-        Stands(odoba, "sorted by " .. key)
-    end
     Fine(net, "the members")
     same(#grim.errors + #zul.errors, 0, "nor with the others")
 end
@@ -205,12 +187,12 @@ do
         { name = "Velka Madeup", class = "PRIEST", online = true, level = 60, guid = "Player-7-Velka" } } } }).load().ready()
     w.ns.Page("people")
     Come(w)
-    same(Members(w):match("^[^|]+"), "No one here yet ", "nobody yet")
+    same(Members(w), "No one here yet / Your guild, communities and friends who run KinetixPVPForever / show up here once you've both "
+        .. "been online.", "nobody yet")
     w.ns.KnownPlayers.Keep("Velka Madeup", "Player-7-Velka", { class = "PRIEST", rank = 6 }, true)
     w.ns.Changed()
     w.pass(1)
-    same(Members(w), "[To next rank], Kills\n8 Odoba: 940, 812, - | You*\n6 Velka: -, -, - | Online",
-        "he, and himself; no head over a column that is empty")
+    same(Members(w), "Guild\n8 | Odoba | You\n6 | Velka", "she, and himself; no head over a column that is empty")
     Stands(w, "one without the addon alone")
     same(#w.errors + #w.blocked, 0, "nothing red, nothing forbidden")
 end
@@ -226,9 +208,9 @@ do
     end
     odoba.ns.Page("people")
     Come(odoba)
-    local before = odoba.ns.GuildPage.Parts().shown.name
+    local before = Stage(odoba)
     same(Right(Row(odoba, "Zulgar")), "Zulgar: Whisper, Invite", "one who is up for nothing")
-    same(odoba.ns.GuildPage.Parts().shown.name, before, "he is not put on the stage by that")
+    same(Stage(odoba), before, "he does not come to stand at the left by that")
     same(odoba.menu.title, "Zulgar Madeup", "his whole name over it")
     check(odoba.chooses("Whisper"), "chosen")
     same(odoba.chat[#odoba.chat], "opened: /w Zulgar Madeup: ", "a whisper to him is begun, by his whole name")
@@ -245,6 +227,7 @@ do
     -- One in a battleground, one offline.
     grim.travel(489)
     grim.queue(WARSONG, "active")
+    net.zone(grim, WARSONG)
     net.logout(mortis)
     Pass(net, SETTLE)
     Come(odoba)
@@ -253,26 +236,20 @@ do
     -- The page Groups: a row of Now; one of Players, a stranger too; none for the groups of before.
     odoba.ns.Page("groups")
     Come(odoba)
-    local function Of(rows, name)
-        for _, row in ipairs(rows) do
-            if row.shown and Plain(Read.Plain(row.name.text)):find(name, 1, true) == 1 then return row end
-        end
-        error("no such row: " .. name)
-    end
-    same(Right(Of(odoba.ns.GroupsPage.Parts().rows, "Zulgar")), "Zulgar: Whisper, (Invited)", "on the page Groups the same")
-    same(Right(Of(odoba.ns.GroupsPage.Parts().rows, "Grimtusk")), "none", "none for those inside together")
+    same(Plain(Seen(odoba).Right()), "Now | Past groups | Players\nBattlegrounds\n9 | Grimtusk / In Warsong Gulch\n1 more online ›",
+        "the page Groups")
+    same(Right(Row(odoba, "Grimtusk")), "none", "for one inside")
     Played(odoba, 5000, 489, "won", "Drozz Skarn")
     Played(odoba, 4000, 489, "won", "Drozz")
     odoba.ns.Changed()
-    odoba.click(odoba.ns.GroupsPage.Parts().views.choices[3])
+    Seen(odoba).Click("Players")
     Come(odoba)
-    same(Right(Of(odoba.ns.PastGroups.Parts().rows, "Drozz")), "Drozz: Whisper, Invite", "a stranger he played with")
-    same(Right(Of(odoba.ns.PastGroups.Parts().rows, "Skarn")), "none", "one of the guild who is not there")
-    odoba.click(odoba.ns.GroupsPage.Parts().views.choices[2])
+    same(Right(Row(odoba, "Drozz")), "Drozz: Whisper, Invite", "a stranger he played with")
+    same(Right(Row(odoba, "Skarn")), "none", "one of the guild who is not there")
+    Seen(odoba).Click("Past groups")
     Come(odoba)
-    same(Right(Of(odoba.ns.PastGroups.Parts().rows, "Drozz, Skarn")), "none", "a group of before: none")
-    same(Right(Of(odoba.ns.PastGroups.Parts().rows, "Drozz")), "none", "nor that of one other")
-    same(Tip(odoba, Of(odoba.ns.PastGroups.Parts().rows, "Drozz")):find(MENU, 1, true), nil, "and none is told of")
+    same(Right(Row(odoba, "Drozz, Skarn")), "none", "a group of before: none")
+    same(Tip(odoba, Row(odoba, "Drozz, Skarn")), "Drozz, Skarn and you | Warsong: 1–0 | Last game: Today, 6:37 PM", "and none is told of")
     -- A game without such a menu, or without its whispers: nothing happens.
     odoba.ns.Page("people")
     Come(odoba)
@@ -287,5 +264,4 @@ do
     same(#zul.errors, 0, "nor with the others")
 end
 
-shape.Compare(same, "tests/members_shape.txt", arg[2] == "write")
 C.Done()

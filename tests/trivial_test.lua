@@ -51,7 +51,7 @@ local function Through(net, list, key, seconds, Do)
     copies = copies + 1
     for _, w in ipairs(list) do
         w.dungeon(w.ns.Dungeons.Get(key).map, copies)
-        w.sees("target")
+        w.casts()
     end
     Pass(net, 1)
     for place, boss in ipairs(Bosses(list[1], key)) do
@@ -87,26 +87,12 @@ local function Loud(w)
     for _, word in ipairs(w.emotes) do list[#list + 1] = word end
     return table.concat(list, " / ")
 end
--- What stands at his feet on the page Career: "Gold in one run 8g 10s, ...".
+-- What the page Career has of his best runs: "Most gold 8g 10s, ...".
 local function Best(w)
-    w.ns.Tabs.Turned("pve")
-    w.ns.Page("career")
+    w.ns.Page("career", "pve", { view = "best" })
     w.ns.Redraw()
     C.Come(w)
-    local list = {}
-    for _, cell in ipairs(w.ns.CareerPve.Parts().facts.cells) do
-        if cell:IsVisible() then list[#list + 1] = cell.word.text .. " " .. Read.Plain(cell.figure.text) end
-    end
-    return table.concat(list, ", ")
-end
--- The game's number for what he does as a row of the page History is picked there, by its place: 68 is a cheer, 77 crying,
--- 0 standing.
-local CHEERS, CRIES, STANDS = 68, 77, 0
-local function Picked(w, page, row)
-    w.click(page.Parts().rows[row])
-    w.watch(0.5)
-    local _, _, he = w.ns.Figure.Scene()
-    return he.animation[1]
+    return (Read.Seen(w).Right():gsub("^[^\n]*\n", ""):gsub(" | ", " "):gsub("\n", ", "))
 end
 local function Alone(level, more, dir)
     local game = { level = level or 60, total = 11210, class = "WARRIOR", raceID = 2, stats = { [1197] = "12", [1488] = "0", [1501] = "0",
@@ -144,17 +130,12 @@ do
     same(Steps(w), "", "no step reached")
     same(w.ns.Challenges.Figure("kinds"), 3, "but he has cleared three different ones")
     same(Loud(w), "", "not a word, not a gesture")
-    same(Best(w):gsub(" %d%S* ?%d*%a*", ""), "Gold in one run", "of the best there was in one run its gold alone: " .. Best(w))
+    same(Best(w):gsub(" %d%S* ?%d*%a*", ""), "Most gold", "of the best there was in one run its gold alone: " .. Best(w))
     -- What happened stays what it was: the History, the dungeon's own figures, its best time.
     local its = w.ns.RunTotals.Of(FARRAK)
     same(("%d %d %d"):format(its.runs, its.cleared, its.trivial) .. " " .. tostring(its.best ~= nil), "11 11 11 true", "the dungeon's own figures")
     same(w.ns.RunTotals.Days()[1].cleared .. " " .. w.ns.RunTotals.Days()[2].cleared, "3 10", "and the History's")
     same(w.ns.Moves.Next(), nil, "nor does the figure in the window cheer")
-    w.ns.Tabs.Turned("pve")
-    w.ns.Page("history")
-    w.ns.Redraw()
-    C.Come(w)
-    same(Picked(w, w.ns.HistoryPve, 1), STANDS, "nor as he picks one of them there")
     Fine(net, "alone through low ones")
 end
 
@@ -191,13 +172,9 @@ do
     local figures, list = Figures(w), {}
     for _, key in ipairs({ "cleared", "flawless", "full", "day", "unhurt" }) do list[#list + 1] = key .. " " .. figures[key] end
     same(table.concat(list, ", "), "cleared 1, flawless 1, full 1, day 1, unhurt 1", "at 48: it counts")
-    same(#w.emotes, 1, "and he cheers")
-    w.ns.Tabs.Turned("pve")
+    same(#w.emotes, 0, "but he makes no gesture in there: the game lets no addon do that")
+    w.ns.Menu.Turned("pve")
     same((w.ns.Moves.Next() or {}).result, "won", "in the window too")
-    w.ns.Page("history")
-    w.ns.Redraw()
-    C.Come(w)
-    same(Picked(w, w.ns.HistoryPve, 1), CHEERS, "and as he picks it in the History")
     Out(net, { w })
     -- Once more that day: cleared twice, but one a day, and one in a row; he has it all the same as he is of level 60.
     Through(net, { w }, FARRAK)
@@ -272,16 +249,6 @@ do
         Pass(net, 9)
     end
     same(Grown(w, before), "classes 1, duels 3, spree 3, streak 3", "three of his own level: they count")
-    -- In the History he cheers for one of those, for none of the others; one lost he cries over, whoever it was lost to.
-    w.duel("lost", { name = "Mateaa Nobody", class = "MAGE", level = 30 })
-    Pass(net, 9)
-    w.ns.Tabs.Turned("pvp")
-    w.ns.Page("history")
-    w.ns.HistoryPvp.Only("duel")
-    w.ns.Redraw()
-    C.Come(w)
-    same(("%s %s %s"):format(Picked(w, w.ns.HistoryPvp, 1), Picked(w, w.ns.HistoryPvp, 2), Picked(w, w.ns.HistoryPvp, 5)),
-        ("%s %s %s"):format(CRIES, CHEERS, STANDS), "one lost, one won, and one won against a lower level")
     Fine(net, "out in the world")
 end
 

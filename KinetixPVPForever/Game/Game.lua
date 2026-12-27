@@ -54,12 +54,18 @@ local ENGLISH = { ["bg:489"] = "Warsong Gulch", ["bg:529"] = "Arathi Basin", ["b
     ["bg:2997"] = "Darkspear Islands" }
 local QUEUES = { [1] = "bg:30", [2] = "bg:489", [3] = "bg:529", [1157] = "bg:2997" }
 -- How many of one group can queue for a battleground together, and the lowest level it takes (the game's own table); the
--- same of each dungeon and raid (Dungeons.lua).
+-- same of each dungeon and raid (Dungeons.lua), and of the weeks of the Field of Honor (PvpQuests.lua). open: it is out in
+-- the world, where no such number means anything.
 Game.ROOMS = { ["bg:489"] = { 10, 10 }, ["bg:529"] = { 15, 20 }, ["bg:30"] = { 5, 51 }, ["bg:2997"] = { 15, 30 },
-    world = { 40, 1 } }
--- All that one can be up for: the battlegrounds, and World PVP, which has no queue.
+    world = { 40, 1, open = true } }
+-- What one can be up for at any time: the battlegrounds, and World PVP, which has no queue. LOOKS: with the ten weeks of
+-- the Field of Honor, each by a key of its own, "week:8"; one is at one of them at a time.
 Game.WORLD = "world"
 Game.UPS = { "bg:489", "bg:529", "bg:30", "bg:2997", Game.WORLD }
+Game.LOOKS = {}
+for i, key in ipairs(Game.UPS) do Game.LOOKS[i] = key end
+for week = 1, Game.WEEKS do Game.LOOKS[#Game.LOOKS + 1] = "week:" .. week end
+function Game.QuestWeek(key) return key and tonumber(key:match("^week:(%d+)$")) end
 -- The battleground whose matches give no Rank Points: Alterac Valley.
 Game.POINTLESS = "bg:30"
 -- The Rank Points a game won gives, and one lost: in the others, and in the week's Call to Arms battleground.
@@ -85,6 +91,37 @@ local function Text(value)
     return value
 end
 Game.Ask, Game.Text = Ask, Text
+
+------------------------------------------------------------------ the chat
+
+-- Whether the game holds the chat back: in a dungeon or raid, and as long as a battleground goes on. It sends nothing for an
+-- addon then, hidden messages neither, and hides from it what is said.
+function Game.Held() return Ask(C_ChatInfo and C_ChatInfo.InChatMessagingLockdown) == true end
+-- fn() once it does not: at once, or as that ends, all who wait for it in their turn. The game tells of each change, but not
+-- yet how it stands: it is looked at a moment later, and every few seconds besides as long as somebody waits.
+local LOOK = 5
+local waits, looks = {}, false
+local function Look()
+    if not waits[1] or Game.Held() then return end
+    local all = waits
+    waits = {}
+    for _, fn in ipairs(all) do ns.Safe(fn)() end
+end
+local function Watch()
+    if looks then return end
+    looks = true
+    ns.After(LOOK, function()
+        looks = false
+        Look()
+        if waits[1] then Watch() end
+    end)
+end
+function Game.Free(fn)
+    if not Game.Held() then return fn() end
+    waits[#waits + 1] = fn
+    Watch()
+end
+ns.On({ "ADDON_RESTRICTION_STATE_CHANGED" }, function() if waits[1] then ns.After(0.1, Look) end end)
 
 ------------------------------------------------------------------ honor, rank, kills
 
@@ -404,6 +441,7 @@ function Game.Field(key) return SAME[key] or key end
 function Game.FieldName(key)
     if key == Game.WORLD then return W.WORLD end
     if ns.Dungeons.Is(key) then return ns.Dungeons.Name(key) end
+    if Game.QuestWeek(key) then return W.WEEK_LONG:format(Game.QuestWeek(key)) end
     if ns.char.names[key] then return ns.char.names[key] end
     local info = Queues()[key]
     return info and Text(info.name) or ENGLISH[key]
@@ -431,11 +469,11 @@ end
 
 -- Which of a battleground's ranges of levels one is in: only those of the same one can queue for it together. nil below
 -- its lowest. Alterac Valley has one range, the others one for every ten levels, and 60 for itself; the world has one, and
--- so has each dungeon and raid.
+-- so has each dungeon and raid, and each week of the Field of Honor.
 function Game.Range(key, level)
     local room = Game.ROOMS[key]
     if not (room and level) or level < room[2] then return nil end
-    return (key == Game.POINTLESS or key == Game.WORLD or ns.Dungeons.Is(key)) and 1 or math.floor(level / 10)
+    return Game.IsField(key) and key ~= Game.POINTLESS and math.floor(level / 10) or 1
 end
 
 -- The battlegrounds he is in the queue for, or in now: { key, waited (how many seconds), average (how long the game
@@ -689,6 +727,10 @@ function Game.Place()
 end
 
 function Game.IsField(key) return key:sub(1, 3) == "bg:" end
+
+-- Whether nobody leads him: he is alone, or it is his group; not the one a battleground puts him in.
+local HOME = LE_PARTY_CATEGORY_HOME or 1
+function Game.Leads() return Ask(IsInGroup, HOME) ~= true or Ask(UnitIsGroupLeader, "player", HOME) == true end
 
 -- The name of a map, by its number.
 function Game.MapName(map)

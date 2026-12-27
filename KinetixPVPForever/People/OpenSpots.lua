@@ -25,15 +25,17 @@ local wants = {}                        -- who asks to join, by name: since when
 
 ------------------------------------------------------------------ how it stands with someone
 
--- With everyone, for one drawing: { mine (Queue.Mine), there (those online: Share.There), Stands(name) }. How it stands with
--- one: "own", in the player's group; "inside" a battleground, and which; "there", online, and the group he is of, he alone
--- where he is of none; "away", as the game tells; "stranger", of whom it tells nothing, and the same.
+-- With everyone, for one drawing: { mine (Queue.Mine), there (those online: Share.There), groups and playing (Queue.Groups),
+-- Stands(name) }. How it stands with one: "own", in the player's group; "inside" a battleground, and which; "there", online,
+-- and the group he is of, he alone where he is of none; "away", as the game tells; "stranger", of whom it tells nothing, and
+-- the same.
 function Queue.Reach()
     local its = { mine = Queue.Mine(), there = Share.There() }
     local own, inside, of, ties = {}, {}, {}, nil
     for _, one in ipairs(its.mine.names) do own[one.name] = true end
     -- In the half for dungeons and raids what they are up for there.
     local groups, playing = Queue.Groups(ns.Pve())
+    its.groups, its.playing = groups, playing
     if ns.Pve() then
         for name, on in pairs(its.there) do inside[name] = Queue.Field(name, on) end
     end
@@ -136,18 +138,27 @@ end
 
 ------------------------------------------------------------------ who asks
 
--- One asks to join. Where he did by the game's own way too (not whispered), the game may ask the player itself.
-local asked
-ns.On({ "GROUP_INVITE_CONFIRMATION" }, function() asked = GetTime() end)
+-- One asks to join. Where he did by the game's own way too (not whispered), the game may ask the player itself: no card
+-- then.
+local asked                             -- about whom it did last: { at (GetTime), name: nil where it does not tell }
+ns.On({ "GROUP_INVITE_CONFIRMATION" }, function()
+    local invite, _, name, guid = Ask(GetNextPendingInviteConfirmation), nil, nil, nil
+    if invite ~= nil then _, name, guid = Ask(GetInviteConfirmationInfo, invite) end
+    guid = Text(guid)
+    asked = { at = GetTime(), name = guid and Share.Guids()[guid] or Share.Full(name) }
+end)
+local function Questioned(name)
+    if not asked or GetTime() - asked.at >= 2 * OWN then return false end
+    return asked.name == nil or asked.name == name or name:find(asked.name .. " ", 1, true) == 1
+end
 function Queue.Asked(name, whispered)
     local function Come()
         local mine = Queue.Mine()
-        if not whispered and asked and GetTime() - asked < 2 * OWN then return end
         for _, its in ipairs(mine.names) do
             if its.name == name then return end
         end
         wants[name] = GetTime()
-        if not mine.inside and mine.may then ns.Alerts.Asks(name) end
+        if not mine.inside and mine.may and (whispered or not Questioned(name)) then ns.Alerts.Asks(name) end
         ns.Soon(Queue.Show)
     end
     if whispered then Come() else ns.After(OWN, Come) end

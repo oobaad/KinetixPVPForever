@@ -19,7 +19,6 @@ function Dates.Date(day) return In("!%B ", day) end
 function Dates.DateShort(day) return In("!%b ", day) end
 function Dates.DayName(day) return In("!%A, %B ", day) end
 function Dates.DayLine(day) return In("!%A, %b ", day) end
-function Dates.DayShort(day) return In("!%a, %b ", day) end
 
 -- A time of day: "9:35 PM".
 function Dates.Clock(at) return (date("%I:%M %p", at):gsub("^0", "")) end

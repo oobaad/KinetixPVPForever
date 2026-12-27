@@ -168,8 +168,8 @@ return function(addonDir, opt)
         local x, y = across / 2 + (p[4] or 0), (hangs and down - self.height / 2 or down / 2) + (p[5] or 0)
         if self.clamped then
             local insets = self.insets or { 0, 0, 0, 0 }
-            x = math.max(self.width / 2 + insets[1], math.min(across - self.width / 2 - insets[2], x))
-            y = math.max(self.height / 2 + insets[4], math.min(down - self.height / 2 - insets[3], y))
+            x = math.max(self.width / 2 - insets[1], math.min(across - self.width / 2 - insets[2], x))
+            y = math.max(self.height / 2 - insets[4], math.min(down - self.height / 2 - insets[3], y))
         end
         return x, y
     end
@@ -209,9 +209,11 @@ return function(addonDir, opt)
         if before and before ~= frame and before:IsVisible() then w.leaveFrame(before) end
         if frame and before ~= frame then w.enterFrame(frame) end
     end
-    -- A click: the game tells everyone of the button that goes down, then the frame of the click.
+    -- A click: the game tells everyone of the button that goes down, then the frame of the click. A test that clicks on
+    -- nothing at all has not found what it was after; beside all frames is false.
     local Click = w.click
     function w.click(piece, mouse)
+        if piece == nil then error("a click on a piece there is none of", 2) end
         w.fire("GLOBAL_MOUSE_DOWN", mouse or "LeftButton")
         -- A button hears of the ones it is registered for alone, and that is the left one where it says nothing.
         local hears = piece and piece.clicks or { "LeftButtonUp" }
@@ -767,12 +769,14 @@ return function(addonDir, opt)
     -- Through a loading screen: into a battleground by its number, an instance { name, kind, id }, or out to a zone. The
     -- game tells of the world while the screen is still up; g.loading: the seconds until it is gone, none by default.
     function w.travel(where, login, reload)
+        local was = w.locked()
         w.fire("LOADING_SCREEN_ENABLED")
         g.field, g.inside = nil, nil
         if not reload then g.over, g.winner, g.score, g.lasted = false, nil, nil, nil end
         if FIELDS[where] then g.field, g.map, g.sub = where, nil, "" end
         if MAPS[where] then g.map, g.sub = where, "" end
         if type(where) == "table" then g.inside, g.map, g.sub = where, nil, "" end
+        w.relocked(was)
         w.fire("PLAYER_ENTERING_WORLD", login == true, reload == true)
         if g.loading then
             env.C_Timer.After(g.loading, function() w.fire("LOADING_SCREEN_DISABLED") end)
@@ -781,7 +785,9 @@ return function(addonDir, opt)
         end
     end
     function w.matchOver(winner, seconds)
+        local was = w.locked()
         g.over, g.winner = true, winner
+        w.relocked(was)
         w.fire("PVP_MATCH_COMPLETE", winner, seconds or 900)
     end
     -- The scoreboard's last figures come.

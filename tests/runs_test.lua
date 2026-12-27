@@ -59,8 +59,8 @@ local function Line(list, sign)
     local words = {}
     for i, its in ipairs(list or {}) do
         local figures = {}
-        for _, one in ipairs(type(its) == "table" and its or { its }) do
-            if one ~= true then figures[#figures + 1] = tostring(one) end
+        for k, one in ipairs(type(its) == "table" and its or { its }) do
+            if one ~= true and k < 4 then figures[#figures + 1] = tostring(one) end   -- without a kill's pause
         end
         words[i] = table.concat(figures, sign or "@")
     end
@@ -89,8 +89,8 @@ do
     same(run and run.map, 230, "one begins as he goes in")
     same(run.many, 3, "three of them")
     same(run.role .. " " .. run.roles[run.with[1]] .. " " .. run.roles[run.with[2]], "TANK HEALER DAMAGER", "with their roles")
-    w.sees()
-    same(run.copy, w.game.copy, "the copy by the name of a creature")
+    w.casts()
+    same(run.copy, w.game.copy, "the copy by the name of a spell of his")
     w.pass(100)
     w.boss(227, "High Interrogator Gerstahn", 60)
     same(Line(run.kills), "227@160", "a boss killed, once, though the game tells it twice")
@@ -122,7 +122,7 @@ do
     -- Back within a while: the same one.
     w.pass(300)
     w.dungeon(230, w.game.copy)
-    w.sees("nameplate3")
+    w.casts()
     w.pass(60)
     w.boss(229, "Houndmaster Grebmar", 60)
     same(All(w), "230 [227@160 228@283 229@707] 4m", "back after five minutes: the same run, its time with those")
@@ -131,7 +131,7 @@ do
     -- After longer it goes on too, but the time outside is none of its own.
     w.pass(1200)
     w.dungeon(230, w.game.copy)
-    w.sees("mouseover")
+    w.casts()
     w.boss(230, "Ring of Law", 60)
     same(Line(run.kills), "227@160 228@283 229@707 230@767", "after twenty minutes: these are no part of it")
     same(run.pause, 1200, "as is kept")
@@ -142,12 +142,12 @@ end
 do
     local w = New()
     w.dungeon(189)
-    w.sees()
+    w.casts()
     w.boss(448, "Herod", 60)
     w.out()
     w.pass(60)
     w.dungeon(189)
-    w.sees()
+    w.casts()
     w.pass(30)
     w.boss(448, "Herod", 60)
     w.out()
@@ -156,13 +156,13 @@ do
     -- He was in it alone, and goes in again right after it with two: the first one stays as it was.
     w = New({ level = 48 })
     w.dungeon(209)
-    w.sees()
+    w.casts()
     w.boss(600, "Chief Ukorz Sandscalp", 60)
     w.out()
     w.joins({ { name = GRIM.name, class = GRIM.class, guid = GRIM.guid, role = "HEALER", level = 60 }, ZUL }, true)
     w.pass(30)
     w.dungeon(209)
-    w.sees()
+    w.casts()
     local one, two = w.ns.char.runs[1], w.ns.char.runs[2]
     same(("%d %s %s %s"):format(one.many, one.high, tostring(one.with), tostring(one.roles)), "1 48 nil nil", "alone, and still so")
     same(("%d %s %d %s"):format(two.many, two.high, #two.with, two.roles[two.with[1]]), "3 60 2 HEALER", "with two, one of them level 60")
@@ -172,11 +172,11 @@ do
     w.joins(nil)
     w.pass(30)
     w.dungeon(209)
-    w.sees()
+    w.casts()
     two = w.ns.char.runs[2]
     local three = w.ns.char.runs[3]
     same(("%d %d / %d %s"):format(two.many, #two.with, three.many, tostring(three.with)), "3 2 / 1 nil", "alone again")
-    -- Of the first one no creature was seen: the next one's number is known at once, and that it is another run once a boss
+    -- In the first one he cast no spell: the next one's number is known at once, and that it is another run once a boss
     -- comes that was dead already. It keeps its number, the first one has none.
     w = World(addonDir):load():ready()
     w.dungeon(189)
@@ -185,22 +185,22 @@ do
     w.out()
     w.pass(60)
     w.dungeon(189)
-    w.sees("target")
+    w.casts()
     local number = w.game.copy
     w.boss(448, "Loksey", 30)
     w.pass(5)
     same(#w.ns.char.runs, 2, "a boss dead already, in a copy with a number: another run")
     same(tostring(w.ns.char.runs[1].copy) .. " " .. tostring(w.ns.char.runs[2].copy), "nil " .. number, "whose number that is")
     same(#w.ns.char.runs[2].kills, 1, "and whose kill")
-    -- Where the game keeps the creatures' names from addons: as a boss is fought that was dead.
+    -- Where his spells' names do not tell it: as a boss is fought that was dead.
     w = New({ noCopies = true })
     w.dungeon(189)
-    w.sees()
+    w.casts()
     w.boss(448, "Herod", 60)
     w.out()
     w.pass(60)
     w.dungeon(189)
-    w.sees()
+    w.casts()
     w.pass(30)
     same(#w.ns.char.runs, 1, "without them it goes on at first")
     w.boss(448, "Herod", 60)
@@ -221,13 +221,13 @@ do
     same(#w.ns.char.runs, 4, "after half an hour another one")
     w = New()
     w.dungeon(249)
-    w.sees()
+    w.casts()
     w.boss(1084, "Onyxia", 200, 60)
     w.out()
     w.pass(4000)
     w.dungeon(249, w.game.copy)
     same(#w.ns.char.runs, 2, "after an hour it is taken for another one")
-    w.sees()
+    w.casts()
     same(#w.ns.char.runs, 1, "until its number tells it is the same")
     w.boss(1084, "Onyxia", 200)
     same(Line(w.ns.char.runs[1].kills) .. " " .. w.ns.char.runs[1].pause, "1084@400 4000", "the hour is no part of it")
@@ -268,7 +268,7 @@ end
 do
     local w = New({ xp = { 400, 1000 }, level = 20 })
     w.dungeon(43)
-    w.sees()
+    w.casts()
     w.boss(586, "Lord Cobrahn", 60)
     w.gains(500)
     w.gains(700)
@@ -276,7 +276,7 @@ do
     local inside, copy = w.game.inside, w.game.copy
     w = w.again({ inside = inside, copy = copy }, 20)
     w:ready(true)
-    w.sees()
+    w.casts()
     w.boss(585, "Lady Anacondra", 60)
     same(All(w), "43 [586@60 585@160] 1m", "the interface loaded anew: the same run")
     w.gains(50)
@@ -286,12 +286,12 @@ do
     -- Logged in again the next day, still inside: another run.
     w = New()
     w.dungeon(3052)
-    w.sees()
+    w.casts()
     w.boss(4001, "Chillhowl", 100)
     copy = w.game.copy
     w = w.again({ inside = w.game.inside, copy = copy + 1 }, 80000)
     w:ready()
-    w.sees()
+    w.casts()
     w.boss(4002, "Khalith the Dreadspinner", 100)
     same(All(w), "3052 [4001@100] 1m; 3052 [4002@120] 0m", "the next evening is another run")
 end
@@ -313,8 +313,8 @@ do
     same(w.ns.Dungeons.Boss(4003).name, "Ravus and Darlissa", "after a login too")
     same(w.ns.Dungeons.BossName(1084), "Onyxia", "one never fought has his name in English")
     -- Names of places in another tongue, as the game has them.
-    w = New({ tongue = "deDE", activities = { [811] = { "Schwarzfelstiefen", 5, "BRT" } }, places = { [2981] = "Der Hyjal",
-        [189] = "Das Scharlachrote Kloster" } })
+    w = New({ tongue = "deDE", activities = { [811] = { "Schwarzfelstiefen", 5, "BRT" }, [816] = false },
+        places = { [2981] = "Der Hyjal", [189] = "Das Scharlachrote Kloster" } })
     local D = w.ns.Dungeons
     same(D.Name("run:811") .. ", " .. D.Name("run:811", true), "Schwarzfelstiefen, BRT", "as the game's group finder has it")
     same(D.Name("run:2981"), "Der Hyjal", "or its map")
@@ -335,11 +335,13 @@ do
             seen[one.id] = true
             check(one.name:find("^%u") and not one.name:find("%s$"), "a name: " .. one.name)
         end
+        -- What is cut out of its painting lies within the part of the file that has one.
         local face = w.ns.Art.Face(its.key)
-        for _, part in ipairs({ face.line, face.row, face.wide }) do
-            check(part[2] >= 0.17 and part[3] <= 0.83 and part[2] < part[3], its.name .. "'s painting lies in its file")
+        local across, middle, high = table.unpack(face.cut)
+        for _, part in ipairs({ { middle - high / 2, middle + high / 2 }, { face.wide[2], face.wide[3] }, face.open }) do
+            check(part[1] > 0.16 and part[2] < 0.86 and part[1] < part[2], its.name .. "'s painting lies in its file")
         end
-        check(face.stage[1] >= 0 and face.stage[2] <= 1 and face.stage[3] < face.stage[4], its.name .. "'s behind him too")
+        check(across > 0 and across < 1, its.name .. "'s middle, too")
     end
     same(places, 39, "all of them")
     -- Whom they are for.
@@ -365,7 +367,7 @@ do
     local w = New({ stats = {} })
     local function Clear(map, bosses, wait, die)
         w.dungeon(map)
-        w.sees()
+        w.casts()
         w.pass(wait or 0)
         for _, id in ipairs(bosses) do w.boss(id, "Boss " .. id, 60) end
         if die then w.die() end
@@ -460,7 +462,7 @@ do
     local ns = w.ns
     w.earns(1000)
     w.dungeon(209)
-    w.sees()
+    w.casts()
     local run = ns.Runs.Now()
     same(run.coins, 0, "no gold yet: what he had before is none of it")
     w.earns(1234)
@@ -505,12 +507,13 @@ do
     same(run.coins, 2000, "gold outside is none of it")
     w.pass(60)
     w.dungeon(209, w.game.copy)
+    w.casts()
     w.earns(300)
     same(run.coins, 2300, "back in the same one it goes on")
     w.out()
     -- The next one is another; what the first gave stays with it.
     w.dungeon(209)
-    w.sees()
+    w.casts()
     w.earns(90000)
     w.pass(120)
     w.out()
@@ -527,7 +530,7 @@ end
 do
     local w = New({ gold = 1 })
     w.dungeon(209)
-    w.sees()
+    w.casts()
     w.earns(9000)
     w.pass(120)
     w.out()
@@ -545,7 +548,7 @@ do
     local w = New({ gold = 50 })
     w.joins({ GRIM }, true)
     w.dungeon(209)
-    w.sees()
+    w.casts()
     w.earns(400)
     w.loots(4401, 0, nil, 250)
     for _, gap in ipairs({ 5, 100 }) do
@@ -607,6 +610,319 @@ do
     w.fire("ENCOUNTER_END", w.secret(227), w.secret("Somebody"), 1, 5, w.secret(1), w.secret({}))
     w.fire("CHAT_MSG_LOOT", w.secret("You receive loot: something."))
     same(Line(w.ns.char.runs[1].kills), "", "a fight nobody may know of is none")
+end
+
+------------------------------------------------------------------ two of them, one after the other
+
+-- What a run was: its bosses, and what it gave.
+local function Whole(run)
+    return ("[%s] %s gold %d+%d xp %s loot [%s] deaths %s fell %s"):format(Line(run.kills), run.tries and Line(run.tries) or "-",
+        run.coins or 0, run.worth or 0, tostring(run.xp), Line(run.loot), tostring(run.deaths), tostring(run.fell))
+end
+-- Another one leads, who tells nobody that he reset it. told: whether his spells tell the copy.
+for _, told in ipairs({ true, false }) do
+    local w = New({ noCopies = not told, level = 38, xp = { 0, 90000 },
+        reputation = { [59] = { 100, 4, 0, 3000 }, [529] = { 0, 4, 0, 3000 } } })
+    local how = told and "told by his spells: " or "told by nothing: "
+    local mate = { name = ZUL.name, class = ZUL.class, guid = ZUL.guid, level = 38 }
+    w.joins({ mate }, false)
+    w.dungeon(189)
+    w.casts()
+    w.pass(300)
+    w.boss(446, "Houndmaster Loksey", 60)
+    w.boss(447, "Arcanist Doan", 60)
+    w.earns(4000)
+    w.loots(5001, 3, nil, 20000)
+    w.gains(3000)
+    w.rep(59, 50)
+    w.out()
+    w.pass(60)
+    w.dungeon(189)
+    w.pass(20)
+    w.gains(500)                                    -- before he does anything there
+    w.rep(59, 20)
+    w.rep(529, 5)
+    w.casts()
+    w.earns(700)
+    w.loots(5002, 3, nil, 10000)
+    w.boss(448, "Herod", 20)                        -- one that was alive in the first
+    mate.dead = true
+    w.game.fallen = { [ZUL.name] = true }
+    w.pass(3)
+    w.game.fallen = nil
+    w.pass(3)
+    w.die()
+    w.out()
+    w.pass(60)
+    w.dungeon(189, w.game.copy)
+    w.casts()
+    w.boss(446, "Houndmaster Loksey", 30, 40)
+    w.boss(446, "Houndmaster Loksey", 60)
+    w.boss(447, "Arcanist Doan", 60)
+    w.out()
+    w.pass(5)
+    local runs = w.ns.char.runs
+    same(#runs, 2, how .. "two runs, not one")
+    same(Whole(runs[1]), "[446@360 447@420] - gold 4000+20000 xp 3000 loot [5001] deaths nil fell 0", how .. "the first one")
+    same(Whole(runs[2]), "[448@40 446@196 447@256] 446@136@40 gold 700+10000 xp 500 loot [5002] deaths 1 fell 1",
+        how .. "the second, with all since he went in")
+    same(Text(runs[1].rep) .. " " .. Text(runs[2].rep), "{59=50} {529=5 59=20}", how .. "the reputation of each")
+    same(runs[2].at - runs[1].at, 480, how .. "which began then")
+    same(runs[2].inside, 196, how .. "and how long he was in it")
+    same(runs[1].inside, 420, how .. "as in the first")
+    local sum = w.ns.RunTotals.Of("run:829")
+    same(("%d %d %d %d %d %d"):format(sum.runs, sum.cleared, sum.best, sum.fastest, sum.most, sum.deaths), "2 2 216 2 24000 1",
+        how .. "what they add up to")
+end
+-- The interface loaded anew in the second one, before a boss of it died; and a break in it.
+for _, gap in ipairs({ 10, 900 }) do
+    local w = New({ noCopies = true, level = 60 })
+    w.dungeon(289)
+    w.pass(300)
+    w.boss(2801, "Darkmaster Gandling", 60)
+    w.out()
+    w.pass(120)
+    w.dungeon(289)
+    w.pass(400)
+    w.earns(10000)
+    w = w.again(nil, gap).ready(nil, true)
+    w.pass(200)
+    w.boss(2801, "Darkmaster Gandling", 60)
+    w.pass(40)
+    w.out()
+    w.pass(5)
+    local runs = w.ns.char.runs
+    same(#runs .. " " .. Line(runs[1].kills) .. " / " .. Line(runs[2].kills), "2 2801@360 / 2801@" .. 680 + (gap < 600 and gap or 0),
+        "loaded anew in the second: it began as he went in")
+    same(runs[1].coins .. " " .. runs[2].coins .. " " .. tostring(runs[2].pause), "0 10000 " .. tostring(gap > 600 and gap or nil),
+        "with its gold, and its own break")
+    same(runs[2].inside, 720, "and the time in it, before that and after")
+end
+-- It has been reset: told by the game's own name for the map, which is not always the one here.
+for _, its in ipairs({ { 189, 446, 447 }, { 36, 2741, 2742 }, { 109, 3582, 3588 }, { 9999, 11, 12 } }) do
+    local w = New({ noCopies = true, level = 50 })
+    w.dungeon(its[1])
+    w.boss(its[2], "Somebody", 60)
+    w.out()
+    w.pass(30)
+    w.fire("CHAT_MSG_SYSTEM", "Somewhere Nobody Was has been reset.")
+    check(not w.ns.char.run.over, "another one's reset is none of its own")
+    w.fire("CHAT_MSG_SYSTEM", w.secret("Something nobody may know of has been reset."))
+    w.fire("CHAT_MSG_SYSTEM", w.env.GetRealZoneText(its[1]) .. " has been reset.")
+    w.dungeon(its[1])
+    w.boss(its[3], "Somebody Else", 60)
+    same(#w.ns.char.runs, 2, w.env.GetRealZoneText(its[1]) .. " reset: the next one is another run")
+end
+-- Through the wrong door and back, or a few things done in another: the first one goes on.
+for _, told in ipairs({ true, false }) do
+    local w = New({ noCopies = not told, level = 60 })
+    w.dungeon(289)
+    w.casts()
+    local copy = w.game.copy
+    w.boss(2804, "Jandice Barov", 60)
+    w.earns(20000)
+    w.out()
+    w.pass(20)
+    w.dungeon(230)
+    w.pass(10)
+    w.out()
+    w.pass(30)
+    w.dungeon(289, copy)
+    w.casts()
+    w.boss(2801, "Darkmaster Gandling", 60)
+    w.out()
+    same(All(w), "289 [2804@60 2801@180] 2m", "through the wrong door in between: one run")
+    if told then
+        w.pass(20)
+        w.dungeon(230)
+        w.casts()
+        w.boss(227, "High Interrogator Gerstahn", 60)
+        w.out()
+        w.pass(20)
+        w.dungeon(289, copy)
+        w.casts()
+        w.pass(100)
+        w.boss(2807, "Lord Alexei Barov", 60)
+        w.out()
+        same(All(w), "289 [2804@60 2801@180 2807@340] 4m; 230 [227@60] 1m", "a while in another in between: the same by its number")
+    end
+end
+
+------------------------------------------------------------------ several parts of one in one go
+
+do
+    local w = New({ level = 40 })
+    local ns = w.ns
+    local function Of(key)
+        local sum = ns.RunTotals.Of(key)
+        return ("%d/%d best %s gold %s/%s deaths %d lost %d"):format(sum.cleared, sum.runs, tostring(sum.best), sum.golden, sum.gold,
+            sum.deaths, sum.tries)
+    end
+    w.dungeon(189)
+    w.casts()
+    w.pass(480)
+    w.earns(10000)
+    w.boss(446, "Houndmaster Loksey", 60)
+    w.boss(447, "Arcanist Doan", 60)
+    w.die()
+    w.out()
+    w.pass(60)
+    w.dungeon(189, w.game.copy)
+    w.casts()
+    w.pass(540)
+    w.earns(30000)
+    w.boss(450, "High Inquisitor Whitemane", 30, 50)
+    w.boss(450, "High Inquisitor Whitemane", 60)
+    w.die()
+    w.out()
+    w.pass(5)
+    same(Of("run:829"), "1/1 best 600 gold 0/0 deaths 0 lost 0", "the first part: its own time, and no gold, as nothing tells whose")
+    same(Of("run:828"), "1/1 best 690 gold 0/0 deaths 2 lost 1", "the second: from the last boss of the first on")
+    local one = ns.RunTotals.Run(1)
+    same(#one.all .. " " .. tostring(one.several) .. " " .. one.gold .. " " .. one.late, "2 true 40000 1", "both of one run")
+    same(one.parts["run:829"].deaths .. " " .. one.parts["run:828"].deaths, "0 1", "and where he died")
+    local had = {}
+    for _, key in ipairs({ "cleared", "kinds", "flawless", "full", "unhurt", "day" }) do
+        had[#had + 1] = key .. " " .. ns.Challenges.Figure(key)
+    end
+    same(table.concat(had, ", "), "cleared 2, kinds 2, flawless 1, full 2, unhurt 1, day 2", "each a dungeon of its own")
+    -- The Main Gate halfway, and then the Service Entrance to its end: that one was cleared.
+    w = New({ level = 60 })
+    w.dungeon(329)
+    for i, id in ipairs({ 472, 473, 474, 476, 482, 483, 484 }) do w.boss(id, "Boss " .. i, 60) end
+    w.out()
+    w.pass(5)
+    one = w.ns.RunTotals.Run(1)
+    same(one.key .. " " .. tostring(one.cleared) .. " " .. one.time, "run:1603 true 180", "named for the part that was cleared")
+    same(w.ns.Challenges.Figure("unhurt") .. " " .. w.ns.Challenges.Figure("full"), "1 0", "which counts")
+    -- Only lost fights: they tell which part it was.
+    w = New({ level = 60 })
+    w.dungeon(229)
+    w.boss(3062, "Pyroguard Emberseer", 60, 20)
+    w.pass(300)
+    w.out()
+    same(w.ns.RunTotals.Run(1).key .. " " .. w.ns.RunTotals.Of("run:837").tries, "run:837 1", "a part known by a lost fight")
+end
+
+------------------------------------------------------------------ once its last boss is dead
+
+do
+    local w = New({ level = 60 })
+    local ns = w.ns
+    local function Has()
+        local had = {}
+        for _, key in ipairs({ "cleared", "solo", "few", "people", "unhurt", "flawless", "day" }) do
+            had[#had + 1] = key .. " " .. ns.Challenges.Figure(key)
+        end
+        return table.concat(had, ", ")
+    end
+    local ALONE = "cleared 1, solo 1, few 1, people 0, unhurt 1, flawless 1, day 1"
+    w.dungeon(289)
+    w.casts()
+    for i, boss in ipairs(ns.Dungeons.Get("run:797").bosses) do w.boss(boss.id, "Boss " .. i, 60) end
+    w.pass(5)
+    same(Has(), ALONE, "alone through it")
+    w.joins({ GRIM, ZUL, VEL }, true, true)
+    w.pass(5)
+    w.die()
+    w.game.fallen = { [ZUL.name] = true }
+    w.pass(3)
+    w.out()
+    w.pass(5)
+    same(Has(), ALONE, "who comes after that, and dies on the way out, takes nothing away")
+    same(ns.char.runs[1].many .. " " .. tostring(ns.char.runs[1].with), "1 nil", "nor was he in it")
+    same(ns.char.runs[1].deaths, 1, "that he died there is told all the same")
+    -- 48 in one for that level, and then invited by one of level 60.
+    w = New({ level = 48 })
+    ns = w.ns
+    w.dungeon(209)
+    w.casts()
+    for i, boss in ipairs(ns.Dungeons.Get("run:808").bosses) do w.boss(boss.id, "Boss " .. i, 60) end
+    local before = Has()
+    w.joins({ { name = ZUL.name, class = ZUL.class, guid = ZUL.guid, level = 60 } }, true)
+    w.pass(3)
+    same(Has() .. " " .. ns.char.runs[1].high, before .. " 48", "nor does one of a higher level")
+    -- Unless another boss is fought with them, whose part is theirs too; the first stays as it was.
+    w = New({ level = 38 })
+    ns = w.ns
+    w.dungeon(189)
+    w.casts()
+    w.boss(446, "Houndmaster Loksey", 60)
+    w.boss(447, "Arcanist Doan", 60)
+    w.joins({ { name = ZUL.name, class = ZUL.class, guid = ZUL.guid, level = 60 } }, true)
+    w.pass(60)
+    w.boss(450, "High Inquisitor Whitemane", 60)
+    local one = ns.RunTotals.Run(1)
+    same(one.parts["run:829"].many .. "/" .. one.parts["run:829"].high .. " " .. one.parts["run:828"].many .. "/"
+        .. one.parts["run:828"].high, "1/38 2/60", "how many and how high they were by the end of each part")
+    same(tostring(ns.RunTotals.Trivial(one.run, "run:829")) .. " " .. tostring(ns.RunTotals.Trivial(one.run, "run:828")),
+        "false true", "only the second was too easy")
+    same(ns.Challenges.Figure("cleared") .. " " .. ns.Challenges.Figure("unhurt"), "1 1", "and only the first counts")
+end
+
+------------------------------------------------------------------ to the last second, and when it was
+
+do
+    local w = New({ level = 60, reputation = { [529] = { 3000, 5, 3000, 9000 } } })
+    w.dungeon(329)
+    w.casts()
+    w.boss(484, "Baron Rivendare", 60)
+    w.rep(529, 100)
+    w.pass(3)
+    w.rep(529, 50)
+    w.pass(0.4)
+    w.out()
+    w.pass(5)
+    same(w.ns.char.runs[1].rep[529], 150, "what reputation came as he went out")
+    -- When a boss died last, with a break after it and one before.
+    w = New({ level = 60 })
+    local at = {}
+    w.dungeon(230)
+    w.casts()
+    w.boss(227, "High Interrogator Gerstahn", 60)
+    at[1] = w.ns.Game.Time()
+    w.out()
+    w.pass(1700)
+    w.dungeon(230, w.game.copy)
+    w.casts()
+    w.boss(228, "Lord Roccor", 60)
+    at[2] = w.ns.Game.Time()
+    w.pass(3)
+    for i, when in ipairs(at) do
+        check(math.abs(w.ns.RunTotals.Boss("run:811", i).last - when) <= 1, "boss " .. i .. " died when he did, whatever breaks there were")
+    end
+end
+
+------------------------------------------------------------------ the one who leads resets it
+
+do
+    local Network = dofile("tests/network.lua")(World, addonDir)
+    local net = Network()
+    local odoba = net.add("Odoba", { level = 60, noCopies = true, guild = false }, false)
+    local zul = net.add("Zulgar", { level = 60, noCopies = true, guild = false }, false)
+    net.login(odoba)
+    net.login(zul)
+    net.group({ zul, odoba })
+    local function Pass(seconds)
+        for _ = 1, seconds do
+            for _, w in ipairs(net.worlds) do w.pass(1) end
+            net.carry()
+        end
+    end
+    Pass(20)
+    for _, w in ipairs({ odoba, zul }) do
+        w.dungeon(289)
+        w.boss(2804, "Jandice Barov", 60)
+        w.out()
+    end
+    Pass(20)
+    zul.fire("CHAT_MSG_SYSTEM", "Scholomance has been reset.")
+    Pass(10)
+    for _, w in ipairs({ odoba, zul }) do
+        w.dungeon(289)
+        w.boss(2811, "Rattlegore", 60)
+        same(#w.ns.char.runs, 2, "reset by the leader, whom the game tells: another run for " .. w.short)
+    end
 end
 
 print(failed == 0 and ("pvp runs: ok (%d checks)"):format(count) or ("pvp runs: %d of %d FAILED"):format(failed, count))

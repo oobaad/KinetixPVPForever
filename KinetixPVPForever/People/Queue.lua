@@ -6,11 +6,13 @@ local _, ns = ...
 -- run it, the game's own list of guildmates and friends in a queue tells, where it has one, and the zone they stand in.
 -- A message: "Q1;level;many;leader;queues;inside;looking", or "A1;..." the same and asking for theirs. many: how many his
 -- group is, leader: whose it is. The last three are battlegrounds, each its number and since when, by the game's own time,
--- which is the same for all: "489:1766282400,529:1766282500". Of a group that is up for none only who leads it tells how
--- many they are, so that a raid coming together is no flood of messages; all of it is empty for who is alone and up for
--- none. World PVP, which has no queue, has the number 0 among what he is looking for (older versions leave it out). What
--- the group is listed for in the game's own group finder comes after all that, by the numbers it has there: "805,837"
--- (Activity.lua). Last are the dungeons and raids one is up for, with the roles that go with them (DungeonGroups.lua).
+-- which is the same for all: "489:1766282400,529:1766282500". Of a group that is up for none who leads it tells how many
+-- they are, or, where that one does not run the addon, the others, once a minute at most, so that a raid coming together is
+-- no flood of messages; all of it is empty for who is alone and up for none. World PVP, which has no queue, has the number
+-- 0 among what he is looking for (older versions leave it out). What the group is listed for in the game's own group finder
+-- comes after all that, by the numbers it has there, and since when: "805,837,1766282400" (Activity.lua); the battlegrounds
+-- of it are among those he is looking for as well, and count as said. Last are the dungeons and raids one is up for, with
+-- the roles that go with them (DungeonGroups.lua).
 -- "J1": he asks to join the group of the one who hears it (OpenSpots.lua).
 
 local Queue = {}
@@ -28,6 +30,7 @@ local FRESH = 180                       -- what began longer ago than this is no
 local LONG = 7200                       -- so long he is up for one at most, unless he says so again
 local EARLY = 20                        -- the queues the game tells of so soon after he came began before that
 local PRESSED = 30                      -- so long a button tells that it was pressed
+local PACE = 60                         -- so often at most one tells how many a group is that he does not lead
 local BEGUN = 60                        -- what he is in or up for longer than this he has not just begun
 local PARTY = 5                         -- as many a party holds; for one more the game asks whether to make it a raid
 local LATE = { 5, 15, 40 }              -- who is not known to be online yet as he is heard is looked for again after these
@@ -38,7 +41,8 @@ for _, room in pairs(Game.ROOMS) do MOST = math.max(MOST, room[1]) end
 local others = {}                       -- what the others told, by name: { level, many, leader, queues, inside, looking,
                                         -- heard: when (GetTime) }
 local since = {}                        -- since when he is in a queue or inside, by the battleground's key
-local told = NOTHING                    -- what he told last
+local told = NOTHING                    -- what he told last; and the same without how many they are, where he told that of a
+local plain, spoke = nil, 0             -- group he does not lead; and when (GetTime)
 local bidden = {}                       -- who was asked to forget him, by name, as he does not share with them
 local social = { pvp = {}, pve = {} }   -- a group the game tells of in a queue, or as listed for a dungeon or raid, by its
                                         -- number there: { at: since when, old }
@@ -76,8 +80,9 @@ local function Party()
 end
 
 -- Himself now: his group as above; level; queues ({ key, at, average, together (with his group), turn (he is asked to
--- enter) } each), inside (one such, or nil) and looking (the battlegrounds he says he is up for, { key, at } each); runs:
--- the same of dungeons and raids, and roles: those he plays, or his group still needs (DungeonGroups.lua).
+-- enter) } each), inside (one such, or nil) and looking (the battlegrounds he says he is up for, or is listed for in the
+-- game's group finder: { key, at, listed } each); runs: the same of dungeons and raids, and roles: those he plays, or his
+-- group still needs (DungeonGroups.lua). aim: all his group is listed for there, by the numbers, and aimed: since when.
 function Queue.Mine()
     local mine, now, there = Party(), Game.Time(), {}
     mine.level, mine.queues, mine.looking = Number((Ask(UnitLevel, "player"))), {}, {}
@@ -93,12 +98,25 @@ function Queue.Mine()
     end
     local looking = ns.char.looking
     if looking and now - looking.at >= LONG then looking, ns.char.looking = nil, nil end
-    for _, key in ipairs(Game.UPS) do
-        if looking and looking[key] then mine.looking[#mine.looking + 1] = { key = key, at = looking.at } end
+    -- What his group is listed for in the game's group finder, too: by the keys of the battlegrounds, dungeons and raids.
+    local listed, aim, times, last = {}, ns.Activity.Mine()
+    mine.aim, mine.aimed = aim, last
+    for _, id in ipairs(aim or ns.EMPTY) do
+        local key = ns.Activity.Key(id)
+        if key then listed[key] = math.min(listed[key] or times[id], times[id]) end
     end
-    ns.DungeonGroups.Mine(mine)
+    for _, key in ipairs(Game.LOOKS) do
+        if looking and looking[key] or listed[key] then
+            mine.looking[#mine.looking + 1] = { key = key, at = looking and looking[key] and looking.at or listed[key],
+                listed = listed[key] ~= nil or nil }
+        end
+    end
+    ns.DungeonGroups.Mine(mine, listed)
     return mine
 end
+
+-- Whether he has come into the world just now: some of what the game knows comes a moment later.
+function Queue.Early() return GetTime() - entered < EARLY end
 
 -- Whether he is in a battleground now: asked with every picture while an alert is in view.
 function Queue.Inside()
@@ -118,16 +136,27 @@ local function Up(its)
     return its and its.queues and (its.inside or its.queues[1] or its.looking[1]) ~= nil or false
 end
 
--- What he tells of it; nothing where he does not share that.
+-- What he tells of it; nothing where he does not share that. How many they are is told by who leads them, and by the others
+-- where he is not known to run the addon: then the same without it comes second.
 local function State()
     if not Share.On("queue") then return NOTHING end
-    local mine, aim = Queue.Mine(), ns.Activity.Mine()
-    local seeks = ns.DungeonGroups.Say(mine)
-    if not (Up(mine) or seeks) and not aim and (mine.many == 1 or not mine.leader) then return NOTHING end
-    local many = (Up(mine) or seeks or mine.leader == mine.names[1].name) and mine.many or ""
-    local rest = (aim and table.concat(aim, ",") or "") .. (seeks and ";" .. seeks or "")
-    return (";%s;%s;%s;%s;%s;%s"):format(mine.level or "", many, mine.leader or "", List(mine.queues),
-        List({ mine.inside }), List(mine.looking)) .. (rest ~= "" and ";" .. rest or "")
+    local mine = Queue.Mine()
+    -- What his group is listed for is no word of his own: each of them would tell anew how many they are.
+    local says = (mine.inside or mine.queues[1] or ns.char.looking or ns.char.seeks) ~= nil
+    if not says and not mine.aim and (mine.many == 1 or not mine.leader) then return NOTHING end
+    local leads = says or mine.leader == mine.names[1].name
+    local aim = mine.aim and ("%s,%d"):format(table.concat(mine.aim, ","), mine.aimed) or ""
+    -- In a queue or a battleground he looks for none, whatever his group is listed for.
+    local looking = not (mine.queues[1] or mine.inside) and mine.looking or ns.EMPTY
+    local function Words(many, brief)
+        local seeks = ns.DungeonGroups.Say(mine, brief)
+        local state = (";%s;%s;%s;%s;%s;%s;%s;%s"):format(mine.level or "", many, mine.leader or "", List(mine.queues),
+            List({ mine.inside }), List(looking), aim, seeks or ""):gsub("^(;.-;.-;.-;.-;.-;.-);+$", "%1")
+        -- The kind and the form come before it.
+        return (brief or #state + 2 <= Share.LONGEST) and state or Words(many, true)
+    end
+    if leads or ns.char.people[mine.leader] then return Words(leads and mine.many or "") end
+    return Words(mine.many), Words("")
 end
 
 ------------------------------------------------------------------ telling it
@@ -142,40 +171,78 @@ local function Show()
 end
 Queue.Show = Show
 
+-- How many a group is that somebody else leads is no news in a hurry: a raid that comes together would be a flood of it.
+local slow = false
 local function Tell()
-    local state = State()
+    local state, bare = State()
     if state == told or not Share.On() then return end
-    told = state
+    local left = bare and bare == plain and spoke + PACE - GetTime() or 0
+    if left > 0 then
+        if slow then return end
+        slow = true
+        return ns.After(left, function()
+            slow = false
+            Tell()
+        end)
+    end
+    told, plain, spoke = state, bare, GetTime()
     Share.ToAll("Q" .. FORM .. state)
 end
 
 -- Something of his changed. What he was up for has come once he is in a queue or inside one, or in another one's group.
 -- Out of a battleground he asks the others anew, for all of it: what they told meanwhile may not have reached him there.
 local waiting, played = false, false
-local began                             -- what he was in the queue for or up for, by the battleground's key, as last looked
-                                        -- at; nil till then, after a login or a reload
--- What he has just begun himself, a queue or a battleground he says he is up for: who of the others is up for it already is
--- shown to him at once (Alerts.lua). What he was at as he came into the world is no news, nor a queue he is still in as he
--- comes out of a battleground, nor one the game tells of again, having told of none behind a loading screen.
+local began                             -- what he was in the queue for or up for, by its key, as last looked at; nil till
+                                        -- then, after a login or a reload
+-- What he has just begun himself, a queue, or what he says he is up for or has himself listed for in the game's group
+-- finder: who of the others is up for it already is shown to him at once (Alerts.lua). What he was at as he came into the
+-- world is no news, nor a queue he is still in as he comes out of a battleground, nor one the game tells of again, having
+-- told of none behind a loading screen.
 local function Begins()
-    local mine, now = Queue.Mine(), {}
-    for _, list in ipairs({ mine.queues, mine.looking }) do
-        for _, its in ipairs(list) do now[its.key] = its.at end
+    local mine, was = Queue.Mine(), began
+    began = {}
+    for _, half in ipairs({ { mine.queues, mine.looking }, { mine.runs, pve = true } }) do
+        local new = {}
+        for _, list in ipairs(half) do
+            for _, its in ipairs(list) do
+                if was and not was[its.key] and not began[its.key] and Game.Time() - its.at < BEGUN then
+                    new[#new + 1] = its.key
+                end
+                began[its.key] = true
+            end
+        end
+        -- Who plays alone as he does comes first (GroupUp.lua).
+        if new[1] then
+            ns.GroupUp.Ask(half.pve)
+            ns.Alerts.Match(new)
+        end
     end
-    local was, new = began, {}
-    began = now
-    if not was then return end
-    for _, key in ipairs(Game.UPS) do
-        if now[key] and not was[key] and Game.Time() - now[key] < BEGUN then new[#new + 1] = key end
+end
+-- Whether what he is up for (char.looking, char.seeks) goes on in his group as it is now: not once he is in somebody else's,
+-- nor out of it. Where the lead is handed over it does: who leads now was in it before (among).
+function Queue.Stays(its, mine)
+    if mine.leader and its.leader ~= mine.leader then
+        if mine.many == 1 or not (its.among and its.among[mine.leader]) then return false end
+        its.leader = mine.leader
     end
-    -- Who plays alone as he does comes first (GroupUp.lua).
-    if new[1] then ns.GroupUp.Ask() end
-    for _, key in ipairs(new) do ns.Alerts.Match(key) end
+    its.among = {}
+    for _, one in ipairs(mine.names) do its.among[one.name] = true end
+    return true
+end
+-- Whether he is up for any of what he says still. Up for a week of the Field of Honor one is until he has all it asks for.
+local function Any(looking)
+    local some = false
+    for _, key in ipairs(Game.LOOKS) do
+        local week = looking[key] and Game.QuestWeek(key)
+        if week and not ns.PvpQuests.At(week) then looking[key] = nil end
+        some = some or looking[key] == true
+    end
+    return some
 end
 local function Changed()
     if not ns.char then return end
     local mine, looking = Queue.Mine(), ns.char.looking
-    if looking and (mine.inside or mine.queues[1] or mine.leader and looking.leader ~= mine.leader) then
+    if looking and (mine.inside or mine.queues[1] or not Queue.Stays(looking, mine) or not Any(looking)) then
         ns.char.looking = nil
     end
     ns.DungeonGroups.Look(mine)
@@ -192,8 +259,12 @@ local function Changed()
     end)
 end
 ns.On({ "UPDATE_BATTLEFIELD_STATUS", "GROUP_ROSTER_UPDATE", "PARTY_LEADER_CHANGED", "PLAYER_LEVEL_UP",
-    "LFG_LIST_ACTIVE_ENTRY_UPDATE" }, Changed)
+    "LFG_LIST_ACTIVE_ENTRY_UPDATE", "LFG_LIST_ROLE_UPDATE" }, Changed)
 Queue.Changed = Changed
+-- A quest is done, or has all it asks for: he may be up for that week no more.
+ns.On({ "QUEST_TURNED_IN", "QUEST_WATCH_UPDATE" }, function()
+    if ns.char and ns.char.looking then ns.After(1, Changed) end
+end)
 
 -- In the world: all are told how it stands with him, and asked how it stands with them. Those he does not share with he asks
 -- all the same, with a message that says nothing of him, as long as anything here would show it. Who is up for nothing does
@@ -204,9 +275,10 @@ local function Watches()
 end
 function Queue.Arrive()
     if not ns.char then return end
-    told = State()
-    local at, long = GetTime(), Share.ToAll("A" .. FORM .. told)
-    if Watches() then long = long + Share.ToAll("A" .. FORM .. NOTHING, true) end
+    told, plain = State()
+    -- Who is of both, a friend in a guild he does not share with, hears what is so last.
+    local at, long = GetTime(), Watches() and Share.ToAll("A" .. FORM .. NOTHING, true) or 0
+    spoke, long = at, long + Share.ToAll("A" .. FORM .. told)
     if not next(others) then return end
     ns.After(long + ANSWERS, function()
         for name, its in pairs(others) do
@@ -216,10 +288,12 @@ function Queue.Arrive()
     end)
 end
 -- With whom he shares was turned on or off, or what of him (Share.Turned): who does not see him may have to be asked anew to
--- forget him. wide: the guild has come to it, or his friends.
-function Queue.Turned(wide)
+-- forget him. ask: the guild has come to it, or his friends, or what asked them was dropped; anew: all are to be told once
+-- more, whatever they were told.
+function Queue.Turned(ask, anew)
     bidden = {}
-    if wide then Queue.Arrive() else Changed() end
+    if anew then told, plain = nil, nil end
+    if ask then Queue.Arrive() else Changed() end
 end
 -- The same for one alone, who is new among them.
 function Queue.Greet(how, to) Share.Send(how, to, "A" .. FORM .. State()) end
@@ -233,8 +307,11 @@ local function Lasts()
 end
 ns.On({ "PLAYER_ENTERING_WORLD" }, function(_, login, reload)
     if not ns.char then return end
-    if login or reload then entered = GetTime() end
-    if login then ns.char.looking, ns.char.seeks = nil, nil end
+    if login or reload then
+        entered = GetTime()
+        ns.After(EARLY + 1, Changed)
+    end
+    if login then ns.char.looking, ns.char.seeks, ns.char.listed = nil, nil, nil end
     if reload then Lasts() end
     for _, last in ipairs({ ns.char.up, ns.char.sought }) do
         for name, at in pairs(last) do
@@ -244,10 +321,15 @@ ns.On({ "PLAYER_ENTERING_WORLD" }, function(_, login, reload)
     Changed()
 end)
 
+-- Whether it is one he can do: of the weeks of the Field of Honor only the one he is at.
+local function Suits(key)
+    local week = Game.QuestWeek(key)
+    return not week or ns.PvpQuests.At(week)
+end
 -- Whether he can say now that he is up for one: he shares, is in no battleground and in no queue, and of a level for it.
 function Queue.CanLook(key, mine)
     if ns.Dungeons.Is(key) then return ns.DungeonGroups.Can(key, mine) end
-    return Share.On("queue") and not mine.inside and not mine.queues[1] and Game.Range(key, mine.level) ~= nil
+    return Share.On("queue") and not mine.inside and not mine.queues[1] and Game.Range(key, mine.level) ~= nil and Suits(key)
 end
 -- Whether he says so now.
 function Queue.Looks(key, mine)
@@ -256,8 +338,8 @@ function Queue.Looks(key, mine)
     end
     return false
 end
--- He says that he is up for a battleground, or for World PVP, or no longer; who is up for it already, at once. A dungeon or
--- raid he can only pick where those stand right under it.
+-- He says that he is up for a battleground, for World PVP or for the week's quest, or no longer; who is up for it already,
+-- at once. A dungeon or raid he can only pick where those stand right under it.
 function Queue.Look(key)
     if ns.Dungeons.Is(key) then
         ns.DungeonGroups.Turn(key)
@@ -267,9 +349,7 @@ function Queue.Look(key)
     local mine, looking = Queue.Mine(), ns.char.looking or { at = Game.Time() }
     looking[key], looking.leader = not looking[key] or nil, mine.leader
     if looking[key] then looking.at = Game.Time() end
-    local some = false
-    for _, its in ipairs(Game.UPS) do some = some or looking[its] == true end
-    ns.char.looking = some and looking or nil
+    ns.char.looking = Any(looking) and looking or nil
     Lasts()
     Changed()
     Begins()
@@ -295,12 +375,13 @@ end
 ------------------------------------------------------------------ hearing it
 
 -- "489:1766282400,529:1766282500" read; what no battleground is, or no time that can be, is left out, and so is one told
--- twice.
+-- twice. 0 is World PVP, 1 to 10 are the weeks of the Field of Honor: before 3.0.0 those are left out.
 local function Pairs(text)
     local list, seen, now = {}, {}, Game.Time()
     for number, at in text:gmatch("(%d+):(%d+)") do
-        local key = number == "0" and Game.WORLD or Game.Field("bg:" .. number)
-        at = tonumber(at)
+        local key = Game.Field("bg:" .. number)
+        number, at = tonumber(number), tonumber(at)
+        if number <= Game.WEEKS then key = number == 0 and Game.WORLD or "week:" .. number end
         if Game.ROOMS[key] and not seen[key] and at > now - DAY and at < now + SOON then
             seen[key] = true
             list[#list + 1] = { key = key, at = math.min(at, now) }
@@ -315,7 +396,8 @@ local function Read(text)
         .. ";(%d*);(%d*);([^;]*);([%d:,]*);([%d:,]*);([%d:,]*);?([%d,]*);?(%a*);?([%d,]*)")
     if not level then return nil end
     local its = { level = tonumber(level), many = tonumber(many) or 1, queues = Pairs(queues), inside = Pairs(inside)[1],
-        looking = Pairs(looking), aim = ns.Activity.Read(aim) }
+        looking = Pairs(looking) }
+    its.aim, its.aimed = ns.Activity.Read(aim)
     its.runs, its.roles = ns.DungeonGroups.Read(runs, roles)
     if #leader <= 80 and leader:find("^[^|%c%s]+ ?[^|%c%s]*$") then its.leader = Share.Full(leader) end
     if its.level and (its.level < 1 or its.level > 99) then its.level = nil end
@@ -337,10 +419,10 @@ local function Begun(group)
     local key = new and Queue.Calls(group)
     if new and not key then return end
     local pair = new and ns.Wants("pair") and Queue.Way(group) == "pair"
-    if pair and not Queue.Plays(group.leader) then return end
+    if pair and not group.pve and not Queue.Plays(group.leader) then return end
     for _, one in ipairs(group.names) do last[one] = now end
     if not new then return end
-    if pair then ns.GroupUp.Ask() else ns.Alerts.Put(group.leader, key) end
+    if pair then ns.GroupUp.Ask(group.pve) else ns.Alerts.Put(group.leader, key) end
 end
 local function News(name, tries, pve)
     local its, last = others[name], Last(pve)
@@ -379,6 +461,29 @@ local function Answer(name, how, to)
     Share.Send(how, to, "Q" .. FORM .. state)
 end
 
+-- What one is listed for in the game's group finder: since when, and the battlegrounds among it, which he is up for then.
+-- Before 3.0.0 he told neither.
+local function Listed(its, was)
+    if not its.aimed then
+        local same = was and was.aim and table.concat(was.aim, ",") == table.concat(its.aim, ",")
+        -- What he hears of right after he has come into the world himself was there before.
+        local old = not was and GetTime() - entered < ANSWERS
+        its.aimed = same and was.aimed or Game.Time() - (old and FRESH or 0)
+    end
+    -- He tells one time for all of them, that of the last to come; those that were there before are as old as they were.
+    its.since = {}
+    for _, id in ipairs(its.aim) do
+        local key, there = ns.Activity.Key(id), nil
+        its.since[id] = was and was.since and was.since[id] or its.aimed
+        for _, one in ipairs(its.looking) do there = there or one.key == key and one or nil end
+        if there then
+            there.listed = true
+        elseif key and not ns.Dungeons.Is(key) then
+            its.looking[#its.looking + 1] = { key = key, at = its.since[id], listed = true }
+        end
+    end
+end
+
 local function Heard(name, text, how, to)
     if not ns.char or text:sub(2, 2) ~= FORM then return end
     local kind = text:sub(1, 1)
@@ -391,13 +496,11 @@ local function Heard(name, text, how, to)
     others[name].heard = GetTime()
     -- What one says to play who is up for a dungeon by himself holds in a group too, which may be before he tells it again
     -- with the rest (SharePve.lua).
-    local pve = its and its.many == 1 and its.runs[1] and (ns.char.people[name] or ns.EMPTY).pve
+    local pve = its and its.many == 1 and (its.runs[1] or its.roles) and (ns.char.people[name] or ns.EMPTY).pve
     if pve then pve.plays = its.roles or "" end
-    if its and its.aim then
-        local same = was and was.aim and table.concat(was.aim, ",") == table.concat(its.aim, ",")
-        its.aimed = same and was.aimed or Game.Time()
-    end
-    if was and was.inside and not others[name].inside then ns.GroupUp.Free(name) end
+    if its and its.aim then Listed(its, was) end
+    -- Out of a battleground one asks all: that he was in it may not have reached him.
+    if (was and was.inside or kind == "A") and not others[name].inside then ns.GroupUp.Free(name) end
     if Up(was) and ns.char.up[name] then ns.char.up[name] = Game.Time() elseif Up(its) then News(name, 1) end
     local seeks = ns.DungeonGroups.Up(its)
     if ns.DungeonGroups.Up(was) and ns.char.sought[name] then
@@ -422,15 +525,18 @@ function Queue.Gone(name)
     ns.WorldFights.Forget(name)
 end
 
--- What one has told last: as Read has it, with heard: when (GetTime), aimed: since when his group is listed for what it is;
--- empty of who has told nothing.
+-- What one has told last: as Read has it, with heard: when (GetTime); aim: what his group is listed for, since: since when,
+-- by its numbers, aimed: the last of these. Empty of who has told nothing.
 function Queue.Heard(name) return others[name] or ns.EMPTY end
--- The battlegrounds one is up for, by what he told: the list, and whether that is "queue" or "look"; nil for none.
+-- The battlegrounds one is up for, by what he told: the list, and whether that is "queue" or "look"; nil for none. What he
+-- says he is up for he is for so long; what he is listed for as long as he is.
+local function Lasting(one) return one.listed or Game.Time() - one.at < LONG end
 function Queue.Up(name)
-    local its = others[name]
+    local its, list = others[name], {}
     if not (its and its.queues) then return nil end
     if its.queues[1] then return its.queues, "queue" end
-    if its.looking[1] and Game.Time() - its.looking[1].at < LONG then return its.looking, "look" end
+    for _, one in ipairs(its.looking) do list[#list + 1] = Lasting(one) and one or nil end
+    if list[1] then return list, "look" end
     return nil
 end
 
@@ -459,25 +565,27 @@ function Queue.Beside(name)
     return on ~= nil and Beside(name, on)
 end
 
--- What a queue the game tells of is for: a battleground's key; or, for the other half, those of the dungeons and raids its
--- group is listed for in the game's group finder.
+-- What a queue the game tells of is for, in one half: a battleground's key, "queue"; or those its group is listed for in
+-- the game's group finder, "look".
 local function For(data, pve)
     if type(data) ~= "table" then return ns.EMPTY end
-    if not pve then return { data.queueType == "pvp" and Game.FieldCalled(Text(data.mapName)) or nil } end
+    if data.queueType == "pvp" then
+        return { not pve and Game.FieldCalled(Text(data.mapName)) or nil }, "queue"
+    end
     if data.queueType ~= "lfglist" then return ns.EMPTY end
-    local its, keys = data.lfgListID and Ask(C_LFGList and C_LFGList.GetSearchResultInfo, data.lfgListID), {}
+    local its, keys, seen = data.lfgListID and Ask(C_LFGList and C_LFGList.GetSearchResultInfo, data.lfgListID), {}, {}
     local ids = not ns.Hidden(its) and type(its) == "table" and its.activityIDs or { data.activityID }
     for _, id in ipairs(not ns.Hidden(ids) and type(ids) == "table" and ids or ns.EMPTY) do
-        local key = Number(id) and ns.Dungeons.Key(math.floor(Number(id)))
-        if ns.Dungeons.Get(key) then keys[#keys + 1] = key end
+        local key = Number(id) and ns.Activity.Key(math.floor(Number(id)))
+        if key and not seen[key] and ns.Dungeons.Is(key) == (pve == true) then keys[#keys + 1], seen[key] = key, true end
     end
-    return keys
+    return keys, "look"
 end
 
--- The groups the game itself tells of, guildmates and friends in a queue, or listed for a dungeon or raid (pve): { number,
--- names, leader, many, fields, old (they were there before he was), roles (whom they need, where the game tells that) }
--- each. Its players are numbers there; whose they are is known of those online. A Battle.net friend may be of the other
--- side, whose groups are none of his.
+-- The groups the game itself tells of, guildmates and friends in a queue, or listed in its group finder: { number, names,
+-- leader, many, state ("queue" or "look"), fields, old (they were there before he was), roles (whom they need for a dungeon
+-- or raid, where the game tells that) } each. Its players are numbers there; whose they are is known of those online. A
+-- Battle.net friend may be of the other side, whose groups are none of his.
 local function Told(there, pve)
     local found, C, known = {}, C_SocialQueue, social[pve and "pve" or "pvp"]
     if not C or Ask(C.IsSystemSupported) == false then return found end
@@ -490,9 +598,12 @@ local function Told(there, pve)
         local group = { number = number, names = {}, many = 0, fields = {} }
         local queues, members = Ask(C.GetGroupQueues, number), Ask(C.GetGroupMembers, number)
         for _, its in ipairs(type(queues) == "table" and queues or ns.EMPTY) do
-            for _, key in ipairs(type(its) == "table" and For(its.queueData, pve) or ns.EMPTY) do
-                known[number] = known[number] or { at = Game.Time(), old = GetTime() - entered < EARLY }
-                seen[number], group.old = true, known[number].old
+            local keys, state = For(type(its) == "table" and its.queueData, pve)
+            -- In a queue they are past looking for one.
+            if keys[1] and state == "queue" and group.state == "look" then group.fields = {} end
+            for _, key in ipairs(group.state == "queue" and state == "look" and ns.EMPTY or keys) do
+                known[number] = known[number] or { at = Game.Time(), old = Queue.Early() }
+                seen[number], group.old, group.state = true, known[number].old, state
                 group.fields[#group.fields + 1] = { key = key, at = known[number].at }
                 group.roles = pve and (its.needTank == true and "T" or "") .. (its.needHealer == true and "H" or "")
                     .. (its.needDamage == true and "D" or "") or nil
@@ -521,7 +632,7 @@ local function Together(one, other)
     local function Take(key)
         if at[key] then list[#list + 1] = { key = key, at = at[key] } end
     end
-    for _, key in ipairs(Game.UPS) do Take(key) end
+    for _, key in ipairs(Game.LOOKS) do Take(key) end
     for _, its in ipairs(ns.Dungeons.LIST) do Take(its.key) end
     return list
 end
@@ -571,7 +682,7 @@ function Queue.Gather(there, own)
                 end
                 for _, name in ipairs(its.names) do
                     its_.Add(name, { leader = its.leader, many = its.many, level = there[name].level, roles = its.roles },
-                        pve and "look" or "queue", its.fields)
+                        its.state, its.fields)
                 end
                 if by[its.leader] then by[its.leader].old = its.old end
             end
@@ -690,7 +801,8 @@ function Queue.Alone(mine)
         if fields and many == 1 and ns.GroupUp.Runs(name) and Beside(name, on) then
             local its, some = { level = others[name].level or on.level }, {}
             for _, one in ipairs(fields) do
-                if not Queue.Quiet(one.key) and Game.Time() - one.at < LONG and Queue.Same(one.key, its, mine.level) then
+                if not Queue.Quiet(one.key) and Lasting(one) and Queue.Same(one.key, its, mine.level)
+                    and Suits(one.key) then
                     some[#some + 1] = one
                 end
             end
@@ -713,12 +825,12 @@ function Queue.Room(fields)
     for _, its in ipairs(fields) do most = math.max(most, Game.ROOMS[its.key][1]) end
     return most > 0 and most or MOST
 end
--- The same as it is told: by the battlegrounds among them; nil for World PVP alone, where no such number means anything, and
--- for dungeons and raids that take not as many each.
+-- The same as it is told: by the battlegrounds among them; nil for what is out in the world alone, where no such number
+-- means anything, and for dungeons and raids that take not as many each.
 function Queue.Holds(fields)
     local some, room = {}, nil
     for _, its in ipairs(fields) do
-        if its.key ~= Game.WORLD then some[#some + 1] = its end
+        if not Game.ROOMS[its.key].open then some[#some + 1] = its end
         if ns.Dungeons.Is(its.key) then
             if room and room ~= Game.ROOMS[its.key][1] then return nil end
             room = Game.ROOMS[its.key][1]
@@ -728,10 +840,10 @@ function Queue.Holds(fields)
 end
 
 -- Whether he wants no alerts for one: each battleground and World PVP have a switch of their own, the dungeons have one
--- together, and so have the raids.
+-- together, and so have the raids, and the weeks of the Field of Honor.
 function Queue.Quiet(key)
     local its = ns.Dungeons.Get(key)
-    return ns.db.quiet[its and (its.raid and "raid" or "dungeon") or key] == true
+    return ns.db.quiet[its and (its.raid and "raid" or "dungeon") or Game.QuestWeek(key) and "week" or key] == true
 end
 
 -- Whether his level is of the same range as theirs for one battleground; and for any of those it is about, or any there is.
@@ -753,7 +865,8 @@ end
 -- alone, and are asked (GroupUp.lua). nil, and why, where he can not: "inside" a battleground himself, "range" of their
 -- levels, "full" (or "own": his own group is), or both of them are in groups ("both"). Which of these it is goes by the
 -- game's own rule: whoever is in a queue stays where he is, and the other one joins. For a dungeon or raid (group.pve) there
--- is no queue, so nobody has to be asked first; "low": one of them is too low for it, "busy": they are in a battleground.
+-- is no queue: who is up for the same by himself is asked, whoever else invited; "low": one of them is too low for it,
+-- "busy": they are in a battleground.
 function Queue.Way(group, mine)
     mine = mine or Queue.Mine()
     if mine.inside then return nil, "inside" end
@@ -769,10 +882,12 @@ function Queue.Way(group, mine)
         return mine.may and "invite" or "suggest"
     end
     if group.many > 1 then return "ask" end
-    if group.pve then return "invite" end
-    if (group.state == "queue" or group.state == "look") and ns.GroupUp.Alone(mine) and ns.GroupUp.Runs(group.leader) then
+    if (group.state == "queue" or group.state == "look") and ns.GroupUp.Alone(mine, group.pve)
+        and ns.GroupUp.Runs(group.leader, group.pve)
+        and (not group.pve or ns.DungeonGroups.Both(group.leader, mine)[1]) then
         return "pair"
     end
+    if group.pve then return "invite" end
     if mine.queues[1] then return "invite" end
     return group.state == "queue" and "ask" or "invite"
 end
@@ -780,14 +895,15 @@ end
 -- Whether a group is worth an alert: they have just begun, he can get together with them, now or once he is out of the
 -- battleground he plays in, and one of those it is about is of his level and one he wants alerts for. Which one that is, the
 -- first; nil for none. key: of that battleground alone. long: how long ago they may have begun, where not FRESH. Of a
--- dungeon or raid besides: that it is one for his level still, and that he plays what they need.
+-- dungeon or raid besides: that it is one for his level still, or one he is up for himself, and that he plays what they
+-- need; of a week of the Field of Honor that he is at the same one.
 function Queue.Calls(group, key, long)
     local mine, now = Queue.Mine(), Game.Time()
     local _, why = Queue.Way(group, mine)
     if group.old or why and why ~= "inside" or group.pve and not ns.DungeonGroups.Wanted(group, mine) then return nil end
-    for _, its in ipairs(group.fields) do
-        if (key == nil or its.key == key) and not Queue.Quiet(its.key) and now - its.at < (long or FRESH)
-            and Same(its.key, group, mine.level) and (not group.pve or ns.DungeonGroups.Suits(its.key, mine.level)) then
+    for _, its in ipairs(group.pve and ns.DungeonGroups.Suiting(group, mine) or group.fields) do
+        if (key == nil or its.key == key) and now - its.at < (long or FRESH)
+            and not Queue.Quiet(its.key) and Same(its.key, group, mine.level) and Suits(its.key) then
             return its.key
         end
     end
@@ -795,14 +911,15 @@ function Queue.Calls(group, key, long)
 end
 
 -- All the groups up for one battleground, or in its queue, that he can get together with, of his level for it: in their
--- order (Queue.Groups); those he has just asked or invited too. Not who plays alone as he does: that is another question.
+-- order (Queue.Groups); those he has just asked or invited too. Not who plays alone as he does: that is another question,
+-- where he wants to be asked it.
 function Queue.For(key, mine)
     mine = mine or Queue.Mine()
     local list = {}
     for _, group in ipairs((Queue.Groups(ns.Dungeons.Is(key)))) do
         local of, way = false, Queue.Way(group, mine)
         for _, its in ipairs(group.fields) do of = of or its.key == key end
-        if of and group.state ~= "online" and way ~= "pair" and Same(key, group, mine.level)
+        if of and group.state ~= "online" and (way ~= "pair" or not ns.Wants("pair")) and Same(key, group, mine.level)
             and (way or Queue.Pressed(group.leader)) then
             list[#list + 1] = group
         end
@@ -825,14 +942,14 @@ function Queue.Act(group, invite)
     local way, name = Queue.Way(group), group.leader
     if way == "pair" and invite then way = "invite" end
     if not way or Queue.Pressed(name) then return end
-    Queue.Ask(name, way)
+    Queue.Ask(name, way, group.pve)
 end
--- The same with one who is asked for himself, not for a group he is up with.
-function Queue.Ask(name, way)
+-- The same with one who is asked for himself, not for a group he is up with. pve: for a dungeon or raid.
+function Queue.Ask(name, way, pve)
     if not name or Queue.Pressed(name) then return end
     pressed[name] = { way = way, at = GetTime() }
     if way == "pair" then
-        ns.GroupUp.Say({ name })
+        ns.GroupUp.Say({ name }, pve)
     elseif way == "ask" then
         local its = Share.There()[name]
         if its and its.id then
@@ -899,7 +1016,7 @@ ns.On({ "SOCIAL_QUEUE_UPDATE" }, function()
         for _, group in ipairs((Queue.Groups(half))) do
             -- Of who tells it himself his own message is the word: it may come later than the game's.
             local tells = others[group.leader] and ns.char.people[group.leader]
-            if group.state == (half and "look" or "queue") and not tells then Begun(group) end
+            if group.state ~= "online" and not tells then Begun(group) end
         end
     end
     Share.Later(true)

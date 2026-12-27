@@ -101,7 +101,7 @@ function Addons.Seen(w, ns, dir, there)
         -- But not where the test looks after each thing that happens whether what is kept is right (evenings_test.lua).
         if ns.PageTotals and not w.after then ns.PageTotals.Forget() end
         local its = ns[key]
-        if type(its) == "table" and ns.Pages then ns.Pages.Made(its) end
+        if type(its) == "table" and ns.Pages and ns.Pages.Made then ns.Pages.Made(its) end
         if key ~= "Changed" then return its end
         -- The next picture after a change shows it: that is there at once.
         return function()

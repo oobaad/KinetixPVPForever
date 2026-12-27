@@ -11,9 +11,10 @@ local W, Game, History = ns.W, ns.Game, ns.History
 local ENOUGH = 5                         -- so many games tell what one gives
 
 -- A battleground's name as short as it is spoken: its first word, where the game speaks English and it is one of those the
--- log knows; a dungeon's as players say it.
+-- log knows; a dungeon's as players say it; of a week of the Field of Honor only which one it is.
 function Totals.Short(name, key)
     if ns.Dungeons.Is(key) then return ns.Dungeons.Name(key, true) or name end
+    if Game.QuestWeek(key) then return W.WEEK_NAME:format(Game.QuestWeek(key)) end
     return Game.English() and Game.MARKS[key] and name:match("^%S+") or name
 end
 

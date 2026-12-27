@@ -1,52 +1,44 @@
 local _, ns = ...
 if not ns.NAME then return end
 
--- The page Settings. Along its top its three parts, Addon, Game and Profiles, and a field that looks through all of them.
--- Addon and Game are built alike: at the left their groups, all in view, each with a box for the whole group and, only where
--- some of it is off, how many are on; at the right the switches of the group that is picked (Switches.lua,
--- GameSettings.lua), each with one line that says what it does. What a group is about stands on the stage. The profiles
--- (Profiles.lua) are rows with all that can be done to one in plain sight. While something is looked for, what is found
--- takes the whole width, each with the place it stands in, which leads there.
--- Under the groups one click puts everything of the addon's back to how it came, where anything is not, and asks first; of
--- the game's settings it turns on all that are still off, and another click takes that back, for as long as nothing has
--- changed since, after a /reload too.
+-- The page Settings: the addon's own switches (Switches.lua), the game's settings that help (GameSettings.lua) and the
+-- profiles (Profiles.lua), one of these three at a time. The first two are built alike: at the left their groups, each with
+-- a box for all of it, but where that makes no sense; at the right what is in the one that is picked, a line each; what it
+-- does is under the pointer. Only what is about the tab in front stands there, and what is about both. The field looks
+-- through all three, and tells where what it finds stands. Beside the groups one click puts everything of the addon's back
+-- to how it came, where anything is not, and asks first; of the game's settings it turns on all that are still off, and
+-- another click takes that back, for as long as nothing has changed since, after a /reload too.
+-- here.part: "addon", "game" or "profiles"; here.group: the one picked, by its key; here.lit: a switch he was led to;
+-- here.sought: what is looked for (Column.lua); here.writing: a name is being written, for that profile, or true: for a new
+-- one.
 
 local SettingsPage = {}
 ns.SettingsPage = SettingsPage
 local W, Game, Character, GameSettings, Profiles, Switches = ns.W, ns.Game, ns.Character, ns.GameSettings, ns.Profiles,
     ns.Switches
-local Look, Controls, Art = ns.Look, ns.Controls, ns.Art
+local Look, Style, Rows = ns.Look, ns.Style, ns.Rows
 
 local PARTS = { "addon", "game", "profiles" }
-local LINE = Look.FIRST                             -- the middle of the first line: the parts, and the field
--- where the lists begin and end; the middle of the plate under the groups
-local TOP, END, FOOT = 108, Look.FOOT, 565
-local BEFORE = 6                                    -- a row's ground before its box
-local LIST, ACROSS, GROUP, APART = Look.LEFT, 170, 30, 9    -- the groups: their left, how wide, how high one is, a gap
-local BAR = 696                                     -- the thin line between them and the switches
-local X = 712                                       -- the switches: their left, and how wide a row is
-local WIDE = Look.RIGHT - X
-local WHOLE = Look.RIGHT - LIST                     -- how wide it is where there are no groups at the left
-local WORDS = 23                                    -- from the box to the name
-local LOW, HIGH, MORE = 24, 40, 14                  -- a row: with a name alone, with a line under it, each line more
-local ONE, TWO = 15, 31                             -- the middles of the name and the line
-local REACH = 9                                     -- so far the light under a picked word goes beyond it (Controls.Choice)
-local HEAD, BREAK = 22, 10                          -- the room for a small word over some of them, and after the part before
-local PROFILE, NAME = 46, 150                       -- a profile's row; the field a name is written in
-local TITLE, SAID, STEP, NOTE = 446, 480, 20, 24    -- on the stage: the name, what it is about, its lines; on to a note
-local LETTERS, WHEEL = 24, 80
-local ASKED = 26                                    -- so many the question names at most
-local GUILD = { 0.42, 0.88, 0.42 }                  -- the color of the guild's chat
+-- How bright what is behind the groups is, and where it begins to go dark.
+local DIM, FALLS = { pvp = 0.35, pve = 0.25 }, 300
+-- The groups: the top of the first, from one to the next, of the game's few further; the ground of the one picked; the box
+-- and the name.
+local FIRST, STEP, FURTHER = 66, 39.6, 54
+local GROUND, TALL = { 30, 320 }, 34
+local BOX, NAME = Style.LEFT, 74
+local BUTTON = { 362, 552, 158, 32 }                -- the button beside them
+local ABOUT, SAID, LINE = 432, 469.7, 24            -- of the profiles: their name, what they are, from one line to the next
+-- A line of the list: how high, how far apart; its box and its words; a plate at its end; the first one.
+local HIGH, GAP, WORDS, PLATE, TOP = 37, 4, 48, { Style.WIDE - 104, 92, 28 }, 106
+local SIZES, UNDER = 24, 12.5                       -- between two words to choose from; the line under the picked one
+local CARD, APART = 60, 6                           -- a profile
+local FIELD, WIDE = 38, 150                         -- where a name is written: its left, and how wide
+local ASKED = 24                                    -- so many the question names at most
 
-local whole, page, field, parts, pane, bar, none, foot, title, words, note
-local groups, rows, heads, cards = {}, {}, {}, {}   -- pieces: the groups', the switches', the small words', the profiles'
-local part, open = "addon", {}                      -- the part in view, and in each the group that is picked
-local lit                                           -- the switch he was led to, by its key
-local top = true                                    -- whether the switches are to be seen from their beginning
-local Written                                       -- the field for a name is done with
-local add, name, writing                            -- a new profile: its plate; the field for a name, and whose it is for:
-                                                    -- that profile's, or true, a new one's
+local part, groups, group                           -- what is in view: the part, its groups, the one that is picked
+local shown, name = false, nil                      -- whether the page is in view; the field a name is written in
 
+local function Side() return ns.Pve() and "pve" or "pvp" end
 -- What the game forbids in a fight is not begun there.
 local function Free()
     if not ns.InFight() then return true end
@@ -76,7 +68,8 @@ local SAYS = {
     clears = function() return ns.Wins.Run(ns.Dungeons.Name(ns.Dungeons.Key(797)) or "", 48 * 60, WITH) end,
 }
 
--- What a plate does, by the key it stands at: its word, nil where there is nothing to do; Do(); its tooltip.
+-- What the plate at the end of a line does, by the key of that: its word, nil where there is nothing to do; Do(); its
+-- tooltip; dim: whether it can not be done now. Or what is written there, says.
 local ACTS = {
     middle = { Word = function() return W.CENTER end, tip = W.CENTER_TIP, Dim = function() return not ns.char.place end,
         Do = function()
@@ -87,26 +80,28 @@ local ACTS = {
         Do = function() ns.CardSpot.Move(not ns.CardSpot.Moving()) end },
     version = { Word = function() return ns.NewVersion.Newest() and W.GET_IT end, tip = W.GET_IT_TIP,
         Do = function() ns.OpenUpdate() end },
-    report = { Word = function() return W.COPY_IT end, tip = W.REPORT_TIP,
+    report = { Word = function() return W.REPORT_IT end, tip = W.REPORT_TIP,
         Do = function()
-            ns.Dialog.Copy(whole, W.REPORT, ns.Report.Words(), W.REPORT_NOTE:format(ns.Report.Mac() and "Cmd" or "Ctrl"))
+            ns.Dialog.Copy(W.REPORT, ns.Report.Words(), W.REPORT_NOTE:format(ns.Report.Mac() and "Cmd" or "Ctrl"))
         end },
+    commands = { says = "/kpp" },
 }
 
--- One of the addon's own, as a row has it: { key, name, line, tip: what more there is to say of it, find }.
-local function Own(key, group)
+-- One of the addon's own: { key, group, name, line: what it does, tone: that one's color, tip and also: what more there is
+-- to say of it, find: other words it is found by, half: the tab it is about, where it is about one alone }.
+local function Own(key, its)
     local club, kind = key:match("^club:(.+)$"), key:match("^post:(%a+)$")
-    local its = W.SWITCHES[club and "club" or key] or ns.EMPTY
-    local one = { key = key, group = group, name = its[1], line = its[2], tip = its.tip, find = its.find }
+    local told = W.SWITCHES[club and "club" or key] or ns.EMPTY
+    local one = { key = key, group = its, name = told[1], line = told[2], tip = told.tip, find = told.find,
+        half = told.half }
     if club then
         club = ns.Share.Community(club)
         local side = club and club.both and Game.Ask(UnitFactionGroup, "player")
         one.name, one.also = club and club.name or "", side and W.SIDE_ONLY:format(side) or nil
     elseif key:find("^bg:") then
-        one.name, one.title = ns.Totals.Short(Game.FieldName(key) or "", key), Game.FieldName(key)
-        one.tip, one.find = W.UP_FOR_FIELD, "card alert popup"
+        one.name, one.tip, one.find, one.half = Game.FieldName(key), W.UP_FOR_FIELD, "card alert popup", "pvp"
     elseif kind then
-        one.line, one.tone = SAYS[kind]() or "", GUILD
+        one.line, one.tone = SAYS[kind](), Style.GREEN
     elseif key == "version" then
         local newest = ns.NewVersion.Newest()
         one.name, one.line = W.VERSION:format(ns.VERSION), newest and W.VERSION_OUT:format(newest) or W.NO_NEWER
@@ -115,420 +110,111 @@ local function Own(key, group)
     return one
 end
 
--- The groups of the part in view, or of one: { key, name, tip, box, apart, game, list: all there are in it, parts: { word,
--- two, list } each }.
-local function OfAddon()
+-- The groups of a part, for one of the tabs: { key, name, tip, box, own or game, list: all there are in it, words: the small
+-- word over one of them, by its place in the list } each. What is about the other tab alone is left out; without a tab,
+-- nothing is.
+local function OfAddon(side)
     local list = {}
-    for i, group in ipairs(Switches.GROUPS) do
-        local its = { key = group.key, name = W.SWITCH_GROUPS[group.key][1], tip = W.SWITCH_GROUPS[group.key][2],
-            box = group.box, apart = group.apart, own = group, list = {}, parts = {} }
-        for n, some in ipairs(Switches.Parts(group)) do
-            its.parts[n] = { word = some.word and W.SWITCH_PARTS[some.word], two = some.two, list = {} }
+    for _, own in ipairs(Switches.GROUPS) do
+        local told = W.SWITCH_GROUPS[own.key]
+        local its = { key = own.key, name = told[1], tip = told[2], box = own.box, own = own, list = {}, words = {} }
+        for _, some in ipairs(Switches.Parts(own)) do
+            local word = some.word and W.SWITCH_PARTS[some.word]
             for _, key in ipairs(some) do
+                local one = Own(key, its)
                 -- On a small screen there is only one size.
-                if key ~= "size" or ns.Window.Sizes()[2] then
-                    local one = Own(key, its)
-                    table.insert(its.parts[n].list, one)
+                if (not side or (one.half or side) == side) and (key ~= "size" or ns.Window.Sizes()[2]) then
                     its.list[#its.list + 1] = one
+                    its.words[#its.list], word = word, nil
                 end
             end
         end
-        list[i] = its
+        if its.list[1] then list[#list + 1] = its end
     end
     return list
 end
-local function OfGame()
+local function OfGame(side)
     local list = {}
-    for i, group in ipairs(GameSettings.Groups()) do
-        local its = { key = group.key, name = W.OPTION_GROUPS[group.key][1], tip = W.OPTION_GROUPS[group.key][2], box = true,
-            game = true, list = {} }
-        for n, one in ipairs(group.list) do
-            local told = W.OPTIONS[one[1]]
-            its.list[n] = { key = one[1], group = its, option = one, name = told[1], line = told[3], tip = told[2],
-                also = GameSettings.Own(one) and W.OWN_SETTING or nil }
+    for i, own in ipairs(GameSettings.Groups(side)) do
+        local its = { key = own.key, name = W.OPTION_GROUPS[own.key][1], tip = W.OPTION_GROUPS[own.key][2], box = true,
+            game = true, list = {}, words = {} }
+        for n, option in ipairs(own.list) do
+            local told = W.OPTIONS[option[1]]
+            its.list[n] = { key = option[1], group = its, option = option, name = told[1], tip = told[2], half = option.half,
+                also = GameSettings.Own(option) and W.OWN_SETTING or nil }
         end
-        its.parts = { { list = its.list } }
         list[i] = its
     end
     return list
 end
-local function Groups(which) return which == "game" and OfGame() or which == "addon" and OfAddon() or {} end
 
 local function IsSwitch(its) return its.option ~= nil or not its.profile and Switches.Is(its.key) end
 local function On(its)
     if its.option then return GameSettings.On(its.option) end
     return Switches.On(its.key)
 end
-local function Many(group)
-    if not group.game then return Switches.Many(group.own) end
+local function Many(its)
     local many = 0
-    for _, its in ipairs(group.list) do many = many + (On(its) and 1 or 0) end
-    return many, #group.list
+    for _, one in ipairs(its.list) do many = many + (On(one) and 1 or 0) end
+    return many, #its.list
 end
 
------------------------------------------------------------------- the groups
+-- What is in view, as it is now.
+local function Fresh(here)
+    if here.group and not here.part then here.part = "addon" end
+    part = here.part or "addon"
+    groups, group = part == "game" and OfGame(Side()) or part == "addon" and OfAddon(Side()) or {}, nil
+    if here.sought then here.writing = nil return end
+    for _, its in ipairs(groups) do if its.key == here.group then group = its end end
+    group = group or groups[1]
+end
 
--- A part, and in it a group, and one of its switches lit.
-local function Lead(which, group, key)
-    part, open[which], lit, top = which, group or open[which], key, true
-    Written()
-    if field then
-        field:SetText("")
-        field:ClearFocus()
+------------------------------------------------------------------ the groups, at the left
+
+local function Turn(its)
+    if not its.game then
+        local keys = {}
+        for i, one in ipairs(its.list) do keys[i] = one.key end
+        Switches.Turn(its.own, keys)
+    elseif Free() then
+        local on = Many(its) == 0
+        for _, one in ipairs(its.list) do GameSettings.Switch(one.option, on) end
+        if Many(its) ~= (on and #its.list or 0) then Character.Refuse(W.UNCHANGED) end
+    else
+        return
     end
-end
-
-local function Group(i)
-    local row = CreateFrame("Button", nil, page)
-    Controls.Ground(row)
-    row.name, row.many = Look.Write(row, Look.PLAIN, Look.CREAM), Look.Write(row, Look.SMALL, Look.COLD)
-    Look.Tip(row, function()
-        return row.its.key ~= open[part] and { row.its.name, row.its.tip, long = true } or nil
-    end)
-    row:RegisterForClicks("LeftButtonUp")
-    ns.Script(row, "OnClick", function()
-        if open[part] == row.its.key then return end
-        Tab()
-        Lead(part, row.its.key)
-        ns.Redraw()
-    end)
-    row.tick = CreateFrame("Button", nil, row)
-    row.box = Controls.Box(row.tick)
-    Look.Tip(row.tick, function() return { row.its.name, Many(row.its) > 0 and W.GROUP_OFF or W.GROUP_ON } end)
-    row.tick:RegisterForClicks("LeftButtonUp")
-    ns.Script(row.tick, "OnClick", function()
-        if row.its.game then
-            if not Free() then return end
-            local on = Many(row.its) == 0
-            for _, its in ipairs(row.its.list) do GameSettings.Switch(its.option, on) end
-            if Many(row.its) ~= (on and #row.its.list or 0) then Character.Refuse(W.UNCHANGED) end
-        else
-            Switches.Turn(row.its.own)
-        end
-        Ticked(Many(row.its) > 0)
-        ns.Redraw()
-    end)
-    groups[i] = row
-    return row
-end
-
-local function DrawGroups(list)
-    local y = TOP
-    for i, its in ipairs(list) do
-        local row, on, of = groups[i] or Group(i), 0, 0
-        if its.box then on, of = Many(its) end
-        if its.apart then y = y + APART end
-        row.its = its
-        Look.Place(row, LIST - BEFORE, y, ACROSS + 2 * BEFORE, GROUP)
-        row.Ground(ACROSS + 2 * BEFORE, GROUP, its.key == open[part], false, 0.18)
-        row.tick:SetShown(its.box == true)
-        Look.Place(row.tick, 0, 0, BEFORE + WORDS - 3, GROUP)
-        if its.box then row.box.Put(BEFORE, GROUP / 2, on == of and "on" or on > 0 and "some" or "off") end
-        local some = on > 0 and on < of
-        row.many:SetShown(some)
-        local long = some and Look.Say(row.many, W.OF:format(on, of), "RIGHT", ACROSS + BEFORE, GROUP / 2) or 0
-        Look.Say(row.name, its.name, "LEFT", BEFORE + WORDS, GROUP / 2, ACROSS - WORDS - long - 6, Look.SMALL)
-        Look.Tone(row.name, its.key == open[part] and Look.BRIGHT or its.box and on == 0 and Look.COLD or Look.CREAM)
-        row:Show()
-        y = y + GROUP
-    end
-    for i = #list + 1, #groups do groups[i]:Hide() end
-end
-
------------------------------------------------------------------- the switches
-
-local function Click(row)
-    local its = row.its
-    if not IsSwitch(its) or its.option and not Free() then return end
-    local on = not On(its)
-    Ticked(on)
-    if not its.option then
-        Switches.Set(its.key, on)
-    elseif not GameSettings.Switch(its.option, on) then
-        Character.Refuse(W.UNCHANGED)
-    end
+    Ticked(Many(its) > 0)
     ns.Redraw()
 end
 
-local function Row(i)
-    local row = CreateFrame("Button", nil, pane.content)
-    Controls.Ground(row)
-    row.box, row.name = Controls.Box(row), Look.Write(row, Look.PLAIN, Look.CREAM)
-    row.does = Look.Lines(row, Look.SMALL, Look.COLD)
-    -- What its line does not say already.
-    Look.Tip(row, function()
-        local its = row.its
-        if not (its.tip or its.also or its.title) then return nil end
-        return { its.title or its.name, its.tip or its.also, its.tip and its.also or nil, long = true }
-    end)
-    row:RegisterForClicks("LeftButtonUp")
-    ns.Script(row, "OnClick", function() Click(row) end)
-    row.act = Look.Chip(row, function()
-        Tab()
-        if row.its.profile then
-            Profiles.Switch(row.its.name)
-        else
-            ACTS[row.its.key].Do()
+local function DrawGroups(pen, here)
+    for i, its in ipairs(groups) do
+        local y, on, of = FIRST + (i - 1) * (part == "game" and FURTHER or STEP), nil, nil
+        local middle = y - 1 + TALL / 2
+        if its == group then pen:Flat(GROUND[1], y - 1, GROUND[2], TALL, Style.PICKED, 0.2, -1) end
+        if its.box then
+            on, of = Many(its)
+            pen:Check(BOX, middle - 10, on == of and "on" or on > 0 and "some" or "off")
+            pen:Spot(GROUND[1], y - 1, NAME - 6 - GROUND[1], TALL, { Click = function() Turn(its) end,
+                Tip = function() return { its.name, on > 0 and W.GROUP_OFF or W.GROUP_ON } end })
         end
-        ns.Redraw()
-    end, function()
-        local act = ACTS[row.its.key]
-        return act and act.tip and { act.tip, long = true } or nil
-    end)
-    row.pick = Controls.Switch(row, Look.PLAIN, function(size)
-        Tab()
-        ns.Resize(size)
-        ns.Redraw()
-    end, nil, 16)
-    -- Where it stands, of one that was found: a click leads there.
-    row.place = Controls.Word(row, Look.SMALL, function()
-        Tab()
-        Lead(row.where, row.its.group and row.its.group.key, row.its.key)
-        ns.Redraw()
-    end, function() return { W.GO_THERE } end)
-    rows[i] = row
-    return row
-end
-
--- The letters that were looked for, in gold: where a word of the text begins with them.
-local function Marked(text, sought)
-    if not sought then return text end
-    local low, at, out, held = text:lower(), {}, "", ""
-    for word in Character.Plain(sought):gmatch("%S+") do
-        local a, b = low:find(word, 1, true)
-        while a do
-            if a == 1 or word:find("[\128-\255]") or low:find("^[%s%p]", a - 1) then
-                for n = a, b do at[n] = true end
-            end
-            a, b = low:find(word, b + 1, true)
-        end
+        pen:Text(its.name, "LEFT", NAME, middle, Style.NAME, its == group and Style.GOLD or nil)
+        pen:Spot(NAME - 6, y - 1, GROUND[1] + GROUND[2] - NAME + 6, TALL, { Click = its ~= group and function()
+            Tab()
+            here.group, here.sought, here.lit, here.offset = its.key, nil, nil, 0
+            ns.Redraw()
+        end or nil, Tip = function() return { its.name, its.tip, on and W.MANY_ON:format(on, of) or nil, long = true } end })
     end
-    for n = 1, #text + 1 do
-        if at[n] then
-            held = held .. text:sub(n, n)
-        else
-            if held ~= "" then out, held = out .. Look.Signed(held, Look.GOLD), "" end
-            out = out .. text:sub(n, n)
-        end
-    end
-    return out
-end
-
--- One switch, or what else can be set. x, y: its ground's left and its top; wide: from its box to its right end; found:
--- { what is looked for, its place in words, its part }. How high it is.
-local function Put(number, its, x, y, wide, found)
-    local row, tick, right, sought = rows[number] or Row(number), IsSwitch(its), wide, found and found[1]
-    local on, act = tick and On(its), its.profile and { Word = function() return its.used and W.IN_USE or W.USE_IT end,
-        Dim = function() return its.used end } or ACTS[its.key]
-    row.its = its
-    if tick then row.box.Put(BEFORE, ONE, on and "on" or "off") else row.box.Hide() end
-    local word = act and act.Word()
-    if word then
-        row.act.Put(word, "RIGHT", BEFORE + wide, HIGH / 2, { least = 62, pad = 10 })
-        Look.Dim(row.act, act.Dim ~= nil and act.Dim())
-        right = right - row.act.wide - 10
-    else
-        row.act:Hide()
-    end
-    if its.key == "size" then
-        local list = {}
-        for i, size in ipairs(ns.Window.Sizes()) do list[i] = { size, ("%.0f%%"):format(size * 100) } end
-        right = right - REACH
-        right = right - row.pick.Put(list, ns.Window.Size(), "RIGHT", BEFORE + right, ONE + 1) - 10
-    else
-        row.pick.Hide()
-    end
-    row.place:SetShown(found ~= nil)
-    if found then
-        row.where = found[3]
-        right = right - row.place.Put(found[2], BEFORE + right, ONE, "RIGHT", Look.COLD) - 14
-    end
-    Look.Say(row.name, Marked(its.name, sought), "LEFT", BEFORE + WORDS, ONE, right - WORDS, 11)
-    -- What is off is an empty box, and quieter; it is not grayed out, as it can be clicked.
-    Look.Tone(row.name, (on or not tick) and Look.CREAM or Look.COLD)
-    local high = its.key == "size" and 32 or LOW
-    if its.line then
-        local last = row.does.Put(Marked(its.line, sought), BEFORE + WORDS, TWO, (word and right or wide) - WORDS, MORE)
-        for _, line in ipairs(row.does) do Look.Tone(line, tick and not on and Look.GRAY or its.tone or Look.COLD) end
-        high = last + HIGH - TWO
-    else
-        row.does.Hide()
-    end
-    Look.Place(row, x, y, wide + BEFORE, high)
-    row.Ground(wide + BEFORE, high, lit == its.key, false, 0.18)
-    row:Show()
-    return high
-end
-
-local function Word(number, text, y)
-    heads[number] = heads[number] or Look.Write(pane.content, Look.SMALL, Look.COLD)
-    Look.Say(heads[number], text, "LEFT", BEFORE, y + ONE - 1)
-end
-
--- Those of a group. How many rows and small words that takes, how high all of it is, and where the one he was led to is.
-local function DrawSwitches(group)
-    local number, small, y, at = 0, 0, 0, nil
-    for _, its in ipairs(group.parts) do
-        if its.word then
-            if y > 0 then y = y + BREAK end
-            small = small + 1
-            Word(small, its.word, y)
-            y = y + HEAD
-        end
-        -- Two to a line, but for a community, whose name may be long.
-        local left = false
-        for _, one in ipairs(its.list) do
-            local half = its.two and not one.key:find("^club:")
-            if left and not half then y, left = y + LOW, false end
-            number = number + 1
-            if one.key == lit then at = y end
-            local high = Put(number, one, half and left and WIDE / 2 or 0, y, half and WIDE / 2 - 2 * BEFORE or WIDE)
-            if not half or left then y = y + high end
-            left = half and not left
-        end
-        if left then y = y + LOW end
-    end
-    return number, small, y, at
-end
-
------------------------------------------------------------------- what is found
-
--- In all three parts: those whose name has it first, then those where only their line, their group or another word has.
-local function Find()
-    local sought, by = field.Sought(), { {}, {} }
-    local function Try(its, where, place, rest)
-        local how = Character.HasWords(its.name, sought) and 1
-            or Character.HasWords(its.name .. " " .. (its.line or "") .. " " .. rest, sought) and 2
-        if how then table.insert(by[how], { its = its, found = { sought, place, where } }) end
-    end
-    for _, group in ipairs(OfAddon()) do
-        for _, its in ipairs(group.list) do Try(its, "addon", group.name, group.name .. " " .. (its.find or "")) end
-    end
-    for _, group in ipairs(OfGame()) do
-        for _, its in ipairs(group.list) do Try(its, "game", W.IN_GAME:format(group.name), group.name) end
-    end
-    for _, its in ipairs(Profiles.List()) do
-        local used = its.name == Profiles.Shown()
-        Try({ key = "profile:" .. its.name, name = its.name, profile = true, used = used, line = used and W.PROFILE_USED
-            or Profiles.Known(its.name) and W.PROFILE_OTHER or W.PROFILE_FRESH }, "profiles", W.SETTINGS.profiles,
-            W.PROFILE_FIND)
-    end
-    for _, its in ipairs(by[2]) do table.insert(by[1], its) end
-    return by[1]
-end
-
------------------------------------------------------------------- the profiles
-
--- The field, where a name is written: for a new one (true), or anew for one.
-local function Write(whose)
-    writing = whose
-    name:SetText(whose ~= true and whose or "")
-    name:Show()
-    name:SetFocus()
-    if whose ~= true then name:HighlightText() end
-    ns.Redraw()
-end
-function Written()
-    if not writing then return end
-    writing, name.tone = nil, nil
-    name:Hide()
-    name:ClearFocus()
-    name:SetText("")
-    ns.Soon(ns.Again)
-end
-local function Enter()
-    local its = Profiles.Clean(name:GetText())
-    if its == "" then return Written() end
-    local new = writing == true
-    if new and Profiles.Add(its) or writing and not new and Profiles.Rename(writing, its) then Written() end
-end
-
-local PLATES = { "use", "anew", "drop", "keep", "leave" }
-local function Card(i)
-    local row = CreateFrame("Frame", nil, pane.content)
-    Controls.Ground(row)
-    row.check = Look.Picture(row, Art.CHECK, "ARTWORK")
-    row.name, row.does = Look.Write(row, Look.LARGE, Look.CREAM), Look.Write(row, Look.SMALL, Look.COLD)
-    row.use = Look.Chip(row, function()
-        if Profiles.Switch(row.profile) then Tab() end
-        ns.Redraw()
-    end)
-    row.anew = Look.Chip(row, function() Write(row.profile) end)
-    row.drop = Look.Chip(row, function()
-        local its = row.profile
-        ns.Dialog.Open(whole, { question = W.DELETE_ASK:format(its), list = {}, note = W.DELETE_NOTE, answer = W.DELETE },
-            function() Profiles.Drop(its) end)
-    end)
-    row.keep, row.leave = Look.Chip(row, Enter), Look.Chip(row, Written)
-    cards[i] = row
-    return row
-end
-
--- The rows, the one whose name is written anew with the field in the name's place; and under them the plate for a new one,
--- or the field for its name. How high all of it is.
-local function DrawProfiles()
-    local list = Profiles.List()
-    for i, its in ipairs(list) do
-        local row, used, now = cards[i] or Card(i), its.name == Profiles.Shown(), writing == its.name
-        local y = (i - 1) * PROFILE
-        row.profile = its.name
-        Look.Place(row, BEFORE, y, WHOLE, PROFILE)
-        row.Ground(WHOLE, PROFILE, used, i % 2 == 0)
-        row.check:SetShown(used)
-        Look.Around(row.check, 16, 15, 9)
-        for _, key in ipairs(PLATES) do row[key]:Hide() end
-        local right, gap, middle = WHOLE - 12, 6, PROFILE / 2
-        if now then
-            row.leave.Put(W.CANCEL, "RIGHT", right, middle, { least = 62, pad = 10 })
-            row.keep.Put(W.SAVE, "RIGHT", right - row.leave.wide - gap, middle, { least = 62, pad = 10, lit = true })
-            name.Put(BEFORE + 23, y + middle, NAME)
-        else
-            -- In the same place in every row; the one in use can not be deleted.
-            row.drop.Put(W.DELETE, "RIGHT", right, middle, { least = 62, pad = 9 })
-            row.anew.Put(W.RENAME, "RIGHT", right - row.drop.wide - gap, middle, { least = 72, pad = 9 })
-            right = right - row.drop.wide - row.anew.wide - 2 * gap
-            row.use.Put(W.USE_IT, "RIGHT", right, middle, { least = 62, pad = 9, lit = true })
-            row.drop:SetShown(not used)
-            row.use:SetShown(not used)
-            right = right - (used and 0 or row.use.wide + gap)
-        end
-        Look.Say(row.name, its.name, "LEFT", 32, 15, right - 40, Look.PLAIN)
-        Look.Tone(row.name, used and Look.BRIGHT or Look.CREAM)
-        local does = used and W.PROFILE_USED or Profiles.Known(its.name) and W.PROFILE_OTHER or W.PROFILE_FRESH
-        Look.Say(row.does, does, "LEFT", 32, 33, right - 40, 10)
-        row.name:SetShown(not now)
-        row.does:SetShown(not now)
-        row:Show()
-    end
-    for i = #list + 1, #cards do cards[i]:Hide() end
-    local y, new = #list * PROFILE + 30, writing == true
-    add:SetShown(not new)
-    add.keep:SetShown(new)
-    add.leave:SetShown(new)
-    if new then
-        name.Put(BEFORE, y, NAME)
-        add.keep.Put(W.CREATE, "LEFT", BEFORE + NAME + 8, y, { least = 62, pad = 10, lit = true })
-        add.leave.Put(W.CANCEL, "LEFT", BEFORE + NAME + 14 + add.keep.wide, y, { least = 62, pad = 10 })
-        -- Under the field: beside it there is no room for it.
-        Look.Say(add.does, W.PROFILE_NEW, "LEFT", BEFORE, y + 26, WHOLE - BEFORE, 10)
-        return y + 26 + ONE
-    end
-    add.Put(W.NEW_PROFILE, "LEFT", BEFORE, y, { least = 98, pad = 10 })
-    Look.Say(add.does, W.PROFILE_NEW, "LEFT", BEFORE + add.wide + 12, y, WHOLE - BEFORE - add.wide - 12, 10)
-    return y + Look.PLATE / 2 + 2
-end
-local function HideProfiles()
-    for _, row in ipairs(cards) do row:Hide() end
-    for _, piece in ipairs({ add, add.keep, add.leave, add.does, name }) do piece:Hide() end
 end
 
 ------------------------------------------------------------------ all of them at once
 
--- Whether what "Turn all on" did can be taken back: in the profile it was done in, with nothing changed since. What it did
--- is kept with the character (char.undo: the profile, what all and what he alone had before, what all had after it).
+-- Whether what "Turn all on" did can be taken back: on this tab, in the profile it was done in, with nothing changed since.
+-- What it did is kept with the character (char.undo: the profile, what all and what he alone had before, what all had after
+-- it, the tab).
 local function Undo()
     local undo = ns.char.undo
-    return undo ~= nil and undo[1] == Profiles.Used() and undo[4] == GameSettings.Print()
+    return undo ~= nil and undo[1] == Profiles.Used() and undo[4] == GameSettings.Print() and (undo[5] or Side()) == Side()
 end
 
 -- All of the game's on; or, once that was done and nothing else since, back to what they held before.
@@ -539,11 +225,11 @@ local function TurnAll()
         ns.char.undo = nil
         GameSettings.Write(undo[2], undo[3])
         Ticked(false)
-    elseif GameSettings.Left()[1] then
+    else
         local all, mine = GameSettings.Read()
-        for _, its in ipairs(GameSettings.Left()) do GameSettings.Switch(its, true) end
-        if GameSettings.Left()[1] then Character.Refuse(W.UNCHANGED) end
-        ns.char.undo = { Profiles.Used(), all, mine, GameSettings.Print() }
+        for _, its in ipairs(GameSettings.Left(Side())) do GameSettings.Switch(its, true) end
+        if GameSettings.Left(Side())[1] then Character.Refuse(W.UNCHANGED) end
+        ns.char.undo = { Profiles.Used(), all, mine, GameSettings.Print(), Side() }
         Ticked(true)
     end
     ns.Redraw()
@@ -559,7 +245,7 @@ local function Back()
         list[ASKED] = { name = W.MORE_OF_THEM:format(#list - ASKED + 1) }
         for i = #list, ASKED + 1, -1 do list[i] = nil end
     end
-    ns.Dialog.Open(whole, { question = #changed == 1 and W.DEFAULTS_ASK_ONE or W.DEFAULTS_ASK:format(#changed), list = list,
+    ns.Dialog.Open({ question = #changed == 1 and W.DEFAULTS_ASK_ONE or W.DEFAULTS_ASK:format(#changed), list = list,
         note = W.DEFAULTS_NOTE, answer = W.PUT_BACK }, function()
             Switches.Reset()
             Ticked(true)
@@ -567,128 +253,276 @@ local function Back()
         end)
 end
 
------------------------------------------------------------------- the page
-
-function SettingsPage.Make(window)
-    whole = window
-    page = ns.Stage.Page(window)
-    title = Look.Write(page.caption, Look.BIG, Look.GOLD)
-    words, note = Look.Lines(page.caption, Look.PLAIN, Look.CREAM), Look.Lines(page.caption, Look.SMALL, Look.COLD)
-    parts = Controls.Switch(page, Look.PLAIN, function(key)
-        Tab()
-        Lead(key)
-        ns.Redraw()
-    end, function(key) return { W.SETTINGS[key], W.SETTINGS_TIPS[key], long = true } end)
-    field = Controls.Search(page, LETTERS, function() return { W.SEARCH_ALL, W.SEARCH_ALL_TIP, long = true } end, function()
-        top = true
-        if field.Sought() then
-            lit = nil
-            Written()
-        end
-        ns.Soon(ns.Again)
-    end)
-    bar = Look.Flat(page, "ARTWORK", 0, Look.WHITE, 0.10)
-    none = Look.Write(page, Look.PLAIN, Look.GRAY)
-    pane = ns.ScrollPane.New(page, X - BEFORE, WIDE + BEFORE, WHEEL, function() end)
-    foot = Look.Chip(page, function() if part == "game" then TurnAll() else Back() end end, function()
-        if part == "addon" then return { W.DEFAULTS, W.DEFAULTS_TIP, long = true } end
-        return { Undo() and W.UNDO or W.ALL_ON, Undo() and W.ALL_ON_UNDO or W.ALL_ON_TIP, long = true }
-    end)
-    name = Controls.Field(pane.content, Profiles.LONGEST, 9, nil, Enter)
-    name:SetFrameLevel(pane.content:GetFrameLevel() + 3)        -- over the rows, one of which it stands in
-    ns.Script(name, "OnTextChanged", function()
-        local its = Profiles.Clean(name:GetText())
-        name.tone = its ~= "" and Profiles.Taken(its, writing) and Look.RED or nil
-        name.Light()
-    end)
-    ns.Script(name, "OnEscapePressed", Written)
-    name:Hide()
-    add = Look.Chip(pane.content, function() Write(true) end)
-    add.keep, add.leave = Look.Chip(pane.content, Enter), Look.Chip(pane.content, Written)
-    add.does = Look.Write(pane.content, Look.SMALL, Look.COLD)
+-- The button beside the groups: its word, what it does, its tooltip; nil where there is nothing for it to do.
+local function Whole()
+    if part == "addon" then
+        return Switches.Changed()[1] and W.DEFAULTS, Back, function() return { W.DEFAULTS, W.DEFAULTS_TIP, long = true } end
+    end
+    local undo = Undo()
+    return undo and W.UNDO or GameSettings.Left(Side())[1] and W.ALL_ON, TurnAll, function()
+        return { undo and W.UNDO or W.ALL_ON, undo and W.ALL_ON_UNDO or W.ALL_ON_TIP, long = true }
+    end
 end
 
-function SettingsPage.Draw()
-    local sought, list, group = field.Sought(), {}, nil
-    for i, key in ipairs(PARTS) do list[i] = { key, W.SETTINGS[key] } end
-    parts.Put(list, not sought and part or nil, "LEFT", Look.LEFT, LINE)
-    field.Stand(Look.RIGHT, LINE)
+function SettingsPage.Left(here)
+    Fresh(here)
+    return { none = true, dim = DIM[Side()], falls = FALLS, Draw = function(pen)
+        if part ~= "profiles" then
+            DrawGroups(pen, here)
+            local word, Do, Tip = Whole()
+            if word then pen:Button(word, BUTTON[1], BUTTON[2], BUTTON[3], BUTTON[4], { Click = Do, Tip = Tip }) end
+        else
+            local up = ns.Minimal() and ABOUT - 122 or 0
+            pen:Text(W.SETTINGS.profiles, "LEFT", Style.LEFT, ABOUT - up, Style.TITLE, Style.GOLD)
+            pen:Lines(W.PROFILE_TIP, Style.LEFT, SAID - up, Style.LAST - Style.LEFT, LINE, Style.LINE)
+        end
+    end }
+end
 
-    list = not sought and Groups(part) or {}
-    for _, its in ipairs(list) do if its.key == open[part] then group = its end end
-    group = group or list[1]
-    if group then open[part] = group.key end
-    DrawGroups(list)
-    bar:SetShown(group ~= nil)
-    Look.Place(bar, BAR, TOP, 1, END - TOP - 6)
+------------------------------------------------------------------ a line of the list
 
-    -- The switches, the profiles, or what is found.
-    local number, small, long, at = 0, 0, 0, nil
-    pane.Wide(group and X - BEFORE or LIST - BEFORE, (group and WIDE or WHOLE) + BEFORE)
-    if group then
-        number, small, long, at = DrawSwitches(group)
-    elseif sought then
-        for i, its in ipairs(Find()) do
-            number, long = i, long + Put(i, its.its, 0, long, WHOLE - 8, its.found)
+local function Told(its)
+    local told = { its.name, long = true }
+    if its.line then told[2] = its.tone and { its.line, tone = its.tone } or its.line end
+    told[#told + 1] = its.tip
+    told[#told + 1] = its.also
+    return told[2] and told or nil
+end
+
+-- One switch, or what else can be set; place: where one that was found stands, a word that leads there: { words, Click }.
+local function Line(its, here, place)
+    local tick, act = IsSwitch(its), ACTS[its.key] or ns.EMPTY
+    local on = tick and On(its)
+    local row = { high = HIGH, gap = GAP, lit = here.lit == its.key, Tip = function() return Told(its) end }
+    row.Click = tick and function()
+        if its.option and not Free() then return end
+        Ticked(not on)
+        if not its.option then
+            Switches.Set(its.key, not on)
+        elseif not GameSettings.Switch(its.option, not on) then
+            Character.Refuse(W.UNCHANGED)
+        end
+        ns.Redraw()
+    end or nil
+    function row.Draw(pen)
+        local middle, till, from = HIGH / 2, Style.WIDE - Style.INSET, tick and WORDS or Style.INSET
+        if tick then pen:Check(Style.INSET, middle - 10, on and "on" or "off") end
+        if place then
+            till = till - 14 - pen:Word(place[1], "RIGHT", till, middle, Style.SMALL,
+                { tone = Style.DIM, Click = place[2], Tip = function() return { W.GO_THERE } end })
+        end
+        local word = act.Word and act.Word()
+        if word and not place then
+            pen:Button(word, PLATE[1], middle - PLATE[3] / 2, PLATE[2], PLATE[3], { Click = function()
+                Tab()
+                act.Do()
+                ns.Redraw()
+            end, Tip = function() return { act.tip, long = true } end, dim = act.Dim and act.Dim() })
+            till = PLATE[1] - 10
+        end
+        if act.says then till = till - 14 - pen:Text(act.says, "RIGHT", till, middle, Style.LINE) end
+        if its.key == "size" and not place then
+            local sizes = ns.Window.Sizes()
+            for i = #sizes, 1, -1 do
+                till = till - SIZES - pen:Word(("%.0f%%"):format(sizes[i] * 100), "RIGHT", till, middle, Style.LINE,
+                    { lit = sizes[i] == ns.Window.Size(), line = UNDER, tone = Style.MENU, Click = function()
+                        Tab()
+                        ns.Resize(sizes[i])
+                        ns.Redraw()
+                    end })
+            end
+        end
+        -- What is off is an empty box, and quieter; it is not gray, as it can be clicked.
+        pen:Text(its.name, "LEFT", from, middle, Style.LINE, tick and not on and Style.DIM or nil, { wide = till - from })
+    end
+    return row
+end
+
+-- The small word over some of them.
+local function Word(words)
+    return { high = 20, gap = 12, bare = true, Draw = function(pen)
+        pen:Text(words, "LEFT", 0, 8.6, Style.SMALL, Style.GOLD)
+    end }
+end
+
+------------------------------------------------------------------ what is found
+
+-- In all three parts, one after the other: those whose name has it first, then those where only what it does, its group or
+-- another word has. What is about the other tab alone is only counted.
+local function Found(here)
+    local by, sought, other = { {}, {} }, here.sought, 0
+    local function Try(its, place, rest, Go)
+        local how = Character.HasWords(its.name, sought) and 1
+            or Character.HasWords(its.name .. " " .. (its.line or "") .. " " .. (its.tip or "") .. " " .. rest, sought) and 2
+        if not how then return end
+        if (its.half or Side()) ~= Side() then other = other + 1 return end
+        table.insert(by[how], Line(its, here, { place, function()
+            Tab()
+            here.sought, here.lit, here.find, here.offset = nil, its.key, true, 0
+            Go()
+            ns.Redraw()
+        end }))
+    end
+    for _, kind in ipairs({ { "addon", OfAddon() }, { "game", OfGame() } }) do
+        for _, one in ipairs(kind[2]) do
+            for _, its in ipairs(one.list) do
+                Try(its, kind[1] == "game" and W.IN_GAME:format(one.name) or one.name, one.name .. " " .. (its.find or ""),
+                    function() here.part, here.group = kind[1], one.key end)
+            end
         end
     end
-    none:SetShown(sought ~= nil and number == 0)
-    if sought and number == 0 then Look.Say(none, W.NO_SETTING, "LEFT", Look.LEFT, TOP + ONE) end
-    for i = number + 1, #rows do rows[i]:Hide() end
-    for i = small + 1, #heads do heads[i]:Hide() end
-    local all = part == "profiles" and not sought
-    if all then long = DrawProfiles() else HideProfiles() end
-    local high = END - TOP
-    pane.Put(TOP, high)
-    -- The one he was led to is in view; so is the field for a new profile's name.
-    local down = top and 0 or nil
-    if top and at and at + HIGH > high then down = at + HIGH - high / 2 end
-    if all and writing == true then down = long end
-    pane.Set(long, down)
-    top = false
-
-    -- Under the groups: the game's settings all on, or the addon's as they came, where any are not.
-    local plate = nil
-    if part == "game" then plate = Undo() and W.UNDO or GameSettings.Left()[1] and W.ALL_ON
-    elseif Switches.Changed()[1] then plate = W.DEFAULTS end
-    if group and plate then foot.Put(plate, "LEFT", LIST, FOOT, { least = 98, pad = 10 }) else foot:Hide() end
-
-    -- On the stage.
-    local its, about = W.SETTINGS[part], part == "profiles" and W.PROFILE_TIP or W.SETTINGS_TIPS[part]
-    if group then its, about = group.name, group.tip end
-    if sought then its, about = W.SEARCHED, W.SEARCHED_TIP end
-    Look.Say(title, its, "LEFT", Look.SIDE, TITLE, Look.END - Look.SIDE, Look.LARGE)
-    local y = words.Put(about, Look.SIDE, SAID, Look.END - Look.SIDE, STEP)
-    note.Put(group and group.game and W.IN_PROFILE:format(Profiles.Shown()) or "", Look.SIDE, y + NOTE, Look.END - Look.SIDE,
-        STEP - 4)
+    for _, its in ipairs(Profiles.List()) do
+        Try({ key = "profile:" .. its.name, name = its.name, profile = true }, W.SETTINGS.profiles, W.PROFILE_FIND,
+            function() here.part = "profiles" end)
+    end
+    local rows = by[1]
+    for _, its in ipairs(by[2]) do rows[#rows + 1] = its end
+    if other > 0 and ns.Menu.Both() then
+        local side = ns.Pve() and "pvp" or "pve"
+        rows[#rows + 1] = Rows.Links({ gap = 10, { W.FOUND_THERE:format(other, W.SIDES[side]), function()
+            Tab()
+            ns.Menu.Turned(side)
+            ns.Redraw()
+        end } })
+    end
+    if not rows[1] then rows[1] = Rows.Plain({ words = W.SMALL:format(W.NO_SETTING), inset = 0, bare = true }) end
+    return rows
 end
 
-function SettingsPage.Stage()
-    return { x = 234, y = 410, high = 300, ride = true, mount = { 432, 376 }, top = TITLE }
+------------------------------------------------------------------ the profiles
+
+local function Written(here)
+    here.writing = nil
+    ns.Soon(ns.Again)
+end
+-- The field, where a name is written: for a new one (true), or anew for one.
+local function Write(here, whose)
+    here.writing, here.fresh = whose, true
+    ns.Redraw()
+end
+local function Enter()
+    local here = ns.Menu.At().here
+    local its, whose = Profiles.Clean(name:GetText()), here.writing
+    if its == "" then return Written(here) end
+    if whose == true and Profiles.Add(its) or whose and whose ~= true and Profiles.Rename(whose, its) then Written(here) end
 end
 
+local function Card(its, here)
+    local used, now = its.name == Profiles.Shown(), here.writing == its.name
+    local row = { high = CARD, gap = APART, lit = used or here.lit == "profile:" .. its.name, writes = now }
+    row.Tip = not now and function()
+        return { its.name, used and W.PROFILE_USED or Profiles.Known(its.name) and W.PROFILE_OTHER or W.PROFILE_FRESH }
+    end or nil
+    function row.Draw(pen)
+        local middle, right = CARD / 2, Style.WIDE - Style.INSET
+        local function Plate(words, wide, how)
+            pen:Button(words, right - wide, middle - 14, wide, 28, how)
+            right = right - wide - 8
+        end
+        if used then pen:Tick(26, middle, 20) end
+        if now then
+            Plate(W.CANCEL, 70, { Click = function() Written(here) end })
+            return Plate(W.SAVE, 68, { lit = true, Click = Enter })
+        end
+        -- The one in use can not be deleted.
+        if not used then
+            Plate(W.DELETE, 70, { Click = function()
+                local ask = { question = W.DELETE_ASK:format(its.name), list = {}, note = W.DELETE_NOTE, answer = W.DELETE }
+                ns.Dialog.Open(ask, function() Profiles.Drop(its.name) end)
+            end })
+        end
+        Plate(W.RENAME, 76, { Click = function() Write(here, its.name) end })
+        if not used then
+            Plate(W.USE_IT, 68, { lit = true, Click = function()
+                if Profiles.Switch(its.name) then Tab() end
+                ns.Redraw()
+            end })
+        end
+        pen:Text(its.name, "LEFT", WORDS, used and 21.4 or middle, Style.NAME, used and Style.GOLD or nil,
+            { wide = right - WORDS - 4, least = 12 })
+        if used then pen:Text(W.IN_USE, "LEFT", WORDS, 43.5, Style.SMALL, Style.DIM) end
+    end
+    return row
+end
+
+local function Cards(here)
+    local rows = {}
+    for _, its in ipairs(Profiles.List()) do rows[#rows + 1] = Card(its, here) end
+    local new = here.writing == true
+    rows[#rows + 1] = { high = 32, gap = APART + 4, bare = true, writes = new, Draw = function(pen)
+        if not new then
+            pen:Button(W.NEW_PROFILE, 0, 0, 138, 32, { Click = function() Write(here, true) end,
+                Tip = function() return { W.NEW_PROFILE, W.PROFILE_NEW } end })
+        else
+            pen:Button(W.CREATE, WIDE + 8, 2, 68, 28, { lit = true, Click = Enter })
+            pen:Button(W.CANCEL, WIDE + 84, 2, 70, 28, { Click = function() Written(here) end })
+        end
+    end }
+    return rows
+end
+
+------------------------------------------------------------------ the page
+
+function SettingsPage.Right(here)
+    local rows = {}
+    if here.sought then
+        rows = Found(here)
+    elseif part == "profiles" then
+        rows = Cards(here)
+    else
+        for i, its in ipairs(group and group.list or ns.EMPTY) do
+            if group.words[i] then rows[#rows + 1] = Word(group.words[i]) end
+            rows[#rows + 1] = Line(its, here)
+        end
+    end
+    rows.top, rows.choices, rows.picked = TOP, {}, not here.sought and part or nil
+    for i, key in ipairs(PARTS) do rows.choices[i] = { key, W.SETTINGS[key] } end
+    function rows.Pick(key) here.part, here.group, here.sought, here.lit, here.writing = key, nil, nil, nil, nil end
+    function rows.Tip(key)
+        return { W.SETTINGS[key], W.SETTINGS_TIPS[key], key == "game" and W.IN_PROFILE:format(Profiles.Shown()) or nil,
+            long = true }
+    end
+    rows.search = { Tip = function() return { W.SEARCH_ALL, W.SEARCH_ALL_TIP, long = true } end }
+    -- Where the name is written, over the row it is for.
+    for _, row in ipairs(rows) do if row.writes then rows.field = row end end
+    here.rows = rows
+    return rows
+end
+
+function SettingsPage.Make()
+    local content = ns.Column.Parts().pane.content
+    name = ns.Fields.New(content, Profiles.LONGEST, 10, nil, Enter)
+    name:SetFrameLevel(content:GetFrameLevel() + 4)
+    name:Hide()
+    ns.Script(name, "OnTextChanged", function()
+        local its, whose = Profiles.Clean(name:GetText()), ns.Menu.At().here.writing
+        name.tone = whose and its ~= "" and Profiles.Taken(its, whose) and Look.RED or nil
+        name.Light()
+    end)
+    ns.Script(name, "OnEscapePressed", function() Written(ns.Menu.At().here) end)
+end
+
+function SettingsPage.Draw(here)
+    local row = here.rows.field
+    here.rows = nil
+    name:SetShown(row ~= nil)
+    if not row then return name:ClearFocus() end
+    name.Put(here.writing == true and 0 or FIELD, row.y + row.high / 2, WIDE)
+    if not here.fresh then return end
+    here.fresh = nil
+    name:SetText(here.writing ~= true and here.writing or "")
+    name:SetFocus()
+    if here.writing ~= true then name:HighlightText() end
+end
+
+-- What was begun is done with as the page is left, or the window is closed.
 function SettingsPage.Show(on)
-    page.Turn(on)
-    if not on then SettingsPage.Off() end
+    if shown and not on then
+        name:ClearFocus()
+        name:Hide()
+        ns.CardSpot.Off()
+    end
+    shown = on
 end
 
--- What was begun or looked for is done with as the page is left.
-function SettingsPage.Off()
-    Written()
-    if field and field:GetText() ~= "" then field:SetText("") end
-    if field then field:ClearFocus() end
-    lit = nil
-    ns.CardSpot.Off()
-end
-
--- One of the addon's own, by its key, to be lit as the page opens, in its group.
-function SettingsPage.Pick(key) Lead("addon", Switches.Group(key).key, key) end
-
-ns.Pages.Add(SettingsPage, { key = "settings", menu = 100, stays = true })
-
--- Its pieces, for the tests.
-function SettingsPage.Parts()
-    return { page = page, caption = page.caption, parts = parts, field = field, groups = groups, rows = rows, heads = heads,
-        cards = cards, add = add, name = name, pane = pane, none = none, foot = foot, title = title, words = words,
-        note = note, part = part, open = open[part], Lead = Lead, Back = Back }
-end
+ns.Pages.Add(SettingsPage, { key = "settings", menu = 100, stays = true, keeps = { "part", "group", "sought" } })

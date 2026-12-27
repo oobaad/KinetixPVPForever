@@ -1,14 +1,14 @@
 -- What the made-up game (madeup_game.lua) has of dungeons and raids: going into one and out again, each copy with a number of
--- its own that stands in the names of the creatures there, the fights with bosses, what drops, experience, what of the raids
+-- its own that stands in the names of his own spells there, the fights with bosses, what drops, experience, what of the raids
 -- is dead this week, and the role he and the others are down for. Names, and what each is given and hands back, are the
 -- client's own (Blizzard_APIDocumentationGenerated: EncounterInfoDocumentation, InstanceDocumentation, UnitDocumentation;
 -- its raid window for GetSavedInstanceInfo).
--- In the made-up game's figures (w.game): copy: the number of the copy he is in; creature: the unit's name of the one he
--- sees; role: what he is down for; xp: { have, of }; saves: { { map, name, left (seconds), dead: { a boss's name = true },
--- bosses: { names }, extended } }, what the game has him saved to; noCopies: the game keeps the creatures' names from addons;
--- places: { [a map] = its name } in the game's own tongue; activities: { [a number] = { name, players, a short name } }.
+-- In the made-up game's figures (w.game): copy: the number of the copy he is in; role: what he is down for; xp: { have, of };
+-- saves: { { map, name, left (seconds), dead: { a boss's name = true }, bosses: { names }, extended } }, what the game has him
+-- saved to; noCopies: his spells' names do not tell the copy; places: { [a map] = its name } in the game's own tongue;
+-- activities: { [a number] = { name, players, a short name } }.
 -- For the tests: w.dungeon(map, copy): he goes into one, another copy each time unless one is named; w.out(zone): out of it;
--- w.sees(unit): a creature comes in view; w.boss(id, name, seconds, left): a fight with a boss, won, or lost where left
+-- w.casts(spell): he casts a spell; w.boss(id, name, seconds, left): a fight with a boss, won, or lost where left
 -- says how much of its health remained; w.loots(id, worth, many, price): he gets something, so many of it, for each of
 -- which a vendor gives so much copper; w.earns(copper): his gold goes up by that, or down; w.gains(xp): experience, a new
 -- level with it; w.raidsAsked: how often the raids were asked for.
@@ -39,34 +39,48 @@ return function(w, env, g)
         if map ~= nil then return g.places and g.places[map] or PLACES[map] or "" end
         return g.inside and g.inside.name or Zone()
     end
+    local been = {}
     function w.dungeon(map, copy)
         if not copy then
             g.copies = g.copies + 1
             copy = g.copies
         end
         g.copy = copy
+        if map then been[map] = true end
         w.travel({ name = g.places and g.places[map] or PLACES[map], kind = RAIDS[map] and "raid" or "party", id = map })
     end
     function w.out(zone) w.travel(zone or 1446) end
+    -- Every dungeon he has been in can be reset, all of them at once: the game asks him first (w.resets). w.agrees(): he
+    -- says yes to that, and it tells of each.
+    env.RESET_INSTANCES = "Reset all instances"
+    env.CanShowResetInstances = function() return next(been) ~= nil end
+    env.StaticPopup_Show = function(which)
+        if which ~= "CONFIRM_RESET_INSTANCES" then error("the game has no such question: " .. tostring(which)) end
+        w.resets = true
+    end
+    function w.agrees()
+        if not w.resets then error("nobody has asked him") end
+        w.resets = nil
+        for map in pairs(been) do
+            if not RAIDS[map] then
+                been[map] = nil
+                w.fire("CHAT_MSG_SYSTEM", w.heard(env.INSTANCE_RESET_SUCCESS:format(env.GetRealZoneText(map))))
+            end
+        end
+    end
 
-    ------------------------------------------------------------------ the creatures, and the fights with bosses
+    ------------------------------------------------------------------ his spells, and the fights with bosses
 
+    -- A creature's name, in which that number stands too, is one of those the game keeps from addons.
     local Guid = env.UnitGUID
     env.UnitGUID = function(unit)
-        if g.creature and unit == g.creature then
-            if g.noCopies then return w.secret("Creature-0-1-1-1-1-1") end
-            return ("Creature-0-4372-%d-%d-%d-0000%06X"):format(g.inside and g.inside.id or 1, g.copy, 9019, 4711)
-        end
-        return Guid(unit)
+        return Guid(unit) or (unit == "target" or unit == "mouseover") and w.secret("Creature-0-4372-1-1-9019-0000001267") or nil
     end
-    function w.sees(unit)
-        g.creature = unit or "target"
-        if g.creature:find("^nameplate") then
-            w.fire("NAME_PLATE_UNIT_ADDED", g.creature)
-        else
-            w.fire(g.creature == "mouseover" and "UPDATE_MOUSEOVER_UNIT" or "PLAYER_TARGET_CHANGED")
-        end
-        g.creature = nil
+    local casts = 0
+    function w.casts(spell, unit)
+        casts = casts + 1
+        w.fire("UNIT_SPELLCAST_SUCCEEDED", unit or "player", ("Cast-3-4372-%d-%d-%d-00%08X"):format(g.inside and g.inside.id or 1,
+            g.noCopies and 0 or g.copy, spell or 78, casts), spell or 78)
     end
     function w.boss(id, name, seconds, left)
         w.fire("ENCOUNTER_START", id, name, 1, 5)

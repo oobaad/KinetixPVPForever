@@ -12,7 +12,6 @@ local W, Game, History, Totals, Dates = ns.W, ns.Game, ns.History, ns.Totals, ns
 local Played = Totals.Played
 
 local OTHER = { loot = W.LOOT, item = W.ITEMS, trade = W.TRADE, vendor = W.VENDOR, unknown = W.UNKNOWN }
-local SPARE = 2                          -- so many more there may be on the first page than its six
 
 -- What takes a walk through the whole log is kept until something in it changes, or the window is closed (Window.lua): a
 -- page is drawn far more often than that, and a log grows long. So whoever gets it only reads it. Make(of): what to keep, by
@@ -117,10 +116,8 @@ end
 
 -- What the first page shows, its figures each, since the log began. The battlegrounds in their order, those never played
 -- too: { key, name, short }. And after them: any battleground the log does not know, World PVP and all quests, these two in
--- any case, and what came in other ways, where anything did: { key, name, short, behind (the keys of what is in it, for
--- PageTotals.Behind) }; with the quests what those from before the log gave, and the weeks of the Field of Honor done,
--- whenever that was (weeks), and what those gave since (field). Of the first and the last there are no more than SPARE: what
--- is over is with the last.
+-- any case, and what came in other ways, where anything did: { key, name, short }; with the quests what those from before
+-- the log gave, and the weeks of the Field of Honor done, whenever that was (weeks), and what those gave since (field).
 function PageTotals.Summary()
     local fields, new, rest = {}, {}, {}
     for i, key in ipairs(Game.FIELDS) do
@@ -131,17 +128,11 @@ function PageTotals.Summary()
     for i, key in ipairs(Logged().new) do new[i] = Copy(key) end
 
     local function Row(sum, name)
-        sum.name, sum.short, sum.behind = name, name, sum.behind or { sum.key }
+        sum.name, sum.short = name, name
         rest[#rest + 1] = sum
     end
     local other = Copy("other")
-    other.behind = { "other" }
     table.sort(new, function(a, b) return a.name < b.name end)
-    while #new + (other.honor + other.points > 0 and 1 or 0) > SPARE do
-        local last = table.remove(new)
-        Join(other, last)
-        table.insert(other.behind, last.key)
-    end
     for _, sum in ipairs(new) do Row(sum, sum.name) end
     Row(Copy("world"), W.WORLD)
     local quests, field = Copy("quest"), Copy("field")
@@ -152,30 +143,6 @@ function PageTotals.Summary()
     Row(quests, W.QUESTS)
     if other.honor + other.points > 0 then Row(other, W.OTHER) end
     return fields, rest
-end
-
--- What is in one or several of those (keys), since the log began: each quest but the Field of Honor's, each place in the
--- world, each battleground the log does not know, { name, times } and its figures, first what gave the most.
-function PageTotals.Behind(keys)
-    local by, list, among = {}, {}, {}
-    for _, key in ipairs(keys) do among[key] = true end
-    local function Add(its, entry)
-        local part, _, name = Part(its)
-        if not among[part] then return end
-        if not by[name] then
-            by[name] = Begin({ name = name, times = 0 })
-            list[#list + 1] = by[name]
-        end
-        by[name].times = by[name].times + 1
-        Reckon(by[name], entry)
-    end
-    for _, entry in ipairs(ns.char.log) do Add(entry.key, entry) end
-    table.sort(list, function(a, b)
-        if a.honor ~= b.honor then return a.honor > b.honor end
-        if a.points ~= b.points then return a.points > b.points end
-        return a.name < b.name
-    end)
-    return list
 end
 
 -- What the quests handed in before the log began gave, how many they were with it (times); and since when the log is there,
@@ -454,7 +421,7 @@ local function Days(only, Fits)
     for _, row in ipairs(rows) do
         local day = by[row.entry.day]
         if not day then
-            day = Begin({ day = row.entry.day, name = Dates.DayLine(row.entry.day), rows = {}, places = {}, damage = 0 })
+            day = Begin({ day = row.entry.day, name = Dates.DayName(row.entry.day), rows = {}, places = {}, damage = 0 })
             by[row.entry.day], days[#days + 1] = day, day
         end
         if row.kind ~= "duel" or only then Reckon(day, row.entry) end
@@ -482,32 +449,6 @@ function PageTotals.History(only, Fits)
     -- Some time after logging in the game's own counts of what was before the log are still to come.
     if Fits or not Game.Counted() then return Days(only, Fits) end
     return Kept("days", only, Days)
-end
-
--- What all days of the log have together, and how many rows that is.
-function PageTotals.Sum(days)
-    local sum = Begin({ many = 0, damage = 0 })
-    for _, day in ipairs(days) do
-        if day.day then
-            for key in pairs(sum) do sum[key] = sum[key] + (day[key] or 0) end
-            sum.many = sum.many + #day.rows
-        end
-    end
-    return sum
-end
-
--- Of which kinds there is something in it, by the key a list of them alone has.
-function PageTotals.Has()
-    local some = {}
-    for key, sum in pairs(Logged().sums) do
-        some[key] = sum.honor + sum.points + sum.kills + sum.rep + sum.deaths + sum.games > 0
-    end
-    some.quest = some.quest or some.field
-    for _, key in ipairs(Game.FIELDS) do some[key] = some[key] or Game.GamesOf(key) ~= nil end
-    local duels = ns.WorldPvp.Duels()
-    some.duel, some.quest = duels.won + duels.lost > 0, some.quest or next(ns.char.done) ~= nil
-    some.world = some.world or (Game.Statistic(WORLD_KILLS) or 0) > 0
-    return some
 end
 
 -- The row among those that an entry stands in, by its number; the newest game's for none, else the newest of all. nil where
@@ -567,10 +508,9 @@ end
 -- it), rank (the highest one reached with it, nil for none) and first (the lowest, where it was more than one) }: his
 -- Rank Points now, and from there back. None where those that came are more than there are now. What a quest gave that
 -- was found later (late) is among what came unseen.
-function PageTotals.Climb()
-    local now, season, list, climb = Game.Rank(), ns.char.season, {}, {}
-    local total, from, rank = now and now.total, season and season.at or 0, Game.LAST
-    if not total then return climb end
+local function Climbed(total)
+    local season, list, climb = ns.char.season, {}, {}
+    local from, rank = season and season.at or 0, Game.LAST
     for part, some in ipairs({ ns.char.log, ns.char.unseen or ns.EMPTY }) do
         for number, entry in ipairs(some) do
             local at = History.When(entry)
@@ -594,6 +534,10 @@ function PageTotals.Climb()
         total = before
     end
     return climb
+end
+function PageTotals.Climb()
+    local now = Game.Rank()
+    return now and now.total and Kept("climb", now.total, Climbed) or ns.EMPTY
 end
 
 -- The days the ranks were reached on that fell in the log's time, by the ranks' numbers.

@@ -39,10 +39,34 @@ return function(w, env, g)
         return its and (its.status or "queued") == "queued" and not g.noWaits and math.floor((w.now - its.since) * 1000) or 0
     end
     env.GetBattlefieldEstimatedWaitTime = function(i) return g.queues[i] and g.queues[i].average or 0 end
+    -- How long he may still go in: eighty seconds from when he was asked to; and the game's own window for that, which it
+    -- shows once everyone has heard of it.
+    local TURN = 80
+    env.GetBattlefieldPortExpiration = function(i)
+        local its = g.queues[i]
+        return its and its.status == "confirm" and math.max(0, math.floor(TURN - (w.now - (its.turn or w.now)))) or 0
+    end
+    local function Dialog()
+        local dialog = env.PVPReadyDialog
+        if not dialog then
+            dialog = env.CreateFrame("Frame", nil, env.UIParent)
+            env.PVPReadyDialog = dialog
+        end
+        dialog:Hide()
+        for i = 1, 3 do
+            local its = g.queues[i]
+            if its and its.status == "confirm" then
+                its.turn = its.turn or w.now
+                dialog.activeIndex = i
+                dialog:Show()
+            end
+        end
+    end
     -- He comes into one, or it takes another turn: "confirm", he may go in; "active", he is inside. The game tells of all
     -- three places each time.
     local function Tell()
         for i = 1, 3 do w.fire("UPDATE_BATTLEFIELD_STATUS", i) end
+        Dialog()
     end
     function w.queue(name, status, average, together)
         for i = 1, 3 do
@@ -182,10 +206,12 @@ return function(w, env, g)
             end
         end,
         GetGroupQueues = function(guid)
-            for _, its in ipairs(g.social or {}) do
+            for i, its in ipairs(g.social or {}) do
                 if its.guid == guid then
+                    -- Listed in the group finder (its.listed): by the listing's number, whose places another call has.
                     return { { clientID = 1, eligible = true, needTank = false, needHealer = false, needDamage = false,
-                        queueData = { queueType = its.kind or "pvp", battlefieldType = "BATTLEGROUND", mapName = its.queue } } }
+                        queueData = its.listed and { queueType = "lfglist", lfgListID = i }
+                            or { queueType = its.kind or "pvp", battlefieldType = "BATTLEGROUND", mapName = its.queue } } }
                 end
             end
         end,

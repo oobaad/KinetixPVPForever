@@ -9,6 +9,7 @@
 --   parts alone, each a third of the time; or the beginning of a switch's key, for those alone]
 local C = dofile("tests/company.lua")("pvp switches")
 local Read, check, same, Plain = C.Read, C.check, C.same, C.Plain
+local Seen = Read.Seen
 local Boxes = dofile("tests/boxes.lua")
 local WARSONG, ARATHI, ALTERAC, DARKSPEAR = "Warsong Gulch", "Arathi Basin", "Alterac Valley", "Darkspear Islands"
 local TANARIS, HILLSBRAD, WINTERSPRING = 1446, 1424, 1452
@@ -43,10 +44,19 @@ local function Hear()
         ears.pin = w.pin
         Note("pin")
     end
-    for name, words in pairs({ card = Plain(Read.Alert(w)), result = Plain(Read.Card(w)), rank = Plain(Read.Rise(w)) }) do
+    -- The line under the zone's name.
+    local zone = w.own.Arrivals.Parts().frame
+    zone = zone and zone:IsShown() and zone.words:GetText() or ""
+    -- The time left to enter, without how much it is.
+    local ready = w.own.ReadyTime.Parts()
+    ready = ready.frame and ready.frame:IsShown() and ready.bar:IsShown() and ready.bar.text:GetText():gsub("%d+", "N") or ""
+    local result = Plain(Read.Card(w))
+    for _, its in ipairs({ { "card", Plain(Read.Alert(w)) }, { "result", result }, { "foot", result:match("[^|]*%[Reset%]") },
+        { "rank", Plain(Read.Rise(w)) }, { "line", zone }, { "ready", ready } }) do
+        local name, words = its[1], its[2]
         words = words ~= "" and words ~= "none" and words or nil
         -- The first words of a card: what stands on it may go on.
-        local short = words and (name == "card" and words or words:match("^[^|]+"):gsub("%s+$", ""))
+        local short = words and (name == "card" and words or words:match("^%s*([^|]+)"):gsub("%s+$", ""))
         if short and ears.cards[name] ~= short then Note(name .. ": " .. short) end
         ears.cards[name] = short
     end
@@ -72,7 +82,7 @@ local function Through(net, list, key)
     copies = copies + 1
     for _, w in ipairs(list) do
         w.dungeon(w.ns.Dungeons.Get(key).map, copies)
-        w.sees()
+        w.casts()
     end
     Pass(net, 2)
     for place, boss in ipairs(Bosses(list[1], key)) do
@@ -91,7 +101,7 @@ local function Battle(net, list, field, result, stay)
         Pass(net, 3)
     end
     C.Play(net, list, field, result, nil, stay)
-    Pass(net, 8)
+    Pass(net, list[2] and 25 or 8)
 end
 
 function Scenes.game(net, odoba) Battle(net, { odoba }, ARATHI, "won") end
@@ -113,10 +123,31 @@ for key, what in pairs({ world = "world", dungeon = SCHOLO, raid = DEEPS }) do
         Pass(net, 8)
     end
 end
+-- Both are at the same week of the Field of Honor.
+function Before.forweek(_, odoba, grim)
+    for _, w in ipairs({ odoba, grim }) do
+        for week = 1, 5 do w.game.finished[w.ns.Game.FieldQuest(week)] = true end
+        w.game.taken[w.ns.Game.FieldQuest(6)] = { 3, 25 }
+    end
+end
+function Scenes.forweek(net, _, grim)
+    grim.ns.Queue.Look("week:6")
+    Pass(net, 8)
+end
 function Scenes.pair(net, odoba, grim)
     odoba.queue(WARSONG)
     Pass(net, 20)
     grim.queue(ARATHI)
+    Pass(net, 8)
+end
+-- One is in a queue already as he begins himself.
+function Before.match(net, _, grim, zul)
+    net.group({ grim, zul })
+    for _, w in ipairs({ grim, zul }) do w.queue(ARATHI, nil, nil, true) end
+    Pass(net, 200)
+end
+function Scenes.match(net, odoba)
+    odoba.queue(ARATHI)
     Pass(net, 8)
 end
 function Scenes.made(net, odoba, grim)
@@ -225,7 +256,7 @@ function Scenes.week(net, odoba, grim)
     Pass(net, 6)
 end
 function Scenes.out(net, odoba)
-    for _, name in ipairs({ "Grimtusk Madeup", "Zulgar Madeup" }) do odoba.ns.char.people[name].version = "2.9.0" end
+    for _, name in ipairs({ "Grimtusk Madeup", "Zulgar Madeup" }) do odoba.ns.char.people[name].version = "3.9.0" end
     odoba.ns.NewVersion.Heard()
     Pass(net, 6)
     net.logout(odoba)
@@ -267,7 +298,7 @@ end
 function Before.raidfirst(net) for _, w in ipairs(net.worlds) do w.game.stats[1197] = "12" end Pass(net, 5) end
 function Scenes.raidfirst(net, odoba)
     odoba.dungeon(249)
-    odoba.sees()
+    odoba.casts()
     Pass(net, 5)
     odoba.boss(1084, "Onyxia", 5)
     odoba.game.stats[odoba.ns.Dungeons.Get("run:838").count] = "1"
@@ -322,7 +353,7 @@ function Scenes.window(net, odoba)
     Listen(odoba)
     odoba.ns.Toggle()
     Pass(net, 1)
-    odoba.click(odoba.ns.Tabs.Parts().words[2])
+    Seen(odoba).Click("History")
     Pass(net, 1)
     odoba.ns.Toggle()
     Pass(net, 1)
@@ -356,6 +387,24 @@ function Scenes.met(net, odoba, grim, zul)
     Written(odoba)
 end
 
+function Scenes.zoned(net, odoba)
+    odoba.dungeon(odoba.ns.Dungeons.Get(SCHOLO).map)
+    Pass(net, 3)
+end
+function Scenes.turn(net, odoba)
+    odoba.queue(ARATHI, "confirm")
+    Pass(net, 1)
+    local bar = odoba.own.ReadyTime.Parts().frame
+    if bar then bar.scripts.OnUpdate(bar, 0.1) end
+    Pass(net, 2)
+end
+function Scenes.late(net, odoba)
+    odoba.queue(ARATHI, "active")
+    odoba.travel(529)
+    odoba.game.state, odoba.game.lasted = 3, 600
+    Pass(net, 5)
+end
+
 ------------------------------------------------------------------ a scene played, and what is gone
 
 local VERSION
@@ -383,10 +432,13 @@ end
 -- A switch, the scene it counts in, what is gone with it off, and what comes instead.
 local TOAST, ASK, LEGEND = "sound 79739 / ", "sound 8960 / ", "sound 63971 / "
 local CASES = {
+    { "in:run", "zoned", "line: New instance" }, { "in:bg", "late", "line: Game in progress" },
+    { "in:time", "turn", "ready: N seconds left to enter" },
     { "card:bg", "game", "result: Victory / Arathi Basin", TOAST .. "card: A win on top of the scoreboard | Challenge | Step 1 of 5" },
-    { "card:run", "run", "result: Cleared / Scholomance" },
-    { "rise", "rise", "sound 77003 / rank: Rank 10 Champion" },
-    { "emote:bg", "game", "emote CHEER" }, { "emote:run", "run", "emote CHEER" },
+    { "card:run", "run", "result: Cleared / Scholomance / foot: Reset all instances [Reset]" },
+    { "reset", "run", "foot: Reset all instances [Reset]" },
+    { "rise", "rise", "sound 77003 / rank: Rank 10" },
+    { "emote:bg", "game", "emote CHEER" },
     { "bg:489", "bg:489", TOAST .. "card: Grimtusk | queued for | Warsong Gulch | [Ask to join]" },
     { "bg:529", "bg:529", TOAST .. "card: Grimtusk | queued for | Arathi Basin | [Ask to join]" },
     { "bg:30", "bg:30", TOAST .. "card: Grimtusk | queued for | Alterac Valley | [Ask to join]" },
@@ -394,9 +446,11 @@ local CASES = {
     { "world", "world", TOAST .. "card: Grimtusk | is up for | World PVP | [Invite]" },
     { "dungeon", "dungeon", TOAST .. "card: Grimtusk | is up as damage for | Scholomance | [Invite]" },
     { "raid", "raid", TOAST .. "card: Grimtusk | is up as damage for | The Barrow Deeps | [Invite]" },
+    { "week", "forweek", TOAST .. "card: Grimtusk | is up for | Field of Honor: Week 6 | [Invite]" },
     -- Without the question there is the ordinary alert.
     { "pair", "pair", "card: Grimtusk | is playing alone too | Arathi Basin | [Group up]",
         "card: Grimtusk | queued for | Arathi Basin | [Group up]" },
+    { "match", "match", TOAST .. "card: Grimtusk +1 | queued for | Arathi Basin | [Ask to join]" },
     { "made", "made", TOAST .. "card: Grimtusk | is in your group now | Grimtusk queues the group" },
     { "more", "more", TOAST .. "card: Grimtusk | is in for one more | 1 of 3 so far | [One more]" },
     { "room", "room", TOAST .. "card: Grimtusk +1 | queued for | Warsong Gulch | [Ask to join]" },
@@ -414,8 +468,8 @@ local CASES = {
     { "own:step", "step", TOAST .. "card: 15 killing blows in one game | Challenge | Step 2 of 5" },
     { "own:mile", "mile", TOAST .. "card: 5,000 world kills | Milestone | Step 5 of 5" },
     { "own:week", "week", TOAST .. "card: Grimtusk | is on it too | Kill 25 players in the Battle Ring | [Invite]" },
-    { "own:out", "out", TOAST .. "card: Version 2.9.0 is out | KinetixPVPForever | You have " .. "%s" .. " | [Get it] / writes "
-        .. "KinetixPVPForever: version 2.9.0 is out, you have %s. Type /kpp to get it." },
+    { "own:out", "out", TOAST .. "card: Version 3.9.0 is out | KinetixPVPForever | You have " .. "%s" .. " | [Get it] / writes "
+        .. "KinetixPVPForever: version 3.9.0 is out, you have %s. Type /kpp to get it." },
     { "sound:alert", "bg:489", "sound 79739" }, { "sound:ask", "asks", "sound 8960" }, { "sound:rank", "rise", "sound 77003" },
     { "sound:click", "window", "sound 839 / sound 841 / sound 840" },
     { "post:rank", "rise", "says in GUILD: Reached Champion (Rank 10)!" },
@@ -424,8 +478,8 @@ local CASES = {
     { "post:legend", "legend", "says in GUILD: Legendary challenge done: 30 killing blows in one game!" },
     { "post:key", "key", "says in GUILD: Attuned to Onyxia's Lair!" },
     { "post:raid", "raidfirst", "says in GUILD: Cleared Onyxia's Lair for the first time!" },
-    { "post:wins", "guildwin", "says in GUILD: Won Arathi Basin with Grimtusk and Zulgar!" },
-    { "post:clears", "guildrun", "says in GUILD: Cleared Scholomance in 7 minutes with Grimtusk and Zulgar!" },
+    { "post:wins", "guildwin", "says in GUILD: Won Arathi Basin with Grimtusk and Zulgar! / tells GUILD D" },
+    { "post:clears", "guildrun", "says in GUILD: Cleared Scholomance in 7 minutes with Grimtusk and Zulgar! / tells GUILD D" },
     -- The game asks him instead, and his addon leaves the answer to him.
     { "auto:accept", "accept", TOAST .. "takes Grimtusk / card: Grimtusk | is in your group now | Grimtusk queues the group / tells GUILD Q",
         "card: Grimtusk | wants to group up | Arathi Basin | (Asked)" },
@@ -437,11 +491,14 @@ local CASES = {
     { "auto:macros", "macros", "macro Healing potion: /use Greater Healing Potion", "macro Healing potion: /use Healing Potion" },
     { "log:world", "places", "log: zone:1446; 0 duels; 0 runs; 0 players", "log: zone:?; 0 duels; 0 runs; 0 players" },
     { "log:duels", "duel", "log: ; 1 duels; 0 runs; 0 players", "log: ; 0 duels; 0 runs; 0 players" },
-    { "log:runs", "runs", "emote CHEER / " .. LEGEND .. "says in GUILD: Legendary challenge done: A level 60 dungeon cleared alone! / "
+    { "log:runs", "runs", "line: New instance / " .. LEGEND
+        .. "says in GUILD: Legendary challenge done: A level 60 dungeon cleared alone! / "
         .. "tells GUILD E / card: A level 60 dungeon cleared alone | Legendary challenge | Step 1 of 5! / tells GUILD R / "
-        .. "result: Cleared / Scholomance / log: ; 0 duels; 1 runs; 0 players", "log: ; 0 duels; 0 runs; 0 players" },
+        .. "result: Cleared / Scholomance / foot: Reset all instances [Reset] / log: ; 0 duels; 1 runs; 0 players",
+        "log: ; 0 duels; 0 runs; 0 players" },
     -- Without the names nobody knows who of the guild was in it.
-    { "log:players", "met", "says in GUILD: Won Arathi Basin with Grimtusk and Zulgar! / log: bg:529; 0 duels; 0 runs; 2 players",
+    { "log:players", "met", "says in GUILD: Won Arathi Basin with Grimtusk and Zulgar! / tells GUILD D / log: bg:529; 0 duels; "
+        .. "0 runs; 2 players",
         "log: bg:529; 0 duels; 0 runs; 0 players" },
 }
 -- In no order of their own where two come at once.
@@ -475,7 +532,7 @@ local function Keys(w, but)
     end
     return list
 end
-local ALONE = { "game", "run", "rise", "bg:489", "world", "dungeon", "raid", "pair", "more", "room", "asks", "fight", "help", "offer",
+local ALONE = { "game", "run", "rise", "bg:489", "world", "dungeon", "raid", "forweek", "pair", "more", "room", "asks", "fight", "help", "offer",
     "news:rank", "news:exalted", "news:run", "news:legend", "news:key", "news:raid", "step", "mile", "week", "out", "exalted", "five",
     "legend", "key", "raidfirst", "guildwin", "guildrun", "look", "places", "duel", "runs", "met" }
 for _, scene in ipairs((only or part and part ~= 2) and {} or ALONE) do
@@ -571,11 +628,16 @@ end
 
 ------------------------------------------------------------------ the window, the menu and the minimap's button
 
-local function Menu(w)
-    local words = {}
-    for _, side in ipairs(w.ns.Tabs.Parts().sides) do if side.shown then words[#words + 1] = side.side:upper() end end
-    for _, word in ipairs(w.ns.Tabs.Parts().words) do if word.shown then words[#words + 1] = word.key end end
-    return table.concat(words, " ")
+-- The tabs and the menu's words, by the keys of their pages; the one in view in brackets.
+local function Menu(w, lit)
+    local at, keys = Seen(w), {}
+    for key, name in pairs(w.ns.W.PAGES) do keys[name] = key end
+    local words = (at.Tabs() .. ", " .. at.Menu()):gsub("[^,%[%]]+", function(word)
+        word = word:gsub("^ ", "")
+        return " " .. (keys[word] or word)
+    end)
+    words = words:gsub("[, ]+", " "):gsub("^ ", ""):gsub("%[ ", "[")
+    return lit and words or (words:gsub("[%[%]]", ""))
 end
 do
     local net, odoba, grim, zul = C.Guild()
@@ -587,11 +649,7 @@ do
         C.Pass(net, 1)
     end
     local function Number() local many = odoba.env.KinetixPVPForeverMinimapButton.many return many.shown and many.many.text or "none" end
-    local function Beside()
-        for _, word in ipairs(ns.Tabs.Parts().words) do
-            if word.key == "groups" then return word.many.shown and word.many.many.text or "none" end
-        end
-    end
+    local function Beside() return Seen(odoba).Menu():match("Groups%]?, (%d+)") or "none" end
     ns.Page("summary")
     local PVP = "PVP PVE summary history ranks career challenges people groups gear macros settings"
     same(Menu(odoba), PVP, "the menu")
@@ -600,29 +658,36 @@ do
         same(Menu(odoba), (PVP:gsub(" " .. key, "")), "without " .. key)
         -- Opened from somewhere else it is there all the same, and stands in the menu for as long.
         ns.Page(key)
-        same(Menu(odoba) .. " " .. tostring(ns.Tabs.Picked()), PVP .. " " .. key, "opened all the same: " .. key)
+        same(Menu(odoba) .. " " .. tostring(ns.InView()), PVP .. " " .. key, "opened all the same: " .. key)
+        check(Menu(odoba, true):find("[" .. key .. "]", 1, true) ~= nil, "and its word is the lit one: " .. key)
         ns.Page("summary")
         Turn("page:" .. key, true)
         same(Menu(odoba), PVP, "with it again")
     end
-    ns.Tabs.Turned("pve")
+    Seen(odoba).Click("PVE")
+    same(Menu(odoba, true), "PVP [PVE] [summary] history attune career challenges people groups gear macros settings", "the other tab")
     Turn("page:attune", false)
     same(Menu(odoba), "PVP PVE summary history career challenges people groups gear macros settings", "without Attunements")
     Turn("page:attune", true)
     Turn("page:pve", false)
-    same(Menu(odoba) .. " " .. ns.Tabs.Side(), "summary history ranks career challenges people groups gear macros settings pvp", "PVP alone")
+    same(Menu(odoba) .. " " .. ns.Menu.Side(), "summary history ranks career challenges people groups gear macros settings pvp", "PVP alone")
     Turn("page:pvp", false)
-    same(Menu(odoba) .. " " .. ns.Tabs.Side(), "summary history attune career challenges people groups gear macros settings pve",
+    same(Menu(odoba) .. " " .. ns.Menu.Side(), "summary history attune career challenges people groups gear macros settings pve",
         "one of them always stays: PVE alone")
     Turn("page:pvp", true)
-    same(ns.Tabs.Parts().sides[1].shown, true, "both again")
-    ns.Tabs.Turned("pvp")
+    same(Seen(odoba).Tabs(), "PVP, [PVE]", "both again")
+    Seen(odoba).Click("PVP")
     -- How many groups there are.
     net.group({ grim, zul })
     for _, w in ipairs({ grim, zul }) do w.queue(WARSONG, nil, nil, true) end
     C.Pass(net, 8)
     ns.Redraw()
     same(Beside() .. " " .. Number(), "1 1", "in the menu, and on the button")
+    ns.Menu.Turned("pve")
+    ns.Redraw()
+    same(Seen(odoba).Tabs() .. " " .. Beside(), "PVP, 1, [PVE] none", "from the other tab it is seen on this one")
+    ns.Menu.Turned("pvp")
+    ns.Redraw()
     Turn("badge", false)
     same(Beside() .. " " .. Number(), "none 1", "not in the menu")
     Turn("badge", true)
@@ -631,18 +696,12 @@ do
     Turn("count", true)
     same(Beside() .. " " .. Number(), "1 1", "both again")
     -- And how many are up for each battleground, on its picture in the Summary.
-    local function Up()
-        local words = {}
-        for _, row in ipairs(ns.SummaryPvp.Parts().rows) do
-            if row.shown and row.many.shown then words[#words + 1] = row.its.short .. " " .. row.many.many.text end
-        end
-        return table.concat(words, ", ")
-    end
-    same(Up(), "Warsong 1", "on Warsong's picture")
+    local function Up() return Seen(odoba).Right():match("[^\n]*Warsong[^\n]*") end
+    same(Up(), "1 | Warsong | Not played", "beside Warsong")
     Turn("numbers", false)
-    same(Up() .. " " .. Beside(), " 1", "not there, in the menu all the same")
+    same(Up() .. " # " .. Beside(), "Warsong | Not played # 1", "not there, in the menu all the same")
     Turn("numbers", true)
-    same(Up(), "Warsong 1", "there again")
+    same(Up(), "1 | Warsong | Not played", "there again")
     Turn("button", false)
     same(odoba.env.KinetixPVPForeverMinimapButton.shown, false, "no button")
     Turn("button", true)
@@ -668,13 +727,15 @@ do
     local ns = odoba.ns
     local W, S = ns.W, ns.Switches
     ns.Page("settings")
-    local parts = ns.SettingsPage.Parts
-    local function Look(words)
-        odoba.typeIn(parts().field, words)
-        C.Pass(net, 0.3)
-        ns.Redraw()
+    -- What is found, by the names; of the other tab's only how many there are is said.
+    local function Look(words, side)
+        if side and ns.Menu.Side() ~= side then
+            ns.Menu.Turned(side)
+            ns.Redraw()
+        end
+        Seen.Search(odoba, words)
         local list = {}
-        for _, row in ipairs(parts().rows) do if row.shown then list[#list + 1] = row.its.key end end
+        for line in Seen.Whole(odoba):gmatch("[^\n]+") do list[#list + 1] = line:match("^(.-) | ") or line end
         return list
     end
     local function Has(list, key) for _, one in ipairs(list) do if one == key then return true end end return false end
@@ -686,30 +747,82 @@ do
                 local its = W.SWITCHES[key] or {}
                 local own = key:find("^bg:") or key:find("^club:") or key == "version"
                 check(own or its[1] ~= nil, "no name: " .. key)
-                check(own or its[2] ~= nil or some.two or key == "size" or key:find("^post:"), "nothing said of " .. key)
-                check(not its[2] or #its[2] <= 48, "too long a line: " .. key .. " " .. #(its[2] or ""))
+                check(own or its[2] ~= nil or its.tip ~= nil or key == "size" or key:find("^post:"), "nothing said of " .. key)
                 if its[1] then
                     check(not names[group.key .. its[1]], "twice in one group: " .. its[1])
                     names[group.key .. its[1]] = true
-                    if key ~= "size" then check(Has(Look(its[1]), key), "not found by its name: " .. its[1]) end
+                    local side = its.half or "pvp"
+                    if key ~= "size" then check(Has(Look(its[1], side), its[1]), "not found by its name: " .. its[1]) end
                     -- By each word it has besides; and by the beginning of one.
                     for word in (its.find or ""):gmatch("%S+") do
-                        if key ~= "size" and #word > 2 then check(Has(Look(word:sub(1, 4)), key), "not found by " .. word .. ": " .. key) end
+                        if key ~= "size" and #word > 2 then
+                            check(Has(Look(word:sub(1, 4), side), its[1]), "not found by " .. word .. ": " .. key)
+                        end
                     end
                 end
             end
         end
     end
     -- Nothing found; a click on the place of one leads there, its row lit, the field empty.
-    same(#Look("zzz") .. " " .. tostring(parts().none.shown), "0 true", "nothing of that name")
-    local list = Look("minimap")
-    same(table.concat(list, " "), "button count", "two of them")
-    for _, row in ipairs(parts().rows) do if row.shown and row.its.key == "count" then odoba.click(row.place) end end
+    same(table.concat(Look("zzz", "pvp"), ", "), "Nothing found. Try: sound, card, minimap", "nothing of that name")
+    same(table.concat(Look("minimap"), ", "), "Minimap button, Number on the button", "two of them")
+    Seen(odoba).Click("Window", 2)
     C.Pass(net, 0.3)
-    same(("%s %s %s"):format(parts().part, parts().open, parts().field:GetText()), "addon window ", "led there")
+    local here = ns.Menu.At().here
+    same(("%s %s %s"):format(here.part, here.group, here.lit), "addon window button", "led there")
+    same(tostring(here.sought) .. " " .. ns.Column.Parts().field:GetText(), "nil ", "and the search is over")
+    -- What is about the other tab alone is only counted, and a click leads over.
+    same(table.concat(Look("Attunements"), ", "), "PVE, 4 more under PVE ›", "of the other tab")
+    Seen(odoba).Click("4 more under PVE ›")
+    same(ns.Menu.Side() .. " " .. Seen.Whole(odoba), "pve Attunements | Pages\nAttunements and keys | News\nAttunements and keys | Guild "
+        .. "chat\nPVE | Pages\nDungeons and raids | Sharing", "over there")
     local at = C.Places(odoba)
     same(table.concat(at.wrong, "; ") .. table.concat(at.cut, "; "), "", "nothing out of place on the page")
     C.Fine(net, "the search")
+end
+
+-- What a search finds stands in the same order each time: those whose name has it, of the addon's own and then of the game's;
+-- then those where it is in what they do.
+do
+    local w = C.World(C.addonDir, { game = { class = "WARRIOR", level = 60 } }).load().ready()
+    w.ns.Page("settings", "pvp")
+    Seen.Search(w, "name")
+    same(Seen.Whole(w), "Enemy names | Game: Targeting\nNew or running battleground | Zoning in and out\nReport a problem | About\n"
+        .. "Always show | Game: Nameplates\nClass colors | Game: Nameplates\nPets and totems | Game: Nameplates\nCast bars | Game: "
+        .. "Nameplates\nFlash when targeted | Game: Nameplates\n2 more under PVE ›", "found for \"name\"")
+end
+
+-- Which of them stand on one of the two tabs alone, as they are about nothing else; all others stand on both. A heading over
+-- some of them only where some stand under it, and a group only on a tab where it has something.
+do
+    local OF_ONE = {}
+    for tab, keys in pairs({ pvp = "page:ranks in:bg in:time card:bg rise emote:bg bg:489 world bg:529 bg:30 bg:2997 week fight help offer "
+        .. "comes news:rank news:exalted news:run own:week sound:rank post:rank post:exalted post:run post:wins tell:rank tell:fight "
+        .. "auto:invite auto:pin log:world log:duels", pve = "page:attune in:run card:run reset dungeon raid news:key news:raid post:key "
+        .. "post:raid post:clears tell:runs log:runs" }) do
+        for key in keys:gmatch("%S+") do OF_ONE[key] = tab end
+    end
+    local _, odoba = C.Guild()
+    local ns, known = odoba.ns, {}
+    for _, tab in ipairs({ "pvp", "pve" }) do
+        for _, group in ipairs(ns.Switches.GROUPS) do
+            local keys, some = ns.Switches.Keys(group), group.key == "about"
+            for _, key in ipairs(keys) do some = some or (OF_ONE[key] or tab) == tab end
+            ns.Page("settings", tab, { part = "addon", group = group.key })
+            ns.Redraw()
+            local list, there = Boxes.List(odoba), {}
+            for word in (list .. ", "):gmatch("(.-), ") do there[word:gsub("^%[(.*)%]$", "%1")] = true end
+            check(group.key == "about" or not (list .. ", =="):find("== [^,|]+, =="), "a heading with nothing under it: " .. list)
+            for _, key in ipairs(some and keys or {}) do
+                known[key] = true
+                if not key:find("^club:") then
+                    same(there[Boxes.Name(odoba, key)] == true, (OF_ONE[key] or tab) == tab, key .. " on the tab " .. tab)
+                end
+            end
+            same(Seen(odoba).Has(ns.W.SWITCH_GROUPS[group.key][1] or ""), some, "the group " .. group.key .. " on the tab " .. tab)
+        end
+    end
+    for key in pairs(OF_ONE) do check(known[key], "no switch any more: " .. key) end
 end
 
 ------------------------------------------------------------------ back to how they came
@@ -717,15 +830,13 @@ end
 do
     local net, odoba = C.Guild()
     local ns = odoba.ns
-    local parts = ns.SettingsPage.Parts
     ns.Page("settings")
-    same(parts().foot.shown, false, "nothing to put back")
+    same(Seen(odoba).Has("Defaults"), false, "nothing to put back")
     ns.Switches.Set({ "bg:489", "sound:click", "page:pve", "news:rank" }, false)
     ns.Switches.Set("minimal", true)
     ns.db.spot = { 100, 200 }
     ns.Redraw()
-    same(Read.Button(parts().foot), "Defaults", "something to put back")
-    odoba.click(parts().foot)
+    Seen(odoba).Click("Defaults")
     local words = Read.Asked(odoba)
     check(words:find("Put 6 settings back?", 1, true) ~= nil, "the question: " .. words)
     for _, name in ipairs({ "Warsong", "Clicks", "PVE", "New ranks", "Minimal view", "Card position" }) do
@@ -771,13 +882,16 @@ do
     grim.queue(WARSONG)
     C.Pass(net, 8)
     same(At(odoba), "TOP TOP 0 14", "in the middle of the top, as a card comes up")
-    ns.Page("settings")
-    ns.SettingsPage.Pick("place")
-    ns.Redraw()
-    local row = Boxes.Row(odoba, "place")
-    odoba.click(row.act)
+    -- The button in its row on the page Settings.
+    local function Button()
+        local at = Boxes.Open(odoba, "place")
+        return at.Row("Card position | Move it") and "Move it"
+    end
+    same(Button(), "Move it", "on the page Settings")
+    Seen(odoba).Click("Move it")
     local sample = ns.CardSpot.Parts().sample
-    same(tostring(ns.CardSpot.Moving()) .. " " .. Read.Button(row.act) .. " " .. tostring(sample.reset.shown), "true Done false", "a sample to drag")
+    same(tostring(ns.CardSpot.Moving()) .. " " .. tostring(Seen(odoba).Has("Done")) .. " " .. tostring(sample.reset.shown), "true true false",
+        "a sample to drag")
     odoba.drag(sample, -300, -200)
     same(Kept(odoba) .. " / " .. At(odoba), "-300 214 / TOP TOP -300 214", "dragged to the left and down")
     same(sample.reset.shown, true, "it can be put back")
@@ -797,8 +911,8 @@ do
     same(Kept(odoba), "none", "near where they come up: there")
     odoba.drag(sample, 200, -40)
     odoba.click(sample.done)
-    same(tostring(ns.CardSpot.Moving()) .. " " .. Read.Button(row.act), "false Move it", "done")
-    odoba.click(row.act)
+    same(tostring(ns.CardSpot.Moving()) .. " " .. Button(), "false Move it", "done")
+    Seen(odoba).Click("Move it")
     ns.Toggle()
     same(ns.CardSpot.Moving(), false, "gone with the window")
     C.Fine(net, "the cards' place")
@@ -832,7 +946,7 @@ do
     panel:Show()
     same(w.ns.IsOpen(), false, "its window is closed")
     w.click(w.ns.Listed)
-    same(tostring(w.ns.IsOpen()) .. " " .. tostring(w.ns.Tabs.Picked()) .. " " .. tostring(w.env.SettingsPanel.shown), "true settings false",
+    same(tostring(w.ns.IsOpen()) .. " " .. tostring(w.ns.InView()) .. " " .. tostring(w.env.SettingsPanel.shown), "true settings false",
         "a click: the page Settings, and the game's window is out of the way")
     w.ns.Toggle()
     w.env.SettingsPanel:Show()
@@ -852,7 +966,7 @@ local function Off(w)
 end
 if OLD then
     local BOXES = {
-        { { card = false }, "rise card:bg card:run" }, { { emote = false }, "emote:bg emote:run" },
+        { { card = false }, "rise card:bg card:run" }, { { emote = false }, "emote:bg" },
         { { news = false }, "news:rank news:exalted news:run news:legend news:key news:raid" },
         { { post = false, wins = false }, "post:rank post:exalted post:run post:legend post:key post:raid post:wins post:clears" },
         -- In 2.0.0 the box for guild wins went with the one for all lines as long as it was not clicked itself.
@@ -943,7 +1057,8 @@ do
         BNRequestInviteFriend = "Queue", AcceptGroup = "GroupUp", SetUserWaypoint = "Game", NotifyInspect = "KnownPlayers",
         CreateMacro = "Character", EditMacro = "Character", DeleteMacro = "Character", SendAddonMessage = "Share",
         SendChatMessage = "GuildChat", UIErrorsFrame = "Character", DEFAULT_CHAT_FRAME = "Commands Loader NewVersion Profiles ResultCard",
-        PlaceAction = "ActionBars", SetCVar = "GameSettings", SetCVarBitfield = "GameSettings", AddFriend = "ContactButtons" }
+        PlaceAction = "ActionBars", SetCVar = "GameSettings", SetCVarBitfield = "GameSettings", AddFriend = "ContactButtons",
+        StaticPopup_Show = "ResultCard" }
     for _, call in ipairs(DOES) do
         local list = {}
         for name in (places[call] or ""):gmatch("%S+") do list[#list + 1] = name end

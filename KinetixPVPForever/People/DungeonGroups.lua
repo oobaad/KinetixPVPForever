@@ -7,7 +7,8 @@ local _, ns = ...
 -- battleground at once.
 -- It is told at the end of what he tells of his queues (Queue.lua): "TD;1766282400,797,1603": the roles, since when, and
 -- the numbers of the dungeons and raids. Whose group is listed for one in the game's own group finder is up for it too, by
--- the word of one in it (Activity.lua), or of the game, which tells of guildmates and friends.
+-- the word of one in it (Activity.lua), or of the game, which tells of guildmates and friends; who is listed there by
+-- himself goes as what he has ticked there.
 
 local DungeonGroups = {}
 ns.DungeonGroups = DungeonGroups
@@ -20,8 +21,6 @@ local DAY, SOON = 86400, 60             -- no one is up for one longer than a da
 local PARTY, RAID = 5, 40               -- as many a party holds, and the largest raid
 local DAMAGE = 3                        -- so many do damage in a dungeon
 local MANY = 24                         -- no more of them are read from one message
-
-local listed = {}                       -- since when his own group is listed for one in the group finder, by its key
 
 ------------------------------------------------------------------ himself
 
@@ -49,26 +48,22 @@ local function Lacks(mine)
 end
 
 -- What he is up for comes into the picture of himself (Queue.Mine): runs, { key, at, listed (his group is in the game's
--- group finder for it) } each, in the order of their list; and roles.
-function DungeonGroups.Mine(mine)
-    local seeks, now, there = ns.char.seeks, Game.Time(), {}
-    if seeks and now - seeks.at >= LONG then seeks, ns.char.seeks = nil, nil end
-    for _, id in ipairs(ns.Activity.Mine() or ns.EMPTY) do
-        local key = Dungeons.Key(id)
-        if Dungeons.Get(key) then there[key] = listed[key] or now end
-    end
-    listed, mine.runs = there, {}
-    if seeks or next(there) then
-        for _, its in ipairs(Dungeons.LIST) do
-            local key = its.key
-            if seeks and seeks[key] or there[key] then
-                mine.runs[#mine.runs + 1] = { key = key, at = seeks and seeks[key] and seeks.at or there[key],
-                    listed = there[key] ~= nil or nil }
-            end
+-- group finder for it) } each, in the order of their list; and roles. listed: since when it is in there for each, by its
+-- key.
+function DungeonGroups.Mine(mine, listed)
+    local seeks, some = ns.char.seeks, false
+    if seeks and Game.Time() - seeks.at >= LONG then seeks, ns.char.seeks = nil, nil end
+    mine.runs = {}
+    for _, its in ipairs((seeks or next(listed)) and Dungeons.LIST or ns.EMPTY) do
+        local key = its.key
+        if seeks and seeks[key] or listed[key] then
+            some = some or listed[key] ~= nil
+            mine.runs[#mine.runs + 1] = { key = key, at = seeks and seeks[key] and seeks.at or listed[key],
+                listed = listed[key] ~= nil or nil }
         end
     end
     if mine.many == 1 then
-        mine.roles = (Roles.Mine())
+        mine.roles = some and Roles.Listed() or (Roles.Mine())
     elseif seeks and seeks.needs then
         mine.roles = seeks.needs
     else
@@ -79,13 +74,15 @@ end
 -- How many his group can be for what he is up for; up for nothing, as many as it holds as it is.
 function DungeonGroups.Room(mine) return mine.runs[1] and Queue.Room(mine.runs) or mine.raid and RAID or PARTY end
 
--- What he tells of it; nil where he is up for none. What the group finder has is told by its own numbers.
-function DungeonGroups.Say(mine)
+-- What he tells of it; nil where there is nothing to tell. What the group finder has is told by its own numbers, and here
+-- the roles alone. brief: without what is there too.
+function DungeonGroups.Say(mine, brief)
     local seeks, numbers = ns.char.seeks, {}
     for _, its in ipairs(seeks and mine.runs or ns.EMPTY) do
-        if seeks[its.key] then numbers[#numbers + 1] = its.key:match("%d+") end
+        if seeks[its.key] and not (brief and its.listed) then numbers[#numbers + 1] = its.key:match("%d+") end
     end
-    return numbers[1] and ("%s;%d,%s"):format(mine.roles, seeks.at, table.concat(numbers, ",")) or nil
+    if numbers[1] then return ("%s;%d,%s"):format(mine.roles, seeks.at, table.concat(numbers, ",")) end
+    return mine.runs[1] and mine.roles ~= "" and mine.roles or nil
 end
 
 -- Whether he can say that he is up for one: he shares, is in no battleground, of a level for it, and there is room in his
@@ -112,17 +109,33 @@ function DungeonGroups.Role(role)
     elseif seeks then
         local needs = mine.roles
         seeks.needs = Roles.Sorted(needs:find(role, 1, true) and (needs:gsub(role, "")) or needs .. role)
-        seeks.with = mine.many
+        seeks.with = {}
+        for _, one in ipairs(mine.names) do seeks.with[one.name] = true end
     end
     Queue.Changed()
 end
 
--- His group has changed: what it is full for is over, and so is all of it where he is in somebody else's by now. One who
--- tanks or heals and has come to it since he said whom it needs is needed no more.
+-- One who tanks or heals and has come to the group since he said whom it needs (seeks.with: who was in it then) is needed no
+-- more. Of whom the role is not known yet is looked at again.
+local function Comes(seeks)
+    local fellows, many, inside = KnownPlayers.Fellows()
+    if inside then return end
+    local was, with = type(seeks.with) == "table" and seeks.with or nil, {}
+    for _, one in ipairs(fellows) do
+        local role = was and not was[one.name] and Role(one.name, one.unit)
+        if role and role ~= "D" then seeks.needs = (seeks.needs:gsub(role, "")) end
+        with[one.name] = not was or role ~= nil or nil
+    end
+    -- Whose name the game does not know yet may be one of those who were there.
+    for name in pairs(#fellows + 1 < many and was or ns.EMPTY) do with[name] = true end
+    seeks.with = with
+end
+
+-- His group has changed: what it is full for is over, and so is all of it where he is in somebody else's by now.
 function DungeonGroups.Look(mine)
     local seeks = ns.char.seeks
     if not seeks then return end
-    if mine.leader and seeks.leader ~= mine.leader then
+    if not Queue.Stays(seeks, mine) then
         ns.char.seeks = nil
         return
     end
@@ -132,15 +145,7 @@ function DungeonGroups.Look(mine)
         some = some or seeks[its.key] == true
     end
     if not some then ns.char.seeks = nil end
-    if mine.many == 1 then
-        seeks.needs, seeks.with = nil, nil
-    elseif seeks.needs and mine.many > (seeks.with or 0) then
-        for _, one in ipairs((KnownPlayers.Fellows())) do
-            local role = Role(one.name, one.unit)
-            if role and role ~= "D" then seeks.needs = seeks.needs:gsub(role, "") end
-        end
-        seeks.with = mine.many
-    end
+    if mine.many == 1 then seeks.needs, seeks.with = nil, nil elseif seeks.needs then Comes(seeks) end
 end
 Runs.Hear(function(what)
     if what ~= "kill" or not ns.char.seeks or Queue.Mine().many == 1 then return end
@@ -150,12 +155,12 @@ end)
 
 ------------------------------------------------------------------ the others
 
--- What one tells of it, read: { key, at } each, and the roles; none for no time that can be.
+-- What one tells of it, read: { key, at } each, none for no time that can be; and the roles, nil for none of them.
 function DungeonGroups.Read(text, roles)
     local at, numbers = text:match("^(%d+),(.*)$")
     local now, runs, seen = Game.Time(), {}, {}
-    at = tonumber(at)
-    if not at or at <= now - DAY or at >= now + SOON then return runs, nil end
+    at, roles = tonumber(at), Roles.Sorted(roles)
+    if not at or at <= now - DAY or at >= now + SOON then return runs, roles ~= "" and roles or nil end
     for number in numbers:gmatch("%d+") do
         local key = Dungeons.Key(tonumber(number))
         if Dungeons.Get(key) and not seen[key] and #runs < MANY then
@@ -163,7 +168,7 @@ function DungeonGroups.Read(text, roles)
             runs[#runs + 1] = { key = key, at = math.min(at, now) }
         end
     end
-    return runs, Roles.Sorted(roles)
+    return runs, roles
 end
 
 -- What one is up for as he has told it, for as long as it lasts, with what his group is listed for: { key, at } each.
@@ -175,9 +180,9 @@ local function Held(its)
         end
     end
     for _, id in ipairs(its and its.aim or ns.EMPTY) do
-        local key = Dungeons.Key(id)
+        local key = ns.Activity.Key(id)
         if Dungeons.Get(key) and not seen[key] then
-            runs[#runs + 1], seen[key] = { key = key, at = its.aimed or now }, true
+            runs[#runs + 1], seen[key] = { key = key, at = its.since and its.since[id] or its.aimed or now }, true
         end
     end
     return runs
@@ -185,6 +190,35 @@ end
 function DungeonGroups.Held(name) return Held(Queue.Heard(name)) end
 -- Whether what one has told says that he is up for any.
 function DungeonGroups.Up(its) return Held(its)[1] ~= nil end
+-- Those of them the player is up for as well.
+function DungeonGroups.Both(name, mine)
+    local own, both = {}, {}
+    for _, one in ipairs(mine.runs) do own[one.key] = true end
+    for _, one in ipairs(mine.runs[1] and DungeonGroups.Held(name) or ns.EMPTY) do
+        both[#both + 1] = own[one.key] and one or nil
+    end
+    return both
+end
+-- Those online who are up for one of these by themselves as he is, for the same, and can be asked whether they want to group
+-- up (GroupUp.lua): { name, fields: those he wants alerts for } each, the longest at it first.
+function DungeonGroups.Alone(mine)
+    local list = {}
+    for name in pairs(Share.There()) do
+        local _, many = Queue.Plays(name)
+        if many == 1 and ns.GroupUp.Runs(name, true) and Queue.Beside(name) and Queue.State(name) ~= "inside" then
+            local some = {}
+            for _, one in ipairs(DungeonGroups.Both(name, mine)) do
+                if not Queue.Quiet(one.key) then some[#some + 1] = one end
+            end
+            if some[1] then list[#list + 1] = { name = name, fields = some } end
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.fields[1].at ~= b.fields[1].at then return a.fields[1].at < b.fields[1].at end
+        return a.name < b.name
+    end)
+    return list
+end
 
 -- Whether one who is up for none is worth a line all the same: he runs the addon, or was in a run with the player, and has
 -- not asked to be forgotten.
@@ -242,6 +276,23 @@ end
 
 -- Whether a dungeon or raid is one for his level, neither too high for it nor outgrown.
 function DungeonGroups.Suits(key, level) return level == nil or Dungeons.Fits(Dungeons.Get(key), level) end
+-- Those a group is up for that are for him: the ones he is up for himself first, then those for his level; of neither where
+-- he wants no alerts for it.
+function DungeonGroups.Suiting(group, mine)
+    local own, first, rest = {}, {}, {}
+    for _, its in ipairs(mine.runs) do own[its.key] = true end
+    for _, its in ipairs(group.fields) do
+        if not Queue.Quiet(its.key) and Queue.Same(its.key, group, mine.level) then
+            if own[its.key] then
+                first[#first + 1] = its
+            elseif DungeonGroups.Suits(its.key, mine.level) then
+                rest[#rest + 1] = its
+            end
+        end
+    end
+    for _, its in ipairs(rest) do first[#first + 1] = its end
+    return first
+end
 
 -- Whether a group is one he can be of use to: he plays one of the roles it needs, as far as both are known. Whom he can
 -- invite it is for his own group to need.
@@ -265,6 +316,3 @@ function DungeonGroups.Keys(level)
     end
     return keys
 end
-
--- What it knows, for the tests.
-function DungeonGroups.Parts() return { listed = listed } end

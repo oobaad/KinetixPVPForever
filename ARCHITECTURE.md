@@ -37,12 +37,12 @@ What's saved belongs to the first folder. All of it is listed, with what it mean
 
 | Folder | What's in there |
 | --- | --- |
-| (top) | `Start.lua` joins it to the first folder; `Window.lua` is the window, `Tabs.lua` its menu |
+| (top) | `Start.lua` joins it to the first folder; `Window.lua` is the window, `Menu.lua` its two tabs, the menu under each, and the way back |
 | `Words` | every word of the pages |
 | `Totals` | what the pages add up, and how they write dates |
 | `Macros`, `Gear` | what a macro does in plain words; what there is to wear and where it comes from |
-| `Parts` | what pages are built from: lists that scroll, rows, tiles, buttons, a question |
-| `Stage` | the character at the left, and whoever stands there |
+| `Parts` | what pages are built from: rows and headings, the list they stand in, buttons, fields to write in, a question |
+| `Stage` | the left of the window: the painting, the character and whoever stands with them, and what's written there |
 | `Pages` | the pages, each a file of its own |
 
 Each file says at its top what it's for. That's the best place to start reading.
@@ -83,22 +83,26 @@ Figures are never saved twice: only the entries are, and everything else is adde
 
 ## A page
 
-`Pages/Pages.lua` is the register. Each page says there what it is, in its own last line:
+The window has two tabs, PVP and PVE, and each has its own menu. Whatever stands under a tab is about that tab alone. `Pages/Pages.lua` is the register. Each page says there what it is, in its own last line:
 
 ```lua
 ns.Pages.Add(MyPage, { key = "mine", menu = 45 })
 ```
 
-The window and its menu go by that alone, no other file knows the pages by name. A page has four functions:
+The window and its menu go by that alone, no other file knows the pages by name. With `side = "pvp"` or `"pve"` it's in one tab only. With `under = "summary"` in place of `menu` it has no word in the menu and is opened from the Summary, with a way back.
+
+A page doesn't build frames. It says what is to be seen, and the shared parts draw it:
 
 | | |
 | --- | --- |
-| `Make(window)` | builds its pieces, once, when it's opened for the first time |
-| `Draw()` | gives them what they show, each time something changed while it's in view |
-| `Stage()` | what stands at the left meanwhile |
-| `Show(on)` | whether it's in view |
+| `Left(here)` | what's at the left: a painting or the character, a name, one large figure, a few small ones, a button (`Stage/Stage.lua`) |
+| `Right(here)` | the list at the right: a table of rows, made with `Rows.Heading`, `Rows.Place`, `Rows.Person` and so on (`Parts/Rows.lua`, `Parts/Column.lua`) |
 
-The top of `Pages.lua` explains the rest. `Look/Look.lua` and `Parts/Controls.lua` have the colors, sizes and pieces. Use those and your page looks like the others.
+Both are asked again each time something changed while the page is in view, so they always say how it is now. `here` is a table of the page's own for this visit. Keep in it what the player picked: `here.pick = name`, then `ns.Redraw()`. When they come back to the page by the way back, it's all as they left it.
+
+`ns.Go("gear", { slot = 5 })` opens another page on top of this one. A word in braces, `"6 {of} 9"`, is written small and dim. The colors and sizes are in `Parts/Style.lua`. Use what's there and your page looks like the others.
+
+**What's shown stands in the same order every time.** Lua's `pairs` goes through a table in no order at all, so sort what you got from it before you show it, down to the last tie.
 
 ## Other players' addons
 
@@ -115,6 +119,7 @@ They talk over the game's hidden addon messages (`People/Share.lua`). Nothing of
 - **What only the window needs goes into the window's folder**, words and lists too.
 - **Long lists are only taken apart when somebody asks for them** (`Data/Dungeons.lua`, `Data/Attunements.lua`), and a class's macros are only there for that class.
 - **What takes a walk through the whole history is kept until something changes** (`Kept` in `Totals/PageTotals.lua`). If you get a table from there, read it, don't change it.
+- **A row of a long list is only drawn as it comes into view.** So put the work into the row's `Draw` or `Tip`, not into making the row.
 - **What the game says once and for all is asked for once**, like the level an item needs (`Game/Character.lua`).
 
 `tests/light_test.lua` watches over this. It fails when the addon needs much more memory than it did, leaves something running, listens to an event that comes all the time, or needs far more work to draw a page, also for someone who has played for a year. To see all the figures:
@@ -125,4 +130,4 @@ lua tests/light_test.lua KinetixPVPForever show
 
 ## Reading the comments
 
-"He" in the comments is the player's character, whoever that is, and "the log" is everything written down about him. "Half" is one side of the window, PVP or PVE. The "stage" is the left of the window where the character stands, a "card" what comes up at the top of the screen, a "run" one time through a dungeon or raid.
+"He" in the comments is the player's character, whoever that is, and "the log" is everything written down about him. "Half" is one of the window's two tabs, PVP or PVE, with all that's under it. The "stage" is the left of the window, a "card" what comes up at the top of the screen, a "run" one time through a dungeon or raid.
